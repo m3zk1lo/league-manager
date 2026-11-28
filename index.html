@@ -5717,6 +5717,7 @@ document.addEventListener('change', e => {
   if (t.id === 'clubsel'){ S.viewClub = t.value; render(); }
   if (t.id === 'statscope'){ S.statScope = t.value; render(); }
   if (t.id === 'statlg'){ S.statLg = t.value; render(); }
+  if (t.id === 'ytround'){ S.ytRound = t.value; render(); }
   if (t.id === 'newslg'){ S.newsLg = t.value; S.newsMax = 0; render(); }
   if (t.id === 'mktpos'){ S.mktPos = t.value; render(); }
   if (t.id === 'fapos'){ S.faPos = t.value; refreshFreeTable(); }
@@ -6506,6 +6507,37 @@ function playItems(){
   cpuDeals().filter(d => d.rival && d.status === 'done' && (d.ts || 0) > from).forEach(d => out.push({id: 'r:' + d.id, ts: d.ts || 0, name: d.playerName, from: d.cpuClub || '—', to: d.rival, tag: 'Tra club CPU'}));
   return out.sort((a, b) => b.ts - a.ts); }
 async function playMark(ids, val){ const d = JSON.parse(JSON.stringify(playDoc())); d.done ||= {}; ids.forEach(i => { if (val) d.done[i] = 1; else delete d.done[i]; }); const {id: _i, ...rest} = d; void _i; await wsave('PLAYTODO', rest); }
+/* ---------- Admin: Live e Premiere (scelte dei manager, link YouTube) ---------- */
+function admYtTab(){
+  const all = wMatches().filter(m => !m.played || ytGet(m.id));
+  const rounds = [...new Set(all.filter(m => !m.played).map(m => m.round))].sort((a, b) => a - b);
+  const rd = S.ytRound && rounds.includes(+S.ytRound) ? +S.ytRound : rounds[0];
+  const list = all.filter(m => m.round === rd || (m.played && ytGet(m.id) && m.round === rd));
+  const nm = id => club(id)?.name || lgCN(+String(id).slice(1)), lgN = li => lgList().find(L => L.li === li)?.name || '';
+  const info = m => { const dec = wDecider(m), L = dec ? luDone(m.id, dec) : null, W = L?.watch || null, y = ytGet(m.id);
+    const deliv = [m.homeId, m.awayId].filter(isHumC).map(c => `${esc(nm(c))}: ${luDone(m.id, c) ? '✅ distinta consegnata' : '⏳ distinta non ancora consegnata'}`);
+    return {dec, L, W, y, deliv, mode: !L ? 'wait' : W?.mode === 'prem' ? 'prem' : 'live'}; };
+  const X = list.map(m => ({m, ...info(m)}));
+  const card = x => { const m = x.m, slots = x.mode === 'prem' ? (x.W.slots || []) : [];
+    return `<div class="panel" style="margin:10px 0;padding:14px">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="sub">${esc(lgN(m.li))} · giornata ${m.round}</span><br><b style="font-size:1.1em">${esc(nm(m.homeId))} – ${esc(nm(m.awayId))}</b>${m.played ? ` <span class="pill">${m.hg}-${m.ag}</span>` : ''}</div>
+        ${x.mode === 'prem' ? '<span class="pill info" style="font-size:1em">🎬 PREMIERE</span>' : x.mode === 'live' ? '<span class="pill bad" style="font-size:1em">🔴 LIVE</span>' : '<span class="pill neutral">⏳ in attesa</span>'}</div>
+      <p class="sub" style="margin:8px 0 4px">Sceglie: <b>${esc(nm(x.dec))}</b>${x.dec === m.homeId ? ' (gioca in casa)' : ' (contro la CPU)'}</p>
+      ${x.mode === 'prem' ? `<div style="margin:6px 0"><b>Fasce scelte per vederla:</b>${slots.map((sl, i) => `<div style="margin-top:4px">🕒 <b>${i + 1}.</b> ${esc(fmtSlot(sl))}</div>`).join('')}<p class="sub" style="margin-top:6px">👉 Registra la partita di sera, poi programma la Premiere su YouTube in una di queste fasce e incolla il link qui sotto.</p></div>`
+        : x.mode === 'live' ? '<p class="sub" style="margin:6px 0">👉 Giocala in live su YouTube quando vuoi durante la giornata e incolla il link quando parte la live.</p>'
+        : `<p class="sub" style="margin:6px 0">👉 ${esc(nm(x.dec))} non ha ancora consegnato la distinta: finché non sceglie vale <b>Live</b>.</p>`}
+      <p class="sub" style="margin:4px 0">${x.deliv.join('<br>')}</p>
+      <p style="margin:8px 0 4px">${x.y?.url ? `▶️ Link inserito${x.y.kind === 'prem' && x.y.at ? ` · Premiere <b>${esc(fmtDT(x.y.at))}</b>` : x.y.kind === 'live' ? ' · Live' : ''} · <a href="${esc(x.y.url)}" target="_blank" rel="noopener">apri</a>` : '<span class="sub">Nessun link YouTube ancora.</span>'}</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${admBtn('yt-set', `${m.li}|${m.r}|${m.j}`, x.y?.url ? '▶️ Modifica link' : '▶️ Inserisci link YouTube', 'primary')}${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta / risultato', '') : ''}</div></div>`; };
+  const prem = X.filter(x => x.mode === 'prem').sort((a, b) => (a.W.slots?.[0]?.[0] || 0) - (b.W.slots?.[0]?.[0] || 0)), live = X.filter(x => x.mode === 'live'), wait = X.filter(x => x.mode === 'wait');
+  const selR = rounds.length > 1 ? `<label class="sub">Giornata <select class="inl" id="ytround">${rounds.map(r => `<option value="${r}"${r === rd ? ' selected' : ''}>${r}ª</option>`).join('')}</select></label>` : '';
+  const head = admPanel('🎥 Live e Premiere', `<p class="sub">Per ogni partita dei manager vedi come vogliono guardarla. Le <b>Premiere</b> sono in ordine di orario, così sai cosa registrare per primo.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span class="pill info">🎬 Premiere: ${prem.length}</span><span class="pill bad">🔴 Live: ${live.length}</span><span class="pill neutral">⏳ Senza distinta: ${wait.length}</span>${selR}</div>`);
+  if (!rd) return head + '<div class="panel"><p class="muted">Nessuna partita dei manager da giocare.</p></div>';
+  const sec = (t, arr, e) => `<h3 style="margin:16px 0 4px">${t}</h3>${arr.length ? arr.map(card).join('') : `<p class="muted">${e}</p>`}`;
+  return head + sec('🎬 Premiere da registrare e programmare', prem, 'Nessuna Premiere richiesta in questa giornata.') + sec('🔴 Live', live, 'Nessuna partita in Live.') + sec('⏳ In attesa della distinta', wait, 'Tutte le distinte decisive sono arrivate.');
+}
+
 function admPlayTab(){
   const items = playItems(), done = playDoc().done || {}, todo = items.filter(x => !done[x.id]), gr = grDoc().flatMap(d => d.list.filter(x => !x.done)).length;
   const row = x => `<div class="li"><div class="main"><b>${esc(x.name)}</b> <span class="pill neutral">${esc(x.tag)}</span><br><span class="sub">${esc(x.from)} → <b>${esc(x.to)}</b> · ${new Date(x.ts).toLocaleString('it-IT', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</span></div>${done[x.id] ? `<span class="pill good">Fatto</span> ${admBtn('play-undo', x.id, 'Annulla', 'ghost')}` : admBtn('play-ok', x.id, 'Fatto', 'good')}</div>`;
@@ -6518,10 +6550,10 @@ function admPlayTab(){
 function viewAdmin(){
   if (!S.comm) return panelEmpty('Area riservata', 'Solo il commissario può entrare qui.');
   loadWorld();
-  const tabs = [['utenti', 'Utenti'], ['societa', 'Società'], ['giocatori', 'Giocatori'], ['mercato', 'Mercato'], ['calendari', 'Calendari e classifiche'], ['play', 'Da fare sulla Play'], ['crescita', 'Rose e crescita'], ['stagione', 'Stagione e impostazioni']];
+  const tabs = [['utenti', 'Utenti'], ['societa', 'Società'], ['giocatori', 'Giocatori'], ['mercato', 'Mercato'], ['calendari', 'Calendari e classifiche'], ['yt', '🎥 Live e Premiere'], ['play', 'Da fare sulla Play'], ['crescita', 'Rose e crescita'], ['stagione', 'Stagione e impostazioni']];
   const t = tabs.some(x => x[0] === S.admTab) ? S.admTab : 'utenti';
   const nav = `<nav class="subtabs">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="adm-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
-  const body = {utenti: admUsersTab, societa: admClubsTab, giocatori: admPlayersTab, mercato: admMarketTab, calendari: admCalTab, play: admPlayTab, crescita: () => admAlignPanel() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
+  const body = {utenti: admUsersTab, societa: admClubsTab, giocatori: admPlayersTab, mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: admPlayTab, crescita: () => admAlignPanel() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
   return `<div class="panel"><div class="ph"><h2>Area admin</h2><span class="sub">Solo commissario</span></div><p class="sub">Da qui gestisci tutto il sito: utenti, società, giocatori, mercato, calendari, classifiche e stagione. Le altre pagine servono solo a consultare.</p></div>${nav}${body}`;
 }
 function admUsersTab(){
@@ -6565,7 +6597,7 @@ function admCalTab(){
   let world = '<p class="muted">Campionati in caricamento…</p>';
   if (WORLD && !WORLD.err){ const ls = lgList(), hs = lgHumanSet(), li = ls.some(l => l.li === +S.admLg) ? +S.admLg : (ls.find(l => hs.has(l.li)) || ls[0])?.li, doc = li != null ? lgDoc(li, season()) : null;
     const lr = doc ? (doc.rounds[+S.admLr - 1] ? +S.admLr : (doc.rounds.findIndex(r => r.m.some(m => !lgPlayed(m))) + 1 || doc.rounds.length)) : 0;
-    const rows2 = doc ? (doc.rounds[lr - 1]?.m || []).map((x, j) => `<div class="li"><div class="main"><b>${esc(lgCN(x[0]))} – ${esc(lgCN(x[1]))}</b><br><span class="sub">${lgPlayed(x) ? `${x[2]}–${x[3]}` : lvHas(x) ? `🔴 diretta: ${lvNow(x).txt} · finirà ${x[7].res[2]}–${x[7].res[3]}` : 'da giocare'}</span></div>${!lgPlayed(x) && lgMode(li) === 'sim' ? admBtn('lg-sim', `${li}|${lr - 1}|${j}`, 'Simula', 'primary') : ''}${(() => { const wm = wMatches().find(q => q.id === wIdOf(li, lr - 1, j)); if (!wm) return ''; const W = watchOf(wm); return `<span class="pill ${W?.mode === 'prem' ? 'info' : ''}" style="white-space:normal">${esc(watchTxt(W))}</span>${admBtn('yt-set', `${li}|${lr - 1}|${j}`, ytGet(wm.id) ? '▶️ Modifica link' : '▶️ Link YouTube')}`; })()}${x[2] == null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, lvHas(x) ? '🔴 Modifica diretta' : '🔴 Diretta', 'primary') : ''}${lvHas(x) && x[2] == null ? admBtn('lv-del', `${li}|${lr - 1}|${j}`, 'Annulla diretta', 'bad') : admBtn('lg-res', `${li}|${lr - 1}|${j}`, lgPlayed(x) ? 'Correggi' : 'Risultato', '')}${!lgPlayed(x) ? admBtn('lg-medit', `${li}|${lr - 1}|${j}`, 'Cambia') : ''}${admBtn('lg-mdel', `${li}|${lr - 1}|${j}`, 'Elimina', 'bad')}</div>`).join('') : '';
+    const rows2 = doc ? (doc.rounds[lr - 1]?.m || []).map((x, j) => `<div class="li"><div class="main"><b>${esc(lgCN(x[0]))} – ${esc(lgCN(x[1]))}</b><br><span class="sub">${lgPlayed(x) ? `${x[2]}–${x[3]}` : lvHas(x) ? `🔴 diretta: ${lvNow(x).txt} · finirà ${x[7].res[2]}–${x[7].res[3]}` : 'da giocare'}</span></div>${!lgPlayed(x) && lgMode(li) === 'sim' ? admBtn('lg-sim', `${li}|${lr - 1}|${j}`, 'Simula', 'primary') : ''}${(() => { const wm = wMatches().find(q => q.id === wIdOf(li, lr - 1, j)); if (!wm) return ''; const W = watchOf(wm); return `<span class="pill ${W?.mode === 'prem' ? 'info' : 'neutral'}">${W?.mode === 'prem' ? '🎬 Premiere' : '🔴 Live'}</span>`; })()}${x[2] == null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, lvHas(x) ? '🔴 Modifica diretta' : '🔴 Diretta', 'primary') : ''}${lvHas(x) && x[2] == null ? admBtn('lv-del', `${li}|${lr - 1}|${j}`, 'Annulla diretta', 'bad') : admBtn('lg-res', `${li}|${lr - 1}|${j}`, lgPlayed(x) ? 'Correggi' : 'Risultato', '')}${!lgPlayed(x) ? admBtn('lg-medit', `${li}|${lr - 1}|${j}`, 'Cambia') : ''}${admBtn('lg-mdel', `${li}|${lr - 1}|${j}`, 'Elimina', 'bad')}</div>`).join('') : '';
     world = ls.length ? `<div class="f full"><label for="admLg">Campionato</label><select id="admLg" data-wf="admLg">${ls.map(l => `<option value="${l.li}"${l.li === li ? ' selected' : ''}>${esc(l.name)} · ${esc(lgModeLabel(l.li))}</option>`).join('')}</select></div>
       ${lgModeCtl(li)}<div class="row" style="margin:6px 0"><span class="sub">Tutti i campionati:</span>${admBtn('lg-mode-all', 'sim', 'Partita per partita')}${admBtn('lg-mode-all', 'hand', 'A mano')}${admBtn('lg-mode-all', 'auto', 'Automatico', 'ghost')}</div>
       <div class="row" style="margin:8px 0">${admBtn('lg-add', li, '+ Partita', 'primary')}${admBtn('lg-round', li, 'Inserisci giornata a mano')}${admBtn('lg-cal', li, 'Incolla calendario')}${admBtn('lg-gen', li, 'Genera automatico')}${doc ? admBtn('lg-bulk', li, 'Correggi risultati') : ''}${doc ? admBtn('adm-delcal', li, 'Elimina calendario', 'bad') : ''}</div>
