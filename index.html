@@ -1945,6 +1945,7 @@ function worldMoves(){
     if (d.rival) out.push({id: d.id, ts: d.ts || 0, fc: d.fcId, to: d.rival, name: d.playerName, pos: d.pos, age: d.age, ovr: d.ovr});
     else if (d.dir === 'sell' && !d.loan && d.cpuClub) out.push({id: d.id, ts: d.ts || 0, fc: d.fcId, to: d.cpuClub, name: d.playerName, pos: d.pos, age: d.age, ovr: d.ovr}); });
   (S.auctions || []).filter(a => a.status === 'closed' && a.cpuWin && typeof a.cpuFc === 'number').forEach(a => out.push({id: a.id, ts: a.closedTs || 0, fc: a.cpuFc, to: a.cpuWin, name: a.playerName, pos: a.pos, age: a.age, ovr: a.ovr}));
+  ((S.world || []).find(d => d.id === 'WADD')?.list || []).forEach(x => out.push({...x}));
   return out.sort((a, b) => a.ts - b.ts);
 }
 function applyMoves(){
@@ -3274,7 +3275,8 @@ const RULES_LIST = () => [
   <li>Nella sezione <b>🔴 Diretta</b> (da telefono: <b>Altro → Diretta</b>) segui le partite come su un’app di risultati: <b>punteggio, minuto, gol con assist, ammonizioni, espulsioni, cambi e infortuni</b>, in ordine di tempo. Tocca una partita per aprire la cronaca.</li>
   <li>Le partite le gioca il commissario alla Play; poi inserisce sul sito tutto quello che è successo e il sito le «trasmette» in diretta per qualche minuto. <b>Finiscono sempre esattamente come sono finite alla Play.</b></li>
   <li>Quando parte una diretta arriva una notifica a tutti. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
-  <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li></ul>`],
+  <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
+  <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge in automatico alla rosa</b> del club: da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Live e Premiere su YouTube', `<ul>
   <li>Le partite dei manager (contro un altro manager o contro la CPU) le gioca il commissario in <b>live su YouTube</b>. Nella distinta scegli <b>come vuoi vederla</b>:</li>
   <li><b>🔴 Live</b>: la partita parte <b>in un momento qualsiasi della giornata</b>, anche di sera tardi, e durante la live puoi intervenire in chat.</li>
@@ -4495,7 +4497,8 @@ const lvLive = () => lvAll().filter(x => lvNow(x.m)?.live);
 /* lettura del testo incollato dal commissario */
 function lvParse(H, A, text){
   const side = sd => scorerOpts(sd ? A : H).slice(1).filter(o => o[0] !== 'og').map(([v]) => { const val = /^\d+$/.test(v) ? +v : v; return {v: val, n: fcName(val)?.name || ''}; }).filter(p => p.n);
-  const P = [side(0), side(1)], errs = [], tl = []; let want = null;
+  const P = [side(0), side(1)], errs = [], warn = [], tl = [], miss = []; let want = null;
+  const addMiss = (n, sd) => { const k = normKey(n); const o = miss.find(x => normKey(x.n) === k); if (o){ if (o.sd == null) o.sd = sd; } else miss.push({n, sd: sd ?? null}); };
   const find = (raw, sdFix) => {
     const k = normKey(raw), lt = rvTok(raw), last = lt[lt.length - 1] || '';
     const hits = [];
@@ -4505,7 +4508,7 @@ function lvParse(H, A, text){
     if (!hits.length) return null; const best = Math.max(...hits.map(h => h.sc)), top = hits.filter(h => h.sc === best);
     return top.length === 1 ? top[0] : {amb: top};
   };
-  const who = (raw, line, sdFix) => { const p = find(raw.trim(), sdFix); if (!p){ errs.push(`«${line}»: non trovo «${raw.trim()}» nelle due rose`); return null; } if (p.amb){ errs.push(`«${line}»: «${raw.trim()}» è ambiguo (${p.amb.map(x => x.n).join(', ')}): scrivi nome e cognome`); return null; } return p; };
+  const who = (raw, line, sdFix, free) => { const p = find(raw.trim(), sdFix); if (!p && free && sdFix != null && raw.trim().length > 1) return {v: 'n:' + raw.trim(), n: raw.trim(), sd: sdFix, nw: 1}; if (!p){ addMiss(raw.trim(), sdFix); errs.push(`«${line}»: non trovo «${raw.trim()}» nelle due rose`); return null; } if (p.amb){ errs.push(`«${line}»: «${raw.trim()}» è ambiguo (${p.amb.map(x => x.n).join(', ')}): scrivi nome e cognome`); return null; } return p; };
   String(text || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
     { const sc0 = line.match(/^(?:risultato|finale)?\s*:?\s*(\d{1,2})\s*[-–:]\s*(\d{1,2})\s*$/i); if (sc0){ want = [+sc0[1], +sc0[2]]; return; } }
     const mm = line.match(/^(\d{1,3})\s*(?:\+\s*(\d{1,2}))?\s*['’°]?\s*[-–:.)]?\s*(.+)$/);
@@ -4524,7 +4527,7 @@ function lvParse(H, A, text){
       const sp = rest.split(/\s*(?:->|→|>|\/|\s(?:entra|esce|per|al posto di|out|in)\s)\s*/i).filter(Boolean);
       if (sp.length < 2){ errs.push(`«${line}»: per il cambio scrivi «${min}' cambio Esce > Entra»`); return; }
       const rev = t === 's2' || /\s(per|al posto di)\s/i.test(rest), o = rev ? sp[1] : sp[0], i_ = rev ? sp[0] : sp[1];
-      const po = who(o, line); if (!po) return; const pi = who(i_, line, po.sd); if (!pi) return;
+      const po = who(o, line); if (!po) return; const pi = who(i_, line, po.sd, true); if (!pi) return; if (pi.nw) warn.push(`${pi.n} non è nella rosa del sito: all’avvio della diretta viene aggiunto in automatico alla rosa di ${lgCN(pi.sd ? A : H)}`);
       tl.push({k, ms, t: 's', sd: po.sd, p: pi.v, n: pi.n, o: po.v, on: po.n}); return;
     }
     let gg = 1; if (t === 'i'){ const g2 = rest.match(/\s+(\d{1,2})\s*(?:g|gg|giornat[ae])?\.?$/i); if (g2){ gg = +g2[1]; rest = rest.slice(0, g2.index).trim(); } }
@@ -4536,7 +4539,7 @@ function lvParse(H, A, text){
   if (want && (want[0] !== hg || want[1] !== ag)) errs.push(`Il risultato scritto (${want[0]}-${want[1]}) non torna con i gol inseriti (${hg}-${ag})`);
   const gl = sd => tl.filter(e => e.t === 'g' && e.sd === sd);
   const ev = {a1: gl(0).map(e => e.a ?? null), a2: gl(1).map(e => e.a ?? null), y: tl.filter(e => e.t === 'y').map(e => [e.sd, e.p]), r: tl.filter(e => e.t === 'r').map(e => [e.sd, e.p]), i: tl.filter(e => e.t === 'i').map(e => [e.sd, e.p, e.gg || 1])};
-  return {errs, tl, res: [H, A, hg, ag, gl(0).map(e => e.p), gl(1).map(e => e.p), ev]};
+  return {errs, warn, miss, tl, res: [H, A, hg, ag, gl(0).map(e => e.p), gl(1).map(e => e.p), ev]};
 }
 function lvModal(li, r, j){
   const s = season(), doc = lgDoc(li, s); if (!doc) return; const m = doc.rounds[r]?.m[j]; if (!m) return;
@@ -4558,6 +4561,7 @@ function lvModal(li, r, j){
       else if (sv === 'dt'){ const v = fd.get('lvdt'); if (!v) fail('Scegli giorno e ora di inizio.'); st = new Date(v).getTime(); }
       else if (sv !== 'now') st = now() + (+sv) * 6e4;
       const du = Math.max(1, +fd.get('lvdu') || 15) * 6e4;
+      for (const e of P.tl.filter(e => String(e.p).startsWith('n:'))){ try { e.p = await lvAddPlayer(e.sd ? A : H, {name: e.n, pos: 'CC', ovr: 60, age: 19}); } catch {} }
       const d2 = JSON.parse(JSON.stringify(lgDoc(li, s))), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
       d2.rounds[r].m[j] = [mm[0], mm[1], null, null, mm[4] || [], mm[5] || [], mm[6] || null, {st, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ...(fd.get('lvpr') ? {pr: 1} : {})}];
       await wsave(d2.id, d2);
@@ -4566,7 +4570,25 @@ function lvModal(li, r, j){
       toast(`Diretta programmata: ${lgCN(H)} ${P.res[2]}-${P.res[3]} ${lgCN(A)} · inizio ${hh} · ${Math.round(du / 6e4)} minuti`, 6000);
     }, L0 ? 'Aggiorna la diretta' : 'Avvia la diretta');
   $('#lvchk').onclick = () => { const P = lvParse(H, A, $('#lvtx').value);
-    $('#lvprev').innerHTML = P.errs.length ? `<div class="notice">⚠️ ${P.errs.map(esc).join('<br>')}</div>` : `<div class="notice">✅ <b>${esc(lgCN(H))} ${P.res[2]}-${P.res[3]} ${esc(lgCN(A))}</b><br>${P.tl.map(e => `${esc(e.ms)} ${LV_ICON[e.t]} ${esc(e.t === 's' ? `${e.on} → ${e.n}` : e.n)}${e.an ? ` (${esc(e.an)})` : ''}${e.t === 'og' ? ' (autogol)' : ''}${e.t === 'i' ? ` · ${e.gg} g.` : ''} · <span class="sub">${esc(lgCN(e.sd ? A : H))}</span>`).join('<br>') || 'Nessun evento: finisce 0-0.'}</div>`; };
+    const addBox = P.miss.length ? `<div class="notice" style="margin-top:8px"><b>➕ Giocatori che il sito non conosce</b><br><span class="sub">Scegli la squadra e premi «Aggiungi»: entrano nella rosa (anche per le prossime partite).</span>${P.miss.map((x, i) => `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><input class="inl" id="lva-n${i}" value="${esc(x.n)}" style="min-width:120px"><select class="inl" id="lva-c${i}"><option value="0"${x.sd === 0 ? ' selected' : ''}>${esc(lgCN(H))}</option><option value="1"${x.sd === 1 ? ' selected' : ''}>${esc(lgCN(A))}</option></select><select class="inl" id="lva-p${i}">${POS.map(p => `<option${p === 'CC' ? ' selected' : ''}>${p}</option>`).join('')}</select><input class="inl" id="lva-o${i}" type="number" min="40" max="95" value="60" style="width:64px" aria-label="OVR"><input class="inl" id="lva-a${i}" type="number" min="15" max="45" value="19" style="width:56px" aria-label="Età"><button type="button" class="btn sm good" data-lvaddbtn="${i}">Aggiungi</button></div>`).join('')}<span class="sub">Ruolo · OVR · età: se li sai mettili come nel gioco.</span></div>` : '';
+    $('#lvprev').innerHTML = (P.errs.length ? `<div class="notice">⚠️ ${P.errs.map(esc).join('<br>')}</div>` : `<div class="notice">✅ <b>${esc(lgCN(H))} ${P.res[2]}-${P.res[3]} ${esc(lgCN(A))}</b><br>${P.warn.length ? `<span class="sub">ℹ️ ${P.warn.map(esc).join('<br>')}</span><br>` : ''}${P.tl.map(e => `${esc(e.ms)} ${LV_ICON[e.t]} ${esc(e.t === 's' ? `${e.on} → ${e.n}` : e.n)}${e.an ? ` (${esc(e.an)})` : ''}${e.t === 'og' ? ' (autogol)' : ''}${e.t === 'i' ? ` · ${e.gg} g.` : ''} · <span class="sub">${esc(lgCN(e.sd ? A : H))}</span>`).join('<br>') || 'Nessun evento: finisce 0-0.'}</div>`) + addBox;
+    document.querySelectorAll('[data-lvaddbtn]').forEach(b => b.onclick = async () => { const i = b.dataset.lvaddbtn; b.disabled = true;
+      try { const sd = +$('#lva-c' + i).value; await lvAddPlayer(sd ? A : H, {name: $('#lva-n' + i).value.trim(), pos: $('#lva-p' + i).value, ovr: +$('#lva-o' + i).value || 60, age: +$('#lva-a' + i).value || 19}); toast('Giocatore aggiunto alla rosa'); setTimeout(() => $('#lvchk').click(), 500); }
+      catch (e){ b.disabled = false; toast(e.message || 'Errore'); } }); };
+}
+async function lvAddPlayer(ci, r){
+  if (!r.name || r.name.length < 2) throw new Error('Scrivi il nome del giocatore.');
+  const s = season(), t = now(), sc = S.clubs.find(c => c.id === 'w' + ci && c.managerId);
+  if (sc){ const id = 'pl' + t.toString(36) + Math.random().toString(36).slice(2, 6), age = r.age;
+    await db.doc('players/' + id).set({name: r.name, pos: r.pos, age, ageSeason: s, ovr: r.ovr, pot: Math.max(r.ovr, r.ovr + Math.max(0, 26 - age)), value: autoValue(r.ovr, age), wage: autoWage(r.ovr, age), injured: false, clubId: sc.id, loan: null, contractUntil: s + 2});
+    return 'p' + id; }
+  const rc = lgClub(ci); if (!rc || rc.lm) throw new Error('Squadra non trovata.');
+  const d0 = (S.world || []).find(d => d.id === 'WADD'), list = [...(d0?.list || [])];
+  const fc = 800000000 + (Math.floor(t / 1000) % 100000000), item = {id: 'wa' + t.toString(36) + Math.random().toString(36).slice(2, 5), fc, to: rc.name, name: r.name, pos: r.pos, age: r.age, ovr: r.ovr, ts: t};
+  list.push(item); await wsave('WADD', {list});
+  try { if (WORLD && !WORLD.err){ (WORLD._mv || (WORLD._mv = new Set())).add(item.id); rc.players.push({fc, name: r.name, pos: r.pos, age: r.age, ovr: r.ovr, ci: rc.i}); rc.players.sort((a, b) => b.ovr - a.ovr); FCN = null; TK = null; } } catch {}
+  await new Promise(z => setTimeout(z, 1100));   /* id diversi anche per più giocatori di fila */
+  return fc;
 }
 async function lvDel(li, r, j){
   const s = season(), doc = lgDoc(li, s); const m = doc?.rounds[r]?.m[j]; if (!lvHas(m) || m[2] != null) return;
