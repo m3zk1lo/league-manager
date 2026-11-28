@@ -3289,6 +3289,7 @@ const RULES_LIST = () => [
   <li><b>🎬 Premiere</b>: la partita viene registrata (le registrazioni si fanno di sera) e pubblicata su YouTube in una fascia oraria che scegli tu. Indichi da 1 a 3 fasce, <b>entro 48 ore dalla chiusura delle distinte</b> e a partire dal giorno dopo la chiusura. La guardi, ma non puoi intervenire.</li>
   <li><b>Chi decide</b>: manager contro manager decide chi gioca <b>in casa</b>; contro la CPU decide il manager. Se non scegli niente è Live.</li>
   <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Quando il commissario lo pubblica ricevi una notifica, e per le Premiere anche un promemoria 15 minuti prima.</li>
+  <li>Dopo una <b>Live</b> il commissario carica la partita sul sito: risultato, cronaca, classifica e statistiche si aggiornano subito (la cronaca resta nella sezione Diretta).</li>
   <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano al fischio finale del video.</li></ul>`],
  ['📊 Statistiche', `<ul><li>In <b>Statistiche</b> trovi marcatori, assist e cartellini di tutti i campionati in cui giocano i manager, aggiornati a ogni risultato (le dirette contano al fischio finale). Puoi filtrare per stagione e per campionato.</li></ul>`],
  ['🏆 Campionati, promozioni e coppe', `<ul>
@@ -4555,7 +4556,7 @@ function lvModal(li, r, j){
   openModal(`🔴 Diretta · ${lgCN(H)} – ${lgCN(A)}`, `<p class="sub">Scrivi quello che è successo alla Play, <b>una riga per evento con il minuto</b>. Il sito fa vedere la partita «in diretta» a tutti i manager e la fa finire esattamente così. Il risultato lo calcola dai gol.</p>
     <div class="f full"><label for="lvtx">Eventi della partita</label><textarea id="lvtx" name="lvtx" style="min-height:200px" placeholder="${esc(ex)}">${esc(L0?.src || '')}</textarea>
     <span class="hint">Eventi: <b>gol</b> (assist tra parentesi), <b>autogol</b> (scrivi chi l’ha fatto), <b>giallo</b>, <b>rosso</b>, <b>cambio Esce &gt; Entra</b>, <b>infortunio Nome giornate</b>. Recupero: 45+2' o 90+3'. Puoi aggiungere una riga col risultato (es. «2-1») come controllo.</span></div>
-    <div class="fgrid">${sel('lvst', 'Inizio', [['now', 'Adesso'], ...[5, 10, 15, 30, 60].map(x => [String(x), `Tra ${x} minuti`]), ['at', 'Alle ore…'], ['dt', 'Giorno e ora…']], L0?.pr ? 'dt' : 'now')}${fld('lvat', 'Ore (se «Alle ore…»)', 'type="time"')}${fld('lvdt', 'Giorno e ora (se «Giorno e ora…»)', `type="datetime-local" value="${L0 ? dtLocal(L0.st) : (() => { const y = ytGet(wIdOf(li, r, j)); return y?.at ? dtLocal(y.at) : ''; })()}"`)}
+    <div class="fgrid">${sel('lvst', 'Inizio', [['pub', '✅ Subito, senza diretta (già vista in live)'], ['now', 'Adesso'], ...[5, 10, 15, 30, 60].map(x => [String(x), `Tra ${x} minuti`]), ['at', 'Alle ore…'], ['dt', 'Giorno e ora…']], L0?.pr ? 'dt' : (ytGet(wIdOf(li, r, j))?.kind === 'live' || isHumC('w' + H) || isHumC('w' + A)) ? 'pub' : 'now')}${fld('lvat', 'Ore (se «Alle ore…»)', 'type="time"')}${fld('lvdt', 'Giorno e ora (se «Giorno e ora…»)', `type="datetime-local" value="${L0 ? dtLocal(L0.st) : (() => { const y = ytGet(wIdOf(li, r, j)); return y?.at ? dtLocal(y.at) : ''; })()}"`)}
       ${sel('lvdu', 'Durata della diretta', [['5', '5 minuti'], ['10', '10 minuti'], ['15', '15 minuti'], ['20', '20 minuti'], ['25', '25 minuti'], ['30', '30 minuti'], ['35', '35 minuti'], ['40', '40 minuti'], ['45', '45 minuti'], ['60', '60 minuti'], ['90', '90 minuti (tempo reale)']], String(L0 ? Math.round(L0.du / 6e4) : 15))}</div>
     <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpr" name="lvpr"${L0?.pr ? ' checked' : ''}> 🎬 <b>È una Premiere</b>: punteggio e cronaca restano nascosti fino alla fine (metti come inizio l’orario della Premiere e come durata quella del video)</label>
     <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpush" name="lvpush" checked> Manda la notifica a tutti i manager</label>
@@ -4566,9 +4567,16 @@ function lvModal(li, r, j){
       if (sv === 'at'){ const [hh, mi] = String(fd.get('lvat') || '').split(':').map(Number); if (!(hh >= 0)) fail('Scrivi l’ora di inizio.'); const d = new Date(); d.setHours(hh, mi || 0, 0, 0); if (d.getTime() < now() - 6e4) d.setDate(d.getDate() + 1); st = d.getTime(); }
       else if (sv === 'dt'){ const v = fd.get('lvdt'); if (!v) fail('Scegli giorno e ora di inizio.'); st = new Date(v).getTime(); }
       else if (sv !== 'now') st = now() + (+sv) * 6e4;
-      const du = Math.max(1, +fd.get('lvdu') || 15) * 6e4;
+      const du = Math.max(1, +fd.get('lvdu') || 15) * 6e4, pub = sv === 'pub';
       for (const e of P.tl.filter(e => String(e.p).startsWith('n:'))){ try { e.p = await lvAddPlayer(e.sd ? A : H, {name: e.n, pos: 'CC', ovr: 60, age: 19}); } catch {} }
       const d2 = await lgFresh(li, s), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
+      if (pub){   /* partita già vista in live su YouTube: risultato e cronaca subito, niente diretta */
+        d2.rounds[r].m[j] = [...P.res.slice(0, 7), {st: now() - du, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ok: 1}]; d2.rounds[r].ts = now();
+        await wsave(d2.id, d2); const stt = stLoad(); stAfter(stt, P.res); await stSave(stt);
+        try { await applyInjuries(P.res[6]?.i, [P.res[0], P.res[1]], false); } catch {}
+        const hc = S.clubs.find(c => c.lg != null && c.id === 'w' + P.res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); }
+        toast(`Risultato pubblicato: ${lgCN(H)} ${P.res[2]}-${P.res[3]} ${lgCN(A)} · cronaca nella Diretta`, 6000); return;
+      }
       d2.rounds[r].m[j] = [mm[0], mm[1], null, null, mm[4] || [], mm[5] || [], mm[6] || null, {st, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ...(fd.get('lvpr') ? {pr: 1} : {})}];
       await wsave(d2.id, d2);
       const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
