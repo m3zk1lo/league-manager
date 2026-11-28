@@ -2559,14 +2559,14 @@ async function lgSimMatch(li, r, j){
   const s = season(), doc = lgDoc(li, s); if (!doc) return toast('Prima crea il calendario.');
   const m = doc.rounds[r]?.m[j]; if (!m) return; if (lvHas(m) && m[2] == null) return toast('Questa partita ha una diretta: annullala prima.'); if (lgPlayed(m)) return toast('Questa partita è già stata giocata.');
   const st = stLoad(), res = lgSimRes(li, r, m, st, s); if (!res) return toast('Squadre non trovate nel database FC 27.');
-  const d2 = JSON.parse(JSON.stringify(doc)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now();
+  const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now();
   await wsave(doc.id, d2); await stSave(st); await lgGate(res);
   toast(`${lgCN(res[0])} ${res[2]}-${res[3]} ${lgCN(res[1])}`, 4000);
 }
 async function lgSimRound(li, r){
   if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
   const s = season(), doc = lgDoc(li, s); if (!doc || !doc.rounds[r]) return toast('Prima crea il calendario.');
-  const st = stLoad(), d2 = JSON.parse(JSON.stringify(doc)), done = []; let skipped = 0;
+  const st = stLoad(), d2 = (await lgFresh(doc.li, doc.season)), done = []; let skipped = 0;
   d2.rounds[r].m = d2.rounds[r].m.map(m => { if (lgPlayed(m) || lvHas(m)) return m; const res = lgSimRes(li, r, m, st, s); if (!res){ skipped++; return m; } done.push(res); return res; });
   if (!done.length) return toast(skipped ? 'Squadre non trovate nel database FC 27.' : 'Tutte le partite di questa giornata sono già giocate.');
   d2.rounds[r].ts = now(); await wsave(doc.id, d2); await stSave(st); for (const res of done) await lgGate(res);
@@ -2654,6 +2654,12 @@ const lgEvLine = x => { const ev = x[6]; if (!ev) return ''; const nm = fc => es
 const lgCN = i => lgClub(i)?.name || cupName(i);
 function lgScoreLine(x){ const sc = arr => { const c = {}; (arr || []).forEach(fc => { const n = fcName(fc)?.name || '?'; c[n] = (c[n] || 0) + 1; }); return Object.entries(c).map(([n, k]) => esc(n.split(' ').slice(-1)[0]) + (k > 1 ? ` (${k})` : '')).join(', '); };
   const s1 = sc(x[4]), s2 = sc(x[5]); return s1 || s2 ? `<span class="sub">${s1}${s1 && s2 ? ' · ' : ''}${s2}</span>` : ''; }
+/* legge il calendario di un campionato direttamente dal server, così due salvataggi vicini non si sovrascrivono */
+async function lgFresh(li, s){
+  const id = `L${li}-S${s}`;
+  try { const g = await db.doc('world/' + id).get(); const d = g?.exists ? g.data() : null; if (d?.rounds) return {...JSON.parse(JSON.stringify(d)), id}; } catch {}
+  const d = lgDoc(li, s); return d ? JSON.parse(JSON.stringify(d)) : null;
+}
 const wsave = (id, d) => { const {id: _x, ...dd} = d; void _x; return db.doc('world/' + id).set({...dd, updated: now()}); };
 function lgMembersNow(L){ const s = season(); if (s > 1){ const mv = lgMembers(s); const ids = mv.base.get(L.name); if (ids) return {ids, moves: mv.moves[L.name] || null}; } return {ids: L.clubs.map(c => c.i), moves: null}; }
 /* calendario: generato andata e ritorno oppure giornata per giornata a mano */
@@ -2783,7 +2789,7 @@ function clubPlayedW(ci){ let n = 0; (S.world || []).filter(d => d.season === se
 function wStatus(fc){ const w = worldState(); if (w.inj?.[fc]?.left > 0) return {t: 'inj', left: w.inj[fc].left}; if (w.sus?.[fc]?.left > 0) return {t: 'sus'}; return null; }
 function lgRes(li, r, j){
   const s = season(), doc = lgDoc(li, s); if (!doc) return; const m = doc.rounds[r].m[j];
-  wResultModal(`${doc.name} · giornata ${r + 1}`, m, async res => { const d2 = JSON.parse(JSON.stringify(doc)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now(); await wsave(doc.id, d2); if (!lgPlayed(m)){ const st = stLoad(); stAfter(st, res); await stSave(st); const hc = S.clubs.find(c => c.lg != null && c.id === 'w' + res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); } } toast('Risultato salvato'); });
+  wResultModal(`${doc.name} · giornata ${r + 1}`, m, async res => { const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now(); await wsave(doc.id, d2); if (!lgPlayed(m)){ const st = stLoad(); stAfter(st, res); await stSave(st); const hc = S.clubs.find(c => c.lg != null && c.id === 'w' + res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); } } toast('Risultato salvato'); });
 }
 /* incolla risultati (anche da screenshot trascritti): «Arsenal 2-1 Chelsea; Saka, Havertz; Palmer» */
 function lgBulk(li){
@@ -2793,7 +2799,7 @@ function lgBulk(li){
     <div class="f full"><label for="bulkres">Una partita per riga</label><textarea id="bulkres" name="bulkres" style="min-height:180px" placeholder="Arsenal 2-1 Chelsea; Saka, Havertz; Palmer&#10;Liverpool 0-0 Everton"></textarea>
     <span class="hint">Formato: Casa gol-gol Trasferta; marcatori casa; marcatori trasferta (cognomi separati da virgola).</span></div>`,
     async fd => {
-      const r = Math.round(num(fd, 'rr')) - 1, d2 = JSON.parse(JSON.stringify(doc)), rd = d2.rounds[r]; if (!rd) fail('Giornata non trovata.');
+      const r = Math.round(num(fd, 'rr')) - 1, d2 = (await lgFresh(doc.li, doc.season)), rd = d2.rounds[r]; if (!rd) fail('Giornata non trovata.');
       const lines = String(fd.get('bulkres') || '').split('\n').map(x => x.trim()).filter(Boolean); if (!lines.length) fail('Incolla almeno una riga.');
       const cl = id => normKey(lgCN(id)), find = name => { const k = normKey(name); return rd.m.findIndex(m => cl(m[0]) === k || cl(m[1]) === k || cl(m[0]).includes(k) || k.includes(cl(m[0])) || cl(m[1]).includes(k) || k.includes(cl(m[1]))); };
       const pl = (ci, names) => { const ps = (lgClub(ci) ? lgSquad(lgClub(ci)) : []); return names.map(n => { const k = normKey(n); const p = ps.find(q => normKey(q.name) === k) || ps.find(q => normKey(q.name).split(' ').pop() === k) || ps.find(q => normKey(q.name).includes(k)); return p ? p.fc : null; }).filter(x => x != null); };
@@ -4503,7 +4509,7 @@ function lvParse(H, A, text){
     const k = normKey(raw), lt = rvTok(raw), last = lt[lt.length - 1] || '';
     const hits = [];
     [0, 1].forEach(sd => { if (sdFix != null && sd !== sdFix) return; P[sd].forEach(p => { const pk = normKey(p.n), pt = rvTok(p.n);
-      const sc = pk === k ? 3 : (last && pt[pt.length - 1] === last && (lt.length === 1 || pt.includes(lt[0]))) ? 2 : (pk.includes(k) && k.length >= 4) ? 1 : 0;
+      const sc = pk === k ? 3 : (last && pt[pt.length - 1] === last && (lt.length === 1 || pt.includes(lt[0]))) ? 2 : (pk.includes(k) && k.length >= 4) ? 1 : (lt.length === 1 && last.length >= 3 && pt.includes(last)) ? 1 : 0;
       if (sc) hits.push({...p, sd, sc}); }); });
     if (!hits.length) return null; const best = Math.max(...hits.map(h => h.sc)), top = hits.filter(h => h.sc === best);
     return top.length === 1 ? top[0] : {amb: top};
@@ -4562,7 +4568,7 @@ function lvModal(li, r, j){
       else if (sv !== 'now') st = now() + (+sv) * 6e4;
       const du = Math.max(1, +fd.get('lvdu') || 15) * 6e4;
       for (const e of P.tl.filter(e => String(e.p).startsWith('n:'))){ try { e.p = await lvAddPlayer(e.sd ? A : H, {name: e.n, pos: 'CC', ovr: 60, age: 19}); } catch {} }
-      const d2 = JSON.parse(JSON.stringify(lgDoc(li, s))), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
+      const d2 = await lgFresh(li, s), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
       d2.rounds[r].m[j] = [mm[0], mm[1], null, null, mm[4] || [], mm[5] || [], mm[6] || null, {st, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ...(fd.get('lvpr') ? {pr: 1} : {})}];
       await wsave(d2.id, d2);
       const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
@@ -4593,7 +4599,7 @@ async function lvAddPlayer(ci, r){
 async function lvDel(li, r, j){
   const s = season(), doc = lgDoc(li, s); const m = doc?.rounds[r]?.m[j]; if (!lvHas(m) || m[2] != null) return;
   confirmBox('Annulla la diretta', `La diretta di <b>${esc(lgCN(m[0]))} – ${esc(lgCN(m[1]))}</b> viene tolta e la partita torna da giocare.`, 'Annulla la diretta', async () => {
-    const d2 = JSON.parse(JSON.stringify(doc)); d2.rounds[r].m[j] = m.slice(0, 7).map((x, i) => i === 2 || i === 3 ? null : x); await wsave(d2.id, d2); toast('Diretta annullata'); });
+    const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = m.slice(0, 7).map((x, i) => i === 2 || i === 3 ? null : x); await wsave(d2.id, d2); toast('Diretta annullata'); });
 }
 /* il commissario, a fine diretta, scrive il risultato vero (classifica, statistiche, incassi, infortuni) */
 let lvBusy = false;
@@ -4604,7 +4610,7 @@ async function lvTick(){
   try {
     const byDoc = new Map(); due.forEach(x => { if (!byDoc.has(x.doc.id)) byDoc.set(x.doc.id, []); byDoc.get(x.doc.id).push(x); });
     for (const [, list] of byDoc){
-      const d2 = JSON.parse(JSON.stringify(list[0].doc)), st = stLoad(); const done = [];
+      const d2 = await lgFresh(list[0].doc.li, list[0].doc.season), st = stLoad(); const done = [];
       for (const x of list){ const m = d2.rounds[x.r].m[x.j]; if (m[2] != null) continue; const L = m[7], res = L.res;
         d2.rounds[x.r].m[x.j] = [...res.slice(0, 7), {...L, ok: 1}]; d2.rounds[x.r].ts = now(); stAfter(st, res); done.push(res); }
       if (!done.length) continue;
