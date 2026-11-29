@@ -3280,17 +3280,16 @@ const RULES_LIST = () => [
  ['🔴 La Diretta', `<ul>
   <li>Nella sezione <b>🔴 Diretta</b> (da telefono: <b>Altro → Diretta</b>) segui le partite come su un’app di risultati: <b>punteggio, minuto, gol con assist, ammonizioni, espulsioni, cambi e infortuni</b>, in ordine di tempo. Tocca una partita per aprire la cronaca.</li>
   <li>Le partite le gioca il commissario alla Play; poi inserisce sul sito tutto quello che è successo e il sito le «trasmette» in diretta per qualche minuto. <b>Finiscono sempre esattamente come sono finite alla Play.</b></li>
-  <li>Quando parte una diretta arriva una notifica a tutti; se è programmata più avanti arriva anche un promemoria 15 minuti prima e uno all’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
+  <li>Quando parte una diretta arriva una notifica a tutti; se è programmata più avanti arriva anche un avviso 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge in automatico alla rosa</b> del club: da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
- ['🎬 Live e Premiere su YouTube', `<ul>
-  <li>Le partite dei manager (contro un altro manager o contro la CPU) le gioca il commissario in <b>live su YouTube</b>. Nella distinta scegli <b>come vuoi vederla</b>:</li>
-  <li><b>🔴 Live</b>: la partita parte <b>in un momento qualsiasi della giornata</b>, anche di sera tardi, e durante la live puoi intervenire in chat.</li>
-  <li><b>🎬 Premiere</b>: la partita viene registrata (le registrazioni si fanno di sera) e pubblicata su YouTube in una fascia oraria che scegli tu. Indichi da 1 a 3 fasce, <b>entro 48 ore dalla chiusura delle distinte</b> e a partire dal giorno dopo la chiusura. La guardi, ma non puoi intervenire.</li>
-  <li><b>Chi decide</b>: manager contro manager decide chi gioca <b>in casa</b>; contro la CPU decide il manager. Se non scegli niente è Live.</li>
-  <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Quando il commissario lo pubblica ricevi una notifica, e per le Premiere anche un promemoria 15 minuti prima e uno all’inizio (arrivano anche con il sito e l’app chiusi).</li>
-  <li>Dopo una <b>Live</b> il commissario carica la partita sul sito: risultato, cronaca, classifica e statistiche si aggiornano subito (la cronaca resta nella sezione Diretta).</li>
-  <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano al fischio finale del video.</li></ul>`],
+ ['🎬 Premiere su YouTube', `<ul>
+  <li>Le partite dei manager (contro un altro manager o contro la CPU) vanno tutte in <b>Premiere su YouTube</b>: il commissario le registra e le pubblica a un orario preciso. Le guardi, ma non puoi intervenire.</li>
+  <li>Nella distinta indichi da 1 a 3 <b>fasce orarie</b> in cui puoi guardarla, <b>entro 48 ore dalla chiusura delle distinte</b> e a partire dal giorno dopo la chiusura (le registrazioni si fanno di sera). Se non ne indichi, l’orario lo decide il commissario.</li>
+  <li><b>Chi decide</b>: manager contro manager sceglie chi gioca <b>in casa</b>; contro la CPU sceglie il manager.</li>
+  <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Aprila da lì: il commissario vede chi ha aperto la propria partita dal sito.</li>
+  <li><b>Notifiche</b>: quando il commissario programma la Premiere ricevi l’orario, e <b>2-3 minuti prima che vada in onda</b> ti arriva l’avviso «Sta per andare in onda» (anche con il sito e l’app chiusi).</li>
+  <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano alla fine del video.</li></ul>`],
  ['📊 Statistiche', `<ul><li>In <b>Statistiche</b> trovi marcatori, assist e cartellini di tutti i campionati in cui giocano i manager, aggiornati a ogni risultato (le dirette contano al fischio finale). Puoi filtrare per stagione e per campionato.</li></ul>`],
  ['🏆 Campionati, promozioni e coppe', `<ul>
   <li>Ogni campionato ha le sue regole vere: promozioni, retrocessioni, playoff e zone europee (solo dove nel gioco esiste la serie superiore o inferiore).</li>
@@ -4401,24 +4400,23 @@ function prRange(m){
   const w = luWin(m), close = w?.close || now(), d = new Date(close); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0);
   return {from: d.getTime(), to: close + 48 * 36e5};
 }
-function watchOf(m){ const c = wDecider(m); if (!c) return null; const L = S.lineups.find(l => l.id === luId(m.id, c)); return L?.watch || {mode: 'live'}; }
+function watchOf(m){ const c = wDecider(m); if (!c) return null; const L = S.lineups.find(l => l.id === luId(m.id, c)); return {...(L?.watch || {}), mode: 'prem', slots: L?.watch?.slots || []}; }
 const fmtSlot = sl => { const a = new Date(sl[0]), b = new Date(sl[1]); return `${a.toLocaleDateString('it-IT', {weekday: 'short', day: 'numeric', month: 'short'})} ${a.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}–${b.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}`; };
-function watchTxt(W){ return !W ? '' : W.mode === 'prem' ? `🎬 Premiere · ${(W.slots || []).map(fmtSlot).join(' / ')}` : '🔴 Live'; }
+function watchTxt(W){ return !W ? '' : (W.slots || []).length ? `🎬 Premiere · ${W.slots.map(fmtSlot).join(' / ')}` : '🎬 Premiere · orario deciso dal commissario'; }
 /* parte della distinta: scelta Live/Premiere */
 function watchForm(m, cid){
   if (!m || m.pre || m.tplOnly || !wDecider(m)) return '';
-  if (wDecider(m) !== cid) return `<p class="sub" style="margin-top:14px">🎥 Live o Premiere la sceglie chi gioca in casa: <b>${esc(watchTxt(watchOf(m)))}</b>.</p>`;
-  const W = (S.lineups.find(l => l.id === luId(m.id, cid)) || {}).watch || {mode: 'live'}, R = prRange(m), sl = W.slots || [];
+  if (wDecider(m) !== cid) return `<p class="sub" style="margin-top:14px">🎬 La partita va in <b>Premiere su YouTube</b>; le fasce orarie le sceglie chi gioca in casa: <b>${esc(watchTxt(watchOf(m)))}</b>.</p>`;
+  const W = watchOf(m) || {slots: []}, R = prRange(m), sl = W.slots || [];
   const dIn = t => { const d = new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString(); return [d.slice(0, 10), d.slice(11, 16)]; };
   const row = i => { const x = sl[i], a = x ? dIn(x[0]) : ['', ''], b = x ? dIn(x[1]) : ['', '']; return `<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><span class="sub">Fascia ${i + 1}</span><input type="date" class="inl" id="pw-d${i}" value="${a[0]}"><input type="time" class="inl" id="pw-a${i}" value="${a[1]}"><span class="sub">→</span><input type="time" class="inl" id="pw-b${i}" value="${b[1]}"></div>`; };
-  return `<div class="ph" style="margin-top:14px"><h3>Come vuoi vedere la partita?</h3></div>
-    <label class="lubp" style="white-space:normal"><input type="radio" name="luw" value="live"${W.mode !== 'prem' ? ' checked' : ''} onchange="document.getElementById('pwbox').hidden=true"> <span><b>🔴 Live su YouTube</b>: la partita parte in un momento qualsiasi della giornata (anche di sera tardi) e puoi intervenire in chat.</span></label>
-    <label class="lubp" style="white-space:normal;margin-top:6px"><input type="radio" name="luw" value="prem"${W.mode === 'prem' ? ' checked' : ''} onchange="document.getElementById('pwbox').hidden=false"> <span><b>🎬 Premiere</b>: il commissario la registra e la pubblica su YouTube in una fascia oraria scelta da te. La guardi, ma non puoi intervenire.</span></label>
-    <div id="pwbox" style="margin-top:6px"${W.mode === 'prem' ? '' : ' hidden'}><p class="sub">Indica da 1 a 3 fasce tra <b>${fmtDT(R.from)}</b> e <b>${fmtDT(R.to)}</b> (entro 48 ore dalla chiusura delle distinte; le registrazioni si fanno di sera, quindi le Premiere partono dal giorno dopo).</p>${[0, 1, 2].map(row).join('')}</div>`;
+  return `<div class="ph" style="margin-top:14px"><h3>🎬 Quando vuoi vedere la Premiere?</h3></div>
+    <input type="hidden" name="luw" value="prem">
+    <p class="sub">Tutte le partite vanno in <b>Premiere su YouTube</b>: il commissario le registra e le pubblica in una fascia oraria scelta da te. Indica da 1 a 3 fasce tra <b>${fmtDT(R.from)}</b> e <b>${fmtDT(R.to)}</b>. Se non ne indichi, l’orario lo decide il commissario. Poco prima dell’inizio ti arriva la notifica.</p>${[0, 1, 2].map(row).join('')}`;
 }
 function watchRead(f, m, cid){
   if (!f.querySelector('input[name=luw]') || wDecider(m) !== cid) return null;
-  const mode = f.querySelector('input[name=luw]:checked')?.value || 'live'; if (mode !== 'prem') return {mode: 'live'};
+  
   const R = prRange(m), slots = [];
   [0, 1, 2].forEach(i => { const d = f.querySelector('#pw-d' + i)?.value, a = f.querySelector('#pw-a' + i)?.value, b = f.querySelector('#pw-b' + i)?.value; if (!d && !a && !b) return;
     if (!d || !a || !b) fail(`Fascia ${i + 1}: scegli giorno, ora di inizio e ora di fine.`);
@@ -4426,7 +4424,6 @@ function watchRead(f, m, cid){
     if (en - st < 30 * 6e4) fail(`Fascia ${i + 1}: deve durare almeno 30 minuti.`);
     if (st < R.from || en > R.to) fail(`Fascia ${i + 1}: deve stare tra ${fmtDT(R.from)} e ${fmtDT(R.to)}.`);
     slots.push([st, en]); });
-  if (!slots.length) fail('Per la Premiere indica almeno una fascia oraria.');
   return {mode: 'prem', slots: slots.sort((x, y) => x[0] - y[0])};
 }
 /* link YouTube per partita (doc world YT-S{stagione}) */
@@ -4436,7 +4433,23 @@ const wIdOf = (li, r, j) => `W${li}-${season()}-${r + 1}-${j}`;
 function ytBtn(wid, big){
   const y = ytGet(wid); if (!y?.url) return '';
   const when = y.kind === 'prem' && y.at ? (y.at > now() ? ` · Premiere ${fmtDT(y.at)}` : ' · Premiere') : y.kind === 'live' ? ' · Live' : '';
-  return `<a class="btn sm${big ? ' primary' : ''}" href="${esc(y.url)}" target="_blank" rel="noopener" style="margin-top:6px">▶️ Guarda su YouTube${when}</a>`;
+  return `<a class="btn sm${big ? ' primary' : ''}" href="${esc(y.url)}" target="_blank" rel="noopener" data-ytw="${esc(wid)}" style="margin-top:6px">▶️ Guarda su YouTube${when}</a>`;
+}
+/* chi apre la partita su YouTube dal sito: ogni utente scrive solo il suo doc YTV-{uid} */
+function ytSeen(wid){
+  try { if (!S.me || !wid) return; const id = 'YTV-' + S.me, d0 = (S.world || []).find(d => d.id === id), views = {...(d0?.views || {})};
+    const v = views[wid]; views[wid] = {first: v?.first || v || now(), last: now(), n: (v?.n || (v ? 1 : 0)) + 1};
+    const me = S.clubs.find(c => c.managerId === S.me);
+    wsave(id, {uid: S.me, name: S.profiles?.[S.me]?.name || S.myName || '', club: me?.name || '', views}).catch(() => {});
+  } catch {}
+}
+document.addEventListener('click', e => { const a = e.target.closest?.('[data-ytw]'); if (a) ytSeen(a.dataset.ytw); }, true);
+const ytViews = wid => (S.world || []).filter(d => String(d.id).startsWith('YTV-') && d.views?.[wid]).map(d => ({uid: d.uid, name: d.name, club: d.club, ...(typeof d.views[wid] === 'object' ? d.views[wid] : {first: d.views[wid], n: 1})})).sort((a, b) => a.first - b.first);
+function ytViewsHtml(m){
+  const v = ytViews(m.id), mg = [m.homeId, m.awayId].map(c => club(c)).filter(c => c?.managerId);
+  const mgr = mg.map(c => { const x = v.find(q => q.uid === c.managerId); return `${x ? '✅' : '❌'} ${esc(c.name)}${x ? ` <span class="sub">(${new Date(x.first).toLocaleString('it-IT', {weekday: 'short', hour: '2-digit', minute: '2-digit'})}${x.n > 1 ? ` · ${x.n} volte` : ''})</span>` : ' <span class="sub">non l’ha ancora aperta</span>'}`; }).join('<br>');
+  const oth = v.filter(q => !mg.some(c => c.managerId === q.uid)).map(q => esc(q.club || q.name || 'utente')).join(', ');
+  return `<div style="margin:6px 0"><b>👀 Chi l’ha aperta dal sito:</b><br>${mgr || '<span class="sub">—</span>'}${oth ? `<br><span class="sub">Altri: ${oth}</span>` : ''}</div>`;
 }
 function ytModal(li, r, j){
   const wid = wIdOf(li, r, j), m = wMatches().find(x => x.id === wid); if (!m) return toast('Partita non trovata.');
@@ -4444,7 +4457,7 @@ function ytModal(li, r, j){
   const at0 = y.at || (W?.mode === 'prem' ? W.slots?.[0]?.[0] : null);
   openModal(`▶️ YouTube · ${H} – ${A}`, `<p class="sub">Scelta del manager: <b>${esc(watchTxt(W) || '🔴 Live')}</b></p>
     <div class="fgrid">${fld('yturl', 'Link YouTube', `type="url" placeholder="https://youtube.com/live/..." value="${esc(y.url || '')}"`)}
-    ${sel('ytk', 'Tipo', [['live', '🔴 Live'], ['prem', '🎬 Premiere']], y.kind || (W?.mode === 'prem' ? 'prem' : 'live'))}
+    ${sel('ytk', 'Tipo', [['prem', '🎬 Premiere'], ['live', '🔴 Live']], y.kind || 'prem')}
     ${fld('ytat', 'Inizio Premiere', `type="datetime-local" value="${at0 ? dtLocal(at0) : ''}"`)}</div>
     <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="ytpush" name="ytpush" checked> Manda la notifica ai manager della partita</label>
     <p class="sub">Lascia il link vuoto per toglierlo.</p>`, async fd => {
@@ -4619,9 +4632,9 @@ function durRead(fd, km, ks, def){ const m = Math.max(0, Math.floor(+fd.get(km) 
 /* notifiche programmate: le manda il server (anche con sito e app chiusi) */
 async function pqAdd(id, at, to, title, body, url){ if (at <= now()) return; await db.doc('pushq/' + id).set({at, to, title, body, url: url || './#diretta', sent: false}); }
 async function pqStart(to, ic, h, a, st, key, prem){
-  const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}), what = prem ? 'La Premiere' : 'La diretta';
-  if (st - 15 * 6e4 > now() + 6e4) await pqAdd(key + '-15', st - 15 * 6e4, to, `⏰ Tra 15 minuti: ${h} – ${a}`, `${what} inizia alle ${hh}.`);
-  await pqAdd(key + '-0', st, to, `${ic} ${prem ? 'Premiere iniziata' : 'In diretta ora'}: ${h} – ${a}`, `${what} è iniziata: guardala adesso.`);
+  const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+  await pqAdd(key + '-3', st - 3 * 6e4, to, `🎬 Sta per andare in onda: ${h} – ${a}`, `La Premiere inizia alle ${hh} su YouTube: entra adesso.`);
+
 }
 /* risultato pubblicato per sbaglio: torna nascosto e diventa una Premiere (classifica e incassi non vengono contati due volte) */
 function lvToPrem(li, r, j){
@@ -4631,7 +4644,7 @@ function lvToPrem(li, r, j){
   const at0 = y?.kind === 'prem' && y.at ? y.at : W?.mode === 'prem' ? W.slots?.[0]?.[0] : now() + 36e5;
   openModal(`↩️ Rimetti in Premiere · ${lgCN(m[0])} – ${lgCN(m[1])}`, `<p class="sub">Il risultato <b>${m[2]}-${m[3]}</b> sparisce dal sito (classifica, risultati, statistiche e notizie) e torna visibile solo alla fine della Premiere, con la cronaca. Gli eventi restano quelli già inseriti.</p>
     <div class="fgrid">${fld('tpat', 'Inizio della Premiere', `type="datetime-local" value="${dtLocal(at0)}"`)}${fld('tpdm', 'Durata del video: minuti', 'type="number" min="1" max="200" value="25"')}${fld('tpds', 'e secondi', 'type="number" min="0" max="59" value="0"')}</div>
-    <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="tppush" name="tppush" checked> Avvisa tutti 15 minuti prima e all’inizio della Premiere</label>`,
+    <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="tppush" name="tppush" checked> Avvisa tutti 3 minuti prima che vada in onda</label>`,
     async fd => { const st = new Date(fd.get('tpat')).getTime(); if (!(st > 0)) fail('Scegli giorno e ora della Premiere.'); const du = durRead(fd, 'tpdm', 'tpds', 25);
       const d2 = await lgFresh(li, season()), mm = d2.rounds[r].m[j]; const LL = mm[7] || L;
       d2.rounds[r].m[j] = [mm[0], mm[1], null, null, [], [], null, {st, du, tl: LL.tl, res: LL.res || mm.slice(0, 7), src: LL.src || '', by: S.me, pr: 1, sa: 1, gp: 1}];
@@ -6558,26 +6571,27 @@ function admYtTab(){
   const nm = id => club(id)?.name || lgCN(+String(id).slice(1)), lgN = li => lgList().find(L => L.li === li)?.name || '';
   const info = m => { const dec = wDecider(m), L = dec ? luDone(m.id, dec) : null, W = L?.watch || null, y = ytGet(m.id);
     const deliv = [m.homeId, m.awayId].filter(isHumC).map(c => `${esc(nm(c))}: ${luDone(m.id, c) ? '✅ distinta consegnata' : '⏳ distinta non ancora consegnata'}`);
-    return {dec, L, W, y, deliv, mode: !L ? 'wait' : W?.mode === 'prem' ? 'prem' : 'live'}; };
+    return {dec, L, W: watchOf(m), y, deliv, mode: !L ? 'wait' : 'prem'}; };
   const X = list.map(m => ({m, ...info(m)}));
   const card = x => { const m = x.m, slots = x.mode === 'prem' ? (x.W.slots || []) : [];
     return `<div class="panel" style="margin:10px 0;padding:14px">
       <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="sub">${esc(lgN(m.li))} · giornata ${m.round}</span><br><b style="font-size:1.1em">${esc(nm(m.homeId))} – ${esc(nm(m.awayId))}</b>${m.played ? ` <span class="pill">${m.hg}-${m.ag}</span>` : ''}</div>
         ${x.mode === 'prem' ? '<span class="pill info" style="font-size:1em">🎬 PREMIERE</span>' : x.mode === 'live' ? '<span class="pill bad" style="font-size:1em">🔴 LIVE</span>' : '<span class="pill neutral">⏳ in attesa</span>'}</div>
       <p class="sub" style="margin:8px 0 4px">Sceglie: <b>${esc(nm(x.dec))}</b>${x.dec === m.homeId ? ' (gioca in casa)' : ' (contro la CPU)'}</p>
-      ${x.mode === 'prem' ? `<div style="margin:6px 0"><b>Fasce scelte per vederla:</b>${slots.map((sl, i) => `<div style="margin-top:4px">🕒 <b>${i + 1}.</b> ${esc(fmtSlot(sl))}</div>`).join('')}<p class="sub" style="margin-top:6px">👉 Registra la partita di sera, poi programma la Premiere su YouTube in una di queste fasce e incolla il link qui sotto.</p></div>`
+      ${x.mode === 'prem' && !slots.length ? '<p class="sub" style="margin:6px 0">👉 Nessuna fascia indicata: scegli tu l’orario della Premiere.</p>' : ''}${x.mode === 'prem' && slots.length ? `<div style="margin:6px 0"><b>Fasce scelte per vederla:</b>${slots.map((sl, i) => `<div style="margin-top:4px">🕒 <b>${i + 1}.</b> ${esc(fmtSlot(sl))}</div>`).join('')}<p class="sub" style="margin-top:6px">👉 Registra la partita di sera, poi programma la Premiere su YouTube in una di queste fasce e incolla il link qui sotto.</p></div>`
         : x.mode === 'live' ? '<p class="sub" style="margin:6px 0">👉 Giocala in live su YouTube quando vuoi durante la giornata e incolla il link quando parte la live.</p>'
         : `<p class="sub" style="margin:6px 0">👉 ${esc(nm(x.dec))} non ha ancora consegnato la distinta: finché non sceglie vale <b>Live</b>.</p>`}
       <p class="sub" style="margin:4px 0">${x.deliv.join('<br>')}</p>
+      ${x.y?.url ? ytViewsHtml(m) : ''}
       <p style="margin:8px 0 4px">${x.y?.url ? `▶️ Link inserito${x.y.kind === 'prem' && x.y.at ? ` · Premiere <b>${esc(fmtDT(x.y.at))}</b>` : x.y.kind === 'live' ? ' · Live' : ''} · <a href="${esc(x.y.url)}" target="_blank" rel="noopener">apri</a>` : '<span class="sub">Nessun link YouTube ancora.</span>'}</p>
       <div class="row" style="gap:6px;flex-wrap:wrap">${admBtn('yt-set', `${m.li}|${m.r}|${m.j}`, x.y?.url ? '▶️ Modifica link' : '▶️ Inserisci link YouTube', 'primary')}${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta / risultato', '') : admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '↩️ Nascondi risultato (Premiere)', 'bad')}</div></div>`; };
-  const prem = X.filter(x => x.mode === 'prem').sort((a, b) => (a.W.slots?.[0]?.[0] || 0) - (b.W.slots?.[0]?.[0] || 0)), live = X.filter(x => x.mode === 'live'), wait = X.filter(x => x.mode === 'wait');
+  const prem = X.filter(x => x.mode === 'prem').sort((a, b) => (a.W?.slots?.[0]?.[0] || 9e15) - (b.W?.slots?.[0]?.[0] || 9e15)), live = X.filter(x => x.mode === 'live'), wait = X.filter(x => x.mode === 'wait');
   const selR = rounds.length > 1 ? `<label class="sub">Giornata <select class="inl" id="ytround">${rounds.map(r => `<option value="${r}"${r === rd ? ' selected' : ''}>${r}ª</option>`).join('')}</select></label>` : '';
-  const head = admPanel('🎥 Live e Premiere', `<p class="sub">Per ogni partita dei manager vedi come vogliono guardarla. Le <b>Premiere</b> sono in ordine di orario, così sai cosa registrare per primo.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span class="pill info">🎬 Premiere: ${prem.length}</span><span class="pill bad">🔴 Live: ${live.length}</span><span class="pill neutral">⏳ Senza distinta: ${wait.length}</span>${selR}</div>`);
+  const head = admPanel('🎬 Premiere', `<p class="sub">Per ogni partita dei manager vedi le fasce orarie scelte per la Premiere. Le <b>Premiere</b> sono in ordine di orario, così sai cosa registrare per primo.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span class="pill info">🎬 Premiere: ${prem.length}</span><span class="pill neutral">⏳ Senza distinta: ${wait.length}</span>${selR}</div>`);
   if (!rd) return head + '<div class="panel"><p class="muted">Nessuna partita dei manager da giocare.</p></div>';
   const sec = (t, arr, e) => `<h3 style="margin:16px 0 4px">${t}</h3>${arr.length ? arr.map(card).join('') : `<p class="muted">${e}</p>`}`;
-  return head + sec('🎬 Premiere da registrare e programmare', prem, 'Nessuna Premiere richiesta in questa giornata.') + sec('🔴 Live', live, 'Nessuna partita in Live.') + sec('⏳ In attesa della distinta', wait, 'Tutte le distinte decisive sono arrivate.');
+  return head + sec('🎬 Premiere da registrare e programmare', prem, 'Nessuna Premiere richiesta in questa giornata.')  + sec('⏳ In attesa della distinta', wait, 'Tutte le distinte decisive sono arrivate.');
 }
 
 function admPlayTab(){
@@ -6592,7 +6606,7 @@ function admPlayTab(){
 function viewAdmin(){
   if (!S.comm) return panelEmpty('Area riservata', 'Solo il commissario può entrare qui.');
   loadWorld();
-  const tabs = [['utenti', 'Utenti'], ['societa', 'Società'], ['giocatori', 'Giocatori'], ['mercato', 'Mercato'], ['calendari', 'Calendari e classifiche'], ['yt', '🎥 Live e Premiere'], ['play', 'Da fare sulla Play'], ['crescita', 'Rose e crescita'], ['stagione', 'Stagione e impostazioni']];
+  const tabs = [['utenti', 'Utenti'], ['societa', 'Società'], ['giocatori', 'Giocatori'], ['mercato', 'Mercato'], ['calendari', 'Calendari e classifiche'], ['yt', '🎬 Premiere'], ['play', 'Da fare sulla Play'], ['crescita', 'Rose e crescita'], ['stagione', 'Stagione e impostazioni']];
   const t = tabs.some(x => x[0] === S.admTab) ? S.admTab : 'utenti';
   const nav = `<nav class="subtabs">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="adm-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
   const body = {utenti: admUsersTab, societa: admClubsTab, giocatori: admPlayersTab, mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: admPlayTab, crescita: () => admAlignPanel() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
