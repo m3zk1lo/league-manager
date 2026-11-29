@@ -4550,15 +4550,15 @@ function lvParse(H, A, text){
 }
 function lvModal(li, r, j){
   const s = season(), doc = lgDoc(li, s); if (!doc) return; const m = doc.rounds[r]?.m[j]; if (!m) return;
-  if (m[2] != null) return toast('Questa partita ha già il risultato.');
-  const H = m[0], A = m[1], L0 = lvHas(m) ? m[7] : null;
+  if (m[2] != null) return lvToPrem(li, r, j);
+  const H = m[0], A = m[1], L0 = lvHas(m) ? m[7] : null, wmP = wMatches().find(x => x.id === wIdOf(li, r, j)), isPremW = !L0 && watchOf(wmP)?.mode === 'prem';
   const ex = `12' gol Lautaro Martinez (Barella)\n30' giallo Bastoni\n45+1' gol Leao\n58' cambio Thuram > Taremi\n67' infortunio Dimarco 2\n75' rosso Tomori\n88' autogol Gabbia`;
   openModal(`🔴 Diretta · ${lgCN(H)} – ${lgCN(A)}`, `<p class="sub">Scrivi quello che è successo alla Play, <b>una riga per evento con il minuto</b>. Il sito fa vedere la partita «in diretta» a tutti i manager e la fa finire esattamente così. Il risultato lo calcola dai gol.</p>
     <div class="f full"><label for="lvtx">Eventi della partita</label><textarea id="lvtx" name="lvtx" style="min-height:200px" placeholder="${esc(ex)}">${esc(L0?.src || '')}</textarea>
     <span class="hint">Eventi: <b>gol</b> (assist tra parentesi), <b>autogol</b> (scrivi chi l’ha fatto), <b>giallo</b>, <b>rosso</b>, <b>cambio Esce &gt; Entra</b>, <b>infortunio Nome giornate</b>. Recupero: 45+2' o 90+3'. Puoi aggiungere una riga col risultato (es. «2-1») come controllo.</span></div>
-    <div class="fgrid">${sel('lvst', 'Inizio', [['pub', '✅ Subito, senza diretta (già vista in live)'], ['now', 'Adesso'], ...[5, 10, 15, 30, 60].map(x => [String(x), `Tra ${x} minuti`]), ['at', 'Alle ore…'], ['dt', 'Giorno e ora…']], L0?.pr ? 'dt' : (ytGet(wIdOf(li, r, j))?.kind === 'live' || isHumC('w' + H) || isHumC('w' + A)) ? 'pub' : 'now')}${fld('lvat', 'Ore (se «Alle ore…»)', 'type="time"')}${fld('lvdt', 'Giorno e ora (se «Giorno e ora…»)', `type="datetime-local" value="${L0 ? dtLocal(L0.st) : (() => { const y = ytGet(wIdOf(li, r, j)); return y?.at ? dtLocal(y.at) : ''; })()}"`)}
+    <div class="fgrid">${sel('lvst', 'Inizio', [['pub', '✅ Subito, senza diretta (già vista in live)'], ['now', 'Adesso'], ...[5, 10, 15, 30, 60].map(x => [String(x), `Tra ${x} minuti`]), ['at', 'Alle ore…'], ['dt', 'Giorno e ora…']], L0?.pr || isPremW ? 'dt' : (ytGet(wIdOf(li, r, j))?.kind === 'live' || isHumC('w' + H) || isHumC('w' + A)) ? 'pub' : 'now')}${fld('lvat', 'Ore (se «Alle ore…»)', 'type="time"')}${fld('lvdt', 'Giorno e ora (se «Giorno e ora…»)', `type="datetime-local" value="${L0 ? dtLocal(L0.st) : (() => { const y = ytGet(wIdOf(li, r, j)); return y?.at ? dtLocal(y.at) : ''; })()}"`)}
       ${sel('lvdu', 'Durata della diretta', [['5', '5 minuti'], ['10', '10 minuti'], ['15', '15 minuti'], ['20', '20 minuti'], ['25', '25 minuti'], ['30', '30 minuti'], ['35', '35 minuti'], ['40', '40 minuti'], ['45', '45 minuti'], ['60', '60 minuti'], ['90', '90 minuti (tempo reale)']], String(L0 ? Math.round(L0.du / 6e4) : 15))}</div>
-    <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpr" name="lvpr"${L0?.pr ? ' checked' : ''}> 🎬 <b>È una Premiere</b>: punteggio e cronaca restano nascosti fino alla fine (metti come inizio l’orario della Premiere e come durata quella del video)</label>
+    <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpr" name="lvpr"${L0?.pr || isPremW ? ' checked' : ''}> 🎬 <b>È una Premiere</b>: punteggio e cronaca restano nascosti fino alla fine (metti come inizio l’orario della Premiere e come durata quella del video)</label>
     <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpush" name="lvpush" checked> Manda la notifica a tutti i manager</label>
     <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="lvchk">Controlla</button></div><div id="lvprev" style="margin-top:8px"></div>`,
     async fd => {
@@ -4604,6 +4604,19 @@ async function lvAddPlayer(ci, r){
   await new Promise(z => setTimeout(z, 1100));   /* id diversi anche per più giocatori di fila */
   return fc;
 }
+/* risultato pubblicato per sbaglio: torna nascosto e diventa una Premiere (classifica e incassi non vengono contati due volte) */
+function lvToPrem(li, r, j){
+  const doc = lgDoc(li, season()), m = doc?.rounds?.[r]?.m?.[j]; if (!m || m[2] == null) return;
+  if (!lvHas(m)) return toast('Questa partita è stata inserita con «Risultato»: usa «Correggi».');
+  const L = m[7], y = ytGet(wIdOf(li, r, j)), wm = wMatches().find(x => x.id === wIdOf(li, r, j)), W = wm ? watchOf(wm) : null;
+  const at0 = y?.kind === 'prem' && y.at ? y.at : W?.mode === 'prem' ? W.slots?.[0]?.[0] : now() + 36e5;
+  openModal(`↩️ Rimetti in Premiere · ${lgCN(m[0])} – ${lgCN(m[1])}`, `<p class="sub">Il risultato <b>${m[2]}-${m[3]}</b> sparisce dal sito (classifica, risultati, statistiche e notizie) e torna visibile solo alla fine della Premiere, con la cronaca. Gli eventi restano quelli già inseriti.</p>
+    <div class="fgrid">${fld('tpat', 'Inizio della Premiere', `type="datetime-local" value="${dtLocal(at0)}"`)}${sel('tpdu', 'Durata del video', [['10', '10 minuti'], ['15', '15 minuti'], ['20', '20 minuti'], ['25', '25 minuti'], ['30', '30 minuti'], ['35', '35 minuti'], ['40', '40 minuti'], ['45', '45 minuti'], ['60', '60 minuti'], ['90', '90 minuti']], '25')}</div>`,
+    async fd => { const st = new Date(fd.get('tpat')).getTime(); if (!(st > 0)) fail('Scegli giorno e ora della Premiere.'); const du = (+fd.get('tpdu') || 25) * 6e4;
+      const d2 = await lgFresh(li, season()), mm = d2.rounds[r].m[j]; const LL = mm[7] || L;
+      d2.rounds[r].m[j] = [mm[0], mm[1], null, null, [], [], null, {st, du, tl: LL.tl, res: LL.res || mm.slice(0, 7), src: LL.src || '', by: S.me, pr: 1, sa: 1, gp: 1}];
+      await wsave(d2.id, d2); toast(`Risultato nascosto: tornerà visibile alla fine della Premiere (${fmtDT(st + du)})`, 6000); }, 'Nascondi e rimetti in Premiere');
+}
 async function lvDel(li, r, j){
   const s = season(), doc = lgDoc(li, s); const m = doc?.rounds[r]?.m[j]; if (!lvHas(m) || m[2] != null) return;
   confirmBox('Annulla la diretta', `La diretta di <b>${esc(lgCN(m[0]))} – ${esc(lgCN(m[1]))}</b> viene tolta e la partita torna da giocare.`, 'Annulla la diretta', async () => {
@@ -4620,12 +4633,12 @@ async function lvTick(){
     for (const [, list] of byDoc){
       const d2 = await lgFresh(list[0].doc.li, list[0].doc.season), st = stLoad(); const done = [];
       for (const x of list){ const m = d2.rounds[x.r].m[x.j]; if (m[2] != null) continue; const L = m[7], res = L.res;
-        d2.rounds[x.r].m[x.j] = [...res.slice(0, 7), {...L, ok: 1}]; d2.rounds[x.r].ts = now(); stAfter(st, res); done.push(res); }
+        d2.rounds[x.r].m[x.j] = [...res.slice(0, 7), {...L, ok: 1}]; d2.rounds[x.r].ts = now(); if (!L.sa) stAfter(st, res); done.push({res, sa: L.sa, gp: L.gp}); }
       if (!done.length) continue;
       await wsave(d2.id, d2); await stSave(st);
-      for (const res of done){
-        try { await applyInjuries(res[6]?.i, [res[0], res[1]], false); } catch {}
-        const hc = S.clubs.find(c => c.lg != null && c.id === 'w' + res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); }
+      for (const {res, sa, gp} of done){
+        if (!sa) try { await applyInjuries(res[6]?.i, [res[0], res[1]], false); } catch {}
+        const hc = gp ? null : S.clubs.find(c => c.lg != null && c.id === 'w' + res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); }
       }
     }
   } finally { lvBusy = false; }
@@ -6517,10 +6530,10 @@ function playItems(){
 async function playMark(ids, val){ const d = JSON.parse(JSON.stringify(playDoc())); d.done ||= {}; ids.forEach(i => { if (val) d.done[i] = 1; else delete d.done[i]; }); const {id: _i, ...rest} = d; void _i; await wsave('PLAYTODO', rest); }
 /* ---------- Admin: Live e Premiere (scelte dei manager, link YouTube) ---------- */
 function admYtTab(){
-  const all = wMatches().filter(m => !m.played || ytGet(m.id));
-  const rounds = [...new Set(all.filter(m => !m.played).map(m => m.round))].sort((a, b) => a - b);
-  const rd = S.ytRound && rounds.includes(+S.ytRound) ? +S.ytRound : rounds[0];
-  const list = all.filter(m => m.round === rd || (m.played && ytGet(m.id) && m.round === rd));
+  const all = wMatches();
+  const rounds = [...new Set(all.map(m => m.round))].sort((a, b) => a - b), firstOpen = all.filter(m => !m.played).map(m => m.round).sort((a, b) => a - b)[0];
+  const rd = S.ytRound && rounds.includes(+S.ytRound) ? +S.ytRound : (firstOpen ?? rounds[rounds.length - 1]);
+  const list = all.filter(m => m.round === rd);
   const nm = id => club(id)?.name || lgCN(+String(id).slice(1)), lgN = li => lgList().find(L => L.li === li)?.name || '';
   const info = m => { const dec = wDecider(m), L = dec ? luDone(m.id, dec) : null, W = L?.watch || null, y = ytGet(m.id);
     const deliv = [m.homeId, m.awayId].filter(isHumC).map(c => `${esc(nm(c))}: ${luDone(m.id, c) ? '✅ distinta consegnata' : '⏳ distinta non ancora consegnata'}`);
@@ -6536,7 +6549,7 @@ function admYtTab(){
         : `<p class="sub" style="margin:6px 0">👉 ${esc(nm(x.dec))} non ha ancora consegnato la distinta: finché non sceglie vale <b>Live</b>.</p>`}
       <p class="sub" style="margin:4px 0">${x.deliv.join('<br>')}</p>
       <p style="margin:8px 0 4px">${x.y?.url ? `▶️ Link inserito${x.y.kind === 'prem' && x.y.at ? ` · Premiere <b>${esc(fmtDT(x.y.at))}</b>` : x.y.kind === 'live' ? ' · Live' : ''} · <a href="${esc(x.y.url)}" target="_blank" rel="noopener">apri</a>` : '<span class="sub">Nessun link YouTube ancora.</span>'}</p>
-      <div class="row" style="gap:6px;flex-wrap:wrap">${admBtn('yt-set', `${m.li}|${m.r}|${m.j}`, x.y?.url ? '▶️ Modifica link' : '▶️ Inserisci link YouTube', 'primary')}${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta / risultato', '') : ''}</div></div>`; };
+      <div class="row" style="gap:6px;flex-wrap:wrap">${admBtn('yt-set', `${m.li}|${m.r}|${m.j}`, x.y?.url ? '▶️ Modifica link' : '▶️ Inserisci link YouTube', 'primary')}${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta / risultato', '') : admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '↩️ Nascondi risultato (Premiere)', 'bad')}</div></div>`; };
   const prem = X.filter(x => x.mode === 'prem').sort((a, b) => (a.W.slots?.[0]?.[0] || 0) - (b.W.slots?.[0]?.[0] || 0)), live = X.filter(x => x.mode === 'live'), wait = X.filter(x => x.mode === 'wait');
   const selR = rounds.length > 1 ? `<label class="sub">Giornata <select class="inl" id="ytround">${rounds.map(r => `<option value="${r}"${r === rd ? ' selected' : ''}>${r}ª</option>`).join('')}</select></label>` : '';
   const head = admPanel('🎥 Live e Premiere', `<p class="sub">Per ogni partita dei manager vedi come vogliono guardarla. Le <b>Premiere</b> sono in ordine di orario, così sai cosa registrare per primo.</p>
@@ -6605,7 +6618,7 @@ function admCalTab(){
   let world = '<p class="muted">Campionati in caricamento…</p>';
   if (WORLD && !WORLD.err){ const ls = lgList(), hs = lgHumanSet(), li = ls.some(l => l.li === +S.admLg) ? +S.admLg : (ls.find(l => hs.has(l.li)) || ls[0])?.li, doc = li != null ? lgDoc(li, season()) : null;
     const lr = doc ? (doc.rounds[+S.admLr - 1] ? +S.admLr : (doc.rounds.findIndex(r => r.m.some(m => !lgPlayed(m))) + 1 || doc.rounds.length)) : 0;
-    const rows2 = doc ? (doc.rounds[lr - 1]?.m || []).map((x, j) => `<div class="li"><div class="main"><b>${esc(lgCN(x[0]))} – ${esc(lgCN(x[1]))}</b><br><span class="sub">${lgPlayed(x) ? `${x[2]}–${x[3]}` : lvHas(x) ? `🔴 diretta: ${lvNow(x).txt} · finirà ${x[7].res[2]}–${x[7].res[3]}` : 'da giocare'}</span></div>${!lgPlayed(x) && lgMode(li) === 'sim' ? admBtn('lg-sim', `${li}|${lr - 1}|${j}`, 'Simula', 'primary') : ''}${(() => { const wm = wMatches().find(q => q.id === wIdOf(li, lr - 1, j)); if (!wm) return ''; const W = watchOf(wm); return `<span class="pill ${W?.mode === 'prem' ? 'info' : 'neutral'}">${W?.mode === 'prem' ? '🎬 Premiere' : '🔴 Live'}</span>`; })()}${x[2] == null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, lvHas(x) ? '🔴 Modifica diretta' : '🔴 Diretta', 'primary') : ''}${lvHas(x) && x[2] == null ? admBtn('lv-del', `${li}|${lr - 1}|${j}`, 'Annulla diretta', 'bad') : admBtn('lg-res', `${li}|${lr - 1}|${j}`, lgPlayed(x) ? 'Correggi' : 'Risultato', '')}${!lgPlayed(x) ? admBtn('lg-medit', `${li}|${lr - 1}|${j}`, 'Cambia') : ''}${admBtn('lg-mdel', `${li}|${lr - 1}|${j}`, 'Elimina', 'bad')}</div>`).join('') : '';
+    const rows2 = doc ? (doc.rounds[lr - 1]?.m || []).map((x, j) => `<div class="li"><div class="main"><b>${esc(lgCN(x[0]))} – ${esc(lgCN(x[1]))}</b><br><span class="sub">${lgPlayed(x) ? `${x[2]}–${x[3]}` : lvHas(x) ? `🔴 diretta: ${lvNow(x).txt} · finirà ${x[7].res[2]}–${x[7].res[3]}` : 'da giocare'}</span></div>${!lgPlayed(x) && lgMode(li) === 'sim' ? admBtn('lg-sim', `${li}|${lr - 1}|${j}`, 'Simula', 'primary') : ''}${(() => { const wm = wMatches().find(q => q.id === wIdOf(li, lr - 1, j)); if (!wm) return ''; const W = watchOf(wm); return `<span class="pill ${W?.mode === 'prem' ? 'info' : 'neutral'}">${W?.mode === 'prem' ? '🎬 Premiere' : '🔴 Live'}</span>`; })()}${x[2] == null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, lvHas(x) ? '🔴 Modifica diretta' : '🔴 Diretta', 'primary') : ''}${lvHas(x) && x[2] != null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, '↩️ Nascondi (Premiere)', 'ghost') : ''}${lvHas(x) && x[2] == null ? admBtn('lv-del', `${li}|${lr - 1}|${j}`, 'Annulla diretta', 'bad') : admBtn('lg-res', `${li}|${lr - 1}|${j}`, lgPlayed(x) ? 'Correggi' : 'Risultato', '')}${!lgPlayed(x) ? admBtn('lg-medit', `${li}|${lr - 1}|${j}`, 'Cambia') : ''}${admBtn('lg-mdel', `${li}|${lr - 1}|${j}`, 'Elimina', 'bad')}</div>`).join('') : '';
     world = ls.length ? `<div class="f full"><label for="admLg">Campionato</label><select id="admLg" data-wf="admLg">${ls.map(l => `<option value="${l.li}"${l.li === li ? ' selected' : ''}>${esc(l.name)} · ${esc(lgModeLabel(l.li))}</option>`).join('')}</select></div>
       ${lgModeCtl(li)}<div class="row" style="margin:6px 0"><span class="sub">Tutti i campionati:</span>${admBtn('lg-mode-all', 'sim', 'Partita per partita')}${admBtn('lg-mode-all', 'hand', 'A mano')}${admBtn('lg-mode-all', 'auto', 'Automatico', 'ghost')}</div>
       <div class="row" style="margin:8px 0">${admBtn('lg-add', li, '+ Partita', 'primary')}${admBtn('lg-round', li, 'Inserisci giornata a mano')}${admBtn('lg-cal', li, 'Incolla calendario')}${admBtn('lg-gen', li, 'Genera automatico')}${doc ? admBtn('lg-bulk', li, 'Correggi risultati') : ''}${doc ? admBtn('adm-delcal', li, 'Elimina calendario', 'bad') : ''}</div>
