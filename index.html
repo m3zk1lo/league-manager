@@ -231,7 +231,7 @@ dialog form{display:grid;gap:14px;padding:20px}
 .luslot .lurf{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
 .luslot select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 9px;font-size:16px;width:100%;min-width:0}
 .lubench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lubp{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:14px;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lubp.off{opacity:.5}
-.lubp input{width:18px;height:18px;flex:none}.lvqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:330px;overflow:auto}.lvqg .lubp{padding:6px 8px;font-size:13px;color:var(--text)}.luL{margin:4px 0}.luP{margin:2px 0 2px 8px}
+.lubp input{width:18px;height:18px;flex:none}.ssin{width:100%;margin-bottom:4px;font-size:13px}.ssin.ssok{border-color:var(--good,#3fb950)}.wev .ssin{width:170px;margin:0}.lvqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:330px;overflow:auto}.lvqg .lubp{padding:6px 8px;font-size:13px;color:var(--text)}.luL{margin:4px 0}.luP{margin:2px 0 2px 8px}
 #luline{width:100%}
 @media (max-width:560px){.lubench{grid-template-columns:minmax(0,1fr)}}
 .lugrid select,.subrow select,.subrow input{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:7px 9px;font-size:16px;width:100%;min-width:0}
@@ -2738,6 +2738,21 @@ function lgMatchDel(li, r, j){
 }
 /* risultato con marcatori: un menu per ogni gol */
 function scorerOpts(ci){ const c = lgClub(ci) || cupTeam(ci), sc = typeof ci === 'number' ? S.clubs.find(x => x.id === 'w' + ci) : null, sr = sc ? roster(sc.id) : []; const ps = sr.length ? sr.map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : c && !c.lm ? lgSquad(c) : (c?.lm ? roster(String(ci).slice(1)).map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : []); return [['', '— marcatore —'], ...ps.map(p => { const st = p.inj ? {t: 'inj'} : typeof p.fc === 'number' ? wStatus(p.fc) : null; return [String(p.fc), `${p.name} (${p.pos})${st ? (st.t === 'inj' ? ' · infortunato' : ' · squalificato') : ''}`]; }), ['og', 'Autogol']]; }
+/* ricerca per nome sopra un menu di giocatori: scrivi un pezzo del nome (anche il cognome) e il menu si imposta da solo */
+function selSearch(sel_){
+  if (!sel_ || sel_.dataset.ss) return; sel_.dataset.ss = '1';
+  const id = 'ssl' + Math.random().toString(36).slice(2, 8), inp = document.createElement('input'), dl = document.createElement('datalist');
+  dl.id = id; inp.type = 'search'; inp.className = 'inl ssin'; inp.setAttribute('list', id); inp.autocomplete = 'off'; inp.placeholder = '🔍 Scrivi il nome…'; inp.setAttribute('aria-label', 'Cerca giocatore');
+  const fill = () => { dl.innerHTML = [...sel_.options].filter(o => o.value && o.value !== 'og').map(o => `<option value="${esc(o.text)}">`).join(''); };
+  fill(); sel_.ssFill = fill;
+  const go = fin => { const q = normKey(inp.value || ''); if (!q) return; const os = [...sel_.options].filter(o => o.value);
+    const ex = os.find(o => o.text === inp.value) || os.find(o => normKey(o.text) === q); const hit = ex ? [ex] : os.filter(o => normKey(o.text).includes(q));
+    if (hit.length === 1 || (fin && hit.length)){ sel_.value = hit[0].value; sel_.dispatchEvent(new Event('change')); inp.classList.add('ssok'); if (ex || fin) inp.value = hit[0].text; } else inp.classList.remove('ssok'); };
+  inp.oninput = () => go(false); inp.onchange = () => go(true);
+  inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); go(true); } };
+  sel_.addEventListener('change', () => { if (!sel_.value) { inp.value = ''; inp.classList.remove('ssok'); } });
+  sel_.parentNode.insertBefore(inp, sel_); sel_.parentNode.insertBefore(dl, sel_);
+}
 function wResultModal(title, m, save){
   const H = m[0], A = m[1], ev0 = m[6] || {}, noOg = o => o.filter(x => x[0] !== 'og'); let oh = scorerOpts(H), oa = scorerOpts(A);
   openModal(title, `<p><b>${esc(lgCN(H))}</b> – <b>${esc(lgCN(A))}</b></p><div class="fgrid">${fld('hg', esc(lgCN(H)), `type="number" min="0" max="20" required value="${m[2] ?? 0}"`)}${fld('ag', esc(lgCN(A)), `type="number" min="0" max="20" required value="${m[3] ?? 0}"`)}</div>
@@ -2761,7 +2776,8 @@ function wResultModal(title, m, save){
     }, 'Salva risultato');
   const draw = () => { const hg = +(document.querySelector('#mform [name=hg]').value || 0), ag = +(document.querySelector('#mform [name=ag]').value || 0);
     const block = (k, ka, n, o, sc, as) => Array.from({length: Math.min(n, 15)}, (_, i) => `<div class="fgrid">${sel(k + i, `Gol ${i + 1}`, o, String((sc || [])[i] ?? ''))}${sel(ka + i, 'Assist', [['', 'Nessun assist'], ...noOg(o).slice(1)], String((as || [])[i] ?? ''))}</div>`).join('');
-    $('#scbox').innerHTML = (hg ? `<p class="sub">Gol ${esc(lgCN(H))}</p>` + block('sh', 'ah', hg, oh, m[4], ev0.a1) : '') + (ag ? `<p class="sub">Gol ${esc(lgCN(A))}</p>` + block('sa', 'aa', ag, oa, m[5], ev0.a2) : ''); };
+    $('#scbox').innerHTML = (hg ? `<p class="sub">Gol ${esc(lgCN(H))}</p>` + block('sh', 'ah', hg, oh, m[4], ev0.a1) : '') + (ag ? `<p class="sub">Gol ${esc(lgCN(A))}</p>` + block('sa', 'aa', ag, oa, m[5], ev0.a2) : '');
+    document.querySelectorAll('#scbox select').forEach(selSearch); };
   const addRow = (t, side = 0, p = '', gg = 2) => {
     const div = document.createElement('div'); div.className = 'wev'; div.dataset.t = t; div.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
     const pOpts = sd => noOg(sd ? oa : oh).slice(1).map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(p) ? ' selected' : ''}>${esc(l)}</option>`).join('');
@@ -2770,14 +2786,14 @@ function wResultModal(title, m, save){
       <select class="inl" data-k="p" aria-label="Giocatore"><option value="">Giocatore</option>${pOpts(side)}</select>
       ${t === 'i' ? `<input class="inl" data-k="gg" type="number" min="1" max="40" value="${gg}" style="width:70px" aria-label="Giornate di stop"> <span class="sub">giornate</span>` : ''}
       <button type="button" class="btn sm ghost" aria-label="Rimuovi">×</button>`;
-    div.querySelector('[data-k=side]').onchange = e => { div.querySelector('[data-k=p]').innerHTML = '<option value="">Giocatore</option>' + pOpts(+e.target.value); };
-    div.querySelector('button').onclick = () => div.remove();
-    $('#wevlist').appendChild(div);
+    div.querySelector('[data-k=side]').onchange = e => { const ps = div.querySelector('[data-k=p]'); ps.innerHTML = '<option value="">Giocatore</option>' + pOpts(+e.target.value); ps.ssFill?.(); };
+    div.querySelector('button.ghost').onclick = () => div.remove();
+    $('#wevlist').appendChild(div); selSearch(div.querySelector('[data-k=p]'));
   };
   document.querySelectorAll('[data-wev]').forEach(b => b.onclick = () => addRow(b.dataset.wev));
   /* giocatore mancante: lo aggiunge alla rosa e aggiorna i menu senza perdere le scelte già fatte */
   const refreshOpts = () => { oh = scorerOpts(H); oa = scorerOpts(A); const keep = {}; document.querySelectorAll('#scbox select').forEach(x => keep[x.name] = x.value); draw(); document.querySelectorAll('#scbox select').forEach(x => { if (keep[x.name] != null) x.value = keep[x.name]; });
-    document.querySelectorAll('#wevlist .wev').forEach(r => { const ps = r.querySelector('[data-k=p]'), v = ps.value, sd = +r.querySelector('[data-k=side]').value; ps.innerHTML = '<option value="">Giocatore</option>' + noOg(sd ? oa : oh).slice(1).map(([v2, l]) => `<option value="${esc(v2)}">${esc(l)}</option>`).join(''); ps.value = v; }); };
+    document.querySelectorAll('#wevlist .wev').forEach(r => { const ps = r.querySelector('[data-k=p]'), v = ps.value, sd = +r.querySelector('[data-k=side]').value; ps.innerHTML = '<option value="">Giocatore</option>' + noOg(sd ? oa : oh).slice(1).map(([v2, l]) => `<option value="${esc(v2)}">${esc(l)}</option>`).join(''); ps.value = v; ps.ssFill?.(); }); };
   $('#wnpbtn').onclick = () => { $('#wnp').hidden = !$('#wnp').hidden; if (!$('#wnp').hidden) $('#wnp-n').focus(); };
   $('#wnp-ok').onclick = async () => { const b = $('#wnp-ok'); b.disabled = true;
     try { const sd = +$('#wnp-c').value, nm = $('#wnp-n').value.trim(); await lvAddPlayer(sd ? A : H, {name: nm, pos: $('#wnp-p').value, ovr: +$('#wnp-o').value || 60, age: +$('#wnp-a').value || 19});
@@ -3297,7 +3313,7 @@ const RULES_LIST = () => [
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
-  <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
+  <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato; lì ogni menu dei giocatori ha anche la ricerca per nome): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
   <li>Le partite dei manager (contro un altro manager o contro la CPU) vanno tutte in <b>Premiere su YouTube</b>: il commissario le registra e le pubblica a un orario preciso. Le guardi, ma non puoi intervenire.</li>
   <li>Nella distinta indichi da 1 a 3 <b>fasce orarie</b> in cui puoi guardarla, <b>entro 48 ore dalla chiusura delle distinte</b> e a partire dal giorno dopo la chiusura (le registrazioni si fanno di sera). Se non ne indichi, l’orario lo decide il commissario.</li>
@@ -4747,7 +4763,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261129d';
+const APP_BUILD = 'b20261129e';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
