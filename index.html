@@ -231,7 +231,13 @@ dialog form{display:grid;gap:14px;padding:20px}
 .luslot .lurf{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
 .luslot select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 9px;font-size:16px;width:100%;min-width:0}
 .lubench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lubp{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:14px;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lubp.off{opacity:.5}
-.lubp input{width:18px;height:18px;flex:none}.ssin{width:100%;margin-bottom:4px;font-size:13px}.ssin.ssok{border-color:var(--good,#3fb950)}.wev .ssin{width:170px;margin:0}.lvqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:330px;overflow:auto}.lvqg .lubp{padding:6px 8px;font-size:13px;color:var(--text)}.luL{margin:4px 0}.luP{margin:2px 0 2px 8px}
+.lubp input{width:18px;height:18px;flex:none}.ssin{width:100%;margin-bottom:4px;font-size:13px}.ssin.ssok{border-color:var(--good,#3fb950)}.wev .ssin{width:170px;margin:0}.ticker{position:relative;overflow:hidden;white-space:nowrap;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13px;line-height:32px;height:32px}
+.ticker .tkin{display:inline-flex;will-change:transform;animation:tkmove var(--tkd,60s) linear infinite}.ticker:hover .tkin{animation-play-state:paused}
+.ticker .tkt{display:inline-flex;gap:0;padding-right:40px}.ticker .tki{padding:0 14px;border-right:1px solid var(--line)}.ticker .tkl{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.04em;margin-right:6px}.ticker .tks{font-weight:700;margin:0 4px}.ticker .tklive{color:#e5484d;font-weight:700}
+.ticker .tkx{position:absolute;right:0;top:0;height:32px;width:32px;border:0;background:var(--surface-2);color:inherit;cursor:pointer;font-size:14px;box-shadow:-8px 0 10px var(--surface-2)}
+@keyframes tkmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.ticker .tkin{animation:none}}
+.lvqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:330px;overflow:auto}.lvqg .lubp{padding:6px 8px;font-size:13px;color:var(--text)}.luL{margin:4px 0}.luP{margin:2px 0 2px 8px}
 #luline{width:100%}
 @media (max-width:560px){.lubench{grid-template-columns:minmax(0,1fr)}}
 .lugrid select,.subrow select,.subrow input{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:7px 9px;font-size:16px;width:100%;min-width:0}
@@ -387,6 +393,7 @@ dialog{border-radius:0;border:0;border-top:3px solid var(--accent);background:#0
     <a href="#posta">Posta</a><a href="#admin" id="admlink" hidden>Admin</a>
   </nav>
 </header>
+<div class="ticker" id="ticker" hidden></div>
 <main class="wrap" id="main">
   <div class="panel"><div class="empty"><strong>Apertura della sede</strong><span>Sto caricando società, rose e calendario della lega…</span></div></div>
 </main>
@@ -1061,8 +1068,32 @@ async function refreshProfiles(){
   const ps = await user.profiles(ids);
   if (ids.some(id => (ps[id]?.name || '') !== (S.profiles[id]?.name || ''))){ S.profiles = {...S.profiles, ...ps}; render(); }
 }
+/* risultati di tutti i campionati che scorrono sotto il menu (ultima giornata giocata di ogni campionato + dirette in corso) */
+function tickerHtml(){
+  const s = season(), it = [];
+  const add = (lg, h, a, sc, live) => it.push(`<span class="tki"><span class="tkl">${esc(lg)}</span>${live ? '<span class="tklive">🔴 LIVE </span>' : ''}${esc(h)}<span class="tks">${sc}</span>${esc(a)}</span>`);
+  if (legaAny()){ const pl = seasonMatches(s).filter(m => m.played && !m.pre && !m.stage);
+    ['A', 'B'].forEach(dv => { const ms = pl.filter(m => divOf(club(m.homeId)) === dv); if (!ms.length) return; const lr = Math.max(...ms.map(m => m.round)); ms.filter(m => m.round === lr).forEach(m => add(DIVS[dv], club(m.homeId)?.name || '', club(m.awayId)?.name || '', `${m.hg}-${m.ag}`)); }); }
+  (S.world || []).filter(d => d.li != null && d.season === s && Array.isArray(d.rounds)).sort((a, b) => a.li - b.li).forEach(d => {
+    const nm = d.name || WORLD?.leagues?.[d.li] || '';
+    d.rounds.forEach(rd => rd.m.forEach(m => { const L = lvHas(m) ? lvNow(m) : null; if (L?.live && !L.pr) add(nm, lgCN(m[0]), lgCN(m[1]), `${L.sc[0]}-${L.sc[1]}`, true); }));
+    let lr = -1; d.rounds.forEach((rd, ri) => { if (rd.m.some(m => m[2] != null)) lr = ri; }); if (lr < 0) return;
+    d.rounds[lr].m.filter(m => m[2] != null).forEach(m => add(nm, lgCN(m[0]), lgCN(m[1]), `${m[2]}-${m[3]}`));
+  });
+  return it.join('');
+}
+let tickerLast = null;
+function tickerDraw(){
+  const el = $('#ticker'); if (!el) return; let off = false; try { off = sessionStorage.getItem('tkoff') === '1'; } catch {}
+  const h = S.settings && !S.gate && !off ? tickerHtml() : ''; if (h === tickerLast) return; tickerLast = h;
+  el.hidden = !h; if (!h) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="tkin"><span class="tkt">${h}</span><span class="tkt" aria-hidden="true">${h}</span></div><button type="button" class="tkx" aria-label="Nascondi i risultati che scorrono">×</button>`;
+  const w = el.querySelector('.tkt').offsetWidth; el.style.setProperty('--tkd', Math.max(20, Math.round(w / 70)) + 's');
+  el.querySelector('.tkx').onclick = () => { try { sessionStorage.setItem('tkoff', '1'); } catch {} el.hidden = true; tickerLast = ''; };
+}
 function render(){
   if (S.gate) return;
+  try { tickerDraw(); } catch {}
   let r = (location.hash || '#home').slice(1);
   if (r === 'svincolati'){ r = 'mondo'; S.wt = 'free'; history.replaceState(null, '', '#mondo'); }
   if (r === 'precampionato'){ r = 'home'; history.replaceState(null, '', '#home'); }
@@ -3315,6 +3346,7 @@ const RULES_LIST = () => [
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire. Nelle schermate del commissario (risultati, calendario, giornate) tutti i menu lunghi di club e giocatori hanno la <b>ricerca per nome</b>.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
+  <li>Sotto il menu <b>scorrono i risultati di tutti i campionati</b> (l’ultima giornata giocata di ognuno) e le dirette in corso. Tieni il dito o il mouse sopra per fermarli; con la × li nascondi fino a quando riapri il sito. I risultati delle Premiere compaiono solo a fine video.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato; lì ogni menu dei giocatori ha anche la ricerca per nome): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
   <li>Le partite dei manager (contro un altro manager o contro la CPU) vanno tutte in <b>Premiere su YouTube</b>: il commissario le registra e le pubblica a un orario preciso. Le guardi, ma non puoi intervenire.</li>
@@ -4763,9 +4795,9 @@ function lvRefresh(){
     const t = n.pr ? '–' : `${n.sc[0]}-${n.sc[1]}`, mn = el.querySelector('.lvmin'), sc = el.querySelector('.lvsc'); if (sc && sc.textContent !== t) sc.textContent = t; if (mn && mn.textContent !== n.txt) mn.textContent = n.txt; });
   if (S.route === 'diretta' && !document.getElementById('dlg')?.open){ const ae = document.activeElement; if (!ae || !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) schedule(); }
 }
-setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
+setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261130b';
+const APP_BUILD = 'b20261130c';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
