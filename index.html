@@ -3152,7 +3152,7 @@ function luWinModal(){
   const d = new Date(); d.setHours(24, 0, 0, 0); const open0 = w?.open || d.getTime(), c = new Date(open0); c.setHours(21, 0, 0, 0); if (c.getTime() <= open0) c.setDate(c.getDate() + 1);
   openModal('Apri giornata · distinte', `<div class="fgrid">${fld('lr', 'Giornata', `type="number" min="1" value="${r}" required`)}
     ${fld('lo', 'Le distinte si aprono', `type="datetime-local" value="${dtLocal(open0)}" required`)}${fld('lc', 'Le distinte si chiudono', `type="datetime-local" value="${dtLocal(w?.close || c.getTime())}" required`)}</div>
-    <p class="sub">Vale per Serie A e Serie B. Fino all’apertura i manager non possono consegnare; dopo la chiusura la distinta si blocca. Chi non l’ha consegnata e non ha una formazione tipo gioca con la formazione di default di FC 27 e prende una distinta mancata (alla ${MISS_MAX}ª perde la panchina).</p>`,
+    <p class="sub">Vale per <b>tutti i campionati</b> (Serie A, Serie B e tutti i campionati del Mondo): la giornata indicata è la stessa per tutti. Fino all’apertura i manager non possono consegnare; dopo la chiusura la distinta si blocca. Chi non l’ha consegnata e non ha una formazione tipo gioca con la formazione di default di FC 27 e prende una distinta mancata (alla ${MISS_MAX}ª perde la panchina).</p>`,
     async fd => {
       const rr = Math.round(num(fd, 'lr')), o = new Date(String(fd.get('lo'))).getTime(), cl = new Date(String(fd.get('lc'))).getTime();
       if (!rr || !o || !cl) fail('Compila giornata e orari.'); if (cl <= o) fail('La chiusura deve essere dopo l’apertura.');
@@ -3162,7 +3162,7 @@ function luWinModal(){
     }, 'Salva');
 }
 function luMissingText(){
-  const r = S.round || 1, ms = seasonMatches().filter(m => !m.pre && !m.stage && m.round === r && !m.played), w = luWin(ms[0]), out = [];
+  const r = S.round || 1, ms = [...seasonMatches().filter(m => !m.pre && !m.stage && m.round === r && !m.played), ...wMatches().filter(m => m.round === r && !m.played)], w = luWin(ms[0]), out = [];
   ms.forEach(m => [m.homeId, m.awayId].forEach(cid => { const c = club(cid); if (c?.managerId && !luDone(m.id, cid)) out.push(`• ${c.name} (${mgrName(c)})`); }));
   return `📝 *Distinte giornata ${r}*${w ? ` – chiusura ${fmtDT(w.close)}` : ''}\n${out.length ? `Mancano ancora:\n${out.join('\n')}\n\nChi non consegna gioca con la formazione di default di FC 27 e prende una distinta mancata.` : 'Tutte consegnate ✅'}`;
 }
@@ -3302,7 +3302,7 @@ const RULES_LIST = () => [
   <li>Per ogni campionato il commissario può anche scegliere di simulare partita per partita oppure di fare tutto a mano.</li>
   <li><b>Squalifiche</b>: il rosso vale una giornata; con i gialli si salta una giornata al raggiungimento della soglia (${S.settings?.yellowLimit || 3} gialli nella lega). <b>Infortuni</b>: il giocatore salta le giornate indicate.</li></ul>`],
  ['📝 Le distinte', `<ul>
-  <li>Per ogni giornata la distinta si consegna nella <b>finestra decisa dal commissario</b> (per esempio da domenica a mezzanotte fino alle 21:00 del giorno della partita). Dopo la chiusura non si può più modificare.</li>
+  <li>Per ogni giornata la distinta si consegna nella <b>finestra decisa dal commissario</b>, uguale per <b>tutti i campionati</b> (per esempio da domenica a mezzanotte fino alle 21:00 del giorno della partita). Dopo la chiusura non si può più modificare.</li>
   <li>La <b>Formazione tipo</b> vale per tutte le partite: se l’hai salvata non prendi penalità anche se dimentichi la distinta. Si imposta da <b>Squadra</b> (da telefono: <b>Altro → Società e rosa</b>) nel riquadro «Formazione tipo», oppure spuntando «Salva anche come formazione tipo» in fondo alla distinta. Se per una partita vuoi cambiare qualcosa, modifichi solo la distinta di quella gara.</li>
   <li>Chi non consegna (e non ha la formazione tipo) gioca con la formazione di default di FC 27 e prende una <b>distinta mancata</b>. <b>Alla 5ª distinta mancata perde la panchina.</b></li>
   <li>Nella distinta: 11 titolari, <b>panchina fino a ${maxBench()} giocatori</b> e <b>massimo ${maxSubs()} cambi</b> programmati (i valori li decide il commissario).</li>
@@ -4765,7 +4765,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261130a';
+const APP_BUILD = 'b20261130b';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
