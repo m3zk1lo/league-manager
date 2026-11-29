@@ -1412,7 +1412,7 @@ function openModal(title, body, onSubmit, label = 'Salva', danger){
     <div class="mact"><button type="button" class="btn ghost" id="mcancel">Annulla</button><button class="btn ${danger ? 'bad' : 'primary'}" type="submit" id="mok">${esc(label)}</button></div></form>`;
   const f = $('#mform');
   /* menu lunghi (club, giocatori): sopra compare la casella per scrivere il nome */
-  setTimeout(() => f.querySelectorAll('select[name]').forEach(x => { if (x.options.length > 20) selSearch(x); }), 0);
+  setTimeout(() => f.querySelectorAll('select[name]').forEach(x => { const os = [...x.options].filter(o => o.value); if (os.length > 8 && !os.every(o => /^[A-Z]{2,4}$/.test(o.text.trim()))) selSearch(x); }), 0);
   $('#mcancel').onclick = () => dlg.close();
   f.onsubmit = async e => { e.preventDefault(); const ok = $('#mok'); ok.disabled = true; $('#merr').hidden = true;
     try { await onSubmit(new FormData(f), f); dlg.close(); } catch (err){ $('#merr').textContent = err.message || 'Operazione non riuscita. Riprova.'; $('#merr').hidden = false; } finally { ok.disabled = false; } };
@@ -4765,7 +4765,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261129f';
+const APP_BUILD = 'b20261130a';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
