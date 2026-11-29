@@ -3280,6 +3280,7 @@ const RULES_LIST = () => [
  ['🔴 La Diretta', `<ul>
   <li>Nella sezione <b>🔴 Diretta</b> (da telefono: <b>Altro → Diretta</b>) segui le partite come su un’app di risultati: <b>punteggio, minuto, gol con assist, ammonizioni, espulsioni, cambi e infortuni</b>, in ordine di tempo. Tocca una partita per aprire la cronaca.</li>
   <li>Le partite le gioca il commissario alla Play; poi inserisce sul sito tutto quello che è successo e il sito le «trasmette» in diretta per qualche minuto. <b>Finiscono sempre esattamente come sono finite alla Play.</b></li>
+  <li>Il sito si <b>aggiorna da solo</b>: quando esce una versione nuova la pagina si ricarica in automatico (mai mentre stai compilando qualcosa).</li>
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
@@ -4732,6 +4733,14 @@ function lvRefresh(){
   if (S.route === 'diretta' && !document.getElementById('dlg')?.open){ const ae = document.activeElement; if (!ae || !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) schedule(); }
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
+/* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
+const APP_BUILD = 'b20261129c';
+async function verCheck(){
+  try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
+    if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
+    toast('🔄 Nuova versione del sito: aggiorno…', 2500); setTimeout(() => { const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.href); }, 1500);
+  } catch {} }
+setInterval(verCheck, 3 * 6e4); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 const lvTag = (x, n) => `<span data-lv="${x.li}|${x.r}|${x.j}"><b class="lvsc">${n.pr ? '–' : `${n.sc[0]}-${n.sc[1]}`}</b> <span class="pill ${n.live ? 'bad' : n.ck.done ? '' : 'info'} lvmin">${n.txt}</span></span>`;
 function lvBanner(){
   if (S.route === 'diretta' || !S.world) return ''; const n = lvLive().length; if (!n) return '';
