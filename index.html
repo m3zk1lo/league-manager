@@ -2739,12 +2739,16 @@ function lgMatchDel(li, r, j){
 /* risultato con marcatori: un menu per ogni gol */
 function scorerOpts(ci){ const c = lgClub(ci) || cupTeam(ci), sc = typeof ci === 'number' ? S.clubs.find(x => x.id === 'w' + ci) : null, sr = sc ? roster(sc.id) : []; const ps = sr.length ? sr.map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : c && !c.lm ? lgSquad(c) : (c?.lm ? roster(String(ci).slice(1)).map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : []); return [['', '— marcatore —'], ...ps.map(p => { const st = p.inj ? {t: 'inj'} : typeof p.fc === 'number' ? wStatus(p.fc) : null; return [String(p.fc), `${p.name} (${p.pos})${st ? (st.t === 'inj' ? ' · infortunato' : ' · squalificato') : ''}`]; }), ['og', 'Autogol']]; }
 function wResultModal(title, m, save){
-  const H = m[0], A = m[1], ev0 = m[6] || {}, oh = scorerOpts(H), oa = scorerOpts(A), noOg = o => o.filter(x => x[0] !== 'og');
+  const H = m[0], A = m[1], ev0 = m[6] || {}, noOg = o => o.filter(x => x[0] !== 'og'); let oh = scorerOpts(H), oa = scorerOpts(A);
   openModal(title, `<p><b>${esc(lgCN(H))}</b> – <b>${esc(lgCN(A))}</b></p><div class="fgrid">${fld('hg', esc(lgCN(H)), `type="number" min="0" max="20" required value="${m[2] ?? 0}"`)}${fld('ag', esc(lgCN(A)), `type="number" min="0" max="20" required value="${m[3] ?? 0}"`)}</div>
     <div id="scbox"></div>
     <p class="sub" style="margin-top:12px">Cartellini e infortuni (come nella partita giocata alla Play)</p>
     <div class="row"><button type="button" class="btn sm" data-wev="y">+ Giallo</button><button type="button" class="btn sm" data-wev="r">+ Rosso</button><button type="button" class="btn sm" data-wev="i">+ Infortunio</button></div>
-    <div id="wevlist" style="display:grid;gap:6px;margin-top:8px"></div>`, async fd => {
+    <div id="wevlist" style="display:grid;gap:6px;margin-top:8px"></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="wnpbtn">➕ Giocatore che non c’è nella lista</button></div>
+    <div id="wnp" hidden class="notice" style="margin-top:8px"><b>➕ Aggiungi un giocatore alla rosa</b><br><span class="sub">Entra nella rosa del club (anche per le prossime partite) e compare subito nei menu qui sopra.</span>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><input class="inl" id="wnp-n" placeholder="Nome e cognome" style="min-width:150px"><select class="inl" id="wnp-c" aria-label="Squadra"><option value="0">${esc(lgCN(H))}</option><option value="1">${esc(lgCN(A))}</option></select><select class="inl" id="wnp-p" aria-label="Ruolo">${POS.map(p => `<option${p === 'CC' ? ' selected' : ''}>${p}</option>`).join('')}</select><input class="inl" id="wnp-o" type="number" min="40" max="95" value="60" style="width:64px" aria-label="OVR" title="OVR"><input class="inl" id="wnp-a" type="number" min="15" max="45" value="19" style="width:56px" aria-label="Età" title="Età"><button type="button" class="btn sm good" id="wnp-ok">Aggiungi</button></div>
+      <span class="sub">Ruolo · OVR · età: se li sai mettili come nel gioco.</span></div>`, async fd => {
       const hg = Math.max(0, Math.round(num(fd, 'hg'))), ag = Math.max(0, Math.round(num(fd, 'ag')));
       const val = v => /^\d+$/.test(v) ? +v : v;
       const pick = (k, n) => Array.from({length: n}, (_, i) => fd.get(k + i)).filter(v => v && v !== 'og').map(val);
@@ -2771,6 +2775,15 @@ function wResultModal(title, m, save){
     $('#wevlist').appendChild(div);
   };
   document.querySelectorAll('[data-wev]').forEach(b => b.onclick = () => addRow(b.dataset.wev));
+  /* giocatore mancante: lo aggiunge alla rosa e aggiorna i menu senza perdere le scelte già fatte */
+  const refreshOpts = () => { oh = scorerOpts(H); oa = scorerOpts(A); const keep = {}; document.querySelectorAll('#scbox select').forEach(x => keep[x.name] = x.value); draw(); document.querySelectorAll('#scbox select').forEach(x => { if (keep[x.name] != null) x.value = keep[x.name]; });
+    document.querySelectorAll('#wevlist .wev').forEach(r => { const ps = r.querySelector('[data-k=p]'), v = ps.value, sd = +r.querySelector('[data-k=side]').value; ps.innerHTML = '<option value="">Giocatore</option>' + noOg(sd ? oa : oh).slice(1).map(([v2, l]) => `<option value="${esc(v2)}">${esc(l)}</option>`).join(''); ps.value = v; }); };
+  $('#wnpbtn').onclick = () => { $('#wnp').hidden = !$('#wnp').hidden; if (!$('#wnp').hidden) $('#wnp-n').focus(); };
+  $('#wnp-ok').onclick = async () => { const b = $('#wnp-ok'); b.disabled = true;
+    try { const sd = +$('#wnp-c').value, nm = $('#wnp-n').value.trim(); await lvAddPlayer(sd ? A : H, {name: nm, pos: $('#wnp-p').value, ovr: +$('#wnp-o').value || 60, age: +$('#wnp-a').value || 19});
+      for (let k = 0; k < 10 && !scorerOpts(sd ? A : H).some(o => normKey(o[1]).startsWith(normKey(nm))); k++) await new Promise(z => setTimeout(z, 400));
+      refreshOpts(); $('#wnp-n').value = ''; toast(`${nm} aggiunto alla rosa di ${lgCN(sd ? A : H)}: ora è nei menu`, 4000); }
+    catch (e){ toast(e.message || 'Errore'); } finally { b.disabled = false; } };
   (ev0.y || []).forEach(([sd, p]) => addRow('y', sd, p)); (ev0.r || []).forEach(([sd, p]) => addRow('r', sd, p)); (ev0.i || []).forEach(([sd, p, gg]) => addRow('i', sd, p, gg));
   document.querySelectorAll('#mform [name=hg],#mform [name=ag]').forEach(el => el.oninput = draw); draw();
 }
@@ -3284,7 +3297,7 @@ const RULES_LIST = () => [
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
-  <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge in automatico alla rosa</b> del club: da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
+  <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
   <li>Le partite dei manager (contro un altro manager o contro la CPU) vanno tutte in <b>Premiere su YouTube</b>: il commissario le registra e le pubblica a un orario preciso. Le guardi, ma non puoi intervenire.</li>
   <li>Nella distinta indichi da 1 a 3 <b>fasce orarie</b> in cui puoi guardarla, <b>entro 48 ore dalla chiusura delle distinte</b> e a partire dal giorno dopo la chiusura (le registrazioni si fanno di sera). Se non ne indichi, l’orario lo decide il commissario.</li>
@@ -4734,7 +4747,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261129c';
+const APP_BUILD = 'b20261129d';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
