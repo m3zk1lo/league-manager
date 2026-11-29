@@ -3280,7 +3280,7 @@ const RULES_LIST = () => [
  ['🔴 La Diretta', `<ul>
   <li>Nella sezione <b>🔴 Diretta</b> (da telefono: <b>Altro → Diretta</b>) segui le partite come su un’app di risultati: <b>punteggio, minuto, gol con assist, ammonizioni, espulsioni, cambi e infortuni</b>, in ordine di tempo. Tocca una partita per aprire la cronaca.</li>
   <li>Le partite le gioca il commissario alla Play; poi inserisce sul sito tutto quello che è successo e il sito le «trasmette» in diretta per qualche minuto. <b>Finiscono sempre esattamente come sono finite alla Play.</b></li>
-  <li>Quando parte una diretta arriva una notifica a tutti. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
+  <li>Quando parte una diretta arriva una notifica a tutti; se è programmata più avanti arriva anche un promemoria 15 minuti prima e uno all’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge in automatico alla rosa</b> del club: da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Live e Premiere su YouTube', `<ul>
@@ -3288,7 +3288,7 @@ const RULES_LIST = () => [
   <li><b>🔴 Live</b>: la partita parte <b>in un momento qualsiasi della giornata</b>, anche di sera tardi, e durante la live puoi intervenire in chat.</li>
   <li><b>🎬 Premiere</b>: la partita viene registrata (le registrazioni si fanno di sera) e pubblicata su YouTube in una fascia oraria che scegli tu. Indichi da 1 a 3 fasce, <b>entro 48 ore dalla chiusura delle distinte</b> e a partire dal giorno dopo la chiusura. La guardi, ma non puoi intervenire.</li>
   <li><b>Chi decide</b>: manager contro manager decide chi gioca <b>in casa</b>; contro la CPU decide il manager. Se non scegli niente è Live.</li>
-  <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Quando il commissario lo pubblica ricevi una notifica, e per le Premiere anche un promemoria 15 minuti prima.</li>
+  <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Quando il commissario lo pubblica ricevi una notifica, e per le Premiere anche un promemoria 15 minuti prima e uno all’inizio (arrivano anche con il sito e l’app chiusi).</li>
   <li>Dopo una <b>Live</b> il commissario carica la partita sul sito: risultato, cronaca, classifica e statistiche si aggiornano subito (la cronaca resta nella sezione Diretta).</li>
   <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano al fischio finale del video.</li></ul>`],
  ['📊 Statistiche', `<ul><li>In <b>Statistiche</b> trovi marcatori, assist e cartellini di tutti i campionati in cui giocano i manager, aggiornati a ogni risultato (le dirette contano al fischio finale). Puoi filtrare per stagione e per campionato.</li></ul>`],
@@ -4455,6 +4455,7 @@ function ytModal(li, r, j){
       if (url) links[wid] = {url, kind, ...(kind === 'prem' ? {at} : {}), ts: now()}; else delete links[wid];
       await wsave(`YT-S${season()}`, {season: season(), links});
       if (url && fd.get('ytpush')){ const to = [club(m.homeId)?.managerId, club(m.awayId)?.managerId].filter(Boolean);
+        if (kind === 'prem' && at > now()) try { await pqStart(to, '🎬', H, A, at, `yt-${wid}-${at}`, true); } catch {}
         try { pushSend(to, kind === 'prem' ? `🎬 Premiere: ${H} – ${A}` : `🔴 In live: ${H} – ${A}`, kind === 'prem' ? `La tua partita va in Premiere su YouTube ${fmtDT(at)}.` : 'La tua partita è in live adesso su YouTube: entra e intervieni!', './#home', `yt-${wid}-${kind}`); } catch {} }
       toast(url ? 'Link YouTube salvato' : 'Link tolto');
     }, 'Salva');
@@ -4462,6 +4463,7 @@ function ytModal(li, r, j){
 /* promemoria 15 minuti prima della Premiere */
 let ytBusy = false;
 async function ytTick(){
+  return;   /* ora i promemoria li manda il server */
   if (!S.comm || ytBusy) return; const d0 = ytDoc(); if (!d0?.links) return; const t = now();
   const due = Object.entries(d0.links).filter(([, y]) => y.kind === 'prem' && y.at && !y.rem && t >= y.at - 15 * 6e4 && t < y.at); if (!due.length) return;
   ytBusy = true;
@@ -4562,7 +4564,7 @@ function lvModal(li, r, j){
     <div class="f full"><label for="lvtx">Eventi della partita</label><textarea id="lvtx" name="lvtx" style="min-height:200px" placeholder="${esc(ex)}">${esc(L0?.src || '')}</textarea>
     <span class="hint">Eventi: <b>gol</b> (assist tra parentesi), <b>autogol</b> (scrivi chi l’ha fatto), <b>giallo</b>, <b>rosso</b>, <b>cambio Esce &gt; Entra</b>, <b>infortunio Nome giornate</b>. Recupero: 45+2' o 90+3'. Puoi aggiungere una riga col risultato (es. «2-1») come controllo.</span></div>
     <div class="fgrid">${sel('lvst', 'Inizio', [['pub', '✅ Subito, senza diretta (già vista in live)'], ['now', 'Adesso'], ...[5, 10, 15, 30, 60].map(x => [String(x), `Tra ${x} minuti`]), ['at', 'Alle ore…'], ['dt', 'Giorno e ora…']], L0?.pr || isPremW ? 'dt' : (ytGet(wIdOf(li, r, j))?.kind === 'live' || isHumC('w' + H) || isHumC('w' + A)) ? 'pub' : 'now')}${fld('lvat', 'Ore (se «Alle ore…»)', 'type="time"')}${fld('lvdt', 'Giorno e ora (se «Giorno e ora…»)', `type="datetime-local" value="${L0 ? dtLocal(L0.st) : (() => { const y = ytGet(wIdOf(li, r, j)); return y?.at ? dtLocal(y.at) : ''; })()}"`)}
-      ${sel('lvdu', 'Durata della diretta', [['5', '5 minuti'], ['10', '10 minuti'], ['15', '15 minuti'], ['20', '20 minuti'], ['25', '25 minuti'], ['30', '30 minuti'], ['35', '35 minuti'], ['40', '40 minuti'], ['45', '45 minuti'], ['60', '60 minuti'], ['90', '90 minuti (tempo reale)']], String(L0 ? Math.round(L0.du / 6e4) : 15))}</div>
+      ${fld('lvdum', 'Durata: minuti', `type="number" min="1" max="200" step="1" value="${L0 ? Math.floor(L0.du / 6e4) : 15}"`)}${fld('lvdus', 'e secondi', `type="number" min="0" max="59" step="1" value="${L0 ? Math.round(L0.du / 1000) % 60 : 0}"`)}</div>
     <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpr" name="lvpr"${L0?.pr || isPremW ? ' checked' : ''}> 🎬 <b>È una Premiere</b>: punteggio e cronaca restano nascosti fino alla fine (metti come inizio l’orario della Premiere e come durata quella del video)</label>
     <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="lvpush" name="lvpush" checked> Manda la notifica a tutti i manager</label>
     <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="lvchk">Controlla</button></div><div id="lvprev" style="margin-top:8px"></div>`,
@@ -4572,7 +4574,7 @@ function lvModal(li, r, j){
       if (sv === 'at'){ const [hh, mi] = String(fd.get('lvat') || '').split(':').map(Number); if (!(hh >= 0)) fail('Scrivi l’ora di inizio.'); const d = new Date(); d.setHours(hh, mi || 0, 0, 0); if (d.getTime() < now() - 6e4) d.setDate(d.getDate() + 1); st = d.getTime(); }
       else if (sv === 'dt'){ const v = fd.get('lvdt'); if (!v) fail('Scegli giorno e ora di inizio.'); st = new Date(v).getTime(); }
       else if (sv !== 'now') st = now() + (+sv) * 6e4;
-      const du = Math.max(1, +fd.get('lvdu') || 15) * 6e4, pub = sv === 'pub';
+      const du = durRead(fd, 'lvdum', 'lvdus', 15), pub = sv === 'pub';
       for (const e of P.tl.filter(e => String(e.p).startsWith('n:'))){ try { e.p = await lvAddPlayer(e.sd ? A : H, {name: e.n, pos: 'CC', ovr: 60, age: 19}); } catch {} }
       for (const e of P.tl.filter(e => String(e.o).startsWith('n:'))){ try { e.o = await lvAddPlayer(e.sd ? A : H, {name: e.on, pos: 'CC', ovr: 60, age: 19}); } catch {} }
       const d2 = await lgFresh(li, s), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
@@ -4586,7 +4588,9 @@ function lvModal(li, r, j){
       d2.rounds[r].m[j] = [mm[0], mm[1], null, null, mm[4] || [], mm[5] || [], mm[6] || null, {st, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ...(fd.get('lvpr') ? {pr: 1} : {})}];
       await wsave(d2.id, d2);
       const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
-      if (fd.get('lvpush')) try { pushSend('all', `${fd.get('lvpr') ? '🎬' : '🔴'} ${lgCN(H)} – ${lgCN(A)}`, st <= now() + 6e4 ? 'La partita è in diretta adesso: seguila sul sito.' : `In diretta alle ${hh}: seguila sul sito.`, './#diretta', `lv-${li}-${r}-${j}-${st}`); } catch {}
+      if (fd.get('lvpush')){ const ic = fd.get('lvpr') ? '🎬' : '🔴', tt = `${ic} ${lgCN(H)} – ${lgCN(A)}`, kk = `lv-${li}-${r}-${j}-${st}`;
+        try { if (st <= now() + 2 * 6e4) pushSend('all', tt, 'La partita è in diretta adesso: seguila sul sito.', './#diretta', kk);
+          else { pushSend('all', tt, `${fd.get('lvpr') ? 'Premiere' : 'In diretta'} alle ${hh}: seguila sul sito.`, './#diretta', kk + '-a'); await pqStart('all', ic, lgCN(H), lgCN(A), st, kk, fd.get('lvpr')); } } catch {} }
       toast(`Diretta programmata: ${lgCN(H)} ${P.res[2]}-${P.res[3]} ${lgCN(A)} · inizio ${hh} · ${Math.round(du / 6e4)} minuti`, 6000);
     }, L0 ? 'Aggiorna la diretta' : 'Avvia la diretta');
   $('#lvchk').onclick = () => { const P = lvParse(H, A, $('#lvtx').value);
@@ -4610,6 +4614,15 @@ async function lvAddPlayer(ci, r){
   await new Promise(z => setTimeout(z, 1100));   /* id diversi anche per più giocatori di fila */
   return fc;
 }
+/* durata in minuti e secondi */
+function durRead(fd, km, ks, def){ const m = Math.max(0, Math.floor(+fd.get(km) || 0)), sx = Math.max(0, Math.min(59, Math.floor(+fd.get(ks) || 0))); const ms = (m * 60 + sx) * 1000; return ms >= 60e3 ? ms : def * 6e4; }
+/* notifiche programmate: le manda il server (anche con sito e app chiusi) */
+async function pqAdd(id, at, to, title, body, url){ if (at <= now()) return; await db.doc('pushq/' + id).set({at, to, title, body, url: url || './#diretta', sent: false}); }
+async function pqStart(to, ic, h, a, st, key, prem){
+  const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}), what = prem ? 'La Premiere' : 'La diretta';
+  if (st - 15 * 6e4 > now() + 6e4) await pqAdd(key + '-15', st - 15 * 6e4, to, `⏰ Tra 15 minuti: ${h} – ${a}`, `${what} inizia alle ${hh}.`);
+  await pqAdd(key + '-0', st, to, `${ic} ${prem ? 'Premiere iniziata' : 'In diretta ora'}: ${h} – ${a}`, `${what} è iniziata: guardala adesso.`);
+}
 /* risultato pubblicato per sbaglio: torna nascosto e diventa una Premiere (classifica e incassi non vengono contati due volte) */
 function lvToPrem(li, r, j){
   const doc = lgDoc(li, season()), m = doc?.rounds?.[r]?.m?.[j]; if (!m || m[2] == null) return;
@@ -4617,11 +4630,13 @@ function lvToPrem(li, r, j){
   const L = m[7], y = ytGet(wIdOf(li, r, j)), wm = wMatches().find(x => x.id === wIdOf(li, r, j)), W = wm ? watchOf(wm) : null;
   const at0 = y?.kind === 'prem' && y.at ? y.at : W?.mode === 'prem' ? W.slots?.[0]?.[0] : now() + 36e5;
   openModal(`↩️ Rimetti in Premiere · ${lgCN(m[0])} – ${lgCN(m[1])}`, `<p class="sub">Il risultato <b>${m[2]}-${m[3]}</b> sparisce dal sito (classifica, risultati, statistiche e notizie) e torna visibile solo alla fine della Premiere, con la cronaca. Gli eventi restano quelli già inseriti.</p>
-    <div class="fgrid">${fld('tpat', 'Inizio della Premiere', `type="datetime-local" value="${dtLocal(at0)}"`)}${sel('tpdu', 'Durata del video', [['10', '10 minuti'], ['15', '15 minuti'], ['20', '20 minuti'], ['25', '25 minuti'], ['30', '30 minuti'], ['35', '35 minuti'], ['40', '40 minuti'], ['45', '45 minuti'], ['60', '60 minuti'], ['90', '90 minuti']], '25')}</div>`,
-    async fd => { const st = new Date(fd.get('tpat')).getTime(); if (!(st > 0)) fail('Scegli giorno e ora della Premiere.'); const du = (+fd.get('tpdu') || 25) * 6e4;
+    <div class="fgrid">${fld('tpat', 'Inizio della Premiere', `type="datetime-local" value="${dtLocal(at0)}"`)}${fld('tpdm', 'Durata del video: minuti', 'type="number" min="1" max="200" value="25"')}${fld('tpds', 'e secondi', 'type="number" min="0" max="59" value="0"')}</div>
+    <label class="lubp" style="white-space:normal;margin-top:8px"><input type="checkbox" id="tppush" name="tppush" checked> Avvisa tutti 15 minuti prima e all’inizio della Premiere</label>`,
+    async fd => { const st = new Date(fd.get('tpat')).getTime(); if (!(st > 0)) fail('Scegli giorno e ora della Premiere.'); const du = durRead(fd, 'tpdm', 'tpds', 25);
       const d2 = await lgFresh(li, season()), mm = d2.rounds[r].m[j]; const LL = mm[7] || L;
       d2.rounds[r].m[j] = [mm[0], mm[1], null, null, [], [], null, {st, du, tl: LL.tl, res: LL.res || mm.slice(0, 7), src: LL.src || '', by: S.me, pr: 1, sa: 1, gp: 1}];
-      await wsave(d2.id, d2); toast(`Risultato nascosto: tornerà visibile alla fine della Premiere (${fmtDT(st + du)})`, 6000); }, 'Nascondi e rimetti in Premiere');
+      await wsave(d2.id, d2); if (fd.get('tppush')) try { await pqStart('all', '🎬', lgCN(mm[0]), lgCN(mm[1]), st, `tp-${li}-${r}-${j}-${st}`, true); } catch {}
+      toast(`Risultato nascosto: tornerà visibile alla fine della Premiere (${fmtDT(st + du)})`, 6000); }, 'Nascondi e rimetti in Premiere');
 }
 async function lvDel(li, r, j){
   const s = season(), doc = lgDoc(li, s); const m = doc?.rounds[r]?.m[j]; if (!lvHas(m) || m[2] != null) return;
