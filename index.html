@@ -1411,6 +1411,8 @@ function openModal(title, body, onSubmit, label = 'Salva', danger){
   dlg.innerHTML = `<form id="mform" novalidate><h3>${esc(title)}</h3><div class="mbody">${body}</div><p class="merr" id="merr" hidden></p>
     <div class="mact"><button type="button" class="btn ghost" id="mcancel">Annulla</button><button class="btn ${danger ? 'bad' : 'primary'}" type="submit" id="mok">${esc(label)}</button></div></form>`;
   const f = $('#mform');
+  /* menu lunghi (club, giocatori): sopra compare la casella per scrivere il nome */
+  setTimeout(() => f.querySelectorAll('select[name]').forEach(x => { if (x.options.length > 20) selSearch(x); }), 0);
   $('#mcancel').onclick = () => dlg.close();
   f.onsubmit = async e => { e.preventDefault(); const ok = $('#mok'); ok.disabled = true; $('#merr').hidden = true;
     try { await onSubmit(new FormData(f), f); dlg.close(); } catch (err){ $('#merr').textContent = err.message || 'Operazione non riuscita. Riprova.'; $('#merr').hidden = false; } finally { ok.disabled = false; } };
@@ -3311,7 +3313,7 @@ const RULES_LIST = () => [
   <li>Le partite le gioca il commissario alla Play; poi inserisce sul sito tutto quello che è successo e il sito le «trasmette» in diretta per qualche minuto. <b>Finiscono sempre esattamente come sono finite alla Play.</b></li>
   <li>Il sito si <b>aggiorna da solo</b>: quando esce una versione nuova la pagina si ricarica in automatico (mai mentre stai compilando qualcosa).</li>
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
-  <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire.</li>
+  <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire. Nelle schermate del commissario (risultati, calendario, giornate) tutti i menu lunghi di club e giocatori hanno la <b>ricerca per nome</b>.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato; lì ogni menu dei giocatori ha anche la ricerca per nome): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
@@ -4763,7 +4765,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)) lvRefresh(); } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261129e';
+const APP_BUILD = 'b20261129f';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
