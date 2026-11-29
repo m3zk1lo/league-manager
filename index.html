@@ -2737,7 +2737,7 @@ function lgMatchDel(li, r, j){
     await lgSaveCal(b, rounds); toast('Partita eliminata'); });
 }
 /* risultato con marcatori: un menu per ogni gol */
-function scorerOpts(ci){ const c = lgClub(ci) || cupTeam(ci); const ps = c && !c.lm ? lgSquad(c) : (c?.lm ? roster(String(ci).slice(1)).map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : []); return [['', '— marcatore —'], ...ps.map(p => { const st = p.inj ? {t: 'inj'} : typeof p.fc === 'number' ? wStatus(p.fc) : null; return [String(p.fc), `${p.name} (${p.pos})${st ? (st.t === 'inj' ? ' · infortunato' : ' · squalificato') : ''}`]; }), ['og', 'Autogol']]; }
+function scorerOpts(ci){ const c = lgClub(ci) || cupTeam(ci), sc = typeof ci === 'number' ? S.clubs.find(x => x.id === 'w' + ci) : null, sr = sc ? roster(sc.id) : []; const ps = sr.length ? sr.map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : c && !c.lm ? lgSquad(c) : (c?.lm ? roster(String(ci).slice(1)).map(p => ({fc: 'p' + p.id, name: p.name, pos: p.pos, inj: p.injured})) : []); return [['', '— marcatore —'], ...ps.map(p => { const st = p.inj ? {t: 'inj'} : typeof p.fc === 'number' ? wStatus(p.fc) : null; return [String(p.fc), `${p.name} (${p.pos})${st ? (st.t === 'inj' ? ' · infortunato' : ' · squalificato') : ''}`]; }), ['og', 'Autogol']]; }
 function wResultModal(title, m, save){
   const H = m[0], A = m[1], ev0 = m[6] || {}, oh = scorerOpts(H), oa = scorerOpts(A), noOg = o => o.filter(x => x[0] !== 'og');
   openModal(title, `<p><b>${esc(lgCN(H))}</b> – <b>${esc(lgCN(A))}</b></p><div class="fgrid">${fld('hg', esc(lgCN(H)), `type="number" min="0" max="20" required value="${m[2] ?? 0}"`)}${fld('ag', esc(lgCN(A)), `type="number" min="0" max="20" required value="${m[3] ?? 0}"`)}</div>
@@ -4592,7 +4592,7 @@ function lvModal(li, r, j){
 }
 async function lvAddPlayer(ci, r){
   if (!r.name || r.name.length < 2) throw new Error('Scrivi il nome del giocatore.');
-  const s = season(), t = now(), sc = S.clubs.find(c => c.id === 'w' + ci && c.managerId);
+  const s = season(), t = now(), sc = S.clubs.find(c => c.id === 'w' + ci);
   if (sc){ const id = 'pl' + t.toString(36) + Math.random().toString(36).slice(2, 6), age = r.age;
     await db.doc('players/' + id).set({name: r.name, pos: r.pos, age, ageSeason: s, ovr: r.ovr, pot: Math.max(r.ovr, r.ovr + Math.max(0, 26 - age)), value: autoValue(r.ovr, age), wage: autoWage(r.ovr, age), injured: false, clubId: sc.id, loan: null, contractUntil: s + 2});
     return 'p' + id; }
