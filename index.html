@@ -231,7 +231,7 @@ dialog form{display:grid;gap:14px;padding:20px}
 .luslot .lurf{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
 .luslot select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 9px;font-size:16px;width:100%;min-width:0}
 .lubench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lubp{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:14px;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lubp.off{opacity:.5}
-.lubp input{width:18px;height:18px;flex:none}.luL{margin:4px 0}.luP{margin:2px 0 2px 8px}
+.lubp input{width:18px;height:18px;flex:none}.lvqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:330px;overflow:auto}.lvqg .lubp{padding:6px 8px;font-size:13px;color:var(--text)}.luL{margin:4px 0}.luP{margin:2px 0 2px 8px}
 #luline{width:100%}
 @media (max-width:560px){.lubench{grid-template-columns:minmax(0,1fr)}}
 .lugrid select,.subrow select,.subrow input{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:7px 9px;font-size:16px;width:100%;min-width:0}
@@ -3281,6 +3281,7 @@ const RULES_LIST = () => [
   <li>Nella sezione <b>🔴 Diretta</b> (da telefono: <b>Altro → Diretta</b>) segui le partite come su un’app di risultati: <b>punteggio, minuto, gol con assist, ammonizioni, espulsioni, cambi e infortuni</b>, in ordine di tempo. Tocca una partita per aprire la cronaca.</li>
   <li>Le partite le gioca il commissario alla Play; poi inserisce sul sito tutto quello che è successo e il sito le «trasmette» in diretta per qualche minuto. <b>Finiscono sempre esattamente come sono finite alla Play.</b></li>
   <li>Quando parte una diretta arriva una notifica a tutti; se è programmata più avanti arriva anche un avviso 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
+  <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge in automatico alla rosa</b> del club: da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
@@ -4573,7 +4574,8 @@ function lvModal(li, r, j){
   if (m[2] != null) return lvToPrem(li, r, j);
   const H = m[0], A = m[1], L0 = lvHas(m) ? m[7] : null, wmP = wMatches().find(x => x.id === wIdOf(li, r, j)), isPremW = !L0 && watchOf(wmP)?.mode === 'prem';
   const ex = `12' gol Lautaro Martinez (Barella)\n30' giallo Bastoni\n45+1' gol Leao\n58' cambio Thuram > Taremi\n67' infortunio Dimarco 2\n75' rosso Tomori\n88' autogol Gabbia`;
-  openModal(`🔴 Diretta · ${lgCN(H)} – ${lgCN(A)}`, `<p class="sub">Scrivi quello che è successo alla Play, <b>una riga per evento con il minuto</b>. Il sito fa vedere la partita «in diretta» a tutti i manager e la fa finire esattamente così. Il risultato lo calcola dai gol.</p>
+  openModal(`🔴 Diretta · ${lgCN(H)} – ${lgCN(A)}`, `<p class="sub">Inserisci quello che è successo alla Play <b>a tocchi</b> (minuto → evento → giocatore) oppure scrivendo <b>una riga per evento con il minuto</b>. Il sito fa vedere la partita «in diretta» a tutti i manager e la fa finire esattamente così. Il risultato lo calcola dai gol.</p>
+    <div id="lvq" class="lvq"></div>
     <div class="f full"><label for="lvtx">Eventi della partita</label><textarea id="lvtx" name="lvtx" style="min-height:200px" placeholder="${esc(ex)}">${esc(L0?.src || '')}</textarea>
     <span class="hint">Eventi: <b>gol</b> (assist tra parentesi), <b>autogol</b> (scrivi chi l’ha fatto), <b>giallo</b>, <b>rosso</b>, <b>cambio Esce &gt; Entra</b>, <b>infortunio Nome giornate</b>. Recupero: 45+2' o 90+3'. Puoi aggiungere una riga col risultato (es. «2-1») come controllo.</span></div>
     <div class="fgrid">${sel('lvst', 'Inizio', [['pub', '✅ Subito, senza diretta (già vista in live)'], ['now', 'Adesso'], ...[5, 10, 15, 30, 60].map(x => [String(x), `Tra ${x} minuti`]), ['at', 'Alle ore…'], ['dt', 'Giorno e ora…']], L0?.pr || isPremW ? 'dt' : (ytGet(wIdOf(li, r, j))?.kind === 'live' || isHumC('w' + H) || isHumC('w' + A)) ? 'pub' : 'now')}${fld('lvat', 'Ore (se «Alle ore…»)', 'type="time"')}${fld('lvdt', 'Giorno e ora (se «Giorno e ora…»)', `type="datetime-local" value="${L0 ? dtLocal(L0.st) : (() => { const y = ytGet(wIdOf(li, r, j)); return y?.at ? dtLocal(y.at) : ''; })()}"`)}
@@ -4606,12 +4608,51 @@ function lvModal(li, r, j){
           else { pushSend('all', tt, `${fd.get('lvpr') ? 'Premiere' : 'In diretta'} alle ${hh}: seguila sul sito.`, './#diretta', kk + '-a'); await pqStart('all', ic, lgCN(H), lgCN(A), st, kk, fd.get('lvpr')); } } catch {} }
       toast(`Diretta programmata: ${lgCN(H)} ${P.res[2]}-${P.res[3]} ${lgCN(A)} · inizio ${hh} · ${Math.round(du / 6e4)} minuti`, 6000);
     }, L0 ? 'Aggiorna la diretta' : 'Avvia la diretta');
+  lvQuick(H, A);
   $('#lvchk').onclick = () => { const P = lvParse(H, A, $('#lvtx').value);
     const addBox = P.miss.length ? `<div class="notice" style="margin-top:8px"><b>➕ Giocatori che il sito non conosce</b><br><span class="sub">Scegli la squadra e premi «Aggiungi»: entrano nella rosa (anche per le prossime partite).</span>${P.miss.map((x, i) => `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><input class="inl" id="lva-n${i}" value="${esc(x.n)}" style="min-width:120px"><select class="inl" id="lva-c${i}"><option value="0"${x.sd === 0 ? ' selected' : ''}>${esc(lgCN(H))}</option><option value="1"${x.sd === 1 ? ' selected' : ''}>${esc(lgCN(A))}</option></select><select class="inl" id="lva-p${i}">${POS.map(p => `<option${p === 'CC' ? ' selected' : ''}>${p}</option>`).join('')}</select><input class="inl" id="lva-o${i}" type="number" min="40" max="95" value="60" style="width:64px" aria-label="OVR"><input class="inl" id="lva-a${i}" type="number" min="15" max="45" value="19" style="width:56px" aria-label="Età"><button type="button" class="btn sm good" data-lvaddbtn="${i}">Aggiungi</button></div>`).join('')}<span class="sub">Ruolo · OVR · età: se li sai mettili come nel gioco.</span></div>` : '';
     $('#lvprev').innerHTML = (P.errs.length ? `<div class="notice">⚠️ ${P.errs.map(esc).join('<br>')}</div>` : `<div class="notice">✅ <b>${esc(lgCN(H))} ${P.res[2]}-${P.res[3]} ${esc(lgCN(A))}</b><br>${P.warn.length ? `<span class="sub">ℹ️ ${P.warn.map(esc).join('<br>')}</span><br>` : ''}${P.tl.map(e => `${esc(e.ms)} ${LV_ICON[e.t]} ${esc(e.t === 's' ? `${e.on} → ${e.n}` : e.n)}${e.an ? ` (${esc(e.an)})` : ''}${e.t === 'og' ? ' (autogol)' : ''}${e.t === 'i' ? ` · ${e.gg} g.` : ''} · <span class="sub">${esc(lgCN(e.sd ? A : H))}</span>`).join('<br>') || 'Nessun evento: finisce 0-0.'}</div>`) + addBox;
     document.querySelectorAll('[data-lvaddbtn]').forEach(b => b.onclick = async () => { const i = b.dataset.lvaddbtn; b.disabled = true;
       try { const sd = +$('#lva-c' + i).value; await lvAddPlayer(sd ? A : H, {name: $('#lva-n' + i).value.trim(), pos: $('#lva-p' + i).value, ovr: +$('#lva-o' + i).value || 60, age: +$('#lva-a' + i).value || 19}); toast('Giocatore aggiunto alla rosa'); setTimeout(() => $('#lvchk').click(), 500); }
       catch (e){ b.disabled = false; toast(e.message || 'Errore'); } }); };
+}
+/* inserimento a tocchi: minuto → evento → giocatore; scrive le righe nel riquadro di testo */
+function lvQuick(H, A){
+  const box = $('#lvq'); if (!box) return;
+  const ros = sd => scorerOpts(sd ? A : H).slice(1).filter(o => o[0] !== 'og').map(([v]) => fcName(/^\d+$/.test(v) ? +v : v)?.name).filter(Boolean);
+  const R = [ros(0), ros(1)];
+  const TY = [['g', '⚽ Gol'], ['y', '🟨 Giallo'], ['r', '🟥 Rosso'], ['s', '🔁 Cambio'], ['i', '🚑 Infortunio'], ['og', '🙈 Autogol']];
+  const st = {sd: 0, t: 'g', step: 0, a: null};
+  const ask = {g: ['Chi ha segnato?', 'Chi ha fatto l’assist?'], y: ['Chi è stato ammonito?'], r: ['Chi è stato espulso?'], s: ['Chi ESCE?', 'Chi ENTRA?'], i: ['Chi si è fatto male?'], og: ['Chi ha fatto autogol? (scegli la sua squadra)']};
+  const minTxt = () => { const m = +$('#lvqm').value, x = +$('#lvqx').value; if (!(m >= 1 && m <= 130)) { toast('Metti prima il minuto'); return null; } return x > 0 ? `${m}+${x}'` : `${m}'`; };
+  const put = line => { const ta = $('#lvtx'); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + line; st.step = 0; st.a = null; $('#lvqx').value = ''; draw(); toast('Aggiunto: ' + line, 1800); };
+  const pick = n => {
+    const t = st.t; if (!n) return;
+    if (t === 'g' && st.step === 0){ st.a = n; st.step = 1; return draw(); }
+    if (t === 'g'){ const mt = minTxt(); if (!mt) return; return put(`${mt} gol ${st.a}${n === '-' ? '' : ` (${n})`}`); }
+    if (t === 's' && st.step === 0){ st.a = n; st.step = 1; return draw(); }
+    const mt = minTxt(); if (!mt) return;
+    if (t === 's') return put(`${mt} cambio ${st.a} > ${n}`);
+    if (t === 'i'){ const g = Math.max(1, Math.min(20, +$('#lvqg').value || 1)); return put(`${mt} infortunio ${n} ${g}`); }
+    put(`${mt} ${t === 'og' ? 'autogol' : t === 'y' ? 'giallo' : 'rosso'} ${n}`);
+  };
+  const draw = () => {
+    const q = ask[st.t][st.step];
+    box.innerHTML = `<div class="notice" style="margin:0 0 10px"><b>⚡ Inserimento rapido</b>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><label class="sub" for="lvqm">Minuto</label><input class="inl" id="lvqm" type="number" min="1" max="130" inputmode="numeric" style="width:70px" value="${esc(box.dataset.m || '')}"><label class="sub" for="lvqx">+ recupero</label><input class="inl" id="lvqx" type="number" min="0" max="15" inputmode="numeric" style="width:56px" placeholder="0">${st.t === 'i' ? `<label class="sub" for="lvqg">giornate</label><input class="inl" id="lvqg" type="number" min="1" max="20" style="width:56px" value="${esc(box.dataset.g || '1')}">` : ''}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${TY.map(([k, l]) => `<button type="button" class="btn sm${st.t === k ? ' good' : ''}" data-lvqt="${k}">${l}</button>`).join('')}</div>
+      <div class="row" style="gap:6px;margin-top:8px">${[0, 1].map(sd => `<button type="button" class="btn sm${st.sd === sd ? ' good' : ''}" data-lvqs="${sd}" style="flex:1">${esc(lgCN(sd ? A : H))}</button>`).join('')}</div>
+      <div style="margin-top:8px"><b>${esc(q)}</b>${st.step ? ` <span class="sub">(${st.t === 'g' ? 'gol di' : 'esce'} ${esc(st.a)})</span> <button type="button" class="btn sm" data-lvqback="1">↩️</button>` : ''}</div>
+      <div class="lvqg" style="margin-top:6px">${st.t === 'g' && st.step ? `<button type="button" class="lubp" data-lvqp="-">— Senza assist</button>` : ''}${R[st.sd].map(n => `<button type="button" class="lubp" data-lvqp="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="lubp" data-lvqp="?">✏️ Altro nome…</button></div>
+      <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn sm" id="lvqundo">⌫ Togli l’ultima riga</button></div></div>`;
+    $('#lvqm').oninput = e => { box.dataset.m = e.target.value; }; const g = $('#lvqg'); if (g) g.oninput = e => { box.dataset.g = e.target.value; };
+    box.querySelectorAll('[data-lvqt]').forEach(b => b.onclick = () => { st.t = b.dataset.lvqt; st.step = 0; st.a = null; draw(); });
+    box.querySelectorAll('[data-lvqs]').forEach(b => b.onclick = () => { st.sd = +b.dataset.lvqs; draw(); });
+    box.querySelectorAll('[data-lvqback]').forEach(b => b.onclick = () => { st.step = 0; st.a = null; draw(); });
+    box.querySelectorAll('[data-lvqp]').forEach(b => b.onclick = () => { let n = b.dataset.lvqp; if (n === '?'){ n = (prompt('Nome del giocatore (come nel gioco):') || '').trim(); if (!n) return; } pick(n); });
+    $('#lvqundo').onclick = () => { const ta = $('#lvtx'), L = ta.value.replace(/\s+$/, '').split('\n'); L.pop(); ta.value = L.join('\n'); toast('Ultima riga tolta', 1500); };
+  };
+  draw();
 }
 async function lvAddPlayer(ci, r){
   if (!r.name || r.name.length < 2) throw new Error('Scrivi il nome del giocatore.');
