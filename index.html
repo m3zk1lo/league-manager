@@ -4534,7 +4534,12 @@ function lvParse(H, A, text){
       const sp = rest.split(/\s*(?:->|→|>|\/|\s(?:entra|esce|per|al posto di|out|in)\s)\s*/i).filter(Boolean);
       if (sp.length < 2){ errs.push(`«${line}»: per il cambio scrivi «${min}' cambio Esce > Entra»`); return; }
       const rev = t === 's2' || /\s(per|al posto di)\s/i.test(rest), o = rev ? sp[1] : sp[0], i_ = rev ? sp[0] : sp[1];
-      const po = who(o, line); if (!po) return; const pi = who(i_, line, po.sd, true); if (!pi) return; if (pi.nw) warn.push(`${pi.n} non è nella rosa del sito: all’avvio della diretta viene aggiunto in automatico alla rosa di ${lgCN(pi.sd ? A : H)}`);
+      /* se uno dei due giocatori del cambio è nella rosa, la squadra è nota: l'altro, se manca, viene aggiunto in automatico */
+      const fo = find(o.trim()), fi = find(i_.trim());
+      if (fo?.amb || fi?.amb){ const x = fo?.amb ? [o, fo] : [i_, fi]; errs.push(`«${line}»: «${x[0].trim()}» è ambiguo (${x[1].amb.map(z => z.n).join(', ')}): scrivi nome e cognome`); return; }
+      if (!fo && !fi){ addMiss(o.trim(), null); addMiss(i_.trim(), null); errs.push(`«${line}»: non trovo né «${o.trim()}» né «${i_.trim()}» nelle due rose`); return; }
+      const sdS = (fo || fi).sd, po = fo && fo.sd === sdS ? fo : who(o, line, sdS, true), pi = fi && fi.sd === sdS ? fi : who(i_, line, sdS, true); if (!po || !pi) return;
+      [po, pi].forEach(x => { if (x.nw) warn.push(`${x.n} non è nella rosa del sito: all’avvio viene aggiunto in automatico alla rosa di ${lgCN(x.sd ? A : H)}`); });
       tl.push({k, ms, t: 's', sd: po.sd, p: pi.v, n: pi.n, o: po.v, on: po.n}); return;
     }
     let gg = 1; if (t === 'i'){ const g2 = rest.match(/\s+(\d{1,2})\s*(?:g|gg|giornat[ae])?\.?$/i); if (g2){ gg = +g2[1]; rest = rest.slice(0, g2.index).trim(); } }
@@ -4563,12 +4568,13 @@ function lvModal(li, r, j){
     <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="lvchk">Controlla</button></div><div id="lvprev" style="margin-top:8px"></div>`,
     async fd => {
       const P = lvParse(H, A, fd.get('lvtx')); if (P.errs.length) fail(P.errs.slice(0, 4).join(' · '));
-      const sv = fd.get('lvst'); let st = now();
+      let sv = fd.get('lvst'); let st = now(); if (sv === 'pub' && fd.get('lvpr')) sv = 'dt';   /* Premiere spuntata: niente pubblicazione immediata */
       if (sv === 'at'){ const [hh, mi] = String(fd.get('lvat') || '').split(':').map(Number); if (!(hh >= 0)) fail('Scrivi l’ora di inizio.'); const d = new Date(); d.setHours(hh, mi || 0, 0, 0); if (d.getTime() < now() - 6e4) d.setDate(d.getDate() + 1); st = d.getTime(); }
       else if (sv === 'dt'){ const v = fd.get('lvdt'); if (!v) fail('Scegli giorno e ora di inizio.'); st = new Date(v).getTime(); }
       else if (sv !== 'now') st = now() + (+sv) * 6e4;
       const du = Math.max(1, +fd.get('lvdu') || 15) * 6e4, pub = sv === 'pub';
       for (const e of P.tl.filter(e => String(e.p).startsWith('n:'))){ try { e.p = await lvAddPlayer(e.sd ? A : H, {name: e.n, pos: 'CC', ovr: 60, age: 19}); } catch {} }
+      for (const e of P.tl.filter(e => String(e.o).startsWith('n:'))){ try { e.o = await lvAddPlayer(e.sd ? A : H, {name: e.on, pos: 'CC', ovr: 60, age: 19}); } catch {} }
       const d2 = await lgFresh(li, s), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
       if (pub){   /* partita già vista in live su YouTube: risultato e cronaca subito, niente diretta */
         d2.rounds[r].m[j] = [...P.res.slice(0, 7), {st: now() - du, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ok: 1}]; d2.rounds[r].ts = now();
