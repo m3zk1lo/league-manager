@@ -3385,7 +3385,7 @@ const RULES_LIST = () => [
   <li><b>Squalifiche</b>: il rosso vale una giornata; con i gialli si salta una giornata al raggiungimento della soglia (${S.settings?.yellowLimit || 3} gialli nella lega). <b>Infortuni</b>: il giocatore salta le giornate indicate.</li></ul>`],
  ['📝 Le distinte', `<ul>
   <li>Per ogni giornata la distinta si consegna nella <b>finestra decisa dal commissario</b>, uguale per <b>tutti i campionati</b> (per esempio da domenica a mezzanotte fino alle 21:00 del giorno della partita). Dopo la chiusura non si può più modificare.</li>
-  <li>Il commissario vede giornata per giornata, per ogni manager, se è stata consegnata una <b>distinta nuova</b> (con data e ora), se vale la <b>formazione tipo</b> o se la distinta <b>manca</b>.</li>
+  <li>Il commissario vede giornata per giornata, per ogni manager, se è stata consegnata una <b>distinta nuova</b> (con data e ora), se vale la <b>formazione tipo</b> o se la distinta <b>manca</b>, e può aprire la distinta direttamente da lì.</li>
   <li>La <b>Formazione tipo</b> vale per tutte le partite: se l’hai salvata non prendi penalità anche se dimentichi la distinta. Si imposta da <b>Squadra</b> (da telefono: <b>Altro → Società e rosa</b>) nel riquadro «Formazione tipo», oppure spuntando «Salva anche come formazione tipo» in fondo alla distinta. Se per una partita vuoi cambiare qualcosa, modifichi solo la distinta di quella gara.</li>
   <li>Chi non consegna (e non ha la formazione tipo) gioca con la formazione di default di FC 27 e prende una <b>distinta mancata</b>. <b>Alla 5ª distinta mancata perde la panchina.</b></li>
   <li>Nella distinta: 11 titolari, <b>panchina fino a ${maxBench()} giocatori</b> e <b>massimo ${maxSubs()} cambi</b> programmati (i valori li decide il commissario).</li>
@@ -4849,7 +4849,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261130g';
+const APP_BUILD = 'b20261130h';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5688,7 +5688,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -5933,6 +5933,7 @@ document.addEventListener('click', async e => {
       case 'lg-mdel': { const [a, b, c] = id.split('|').map(Number); lgMatchDel(a, b, c); break; }
       case 'lg-mode-all': await lgSetModeAll(id); break;
       case 'sim-all': simAll(+id); break;
+      case 'lu-view': { const m = luMatch(id); if (m) viewLineups(m); else toast('Partita non trovata'); break; }
       case 'serie-sim': await serieSimMatch(id); break;
       case 'serie-simr': await serieSimRound(+id); break;
       case 'cup-res': { const [cc, wh, j, l, k] = id.split('|'); cupResult(cc, wh, +j, l || null, k === '' ? null : +k); break; }
@@ -6610,7 +6611,7 @@ function admMovePlayer(pid){
 }
 
 /* ======================= AREA ADMIN UNICA: tutto il sito si gestisce da qui ======================= */
-const ADM_KEEP = new Set(['sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
+const ADM_KEEP = new Set(['lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
 const admInline = () => { try { return localStorage.getItem('ivpl_adm_inline') === '1'; } catch { return false; } };
 const admByName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 const admRpcErr = e => /could not find|does not exist|schema cache|not found/i.test(e?.message || '') ? 'Manca lo script su Supabase: esegui «admin_account.sql» una volta sola (SQL Editor).' : (e?.message || 'Operazione non riuscita.');
@@ -6841,7 +6842,7 @@ function luAdmRows(R){
     const own = S.lineups.find(l => l.id === luId(m.id, cid)), tp = !own && !m.played ? luTpl(m.id, cid) : null;
     const st = own ? (own.def ? ['bad', '⚙️ Non consegnata: default FC 27'] : own.draft ? ['info', '📝 Solo bozza (non consegnata)'] : own.auto ? ['neutral', '📋 Formazione tipo'] : ['good', '✅ Distinta nuova']) : tp ? ['neutral', '📋 Formazione tipo'] : m.played ? ['neutral', 'Partita giocata'] : ['warn', '❌ Mancante'];
     const when = own && !own.def && !own.auto && own.ts ? ` <span class="sub">· ${new Date(own.ts).toLocaleString('it-IT', {weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</span>` : '';
-    out.push({k: st[1], html: `<div class="li"><div class="main"><b>${esc(c.name)}</b> <span class="sub">· ${esc(mgrName(c))}</span><br><span class="sub">${esc(club(m.homeId)?.name || '')} – ${esc(club(m.awayId)?.name || '')}</span></div><span class="pill ${st[0]}">${st[1]}</span>${when}</div>`}); }
+    out.push({k: st[1], html: `<div class="li"><div class="main"><b>${esc(c.name)}</b> <span class="sub">· ${esc(mgrName(c))}</span><br><span class="sub">${esc(club(m.homeId)?.name || '')} – ${esc(club(m.awayId)?.name || '')}</span></div><span class="pill ${st[0]}">${st[1]}</span>${when}${own || tp ? ` ${admBtn('lu-view', m.id, '👁 Vedi', 'ghost')}` : ''}</div>`}); }
   return out;
 }
 function luAdmPanel(){
