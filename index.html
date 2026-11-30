@@ -3406,7 +3406,8 @@ const RULES_LIST = () => [
   <li><b>Chi decide</b>: manager contro manager sceglie chi gioca <b>in casa</b>; contro la CPU sceglie il manager.</li>
   <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Aprila da lì: il commissario vede chi ha aperto la propria partita dal sito.</li>
   <li><b>Notifiche</b>: quando il commissario programma la Premiere ricevi l’orario, e <b>2-3 minuti prima che vada in onda</b> ti arriva l’avviso «Sta per andare in onda» (anche con il sito e l’app chiusi).</li>
-  <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano alla fine del video.</li></ul>`],
+  <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano alla fine del video.</li>
+  <li>Prima di ogni Premiere il commissario pubblica nei gruppi la <b>grafica della partita</b> (competizione, giornata, squadre, giorno e ora), creata direttamente dal sito, anche con i colori del campionato.</li></ul>`],
  ['📊 Statistiche', `<ul><li>In <b>Statistiche</b> trovi marcatori, assist e cartellini di tutti i campionati in cui giocano i manager, aggiornati a ogni risultato (le dirette contano al fischio finale). Puoi filtrare per stagione e per campionato.</li></ul>`],
  ['🏆 Campionati, promozioni e coppe', `<ul>
   <li>Ogni campionato ha le sue regole vere: promozioni, retrocessioni, playoff e zone europee (solo dove nel gioco esiste la serie superiore o inferiore).</li>
@@ -4568,6 +4569,93 @@ function ytViewsHtml(m){
   const oth = v.filter(q => !mg.some(c => c.managerId === q.uid)).map(q => esc(q.club || q.name || 'utente')).join(', ');
   return `<div style="margin:6px 0"><b>👀 Chi l’ha aperta dal sito:</b><br>${mgr || '<span class="sub">—</span>'}${oth ? `<br><span class="sub">Altri: ${oth}</span>` : ''}</div>`;
 }
+/* ===== GRAFICHE PER I GRUPPI (solo commissario): immagini pronte della partita che sta per andare in onda ===== */
+/* colori ispirati a ogni campionato (solo i colori: niente loghi né marchi ufficiali) */
+const GFX_LG = [[/premier/i, ['#37003c', '#1e0021', '#00ff85', '#04f5ff']], [/^serie a/i, ['#0a1f5c', '#123a9c', '#2ee6a6', '#ffffff']], [/^serie b/i, ['#0f2a1d', '#174a31', '#c6f000', '#ffffff']],
+  [/laliga 2|hypermotion/i, ['#101820', '#1d3048', '#4fb3ff', '#ffffff']], [/laliga/i, ['#1a1a1a', '#3a0d0b', '#ff4b44', '#ffffff']], [/2\. ?bundesliga|bundesliga 2/i, ['#1b1b1b', '#3a3a3a', '#e30613', '#ffffff']],
+  [/bundesliga/i, ['#3a0006', '#8a0010', '#ffffff', '#ff2a3d']], [/ligue 1/i, ['#091c3e', '#0f2d63', '#dafa00', '#ffffff']], [/ligue 2/i, ['#0e1a2b', '#1f3550', '#ff7a00', '#ffffff']],
+  [/eredivisie/i, ['#1b1464', '#2e2391', '#ff6200', '#ffffff']], [/portugal/i, ['#0a2a6b', '#0f3d99', '#ffd200', '#ffffff']], [/mls/i, ['#001b44', '#0a2f6b', '#ff2e4d', '#ffffff']],
+  [/championship|league one|league two|efl/i, ['#10121a', '#22263a', '#e1b200', '#ffffff']], [/saudi|roshn/i, ['#0b3d2e', '#0f5a43', '#c9a74a', '#ffffff']], [/s[üu]per lig|trendyol/i, ['#3a0a12', '#7a1020', '#ffffff', '#ff3048']]];
+function gfxLgPal(name){ const f = GFX_LG.find(([re]) => re.test(name || '')); if (f) return f[1];
+  const hu = Math.abs(gfxHash(name || 'x')) % 360; return [`hsl(${hu},55%,12%)`, `hsl(${hu},55%,24%)`, `hsl(${(hu + 160) % 360},90%,60%)`, '#ffffff']; }
+const GFX_STYLES = [['lega', '🏆 Stile campionato'], ['notte', '🌙 Notte'], ['stadio', '🏟️ Stadio'], ['chiaro', '☀️ Chiaro'], ['neon', '⚡ Neon']];
+const gfxHash = t => { let h = 0; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
+function gfxClub(ci){ const c = club('w' + ci), name = c?.name || lgCN(ci);
+  const col = c?.color && hexOk(c.color) !== '#5b6b63' && c.color !== '#1a2a6b' ? hexOk(c.color) : `hsl(${Math.abs(gfxHash(name)) % 360},62%,42%)`;
+  return {name, short: (c?.short || name.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3)).toUpperCase().slice(0, 3), color: col, logo: c?.logo && /^data:image\//.test(c.logo) ? c.logo : null}; }
+const gfxImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+function gfxFit(ctx, t, maxW, size, w = 800, fam = '"Barlow Condensed","Arial Narrow",Arial,sans-serif'){ let s = size; do { ctx.font = `${w} ${s}px ${fam}`; if (ctx.measureText(t).width <= maxW) break; s -= 2; } while (s > 12); return s; }
+function gfxText(ctx, t, x, y, maxW, size, color, w = 800, align = 'center', fam){ ctx.textAlign = align; ctx.fillStyle = color; gfxFit(ctx, t, maxW, size, w, fam); ctx.fillText(t, x, y); }
+function gfxCrest(ctx, c, img, x, y, r, ring){
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.closePath();
+  if (img){ ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip(); const s = r * 1.55; ctx.drawImage(img, x - s / 2, y - s / 2, s, s); }
+  else { ctx.fillStyle = c.color; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(x, y - r * .25, r * .95, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${r * .72}px "Barlow Condensed",Arial,sans-serif`; ctx.fillText(c.short, x, y + r * .04); ctx.textBaseline = 'alphabetic'; }
+  ctx.restore(); if (ring){ ctx.save(); ctx.lineWidth = r * .07; ctx.strokeStyle = ring; ctx.beginPath(); ctx.arc(x, y, r + r * .06, 0, 7); ctx.stroke(); ctx.restore(); }
+}
+function gfxWhen(t){ if (!t) return ['DATA DA DEFINIRE', '']; const d = new Date(t);
+  return [d.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'}).toUpperCase(), 'ORE ' + d.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})]; }
+async function gfxDraw(cv, st, D, fmt){
+  const W = 1080, H = fmt === 'story' ? 1920 : 1350; cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  try { await document.fonts.load('800 60px "Barlow Condensed"'); await document.fonts.load('600 40px "Barlow"'); } catch {}
+  const [ih, ia] = await Promise.all([gfxImg(D.h.logo), gfxImg(D.a.logo)]), [dTxt, tTxt] = gfxWhen(D.at), K = D.kind === 'live' ? '🔴 IN DIRETTA' : '🎬 PREMIERE';
+  const kindTxt = D.kind === 'live' ? 'IN DIRETTA SU YOUTUBE' : 'PREMIERE SU YOUTUBE', cy = H * .5, sc = fmt === 'story' ? 1.12 : 1;
+  const P = {notte: {bg1: '#0b1230', bg2: '#16224f', fg: '#ffffff', ac: '#d4ff3a', sub: '#a9b4d6', ring: '#d4ff3a'},
+    stadio: {bg1: '#0d1512', bg2: '#0d1512', fg: '#ffffff', ac: '#ffd23a', sub: '#dfe7e2', ring: '#ffffff'},
+    chiaro: {bg1: '#f4f1ea', bg2: '#e9e4d8', fg: '#121a2e', ac: '#e0322b', sub: '#4b5368', ring: '#121a2e'},
+    neon: {bg1: '#050507', bg2: '#12051a', fg: '#ffffff', ac: '#ff2bd6', sub: '#c7b8d6', ring: '#28f0ff'},
+    lega: (() => { const q = gfxLgPal(D.lg); return {bg1: q[0], bg2: q[1], fg: '#ffffff', ac: q[2], sub: 'rgba(255,255,255,.75)', ring: q[3]}; })()}[st];
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (st === 'notte'){ ctx.globalAlpha = .07; ctx.fillStyle = '#fff'; for (let i = -H; i < W; i += 70){ ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 30, 0); ctx.lineTo(i + 30 + H, H); ctx.lineTo(i + H, H); ctx.fill(); } ctx.globalAlpha = 1;
+    ctx.fillStyle = P.ac; ctx.fillRect(0, 0, W, 14); ctx.fillRect(0, H - 14, W, 14); }
+  if (st === 'lega'){ ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = P.ac; ctx.beginPath(); ctx.moveTo(W * .55, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H * .55); ctx.fill();
+    ctx.globalAlpha = .1; ctx.beginPath(); ctx.moveTo(0, H * .62); ctx.lineTo(0, H); ctx.lineTo(W * .5, H); ctx.fill(); ctx.globalAlpha = .06; ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
+    for (let i = 1; i < 7; i++){ ctx.beginPath(); ctx.arc(W / 2, H * .47, i * 120, 0, 7); ctx.stroke(); } ctx.restore(); ctx.fillStyle = P.ac; ctx.fillRect(0, 0, W, 18); }
+  if (st === 'stadio'){ ctx.fillStyle = D.h.color; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * .62, 0); ctx.lineTo(W * .38, H); ctx.lineTo(0, H); ctx.fill();
+    ctx.fillStyle = D.a.color; ctx.beginPath(); ctx.moveTo(W * .62, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W * .38, H); ctx.fill();
+    const sh = ctx.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(.5, 'rgba(0,0,0,.25)'); sh.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H); }
+  if (st === 'chiaro'){ ctx.fillStyle = P.ac; ctx.fillRect(0, 0, 26, H); ctx.fillStyle = 'rgba(18,26,46,.06)'; ctx.font = `800 ${H * .42}px "Barlow Condensed",Arial`; ctx.textAlign = 'center'; ctx.fillText('VS', W / 2, cy + H * .15); }
+  if (st === 'neon'){ for (const [c, x] of [[P.ac, W * .2], [P.ring, W * .8]]){ const rg = ctx.createRadialGradient(x, cy, 10, x, cy, W * .55); rg.addColorStop(0, c + '55'); rg.addColorStop(1, 'transparent'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); } }
+  const total = 1110 * sc, top = Math.max(60, (H - total) / 2); let yy = top;
+  // etichetta tipo
+  ctx.font = `800 ${46 * sc}px "Barlow Condensed",Arial`; const kw = ctx.measureText(K).width + 70; ctx.fillStyle = D.kind === 'live' ? '#e5484d' : P.ac;
+  if (st === 'neon'){ ctx.shadowColor = P.ac; ctx.shadowBlur = 30; } ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W / 2 - kw / 2, yy, kw, 76 * sc, 38 * sc) : ctx.rect(W / 2 - kw / 2, yy, kw, 76 * sc); ctx.fill(); ctx.shadowBlur = 0;
+  gfxText(ctx, K, W / 2, yy + 54 * sc, kw - 40, 46 * sc, D.kind === 'live' || st === 'chiaro' || st === 'neon' ? '#ffffff' : st === 'lega' ? (/^#/.test(P.ac) ? textOn(P.ac) : '#101010') : '#0b1230');
+  yy += 76 * sc + 95 * sc; gfxText(ctx, D.lg.toUpperCase(), W / 2, yy, W - 140, 78 * sc, P.fg);
+  yy += 55 * sc; gfxText(ctx, D.round ? `GIORNATA ${D.round}` : '', W / 2, yy, W - 140, 40 * sc, P.sub, 700);
+  // stemmi
+  const r = 140 * sc, cyc = yy + 70 * sc + r; gfxCrest(ctx, D.h, ih, W * .27, cyc, r, st === 'stadio' ? null : P.ring); gfxCrest(ctx, D.a, ia, W * .73, cyc, r, st === 'stadio' ? null : P.ring);
+  if (st === 'neon'){ ctx.shadowColor = P.ring; ctx.shadowBlur = 40; } gfxText(ctx, 'VS', W / 2, cyc + 30 * sc, 170, 92 * sc, P.ac); ctx.shadowBlur = 0;
+  yy = cyc + r + 85 * sc; gfxText(ctx, D.h.name.toUpperCase(), W * .27, yy, W * .44, 60 * sc, P.fg); gfxText(ctx, D.a.name.toUpperCase(), W * .73, yy, W * .44, 60 * sc, P.fg);
+  // data e ora
+  const by = yy + 55 * sc, bh = 215 * sc;
+  if (st === 'chiaro'){ ctx.fillStyle = '#121a2e'; ctx.fillRect(110, by, W - 220, bh); }
+  else { ctx.fillStyle = st === 'stadio' ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.07)'; ctx.fillRect(110, by, W - 220, bh); ctx.fillStyle = P.ac; ctx.fillRect(110, by, 12, bh); }
+  gfxText(ctx, dTxt, W / 2, by + 68 * sc, W - 300, 50 * sc, st === 'chiaro' ? '#ffffff' : P.fg, 700);
+  if (st === 'neon'){ ctx.shadowColor = P.ac; ctx.shadowBlur = 30; } gfxText(ctx, tTxt, W / 2, by + 178 * sc, W - 300, 100 * sc, st === 'chiaro' ? '#d4ff3a' : P.ac); ctx.shadowBlur = 0;
+  yy = by + bh + 85 * sc; gfxText(ctx, '▶ ' + kindTxt, W / 2, yy, W - 160, 44 * sc, P.fg, 800);
+  yy += 58 * sc; gfxText(ctx, D.foot || 'LEAGUE MANAGER · manager.ivpl.it', W / 2, yy, W - 160, 32 * sc, P.sub, 600, 'center', '"Barlow",Arial,sans-serif');
+}
+function gfxModal(li, r, j){
+  const wid = wIdOf(li, r, j), m = wMatches().find(x => x.id === wid), raw = lgDoc(li)?.rounds?.[r]?.m?.[j]; if (!m || !raw) return toast('Partita non trovata.');
+  const y = ytGet(wid) || {}, W0 = watchOf(m), lv = raw[7] || null;
+  const at0 = y.at || lv?.st || W0?.slots?.[0]?.[0] || null, k0 = y.kind || (lv && !lv.pr ? 'live' : 'prem');
+  const D = {lg: lgList().find(L => L.li === li)?.name || '', round: r + 1, h: gfxClub(raw[0]), a: gfxClub(raw[1]), at: at0, kind: k0};
+  openModal(`🖼️ Grafica · ${D.h.name} – ${D.a.name}`, `<p class="sub">Scegli lo stile, controlla orario e tipo, poi <b>scarica</b> o <b>condividi</b> l’immagine direttamente su WhatsApp. Gli orari li prende dal link YouTube o dalla diretta: se serve li cambi qui.</p>
+    <div class="fgrid">${fld('gfat', 'Data e ora', `type="datetime-local" value="${at0 ? dtLocal(at0) : ''}"`)}${sel('gfk', 'Tipo', [['prem', '🎬 Premiere'], ['live', '🔴 Live']], k0)}${sel('gff', 'Formato', [['post', 'Post 4:5 (gruppi e Instagram)'], ['story', 'Storia 9:16 (stato WhatsApp)']], 'post')}</div>
+    <div id="gfxgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">${GFX_STYLES.map(([k, l]) => `<div style="text-align:center"><canvas data-gst="${k}" style="width:100%;height:auto;border-radius:8px;display:block;background:#222"></canvas>
+      <div class="row" style="justify-content:center;gap:6px;margin-top:6px"><b class="sub">${l}</b></div><div class="row" style="justify-content:center;gap:6px;margin-top:4px"><button type="button" class="btn sm good" data-gdl="${k}">⬇️ Scarica</button><button type="button" class="btn sm" data-gsh="${k}">📤 Condividi</button></div></div>`).join('')}</div>`, async () => {}, 'Chiudi');
+  const fmt = () => $('#mform [name=gff]').value;
+  const redraw = async () => { const v = $('#mform [name=gfat]').value; D.at = v ? new Date(v).getTime() : null; D.kind = $('#mform [name=gfk]').value;
+    for (const cv of document.querySelectorAll('#gfxgrid canvas')) await gfxDraw(cv, cv.dataset.gst, D, fmt()); };
+  ['gfat', 'gfk', 'gff'].forEach(n => $(`#mform [name=${n}]`).addEventListener('change', redraw)); redraw();
+  const fname = k => `${D.h.name}-${D.a.name}-${k}.png`.replace(/[^\w.-]+/g, '_');
+  const blob = k => new Promise(ok => document.querySelector(`#gfxgrid canvas[data-gst="${k}"]`).toBlob(ok, 'image/png'));
+  document.querySelectorAll('[data-gdl]').forEach(b => b.onclick = async () => { const bl = await blob(b.dataset.gdl), u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = fname(b.dataset.gdl); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Immagine scaricata'); });
+  document.querySelectorAll('[data-gsh]').forEach(b => b.onclick = async () => { const bl = await blob(b.dataset.gsh), f = new File([bl], fname(b.dataset.gsh), {type: 'image/png'});
+    const [dT, tT] = gfxWhen(D.at), txt = `${D.kind === 'live' ? '🔴 In diretta' : '🎬 Premiere'} · ${D.lg} · giornata ${D.round}\n${D.h.name} – ${D.a.name}\n📅 ${dT.toLowerCase()} ${tT.toLowerCase()}${y.url ? '\n▶️ ' + y.url : ''}`;
+    try { if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: txt}); else { toast('Da qui non si può condividere: uso Scarica'); b.previousElementSibling.click(); } } catch (e) { if (e?.name !== 'AbortError') toast('Condivisione non riuscita: usa Scarica'); } });
+}
 function ytModal(li, r, j){
   const wid = wIdOf(li, r, j), m = wMatches().find(x => x.id === wid); if (!m) return toast('Partita non trovata.');
   const y = ytGet(wid) || {}, W = watchOf(m), H = club(m.homeId)?.name || lgCN(+m.homeId.slice(1)), A = club(m.awayId)?.name || lgCN(+m.awayId.slice(1));
@@ -4849,7 +4937,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261130h';
+const APP_BUILD = 'b20261130j';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5688,7 +5776,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -5933,6 +6021,7 @@ document.addEventListener('click', async e => {
       case 'lg-mdel': { const [a, b, c] = id.split('|').map(Number); lgMatchDel(a, b, c); break; }
       case 'lg-mode-all': await lgSetModeAll(id); break;
       case 'sim-all': simAll(+id); break;
+      case 'gfx': { const [a, b2, c2] = String(id).split('|').map(Number); gfxModal(a, b2, c2); break; }
       case 'lu-view': { const m = luMatch(id); if (m) viewLineups(m); else toast('Partita non trovata'); break; }
       case 'serie-sim': await serieSimMatch(id); break;
       case 'serie-simr': await serieSimRound(+id); break;
@@ -6611,7 +6700,7 @@ function admMovePlayer(pid){
 }
 
 /* ======================= AREA ADMIN UNICA: tutto il sito si gestisce da qui ======================= */
-const ADM_KEEP = new Set(['lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
+const ADM_KEEP = new Set(['gfx', 'lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
 const admInline = () => { try { return localStorage.getItem('ivpl_adm_inline') === '1'; } catch { return false; } };
 const admByName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 const admRpcErr = e => /could not find|does not exist|schema cache|not found/i.test(e?.message || '') ? 'Manca lo script su Supabase: esegui «admin_account.sql» una volta sola (SQL Editor).' : (e?.message || 'Operazione non riuscita.');
@@ -6758,7 +6847,7 @@ function admYtTab(){
       <p class="sub" style="margin:4px 0">${x.deliv.join('<br>')}</p>
       ${x.y?.url ? ytViewsHtml(m) : ''}
       <p style="margin:8px 0 4px">${x.y?.url ? `▶️ Link inserito${x.y.kind === 'prem' && x.y.at ? ` · Premiere <b>${esc(fmtDT(x.y.at))}</b>` : x.y.kind === 'live' ? ' · Live' : ''} · <a href="${esc(x.y.url)}" target="_blank" rel="noopener">apri</a>` : '<span class="sub">Nessun link YouTube ancora.</span>'}</p>
-      <div class="row" style="gap:6px;flex-wrap:wrap">${admBtn('yt-set', `${m.li}|${m.r}|${m.j}`, x.y?.url ? '▶️ Modifica link' : '▶️ Inserisci link YouTube', 'primary')}${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta / risultato', '') : admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '↩️ Nascondi risultato (Premiere)', 'bad')}</div></div>`; };
+      <div class="row" style="gap:6px;flex-wrap:wrap">${admBtn('yt-set', `${m.li}|${m.r}|${m.j}`, x.y?.url ? '▶️ Modifica link' : '▶️ Inserisci link YouTube', 'primary')}${!m.played ? admBtn('gfx', `${m.li}|${m.r}|${m.j}`, '🖼️ Grafica per i gruppi', 'good') : ''}${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta / risultato', '') : admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '↩️ Nascondi risultato (Premiere)', 'bad')}</div></div>`; };
   const prem = X.filter(x => x.mode === 'prem').sort((a, b) => (a.W?.slots?.[0]?.[0] || 9e15) - (b.W?.slots?.[0]?.[0] || 9e15)), live = X.filter(x => x.mode === 'live'), wait = X.filter(x => x.mode === 'wait');
   const selR = rounds.length > 1 ? `<label class="sub">Giornata <select class="inl" id="ytround">${rounds.map(r => `<option value="${r}"${r === rd ? ' selected' : ''}>${r}ª</option>`).join('')}</select></label>` : '';
   const head = admPanel('🎬 Premiere', `<p class="sub">Per ogni partita dei manager vedi le fasce orarie scelte per la Premiere. Le <b>Premiere</b> sono in ordine di orario, così sai cosa registrare per primo.</p>
