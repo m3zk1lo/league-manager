@@ -3385,6 +3385,7 @@ const RULES_LIST = () => [
   <li><b>Squalifiche</b>: il rosso vale una giornata; con i gialli si salta una giornata al raggiungimento della soglia (${S.settings?.yellowLimit || 3} gialli nella lega). <b>Infortuni</b>: il giocatore salta le giornate indicate.</li></ul>`],
  ['📝 Le distinte', `<ul>
   <li>Per ogni giornata la distinta si consegna nella <b>finestra decisa dal commissario</b>, uguale per <b>tutti i campionati</b> (per esempio da domenica a mezzanotte fino alle 21:00 del giorno della partita). Dopo la chiusura non si può più modificare.</li>
+  <li>Il commissario vede giornata per giornata, per ogni manager, se è stata consegnata una <b>distinta nuova</b> (con data e ora), se vale la <b>formazione tipo</b> o se la distinta <b>manca</b>.</li>
   <li>La <b>Formazione tipo</b> vale per tutte le partite: se l’hai salvata non prendi penalità anche se dimentichi la distinta. Si imposta da <b>Squadra</b> (da telefono: <b>Altro → Società e rosa</b>) nel riquadro «Formazione tipo», oppure spuntando «Salva anche come formazione tipo» in fondo alla distinta. Se per una partita vuoi cambiare qualcosa, modifichi solo la distinta di quella gara.</li>
   <li>Chi non consegna (e non ha la formazione tipo) gioca con la formazione di default di FC 27 e prende una <b>distinta mancata</b>. <b>Alla 5ª distinta mancata perde la panchina.</b></li>
   <li>Nella distinta: 11 titolari, <b>panchina fino a ${maxBench()} giocatori</b> e <b>massimo ${maxSubs()} cambi</b> programmati (i valori li decide il commissario).</li>
@@ -4848,7 +4849,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261130f';
+const APP_BUILD = 'b20261130g';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -6833,10 +6834,29 @@ function admCalTab(){
       ${doc ? `<div class="f full"><label for="admLr">Giornata</label><select id="admLr" data-wf="admLr">${doc.rounds.map((r, i) => `<option value="${i + 1}"${i + 1 === lr ? ' selected' : ''}>Giornata ${i + 1}</option>`).join('')}</select></div>${lgMode(li) === 'sim' && doc.rounds[lr - 1]?.m.some(x => !lgPlayed(x)) ? `<div class="row" style="margin:6px 0">${admBtn('lg-simr', `${li}|${lr - 1}`, 'Simula giornata ' + lr, 'primary')}</div>` : ''}<div class="list">${rows2 || '<p class="muted">Nessuna partita.</p>'}</div>` : '<p class="muted">Calendario non creato.</p>'}` : '<p class="muted">Nessun campionato.</p>'; }
   return serie + admPanel('Campionati del Mondo', world) + P.cal;
 }
+/* admin: per la giornata scelta, chi ha consegnato una distinta nuova, chi usa la formazione tipo, chi manca */
+function luAdmRows(R){
+  const ms = [...seasonMatches().filter(m => !m.pre && !m.stage), ...wMatches()].filter(m => m.round === R), out = [];
+  for (const m of ms) for (const cid of [m.homeId, m.awayId]){ const c = club(cid); if (!c?.managerId) continue;
+    const own = S.lineups.find(l => l.id === luId(m.id, cid)), tp = !own && !m.played ? luTpl(m.id, cid) : null;
+    const st = own ? (own.def ? ['bad', '⚙️ Non consegnata: default FC 27'] : own.draft ? ['info', '📝 Solo bozza (non consegnata)'] : own.auto ? ['neutral', '📋 Formazione tipo'] : ['good', '✅ Distinta nuova']) : tp ? ['neutral', '📋 Formazione tipo'] : m.played ? ['neutral', 'Partita giocata'] : ['warn', '❌ Mancante'];
+    const when = own && !own.def && !own.auto && own.ts ? ` <span class="sub">· ${new Date(own.ts).toLocaleString('it-IT', {weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</span>` : '';
+    out.push({k: st[1], html: `<div class="li"><div class="main"><b>${esc(c.name)}</b> <span class="sub">· ${esc(mgrName(c))}</span><br><span class="sub">${esc(club(m.homeId)?.name || '')} – ${esc(club(m.awayId)?.name || '')}</span></div><span class="pill ${st[0]}">${st[1]}</span>${when}</div>`}); }
+  return out;
+}
+function luAdmPanel(){
+  const rs = [...new Set([...seasonMatches().filter(m => !m.pre && !m.stage), ...wMatches()].map(m => m.round).filter(Boolean))].sort((a, b) => a - b);
+  if (!rs.length) return '';
+  const R = rs.includes(+S.admLuR) ? +S.admLuR : (rs.find(r => [...seasonMatches(), ...wMatches()].some(m => m.round === r && !m.played)) || rs[rs.length - 1]);
+  const rows = luAdmRows(R), cnt = k => rows.filter(x => x.k.includes(k)).length;
+  return `<div class="f full" style="margin-top:12px"><label for="admLuR">📋 Distinte della giornata</label><select id="admLuR" data-wf="admLuR">${rs.map(r => `<option value="${r}"${r === R ? ' selected' : ''}>Giornata ${r}</option>`).join('')}</select></div>
+    <p class="sub">✅ distinta nuova: <b>${cnt('nuova')}</b> · 📋 formazione tipo: <b>${cnt('tipo')}</b> · ❌ mancanti: <b>${cnt('Mancante') + cnt('bozza') + cnt('default')}</b></p>
+    <div class="list">${rows.map(x => x.html).join('') || '<p class="muted">Nessun manager in questa giornata.</p>'}</div>`;
+}
 function admSeasonTab(){
   return admPanel('Stagione', `<div class="row">${admBtn('settings', null, 'Impostazioni della lega')}${admBtn('start-budgets', null, 'Applica budget iniziali')}${admBtn('close-season', null, 'Chiudi la stagione', 'bad')}${admBtn('reset-league', null, 'Azzera la lega', 'bad')}</div>`)
     + admPanel('Sorteggio panchine', `<p class="sub">${S.draw?.active ? 'Sorteggio in corso.' : 'Nessun sorteggio attivo.'}</p><div class="row">${admBtn('draw-new', null, 'Nuovo sorteggio')}${admBtn('draw-next', null, 'Prossimo turno')}${admBtn('draw-all', null, 'Tutti i turni')}${admBtn('draw-skip', null, 'Salta')}${admBtn('draw-end', null, 'Chiudi sorteggio', 'bad')}</div>`)
-    + admPanel('Dati e distinte', `<div class="row">${admBtn('lu-win', null, 'Finestra distinte')}${admBtn('lu-copy', null, 'Copia distinte mancanti')}</div><p class="sub" style="margin-top:8px">🔔 Notifica al commissario quando un manager consegna la distinta o salva la formazione tipo: <b>${S.settings?.luPushOff ? 'spenta' : 'attiva'}</b> ${admBtn('lu-push', null, S.settings?.luPushOff ? 'Accendi' : 'Spegni', S.settings?.luPushOff ? 'ghost' : 'good')}</p>`)
+    + admPanel('Dati e distinte', `<div class="row">${admBtn('lu-win', null, 'Finestra distinte')}${admBtn('lu-copy', null, 'Copia distinte mancanti')}</div><p class="sub" style="margin-top:8px">🔔 Notifica al commissario quando un manager consegna la distinta o salva la formazione tipo: <b>${S.settings?.luPushOff ? 'spenta' : 'attiva'}</b> ${admBtn('lu-push', null, S.settings?.luPushOff ? 'Accendi' : 'Spegni', S.settings?.luPushOff ? 'ghost' : 'good')}</p>${luAdmPanel()}`)
     + admPanel('Sezioni della società', `<p class="sub">Nascondi a tutti queste sezioni dalla pagina società: i dati restano salvati e le puoi riattivare quando vuoi.</p><div class="list">${Object.entries(SEC_HIDE).map(([k, l]) => `<div class="li"><div class="main"><b>${l}</b> <span class="pill ${secHidden(k) ? 'warn' : 'info'}">${secHidden(k) ? 'nascosta' : 'visibile'}</span></div>${admBtn('sec-toggle', k, secHidden(k) ? 'Mostra' : 'Nascondi', secHidden(k) ? 'primary' : '')}</div>`).join('')}</div>`)
     + admPanel('Pulsanti admin nelle altre pagine', `<label><input type="checkbox" data-act="adm-inline"${admInline() ? ' checked' : ''}> Mostra i pulsanti admin anche nelle altre pagine</label><p class="sub">Di base sono nascosti: si gestisce tutto da qui.</p>`)
     + realismPanel();
