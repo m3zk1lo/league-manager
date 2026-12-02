@@ -2614,16 +2614,27 @@ async function lgSimMatch(li, r, j){
   if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
   const s = season(), doc = lgDoc(li, s); if (!doc) return toast('Prima crea il calendario.');
   const m = doc.rounds[r]?.m[j]; if (!m) return; if (lvHas(m) && m[2] == null) return toast('Questa partita ha una diretta: annullala prima.'); if (lgPlayed(m)) return toast('Questa partita è già stata giocata.');
+  if (isHumC('w' + m[0]) || isHumC('w' + m[1])) return toast('È una partita di un manager: non si simula, si gioca alla Play (usa «Diretta» o «Risultato»).', 6000);
   const st = stLoad(), res = lgSimRes(li, r, m, st, s); if (!res) return toast('Squadre non trovate nel database FC 27.');
   const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now();
   await wsave(doc.id, d2); await stSave(st); await lgGate(res);
   toast(`${lgCN(res[0])} ${res[2]}-${res[3]} ${lgCN(res[1])}`, 4000);
 }
+/* risultato inserito o simulato per sbaglio: la partita torna «da giocare» (resta nel calendario).
+   sa/gp ricordano che cartellini/squalifiche e incasso sono già stati contati, così quando la rigiochi non si contano due volte */
+function lgUndo(li, r, j){
+  if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
+  const doc = lgDoc(li, season()), m = doc?.rounds?.[r]?.m?.[j]; if (!m || !lgPlayed(m)) return toast('Questa partita non ha un risultato.');
+  confirmBox('↩️ Torna da giocare', `<b>${esc(lgCN(m[0]))} ${m[2]}-${m[3]} ${esc(lgCN(m[1]))}</b> (giornata ${r + 1}): il risultato viene tolto e la partita torna <b>da giocare</b>. Classifica, risultati, statistiche e notizie si aggiornano subito.<br><br>Quando la rigiochi alla Play inseriscila come sempre (Diretta o Risultato): cartellini, squalifiche e incasso già contati <b>non vengono contati due volte</b>. Gli infortuni già registrati restano: se serve li togli dalla rosa.`, 'Torna da giocare', async () => {
+    const d2 = await lgFresh(li, season()), mm = d2.rounds[r]?.m?.[j]; if (!mm || !lgPlayed(mm)) return;
+    d2.rounds[r].m[j] = [mm[0], mm[1], null, null, [], [], null, {sa: 1, gp: 1, un: now()}]; d2.rounds[r].ts = now();
+    await wsave(d2.id, d2); toast(`${lgCN(mm[0])} – ${lgCN(mm[1])} è tornata da giocare`, 5000); });
+}
 async function lgSimRound(li, r){
   if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
   const s = season(), doc = lgDoc(li, s); if (!doc || !doc.rounds[r]) return toast('Prima crea il calendario.');
   const st = stLoad(), d2 = (await lgFresh(doc.li, doc.season)), done = []; let skipped = 0;
-  d2.rounds[r].m = d2.rounds[r].m.map(m => { if (lgPlayed(m) || lvHas(m)) return m; const res = lgSimRes(li, r, m, st, s); if (!res){ skipped++; return m; } done.push(res); return res; });
+  d2.rounds[r].m = d2.rounds[r].m.map(m => { if (lgPlayed(m) || lvHas(m) || isHumC('w' + m[0]) || isHumC('w' + m[1])) return m; const res = lgSimRes(li, r, m, st, s); if (!res){ skipped++; return m; } done.push(res); return res; });
   if (!done.length) return toast(skipped ? 'Squadre non trovate nel database FC 27.' : 'Tutte le partite di questa giornata sono già giocate.');
   d2.rounds[r].ts = now(); await wsave(doc.id, d2); await stSave(st); for (const res of done) await lgGate(res);
   toast(`Giornata ${r + 1}: ${done.length} partite simulate`, 4000);
@@ -2754,6 +2765,70 @@ function lgGen(li){
     const rounds = lgSchedule(ids, s, li).map(m => ({m: m.map(([h, a]) => [h, a, null, null, [], []])}));
     await wsave(`L${li}-S${s}`, {li, name: L.name, manual: true, season: s, clubs: ids, total: rounds.length, rounds, moves: moves || null}); S.lgr = 1; toast('Calendario creato');
   });
+}
+/* completa un girone all’italiana partendo dalle giornate già fatte: nessuna sfida ripetuta, casa/trasferta alternate */
+function rrComplete(teams, keep, seed){
+  let rnd = seed || 1; const rand = () => (rnd = (rnd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const T = teams.length % 2 ? [...teams, null] : [...teams], n = T.length, R = n - 1, idx = new Map(T.map((t, i) => [t, i]));
+  const key = (a, b) => a < b ? a + ',' + b : b + ',' + a, used = new Set();
+  keep.forEach(rd => rd.forEach(([h, a]) => { if (idx.has(h) && idx.has(a)) used.add(key(idx.get(h), idx.get(a))); }));
+  // le squadre che hanno riposato nelle giornate tenute (numero dispari): coppia con null
+  if (teams.length % 2) keep.forEach(rd => { const inR = new Set(rd.flat()); const f = T.findIndex(t => t !== null && !inR.has(t)); if (f >= 0) used.add(key(f, n - 1)); });
+  const need = R - keep.length; if (need <= 0) return [];
+  const adj = Array.from({length: n}, (_, i) => new Set()); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!used.has(key(i, j))){ adj[i].add(j); adj[j].add(i); }
+  for (let i = 0; i < n; i++) if (adj[i].size !== need) return null;   // giornate tenute non regolari
+  let steps = 0; const out = [];
+  function match(free, cur){
+    if (++steps > 400000) throw 0;
+    if (!free.size) return true;
+    let v = -1, best = 1e9; for (const x of free){ let c = 0; for (const y of adj[x]) if (free.has(y)) c++; if (c < best){ best = c; v = x; } }
+    if (!best) return false;
+    const cands = [...adj[v]].filter(y => free.has(y)).sort(() => rand() - .5);
+    for (const y of cands){ free.delete(v); free.delete(y); cur.push([v, y]);
+      if (match(free, cur)) return true; cur.pop(); free.add(v); free.add(y); }
+    return false;
+  }
+  function rounds(k){
+    if (k === need) return true;
+    for (let t = 0; t < 30; t++){ const cur = []; if (!match(new Set(Array.from({length: n}, (_, i) => i)), cur)) return false;
+      cur.forEach(([a, b]) => { adj[a].delete(b); adj[b].delete(a); }); out.push(cur);
+      if (rounds(k + 1)) return true; out.pop(); cur.forEach(([a, b]) => { adj[a].add(b); adj[b].add(a); }); }
+    return false;
+  }
+  for (let attempt = 0; attempt < 200; attempt++){ steps = 0; out.length = 0;
+    try { if (rounds(0)) break; } catch {} 
+    // ripristina adj
+    for (let i = 0; i < n; i++) adj[i].clear(); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!used.has(key(i, j))){ adj[i].add(j); adj[j].add(i); }
+    out.length = 0; }
+  if (out.length !== need) return null;
+  // casa/trasferta: alterna e bilancia
+  const home = new Array(n).fill(0), last = new Array(n).fill(0); // last: 1 casa, -1 trasferta
+  keep.forEach(rd => rd.forEach(([h, a]) => { const i = idx.get(h), j = idx.get(a); if (i == null || j == null) return; home[i]++; last[i] = 1; last[j] = -1; }));
+  return out.map(rd => { const res = []; rd.forEach(([a, b]) => { if (T[a] === null || T[b] === null) return;
+      let h = a, w = b; const sa = (last[a] === 1 ? 2 : 0) + home[a], sb = (last[b] === 1 ? 2 : 0) + home[b]; if (sa > sb || (sa === sb && rand() < .5)){ h = b; w = a; }
+      home[h]++; last[h] = 1; last[w] = -1; res.push([T[h], T[w]]); });
+    rd.forEach(([a, b]) => { if (T[a] === null) last[b] = 0; if (T[b] === null) last[a] = 0; }); return res; });
+}
+function lgComplete(li){
+  if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
+  const b = lgBase(li); if (!b?.doc?.rounds?.length) return toast('Prima inserisci almeno una giornata.');
+  const rs = b.doc.rounds, busy = rs.map(rd => rd.m.some(m => lgPlayed(m) || lvHas(m))), lastBusy = busy.lastIndexOf(true);
+  const nT = b.ids.length, R1 = nT - 1 + nT % 2, K0 = Math.max(1, lastBusy + 1, Math.min(rs.length, rs.findIndex((rd, i) => i > 0 && rd.m.length < Math.floor(nT / 2)) > 0 ? rs.findIndex((rd, i) => i > 0 && rd.m.length < Math.floor(nT / 2)) : rs.length));
+  openModal(`🧩 Completa calendario · ${b.L.name}`, `<p class="sub">Tengo le giornate che hai già inserito e creo tutte le altre: <b>ogni sfida una volta in andata e una al ritorno</b>, senza ripetere quelle già fatte, con casa e trasferta alternate. Il ritorno è l’andata a campi invertiti, nello stesso ordine.</p>
+    <div class="fgrid">${sel('ck', 'Giornate da tenere (già fatte)', Array.from({length: Math.min(rs.length, R1 - 1)}, (_, i) => [String(i + 1), `Le prime ${i + 1}`]), String(Math.min(K0, R1 - 1)))}${sel('cr', 'Formato', [['ar', `Andata e ritorno (${R1 * 2} giornate)`], ['a', `Solo andata (${R1} giornate)`]], 'ar')}</div>
+    <p class="sub">${nT} squadre. ${rs.length > K0 ? `Le giornate dopo quelle tenute (adesso ce ne sono ${rs.length}) vengono <b>sostituite</b>.` : ''}</p>`, async fd => {
+    const K = +fd.get('ck'), d2 = await lgFresh(li, b.s), keep = d2.rounds.slice(0, K);
+    if (d2.rounds.slice(K).some(rd => rd.m.some(m => lgPlayed(m) || lvHas(m)))) fail('Dopo le giornate tenute ci sono partite già giocate o con una diretta: tieni anche quelle giornate.');
+    const ids = b.ids, inK = new Set(keep.flatMap(rd => rd.m.flatMap(m => [m[0], m[1]]))); if ([...inK].some(x => !ids.includes(x))) fail('Nelle giornate tenute ci sono squadre che non sono in questo campionato.');
+    const pairs = new Set(); for (const rd of keep) for (const m of rd.m){ const k = [m[0], m[1]].sort((x, y) => x - y).join(); if (pairs.has(k)) fail(`${lgCN(m[0])} – ${lgCN(m[1])} compare due volte nelle giornate tenute.`); pairs.add(k); }
+    let gen = null; for (let t = 1; t <= 6 && !gen; t++) gen = rrComplete(ids, keep.map(rd => rd.m.map(m => [m[0], m[1]])), t * 7919 + K);
+    if (!gen) fail('Con queste giornate non riesco a completare il girone: controlla che in ogni giornata tenuta ogni squadra giochi una sola volta (e che nessuna squadra abbia saltato due giornate).');
+    const first = [...keep.map(rd => ({...rd})), ...gen.map(rd => ({m: rd.map(([h, a]) => [h, a, null, null, [], []])}))];
+    const rounds = fd.get('cr') === 'ar' ? [...first, ...first.map(rd => ({m: rd.m.map(m => [m[1], m[0], null, null, [], []])}))] : first;
+    const s = b.s, oldLu = S.lineups.filter(l => { const mm = String(l.matchId || l.id).match(new RegExp(`^W${li}-${s}-(\\d+)-`)); return mm && +mm[1] > K; }).length;
+    await wsave(`L${li}-S${s}`, {...d2, li, name: b.L.name, manual: true, season: s, clubs: ids, total: rounds.length, rounds});
+    toast(`Calendario completato: ${rounds.length} giornate${oldLu ? ` · attenzione: ${oldLu} distinte già consegnate per le giornate rifatte vanno riconsegnate` : ''}`, 7000);
+  }, 'Completa calendario');
 }
 function lgRoundAdd(li){
   const L = lgList().find(x => x.li === li), s = season(), doc = lgDoc(li, s); if (!L) return;
@@ -2901,7 +2976,7 @@ function clubPlayedW(ci){ let n = 0; (S.world || []).filter(d => d.season === se
 function wStatus(fc){ const w = worldState(); if (w.inj?.[fc]?.left > 0) return {t: 'inj', left: w.inj[fc].left}; if (w.sus?.[fc]?.left > 0) return {t: 'sus'}; return null; }
 function lgRes(li, r, j){
   const s = season(), doc = lgDoc(li, s); if (!doc) return; const m = doc.rounds[r].m[j];
-  wResultModal(`${doc.name} · giornata ${r + 1}`, m, async res => { const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now(); await wsave(doc.id, d2); if (!lgPlayed(m)){ const st = stLoad(); stAfter(st, res); await stSave(st); const hc = S.clubs.find(c => c.lg != null && c.id === 'w' + res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); } } toast('Risultato salvato'); });
+  wResultModal(`${doc.name} · giornata ${r + 1}`, m, async res => { const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now(); await wsave(doc.id, d2); if (!lgPlayed(m)){ const st = stLoad(); if (!m[7]?.sa){ stAfter(st, res); await stSave(st); } const hc = !m[7]?.gp && S.clubs.find(c => c.lg != null && c.id === 'w' + res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); } } toast('Risultato salvato'); });
 }
 /* incolla risultati (anche da screenshot trascritti): «Arsenal 2-1 Chelsea; Saka, Havertz; Palmer» */
 function lgBulk(li){
@@ -3381,6 +3456,7 @@ const RULES_LIST = () => [
   <li><b>Le partite delle squadre con un manager</b> (anche contro un club CPU) le gioca il <b>commissario alla PlayStation</b> con la distinta del manager, e inserisce risultato, marcatori, assist, cartellini e infortuni.</li>
   <li><b>Le partite tra due club CPU le simula il sito</b> in modo realistico (formazioni, gol, assist, cartellini, infortuni), insieme alle giornate dei manager.</li>
   <li>Per ogni campionato il commissario può anche scegliere di simulare partita per partita oppure di fare tutto a mano.</li>
+  <li>Se le prime giornate sono state inserite a mano, il commissario può <b>completare il calendario</b> dal sito: le giornate già fatte restano e tutte le altre vengono create senza ripetere nessuna sfida (andata e ritorno, casa e trasferta alternate).</li>
   <li>Con un solo tasto il commissario può simulare, giornata per giornata, tutte le partite dei <b>campionati senza manager reali</b>. Nei campionati dove c’è almeno un manager reale tutte le partite, anche CPU contro CPU, le gioca il commissario alla Play.</li>
   <li><b>Squalifiche</b>: il rosso vale una giornata; con i gialli si salta una giornata al raggiungimento della soglia (${S.settings?.yellowLimit || 3} gialli nella lega). <b>Infortuni</b>: il giocatore salta le giornate indicate.</li></ul>`],
  ['📝 Le distinte', `<ul>
@@ -3398,6 +3474,7 @@ const RULES_LIST = () => [
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire. Nelle schermate del commissario (risultati, calendario, giornate) tutti i menu lunghi di club e giocatori hanno la <b>ricerca per nome</b>.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
+  <li>Le partite dei manager <b>non vengono mai simulate dal sito</b>: si giocano sempre alla Play. Se un risultato viene inserito o simulato per sbaglio, il commissario rimette la partita <b>da giocare</b> (cartellini e incasso non si contano due volte).</li>
   <li>Sotto il menu <b>scorrono i risultati</b> dell’ultima giornata giocata e le dirette in corso, <b>un campionato alla volta</b>: a sinistra vedi quale campionato e quale giornata, poi si passa al successivo. Dal menu a destra puoi <b>fissare un solo campionato</b> (o tornare a «Tutti»). Tieni il dito o il mouse sopra per fermarli; con la × li nascondi fino a quando riapri il sito. I risultati delle Premiere compaiono solo a fine video.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato; lì ogni menu dei giocatori ha anche la ricerca per nome): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
@@ -4799,12 +4876,12 @@ function lvModal(li, r, j){
       const d2 = await lgFresh(li, s), mm = d2.rounds[r].m[j]; if (mm[2] != null) fail('Questa partita ha già il risultato.');
       if (pub){   /* partita già vista in live su YouTube: risultato e cronaca subito, niente diretta */
         d2.rounds[r].m[j] = [...P.res.slice(0, 7), {st: now() - du, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ok: 1}]; d2.rounds[r].ts = now();
-        await wsave(d2.id, d2); const stt = stLoad(); stAfter(stt, P.res); await stSave(stt);
+        await wsave(d2.id, d2); const was = mm[7] && !lvHas(mm) ? mm[7] : {}; if (!was.sa){ const stt = stLoad(); stAfter(stt, P.res); await stSave(stt); }
         try { await applyInjuries(P.res[6]?.i, [P.res[0], P.res[1]], false); } catch {}
-        const hc = S.clubs.find(c => c.lg != null && c.id === 'w' + P.res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); }
+        const hc = !was.gp && S.clubs.find(c => c.lg != null && c.id === 'w' + P.res[0]); if (hc){ const g = gateFor(hc, null); await ledger(hc.id, g.rev, `Incasso stadio: ${nf(g.att)} spettatori × €${g.price}`); }
         toast(`Risultato pubblicato: ${lgCN(H)} ${P.res[2]}-${P.res[3]} ${lgCN(A)} · cronaca nella Diretta`, 6000); return;
       }
-      d2.rounds[r].m[j] = [mm[0], mm[1], null, null, mm[4] || [], mm[5] || [], mm[6] || null, {st, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ...(fd.get('lvpr') ? {pr: 1} : {})}];
+      d2.rounds[r].m[j] = [mm[0], mm[1], null, null, mm[4] || [], mm[5] || [], mm[6] || null, {st, du, tl: P.tl, res: P.res, src: String(fd.get('lvtx') || ''), by: S.me, ...(fd.get('lvpr') ? {pr: 1} : {}), ...(mm[7]?.sa ? {sa: 1} : {}), ...(mm[7]?.gp ? {gp: 1} : {})}];
       await wsave(d2.id, d2);
       const hh = new Date(st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
       const pto = lvMgrs(H, A);   /* notifiche solo ai manager dei club in campo; CPU contro CPU: nessuna notifica */
@@ -4937,7 +5014,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261130j';
+const APP_BUILD = 'b20261203a';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5776,7 +5853,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -6005,6 +6082,7 @@ document.addEventListener('click', async e => {
       case 'lg-gen': lgGen(+id); break;
       case 'lg-round': lgRoundAdd(+id); break;
       case 'lg-cal': lgCalPaste(+id); break;
+      case 'lg-comp': lgComplete(+id); break;
       case 'coach-edit': coachModal(id); break;
       case 'lg-bulk': lgBulk(+id); break;
       case 'lg-r': S.lgr = +id; schedule(); break;
@@ -6021,6 +6099,7 @@ document.addEventListener('click', async e => {
       case 'lg-mdel': { const [a, b, c] = id.split('|').map(Number); lgMatchDel(a, b, c); break; }
       case 'lg-mode-all': await lgSetModeAll(id); break;
       case 'sim-all': simAll(+id); break;
+      case 'lg-undo': { const [a, b2, c2] = String(id).split('|').map(Number); lgUndo(a, b2, c2); break; }
       case 'gfx': { const [a, b2, c2] = String(id).split('|').map(Number); gfxModal(a, b2, c2); break; }
       case 'lu-view': { const m = luMatch(id); if (m) viewLineups(m); else toast('Partita non trovata'); break; }
       case 'serie-sim': await serieSimMatch(id); break;
@@ -6700,7 +6779,7 @@ function admMovePlayer(pid){
 }
 
 /* ======================= AREA ADMIN UNICA: tutto il sito si gestisce da qui ======================= */
-const ADM_KEEP = new Set(['gfx', 'lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
+const ADM_KEEP = new Set(['lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
 const admInline = () => { try { return localStorage.getItem('ivpl_adm_inline') === '1'; } catch { return false; } };
 const admByName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 const admRpcErr = e => /could not find|does not exist|schema cache|not found/i.test(e?.message || '') ? 'Manca lo script su Supabase: esegui «admin_account.sql» una volta sola (SQL Editor).' : (e?.message || 'Operazione non riuscita.');
@@ -6916,11 +6995,11 @@ function admCalTab(){
   let world = '<p class="muted">Campionati in caricamento…</p>';
   if (WORLD && !WORLD.err){ const ls = lgList(), hs = lgHumanSet(), li = ls.some(l => l.li === +S.admLg) ? +S.admLg : (ls.find(l => hs.has(l.li)) || ls[0])?.li, doc = li != null ? lgDoc(li, season()) : null;
     const lr = doc ? (doc.rounds[+S.admLr - 1] ? +S.admLr : (doc.rounds.findIndex(r => r.m.some(m => !lgPlayed(m))) + 1 || doc.rounds.length)) : 0;
-    const rows2 = doc ? (doc.rounds[lr - 1]?.m || []).map((x, j) => `<div class="li"><div class="main"><b>${esc(lgCN(x[0]))} – ${esc(lgCN(x[1]))}</b><br><span class="sub">${lgPlayed(x) ? `${x[2]}–${x[3]}` : lvHas(x) ? `🔴 diretta: ${lvNow(x).txt} · finirà ${x[7].res[2]}–${x[7].res[3]}` : 'da giocare'}</span></div>${!lgPlayed(x) && lgMode(li) === 'sim' ? admBtn('lg-sim', `${li}|${lr - 1}|${j}`, 'Simula', 'primary') : ''}${(() => { const wm = wMatches().find(q => q.id === wIdOf(li, lr - 1, j)); if (!wm) return ''; const W = watchOf(wm); return `<span class="pill ${W?.mode === 'prem' ? 'info' : 'neutral'}">${W?.mode === 'prem' ? '🎬 Premiere' : '🔴 Live'}</span>`; })()}${x[2] == null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, lvHas(x) ? '🔴 Modifica diretta' : '🔴 Diretta', 'primary') : ''}${lvHas(x) && x[2] != null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, '↩️ Nascondi (Premiere)', 'ghost') : ''}${lvHas(x) && x[2] == null ? admBtn('lv-del', `${li}|${lr - 1}|${j}`, 'Annulla diretta', 'bad') : admBtn('lg-res', `${li}|${lr - 1}|${j}`, lgPlayed(x) ? 'Correggi' : 'Risultato', '')}${!lgPlayed(x) ? admBtn('lg-medit', `${li}|${lr - 1}|${j}`, 'Cambia') : ''}${admBtn('lg-mdel', `${li}|${lr - 1}|${j}`, 'Elimina', 'bad')}</div>`).join('') : '';
+    const rows2 = doc ? (doc.rounds[lr - 1]?.m || []).map((x, j) => `<div class="li"><div class="main"><b>${esc(lgCN(x[0]))} – ${esc(lgCN(x[1]))}</b><br><span class="sub">${lgPlayed(x) ? `${x[2]}–${x[3]}` : lvHas(x) ? `🔴 diretta: ${lvNow(x).txt} · finirà ${x[7].res[2]}–${x[7].res[3]}` : 'da giocare'}</span></div>${!lgPlayed(x) && lgMode(li) === 'sim' && !isHumC('w' + x[0]) && !isHumC('w' + x[1]) ? admBtn('lg-sim', `${li}|${lr - 1}|${j}`, 'Simula', 'primary') : ''}${(() => { const wm = wMatches().find(q => q.id === wIdOf(li, lr - 1, j)); if (!wm) return ''; const W = watchOf(wm); return `<span class="pill ${W?.mode === 'prem' ? 'info' : 'neutral'}">${W?.mode === 'prem' ? '🎬 Premiere' : '🔴 Live'}</span>`; })()}${x[2] == null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, lvHas(x) ? '🔴 Modifica diretta' : '🔴 Diretta', 'primary') : ''}${lvHas(x) && x[2] != null ? admBtn('lv-new', `${li}|${lr - 1}|${j}`, '↩️ Nascondi (Premiere)', 'ghost') : ''}${lvHas(x) && x[2] == null ? admBtn('lv-del', `${li}|${lr - 1}|${j}`, 'Annulla diretta', 'bad') : admBtn('lg-res', `${li}|${lr - 1}|${j}`, lgPlayed(x) ? 'Correggi' : 'Risultato', '')}${!lgPlayed(x) ? admBtn('lg-medit', `${li}|${lr - 1}|${j}`, 'Cambia') : admBtn('lg-undo', `${li}|${lr - 1}|${j}`, '↩️ Torna da giocare', 'ghost')}${admBtn('lg-mdel', `${li}|${lr - 1}|${j}`, 'Elimina', 'bad')}</div>`).join('') : '';
     world = ls.length ? `<div class="f full"><label for="admLg">Campionato</label><select id="admLg" data-wf="admLg">${ls.map(l => `<option value="${l.li}"${l.li === li ? ' selected' : ''}>${esc(l.name)} · ${esc(lgModeLabel(l.li))}</option>`).join('')}</select></div>
       ${lgModeCtl(li)}<div class="row" style="margin:6px 0"><span class="sub">Tutti i campionati:</span>${admBtn('lg-mode-all', 'sim', 'Partita per partita')}${admBtn('lg-mode-all', 'hand', 'A mano')}${admBtn('lg-mode-all', 'auto', 'Automatico', 'ghost')}</div>
       <div class="row" style="margin:6px 0">${admBtn('sim-all', lr || 1, `⚡ Simula giornata ${lr || 1} · campionati senza manager reali`, 'primary')}</div>
-      <div class="row" style="margin:8px 0">${admBtn('lg-add', li, '+ Partita', 'primary')}${admBtn('lg-round', li, 'Inserisci giornata a mano')}${admBtn('lg-cal', li, 'Incolla calendario')}${admBtn('lg-gen', li, 'Genera automatico')}${doc ? admBtn('lg-bulk', li, 'Correggi risultati') : ''}${doc ? admBtn('adm-delcal', li, 'Elimina calendario', 'bad') : ''}</div>
+      <div class="row" style="margin:8px 0">${admBtn('lg-add', li, '+ Partita', 'primary')}${admBtn('lg-round', li, 'Inserisci giornata a mano')}${admBtn('lg-cal', li, 'Incolla calendario')}${doc ? admBtn('lg-comp', li, '🧩 Completa calendario', 'primary') : ''}${admBtn('lg-gen', li, 'Genera automatico')}${doc ? admBtn('lg-bulk', li, 'Correggi risultati') : ''}${doc ? admBtn('adm-delcal', li, 'Elimina calendario', 'bad') : ''}</div>
       ${doc ? `<div class="f full"><label for="admLr">Giornata</label><select id="admLr" data-wf="admLr">${doc.rounds.map((r, i) => `<option value="${i + 1}"${i + 1 === lr ? ' selected' : ''}>Giornata ${i + 1}</option>`).join('')}</select></div>${lgMode(li) === 'sim' && doc.rounds[lr - 1]?.m.some(x => !lgPlayed(x)) ? `<div class="row" style="margin:6px 0">${admBtn('lg-simr', `${li}|${lr - 1}`, 'Simula giornata ' + lr, 'primary')}</div>` : ''}<div class="list">${rows2 || '<p class="muted">Nessuna partita.</p>'}</div>` : '<p class="muted">Calendario non creato.</p>'}` : '<p class="muted">Nessun campionato.</p>'; }
   return serie + admPanel('Campionati del Mondo', world) + P.cal;
 }
