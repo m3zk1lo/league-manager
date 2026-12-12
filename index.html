@@ -3024,7 +3024,7 @@ function lgView0(){
   const firstOpen = doc ? doc.rounds.findIndex(r => r.m.some(m => !lgPlayed(m))) : -1, r = Math.min(Math.max(1, +S.lgr || (firstOpen >= 0 ? firstOpen + 1 : nR)), nR || 1), rd = doc?.rounds[r - 1], sc = doc ? lgScorerTable(doc) : [];
   const done = doc ? doc.rounds.filter(x => x.m.length && x.m.every(lgPlayed)).length : 0;
   const clubBtn = i => `<button type="button" class="clublink" data-act="w-club" data-id="${i}"><span><span class="nm">${esc(lgCN(i))}</span>${(() => { const cl = lgClub(i), t = cl ? wCoachLine(cl.name) : ''; return t ? `<span class="mgr">${esc(t)}</span>` : ''; })()}</span></button>`;
-  return sel_ + `<div class="panel"><div class="ph"><h3>${esc(L.name)}</h3><span class="sub">${doc ? `Giornate giocate ${done} di ${doc.total}` : 'Calendario non ancora creato'}</span></div><div class="tscroll"><table><thead><tr><th></th><th>Squadra</th><th class="r">G</th><th class="r">V</th><th class="r">N</th><th class="r">P</th><th class="r">DR</th><th class="r">Pt</th></tr></thead><tbody>
+  return sel_ + `<div class="panel"><div class="ph"><h3>${esc(L.name)}</h3><span class="row"><span class="sub">${doc ? `Giornate giocate ${done} di ${doc.total}` : 'Calendario non ancora creato'}</span>${S.comm ? `<button class="btn sm good" data-act="gtab" data-id="${li}">🖼️ Grafica classifica</button>` : ''}</span></div><div class="tscroll"><table><thead><tr><th></th><th>Squadra</th><th class="r">G</th><th class="r">V</th><th class="r">N</th><th class="r">P</th><th class="r">DR</th><th class="r">Pt</th></tr></thead><tbody>
     ${tab.map((x, k) => `<tr class="${lzone(L.name, k, tab.length)[0]}"><td class="pos">${k + 1}</td><td>${clubBtn(x.i)}</td><td class="r">${x.g}</td><td class="r">${x.v}</td><td class="r">${x.n}</td><td class="r">${x.p}</td><td class="r">${x.gf - x.gs > 0 ? '+' : ''}${x.gf - x.gs}</td><td class="r pts">${x.pt}</td></tr>`).join('')}</tbody></table></div>${lzoneLegend(L.name, tab.length)}
     ${doc?.moves ? (() => { const mv = doc.moves, L_ = (a, t) => a?.length ? `${t}: <b>${a.map(lgCN).map(esc).join(', ')}</b>` : ''; const parts = [L_(mv.up, '⬆️ Neopromosse'), L_(mv.rin, '⬇️ Retrocesse dalla serie superiore')].filter(Boolean); return parts.length ? `<p class="sub">Novità della stagione · ${parts.join(' · ')}${mv.note?.length ? '<br>' + mv.note.map(esc).join(' · ') : ''}</p>` : ''; })() : ''}</div>
     ${rd ? `<div class="panel"><div class="ph"><h3>Giornata ${r}</h3><span class="row">${S.comm && lgMode(li) === 'sim' && rd.m.some(x => !lgPlayed(x)) ? `<button class="btn sm primary" data-act="lg-simr" data-id="${li}|${r - 1}">Simula giornata</button>` : ''}${r > 1 ? `<button class="btn sm ghost" data-act="lg-r" data-id="${r - 1}">‹</button>` : ''}${r < nR ? `<button class="btn sm ghost" data-act="lg-r" data-id="${r + 1}">›</button>` : ''}</span></div><div class="list">
@@ -3489,6 +3489,7 @@ const RULES_LIST = () => [
   <li>Il <b>link della partita</b> lo trovi sul sito («▶️ Guarda su YouTube») in Centrale, nel Calendario e nella Diretta. Aprila da lì: il commissario vede chi ha aperto la propria partita dal sito.</li>
   <li><b>Notifiche</b>: quando il commissario programma la Premiere ricevi l’orario, e <b>2-3 minuti prima che vada in onda</b> ti arriva l’avviso «Sta per andare in onda» (anche con il sito e l’app chiusi).</li>
   <li>Durante la Premiere il sito <b>non mostra il risultato</b>: risultato, cronaca, classifica e statistiche si aggiornano alla fine del video.</li>
+  <li>Dopo le giornate il commissario pubblica nei gruppi anche la <b>grafica della classifica</b> di ogni campionato (i club dei manager sono segnati con ★).</li>
   <li>Prima di ogni Premiere il commissario pubblica nei gruppi la <b>grafica della partita</b> (competizione, giornata, squadre, giorno e ora), creata direttamente dal sito, anche con i colori del campionato.</li></ul>`],
  ['📊 Statistiche', `<ul><li>In <b>Statistiche</b> trovi marcatori, assist e cartellini di tutti i campionati in cui giocano i manager, aggiornati a ogni risultato (le dirette contano al fischio finale). Puoi filtrare per stagione e per campionato.</li></ul>`],
  ['🏆 Campionati, promozioni e coppe', `<ul>
@@ -4720,6 +4721,67 @@ async function gfxDraw(cv, st, D, fmt){
   yy = by + bh + 85 * sc; gfxText(ctx, '▶ ' + kindTxt, W / 2, yy, W - 160, 44 * sc, P.fg, 800);
   yy += 58 * sc; gfxText(ctx, D.foot || 'LEAGUE MANAGER · manager.ivpl.it', W / 2, yy, W - 160, 32 * sc, P.sub, 600, 'center', '"Barlow",Arial,sans-serif');
 }
+/* ===== GRAFICA DELLA CLASSIFICA da mandare nei gruppi ===== */
+const GTZ = {'z-cl': '#3b82f6', 'z-el': '#f97316', 'z-ecl': '#22c55e', 'z-top': '#22c55e', 'z-po': '#eab308', 'z-rpo': '#eab308', 'z-bot': '#ef4444'};
+async function gtabDraw(cv, st, D, fmt){
+  const W = 1080, H = fmt === 'story' ? 1920 : 1350; cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  try { await document.fonts.load('800 60px "Barlow Condensed"'); await document.fonts.load('600 40px "Barlow"'); } catch {}
+  const q = gfxLgPal(D.lg), P = st === 'chiaro' ? {bg1: '#f4f1ea', bg2: '#e9e4d8', fg: '#121a2e', ac: '#e0322b', sub: '#4b5368', row: 'rgba(18,26,46,.06)'}
+    : st === 'notte' ? {bg1: '#0b1230', bg2: '#16224f', fg: '#ffffff', ac: '#d4ff3a', sub: '#a9b4d6', row: 'rgba(255,255,255,.06)'}
+    : {bg1: q[0], bg2: q[1], fg: '#ffffff', ac: q[2], sub: 'rgba(255,255,255,.72)', row: 'rgba(255,255,255,.07)'};
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = P.ac; ctx.fillRect(0, 0, W, 16);
+  if (st === 'lega'){ ctx.save(); ctx.globalAlpha = .14; ctx.fillStyle = P.ac; ctx.beginPath(); ctx.moveTo(W * .6, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H * .3); ctx.fill(); ctx.restore(); }
+  const rows = D.rows, n = rows.length, sc = D.scorers || [], showSc = fmt === 'story' && sc.length;
+  let y = fmt === 'story' ? 150 : 80;
+  gfxText(ctx, D.lg.toUpperCase(), 70, y + 70, W - 140, 86, P.fg, 800, 'left');
+  gfxText(ctx, `CLASSIFICA${D.round ? ` · DOPO LA ${D.round}ª GIORNATA` : ''}`, 70, y + 122, W - 140, 38, P.ac, 700, 'left');
+  y += 165;
+  const avail = (showSc ? H - y - 560 : H - y - 110), rh = Math.max(34, Math.min(62, Math.floor(avail / (n + 1)))), fs = Math.round(rh * .5);
+  const cols = [['G', 690], ['V', 760], ['N', 830], ['P', 900], ['PT', 1000]];
+  ctx.font = `700 ${Math.round(fs * .8)}px "Barlow Condensed",Arial`; ctx.fillStyle = P.sub; ctx.textAlign = 'center';
+  cols.forEach(([t, x]) => ctx.fillText(t === 'PT' ? 'PT' : t, x, y + rh * .65)); ctx.textAlign = 'left'; ctx.fillText('SQUADRA', 210, y + rh * .65);
+  y += rh;
+  const imgs = await Promise.all(rows.map(r => gfxImg(r.c.logo)));
+  rows.forEach((r, k) => {
+    const top = y + k * rh, zc = GTZ[r.z];
+    if (k % 2 === 0){ ctx.fillStyle = P.row; ctx.fillRect(60, top, W - 120, rh); }
+    if (zc){ ctx.fillStyle = zc; ctx.fillRect(60, top + 3, 8, rh - 6); }
+    if (r.mgr){ ctx.fillStyle = P.ac; ctx.globalAlpha = .16; ctx.fillRect(68, top, W - 128, rh); ctx.globalAlpha = 1; }
+    gfxText(ctx, String(k + 1), 115, top + rh * .68, 70, fs, P.fg, 800);
+    gfxCrest(ctx, r.c, imgs[k], 175, top + rh / 2, rh * .38, null);
+    gfxText(ctx, r.c.name.toUpperCase() + (r.mgr ? ' ★' : ''), 210, top + rh * .68, 440, fs, P.fg, 700, 'left');
+    [[r.g, 690], [r.v, 760], [r.n, 830], [r.p, 900]].forEach(([v, x]) => gfxText(ctx, String(v), x, top + rh * .68, 60, fs, P.sub, 600));
+    gfxText(ctx, String(r.pt), 1000, top + rh * .68, 90, Math.round(fs * 1.1), P.ac, 800);
+  });
+  y += n * rh + 30;
+  if (D.legend.length){ let x = 70; ctx.font = `600 ${Math.round(fs * .7)}px "Barlow",Arial`; ctx.textAlign = 'left';
+    D.legend.forEach(([l, c]) => { ctx.fillStyle = GTZ[c]; ctx.fillRect(x, y - 16, 16, 16); ctx.fillStyle = P.sub; ctx.fillText(l, x + 24, y); x += ctx.measureText(l).width + 60; }); y += 30; }
+  if (showSc){ y += 40; gfxText(ctx, 'MARCATORI', 70, y, W - 140, 52, P.ac, 800, 'left'); y += 20;
+    sc.slice(0, 5).forEach((e, k) => { const top = y + k * 78; if (k % 2 === 0){ ctx.fillStyle = P.row; ctx.fillRect(60, top + 10, W - 120, 70); }
+      gfxText(ctx, `${k + 1}. ${e.n}`, 80, top + 58, 620, 40, P.fg, 700, 'left'); gfxText(ctx, e.club, 700, top + 58, 240, 30, P.sub, 600, 'left'); gfxText(ctx, String(e.g), 1000, top + 58, 80, 46, P.ac, 800); }); }
+  gfxText(ctx, D.foot || 'LEAGUE MANAGER · manager.ivpl.it', W / 2, H - (fmt === 'story' ? 120 : 45), W - 160, 30, P.sub, 600, 'center', '"Barlow",Arial,sans-serif');
+}
+function gtabModal(li){
+  const L = lgList().find(l => l.li === li), doc = lgDoc(li); if (!L) return toast('Campionato non trovato.');
+  const tab = doc ? lgTable(doc) : L.clubs.map(c => ({i: c.i, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, pt: 0}));
+  const done = doc ? doc.rounds.reduce((k, r, j) => r.m.length && r.m.some(lgPlayed) ? j + 1 : k, 0) : 0;
+  const legend = []; tab.forEach((_, k) => { const [c, l] = lzone(L.name, k, tab.length); if (c && GTZ[c] && !legend.some(x => x[0] === l)) legend.push([l, c]); });
+  const D = {lg: L.name, round: done, legend, rows: tab.map((x, k) => ({...x, c: gfxClub(x.i), mgr: isHumC('w' + x.i), z: lzone(L.name, k, tab.length)[0]})),
+    scorers: doc ? lgScorerTable(doc).map(e => ({n: fcName(e.fc)?.name || '?', club: lgCN(e.ci), g: e.g})) : []};
+  openModal(`🖼️ Grafica classifica · ${L.name}`, `<p class="sub">Classifica aggiornata${done ? ` dopo la ${done}ª giornata` : ''}. I club dei manager sono evidenziati con ★. Scegli lo stile e il formato, poi scarica o condividi su WhatsApp.</p>
+    <div class="fgrid">${sel('gtf', 'Formato', [['post', 'Post 4:5 (gruppi e Instagram)'], ['story', 'Storia 9:16 (con i marcatori)']], 'post')}</div>
+    <div id="gtgrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px">${[['lega', '🏆 Campionato'], ['notte', '🌙 Notte'], ['chiaro', '☀️ Chiaro']].map(([k, l]) => `<div style="text-align:center"><canvas data-gst="${k}" style="width:100%;height:auto;border-radius:8px;display:block;background:#222"></canvas><b class="sub">${l}</b>
+      <div class="row" style="justify-content:center;gap:6px;margin-top:4px;flex-wrap:wrap"><button type="button" class="btn sm good" data-gdl="${k}">⬇️ Scarica</button><button type="button" class="btn sm" data-gsh="${k}">📤 Condividi</button></div></div>`).join('')}</div>`, async () => {}, 'Chiudi');
+  const fmt = () => $('#mform [name=gtf]').value;
+  const redraw = async () => { for (const cv of document.querySelectorAll('#gtgrid canvas')) await gtabDraw(cv, cv.dataset.gst, D, fmt()); };
+  $('#mform [name=gtf]').addEventListener('change', redraw); redraw();
+  const fname = k => `classifica-${L.name}-${k}.png`.replace(/[^\w.-]+/g, '_');
+  const blob = k => new Promise(ok => document.querySelector(`#gtgrid canvas[data-gst="${k}"]`).toBlob(ok, 'image/png'));
+  document.querySelectorAll('#gtgrid [data-gdl]').forEach(b => b.onclick = async () => { const bl = await blob(b.dataset.gdl), u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = fname(b.dataset.gdl); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Immagine scaricata'); });
+  document.querySelectorAll('#gtgrid [data-gsh]').forEach(b => b.onclick = async () => { const bl = await blob(b.dataset.gsh), f = new File([bl], fname(b.dataset.gsh), {type: 'image/png'}), txt = `📊 Classifica ${L.name}${done ? ` dopo la ${done}ª giornata` : ''}\n👉 https://manager.ivpl.it`;
+    try { if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: txt}); else { toast('Da qui non si può condividere: uso Scarica'); b.previousElementSibling.click(); } } catch (e) { if (e?.name !== 'AbortError') toast('Condivisione non riuscita: usa Scarica'); } });
+}
 function gfxModal(li, r, j){
   const wid = wIdOf(li, r, j), m = wMatches().find(x => x.id === wid), raw = lgDoc(li)?.rounds?.[r]?.m?.[j]; if (!m || !raw) return toast('Partita non trovata.');
   const y = ytGet(wid) || {}, W0 = watchOf(m), lv = raw[7] || null;
@@ -5021,7 +5083,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261212a';
+const APP_BUILD = 'b20261212b';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5860,7 +5922,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -6107,6 +6169,7 @@ document.addEventListener('click', async e => {
       case 'lg-mode-all': await lgSetModeAll(id); break;
       case 'sim-all': simAll(+id); break;
       case 'lg-undo': { const [a, b2, c2] = String(id).split('|').map(Number); lgUndo(a, b2, c2); break; }
+      case 'gtab': gtabModal(+id); break;
       case 'gfx': { const [a, b2, c2] = String(id).split('|').map(Number); gfxModal(a, b2, c2); break; }
       case 'lu-view': { const m = luMatch(id); if (m) viewLineups(m); else toast('Partita non trovata'); break; }
       case 'serie-sim': await serieSimMatch(id); break;
@@ -6786,7 +6849,7 @@ function admMovePlayer(pid){
 }
 
 /* ======================= AREA ADMIN UNICA: tutto il sito si gestisce da qui ======================= */
-const ADM_KEEP = new Set(['lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
+const ADM_KEEP = new Set(['gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'obj-done', 'obj-fail', 'obj-del', 'cup-res', 'lg-sim', 'lg-simr', 'lg-mode-all', 'serie-sim', 'serie-simr']);
 const admInline = () => { try { return localStorage.getItem('ivpl_adm_inline') === '1'; } catch { return false; } };
 const admByName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 const admRpcErr = e => /could not find|does not exist|schema cache|not found/i.test(e?.message || '') ? 'Manca lo script su Supabase: esegui «admin_account.sql» una volta sola (SQL Editor).' : (e?.message || 'Operazione non riuscita.');
