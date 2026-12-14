@@ -1342,12 +1342,13 @@ function viewClub(){
   <section class="grid2">
     ${secHidden('stadium') && secHidden('medical') ? '' : `<section class="grid2">${secHidden('stadium') ? '' : stadiumPanel(c)}${secHidden('medical') ? '' : medicalPanel(c)}</section>`}
     ${secHidden('sponsor') ? '' : sponsorPanel(c)}
+    ${trPanel(c)}
     ${tplPanel(c)}
     ${kitPanel(c)}
     <div class="panel"><div class="ph"><h3>Rosa</h3>${can ? `<div class="row"><button class="btn sm" data-act="add-player" data-id="${c.id}">Aggiungi giocatore</button><button class="btn sm" data-act="import" data-id="${c.id}">Importa rosa</button><button class="btn sm" data-act="assign" data-id="${c.id}">Prendi dagli svincolati</button><a class="btn sm primary" href="#mondo">Mondo</a></div>` : ''}</div>
       ${rs.length ? `<div class="row" style="margin:0 0 10px"><button class="btn sm ${rv === 'list' ? 'primary' : 'ghost'}" data-act="roster-view" data-id="list">Lista</button><button class="btn sm ${rv === 'cards' ? 'primary' : 'ghost'}" data-act="roster-view" data-id="cards">Schede</button></div>${rv === 'cards' ? cards() : `<div class="tscroll"><table><thead><tr><th>Ruolo</th><th>Giocatore</th><th class="r">OVR</th><th class="r">POT</th><th class="r">Età</th><th class="r">Valore</th><th class="r">Ingaggio</th><th class="r">G</th><th class="r">A</th><th class="r">Cart.</th><th>Stato</th><th></th></tr></thead><tbody>
       ${rs.map(p => { const s = ps[p.id] || {g:0,a:0,y:0,r:0}; return `<tr>
-        <td><span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span></td><td><b>${esc(p.name)}</b> ${sofifa(p.name, fcOf(p))}${rightsNote(p)}${moraleBadge(p)}${p.loan ? `<span class="mgr">In prestito da ${esc(club(p.loan.ownerClubId)?.name || p.loan.ownerLabel || 'club CPU')} · ${loanNote(p.loan)}</span>` : ''}</td>
+        <td><span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span></td><td><b>${esc(p.name)}</b>${p.trend && now() - (p.trendTs || 0) < 45 * 864e5 ? ` <span title="${p.trend > 0 ? 'In crescita' : 'In calo'} (${p.trend > 0 ? '+' : ''}${p.trend})">${p.trend > 0 ? '📈' : '📉'}</span>` : ''}${(p.alt || []).length ? ` <span class="sub">· anche ${p.alt.map(posL).join(', ')}</span>` : ''} ${sofifa(p.name, fcOf(p))}${rightsNote(p)}${moraleBadge(p)}${p.loan ? `<span class="mgr">In prestito da ${esc(club(p.loan.ownerClubId)?.name || p.loan.ownerLabel || 'club CPU')} · ${loanNote(p.loan)}</span>` : ''}</td>
         <td class="r ovr">${p.ovr || '—'}</td><td class="r">${p.pot || '—'}</td><td class="r">${ageOf(p) || '—'}</td>
         <td class="r">${fmtM(p.value || 0)}</td><td class="r">${fmtW(p.wage)}</td><td class="r">${s.g}</td><td class="r">${s.a}</td>
         <td class="r">${s.y ? `<span class="card-y"></span> ${s.y}` : ''} ${s.r ? `<span class="card-r"></span> ${s.r}` : ''}</td>
@@ -1782,6 +1783,8 @@ function newsItems(){
   out.push(...cpuNews());
   try { out.push(...moraleNews()); } catch {}
   try { out.push(...lgNews()); } catch {}
+  try { (S.world || []).filter(d => String(d.id).startsWith('GROW-S')).forEach(d => d.list.filter(x => x.done && (Math.abs(x.d || 0) >= 2 || (x.d && x.star) || x.role)).forEach(x => out.push({ts: d.ts || 0, ic: x.role && !x.d ? '🔄' : x.d > 0 ? '📈' : '📉',
+    html: x.role && !x.d ? `<b>${esc(x.name)}</b> (${esc(x.club)}) ${x.main ? 'cambia ruolo: ora è' : 'impara un nuovo ruolo:'} <b>${esc(posL(x.role))}</b>` : `${x.d > 0 ? (x.star > 0 ? 'Boom' : 'Cresce') : 'Cala'} <b>${esc(x.name)}</b> (${esc(x.club)}): OVR <b>${x.from} → ${x.to}</b>${x.role ? ` e ${x.main ? 'diventa' : 'gioca anche da'} ${esc(posL(x.role))}` : ''}`}))); } catch {}
   try { out.push(...cupNews()); } catch {}
   cmNews().forEach(x => out.push(x));
   return out.sort((a, b) => b.ts - a.ts);
@@ -2615,7 +2618,7 @@ const lgModeLabel = k => { const m = lgMode(k); return m === 'sim' ? 'Simulato p
 const lgModeNote = k => { const m = lgMode(k);
   return m === 'sim' ? '<p class="sub" style="margin:8px 0 0">Questo campionato si simula <b>partita per partita</b>: l’admin preme «Simula» su ogni partita (o su tutta la giornata). Le partite non simulate restano da giocare.</p>'
     : m === 'hand' ? '<p class="sub" style="margin:8px 0 0">Questo campionato lo gestisce l’admin <b>a mano</b>: calendario e risultati li inserisce lui, il sito non simula nulla.</p>'
-    : '<p class="sub" style="margin:8px 0 0">Le partite tra squadre libere (CPU) le gioca il sito in modo realistico (formazioni, gol, assist, cartellini, infortuni) e avanzano insieme alle giornate. Le partite delle squadre con un manager reale si giocano alla Play e il risultato lo inserisce l’admin.</p>'; };
+    : '<p class="sub" style="margin:8px 0 0">Le partite tra squadre libere (CPU) le gioca il sito in modo realistico (formazioni, gol, assist, cartellini, infortuni) e avanzano insieme alle giornate. Le partite delle squadre con un manager reale si giocano in Real Life 27 e il risultato lo inserisce l’admin.</p>'; };
 const lgModeCtl = (k, name) => `<div class="f full" style="margin-top:10px"><label for="lgmode${k}">Modalità${name ? ' · ' + esc(name) : ' di questo campionato'} (solo admin)</label><select id="lgmode${k}" data-act-change="lgmode" data-id="${k}">${Object.entries(LG_MODES).map(([v, l]) => `<option value="${v}"${lgModeSet(k) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`;
 document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-act-change="lgmode"]'); if (!el || !S.comm) return;
   lgSetMode(lgKey(el.dataset.id), el.value).catch(err => toast(err.message || 'Operazione non riuscita.')); });
@@ -2649,7 +2652,7 @@ async function lgSimMatch(li, r, j){
   if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
   const s = season(), doc = lgDoc(li, s); if (!doc) return toast('Prima crea il calendario.');
   const m = doc.rounds[r]?.m[j]; if (!m) return; if (lvHas(m) && m[2] == null) return toast('Questa partita ha una diretta: annullala prima.'); if (lgPlayed(m)) return toast('Questa partita è già stata giocata.');
-  if (isHumC('w' + m[0]) || isHumC('w' + m[1])) return toast('È una partita di un manager: non si simula, si gioca alla Play (usa «Diretta» o «Risultato»).', 6000);
+  if (isHumC('w' + m[0]) || isHumC('w' + m[1])) return toast('È una partita di un manager: non si simula, si gioca in Real Life 27 (usa «Diretta» o «Risultato»).', 6000);
   const st = stLoad(), res = lgSimRes(li, r, m, st, s); if (!res) return toast('Squadre non trovate nel database FC 27.');
   const d2 = (await lgFresh(doc.li, doc.season)); d2.rounds[r].m[j] = res; d2.rounds[r].ts = now();
   await wsave(doc.id, d2); await stSave(st); await lgGate(res);
@@ -2660,7 +2663,7 @@ async function lgSimMatch(li, r, j){
 function lgUndo(li, r, j){
   if (!S.comm) return toast('Questa operazione la fa solo il commissario.');
   const doc = lgDoc(li, season()), m = doc?.rounds?.[r]?.m?.[j]; if (!m || !lgPlayed(m)) return toast('Questa partita non ha un risultato.');
-  confirmBox('↩️ Torna da giocare', `<b>${esc(lgCN(m[0]))} ${m[2]}-${m[3]} ${esc(lgCN(m[1]))}</b> (giornata ${r + 1}): il risultato viene tolto e la partita torna <b>da giocare</b>. Classifica, risultati, statistiche e notizie si aggiornano subito.<br><br>Quando la rigiochi alla Play inseriscila come sempre (Diretta o Risultato): cartellini, squalifiche e incasso già contati <b>non vengono contati due volte</b>. Gli infortuni già registrati restano: se serve li togli dalla rosa.`, 'Torna da giocare', async () => {
+  confirmBox('↩️ Torna da giocare', `<b>${esc(lgCN(m[0]))} ${m[2]}-${m[3]} ${esc(lgCN(m[1]))}</b> (giornata ${r + 1}): il risultato viene tolto e la partita torna <b>da giocare</b>. Classifica, risultati, statistiche e notizie si aggiornano subito.<br><br>Quando la rigiochi in Real Life 27 inseriscila come sempre (Diretta o Risultato): cartellini, squalifiche e incasso già contati <b>non vengono contati due volte</b>. Gli infortuni già registrati restano: se serve li togli dalla rosa.`, 'Torna da giocare', async () => {
     const d2 = await lgFresh(li, season()), mm = d2.rounds[r]?.m?.[j]; if (!mm || !lgPlayed(mm)) return;
     d2.rounds[r].m[j] = [mm[0], mm[1], null, null, [], [], null, {sa: 1, gp: 1, un: now()}]; d2.rounds[r].ts = now();
     await wsave(d2.id, d2); toast(`${lgCN(mm[0])} – ${lgCN(mm[1])} è tornata da giocare`, 5000); });
@@ -2675,7 +2678,7 @@ async function lgSimRound(li, r){
   toast(`Giornata ${r + 1}: ${done.length} partite simulate`, 4000);
 }
 /* un tasto per giornata: simula in tutti i campionati le partite tra due club CPU (mai quelle con un manager reale né quelle con una diretta) */
-/* campionati con almeno un manager reale: lì anche le partite CPU contro CPU le gioca il commissario alla Play, quindi restano fuori */
+/* campionati con almeno un manager reale: lì anche le partite CPU contro CPU le gioca il commissario in Real Life 27, quindi restano fuori */
 const lgHasHum = (li, doc) => lgHumanSet().has(li) || (doc?.clubs || []).some(ci => isHumC('w' + ci)) || (doc?.rounds || []).some(rd => rd.m.some(m => isHumC('w' + m[0]) || isHumC('w' + m[1])));
 function simAllTodo(r){
   const s = season(), out = [], skipL = [];
@@ -2690,7 +2693,7 @@ function simAll(r){
   if (!WORLD || WORLD.err) return toast('Aspetta il caricamento del database FC 27 e riprova.');
   r = Math.max(1, +r || 1); const T = simAllTodo(r), tot = T.lg.reduce((a, x) => a + x.n, 0) + T.sm.length;
   if (!tot) return toast(`Giornata ${r}: nessuna partita da simulare nei campionati senza manager reali.`, 5000);
-  confirmBox(`⚡ Simula giornata ${r} · tutti i campionati`, `Vengono simulate <b>${tot} partite CPU contro CPU</b> della giornata ${r} nei campionati <b>senza manager reali</b>:<br>${[...(T.sm.length ? [`Serie A/B: ${T.sm.length}`] : []), ...T.lg.map(x => `${esc(x.name)}: ${x.n}`)].join(' · ')}<br><br>${T.skipL.length ? `<b>Esclusi</b> (ci sono manager reali, le partite le fai tu alla Play): ${T.skipL.map(esc).join(' · ')}.<br><br>` : ''}Le partite con una <b>diretta</b> o una Premiere <b>non vengono toccate</b>.`, 'Simula tutto', async () => {
+  confirmBox(`⚡ Simula giornata ${r} · tutti i campionati`, `Vengono simulate <b>${tot} partite CPU contro CPU</b> della giornata ${r} nei campionati <b>senza manager reali</b>:<br>${[...(T.sm.length ? [`Serie A/B: ${T.sm.length}`] : []), ...T.lg.map(x => `${esc(x.name)}: ${x.n}`)].join(' · ')}<br><br>${T.skipL.length ? `<b>Esclusi</b> (ci sono manager reali, le partite le fai tu in Real Life 27): ${T.skipL.map(esc).join(' · ')}.<br><br>` : ''}Le partite con una <b>diretta</b> o una Premiere <b>non vengono toccate</b>.`, 'Simula tutto', async () => {
     const s = season(), st = stLoad(); let n = 0, skip = 0;
     for (const x of T.lg){ const d2 = await lgFresh(x.li, s), rd = d2.rounds[r - 1]; if (!rd) continue; const done = [];
       if (lgHasHum(x.li, d2)) continue;
@@ -2765,7 +2768,7 @@ async function lgTick(){
   } finally { lgBusy = false; }
 }
 const lgPlayed = m => m && m[2] != null;
-/* squadre del Mondo con un manager reale (le loro partite si giocano alla Play) */
+/* squadre del Mondo con un manager reale (le loro partite si giocano in Real Life 27) */
 const lgHumIdx = () => new Set(S.clubs.filter(c => c.managerId && c.lg != null && /^w\d+$/.test(String(c.id))).map(c => +String(c.id).slice(1)));
 function lgTable(doc){
   const t = new Map(doc.clubs.map(i => [i, {i, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, pt: 0}]));
@@ -2950,7 +2953,7 @@ function wResultModal(title, m, save){
   const H = m[0], A = m[1], ev0 = m[6] || {}, noOg = o => o.filter(x => x[0] !== 'og'); let oh = scorerOpts(H), oa = scorerOpts(A);
   openModal(title, `<p><b>${esc(lgCN(H))}</b> – <b>${esc(lgCN(A))}</b></p><div class="fgrid">${fld('hg', esc(lgCN(H)), `type="number" min="0" max="20" required value="${m[2] ?? 0}"`)}${fld('ag', esc(lgCN(A)), `type="number" min="0" max="20" required value="${m[3] ?? 0}"`)}</div>
     <div id="scbox"></div>
-    <p class="sub" style="margin-top:12px">Cartellini e infortuni (come nella partita giocata alla Play)</p>
+    <p class="sub" style="margin-top:12px">Cartellini e infortuni (come nella partita giocata in Real Life 27)</p>
     <div class="row"><button type="button" class="btn sm" data-wev="y">+ Giallo</button><button type="button" class="btn sm" data-wev="r">+ Rosso</button><button type="button" class="btn sm" data-wev="i">+ Infortunio</button></div>
     <div id="wevlist" style="display:grid;gap:6px;margin-top:8px"></div>
     <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="wnpbtn">➕ Giocatore che non c’è nella lista</button></div>
@@ -3312,7 +3315,7 @@ function cupView(){
   const tb = cupTable(doc), ko = ['po', 'r16', 'qf', 'sf', 'f'].filter(k => doc.ko[k]), KON = {po: 'Spareggi', r16: 'Ottavi', qf: 'Quarti', sf: 'Semifinali', f: 'Finale'};
   return `<div class="panel"><div class="f full"><label for="cupc">Competizione</label><select id="cupc" data-wf="cupc">${docs.map(d => `<option value="${d.code}"${d.code === code ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
     ${doc.winner != null ? `<p style="margin:10px 0 0">🏆 <b>${esc(cupName(doc.winner))}</b> vince la ${esc(doc.name)}!</p>` : ''}</div>
-    ${pend.length ? `<div class="panel"><div class="ph"><h3>Da giocare alla Play</h3><span class="sub">Partite delle squadre della lega: le giochi tu</span></div><div class="list">${pend.map(p => line(p.m, S.comm ? `<button class="btn sm primary" data-act="cup-res" data-id="${code}|${p.where}|${p.j}|${p.l || ''}|${p.k ?? ''}">Risultato</button>` : '<span class="pill warn">Da giocare</span>')).join('')}</div></div>` : ''}
+    ${pend.length ? `<div class="panel"><div class="ph"><h3>Da giocare</h3><span class="sub">Partite delle squadre della lega: le giochi tu</span></div><div class="list">${pend.map(p => line(p.m, S.comm ? `<button class="btn sm primary" data-act="cup-res" data-id="${code}|${p.where}|${p.j}|${p.l || ''}|${p.k ?? ''}">Risultato</button>` : '<span class="pill warn">Da giocare</span>')).join('')}</div></div>` : ''}
     ${ko.reverse().map(k => `<div class="panel"><div class="ph"><h3>${KON[k]}</h3></div><div class="list">${doc.ko[k].map((t, j) => { const w = tieWin(t, `${code}${s}${k}${j}`); return `<div class="li"><div class="main">${w != null ? '✅ ' : ''}<b>${esc(cupName(t.a))}</b> – <b>${esc(cupName(t.b))}</b><br><span class="sub">${t.l1[2] == null ? 'andata da giocare' : `${t.l1[2]}-${t.l1[3]}`}${t.l2 ? ` · ritorno ${t.l2[2] == null ? 'da giocare' : `${t.l2[3]}-${t.l2[2]}`}` : ''}${w != null ? ` · passa <b>${esc(cupName(w))}</b>` : ''}</span></div></div>`; }).join('')}</div></div>`).join('')}
     <div class="panel"><div class="ph"><h3>Fase campionato</h3><span class="sub">Giornata ${doc.mdDone || 0} di ${c.md}</span></div><div class="tscroll"><table><thead><tr><th></th><th>Squadra</th><th class="r">G</th><th class="r">DR</th><th class="r">Pt</th></tr></thead><tbody>
       ${tb.map((r, k) => `<tr class="${c.ko8 ? (k < 8 ? 'z-cl' : '') : k < 8 ? 'z-cl' : k < 24 ? 'z-el' : ''}"><td class="pos">${k + 1}</td><td>${isLM(r.k) ? '<b>' + esc(cupName(r.k)) + '</b>' : esc(cupName(r.k))}</td><td class="r">${r.g}</td><td class="r">${r.gf - r.gs > 0 ? '+' : ''}${r.gf - r.gs}</td><td class="r pts">${r.pt}</td></tr>`).join('')}</tbody></table></div>
@@ -3486,7 +3489,7 @@ const RULES_LIST = () => [
   <li>Le rose dei club CPU partono da <b>Real Life 27</b> e, per i principali campionati (Serie A, Premier League, Championship, LaLiga, Bundesliga, Ligue 1, Eredivisie, Portogallo), sono <b>le rose vere di oggi</b>, aggiornate <b>ogni lunedì</b> in automatico.</li>
   <li>L’aggiornamento settimanale vale <b>solo per i club CPU</b>. <b>Le rose dei manager sono bloccate</b>: le cambia solo il vostro mercato. Un giocatore comprato nella lega resta vostro anche se nella realtà cambia squadra.</li>
   <li>I giocatori passati alla CPU con il nostro mercato (venduti, vinti all’asta o in trattativa da un club CPU) restano in quel club anche dopo gli aggiornamenti: <b>gli acquisti dei club CPU fatti sul sito valgono più della realtà</b>.</li>
-  <li>Ogni movimento della lega il commissario lo ripete in Real Life 27 (sezione <b>Da fare sulla Play</b> dell’area admin), così le rose sulla Play restano identiche a quelle del sito.</li>
+  <li>Ogni movimento della lega il commissario lo ripete in Real Life 27 (sezione <b>Da fare in Real Life 27</b> dell’area admin), così le rose in Real Life 27 restano identiche a quelle del sito.</li>
   <li><b>OVR</b>: quello del database del Mondo (preso da FC 27). Quando usciranno i voti aggiornati, il sito li applicherà da solo. Per i dettagli di ogni giocatore c’è il link <b>SoFIFA ↗</b>.</li></ul>`],
  ['📅 La stagione e il calciomercato', `<p><b>Il calciomercato è una sola sessione, a inizio stagione. Non esiste il mercato di gennaio.</b></p><ol>
   <li>Il commissario apre il mercato (lo annuncia nel gruppo).</li><li>Si fa mercato.</li><li>Il mercato chiude.</li><li>Si gioca tutta la stagione.</li>
@@ -3494,11 +3497,11 @@ const RULES_LIST = () => [
   <p>A mercato chiuso non si compra e non si vende: si possono solo guardare le rose.</p>`],
  ['⚽ Le partite', `<ul>
   <li><b>Stesse regole per tutti i campionati.</b> Vittoria 3 punti, pareggio 1.</li>
-  <li><b>Le partite delle squadre con un manager</b> (anche contro un club CPU) le gioca il <b>commissario alla PlayStation</b> con la distinta del manager, e inserisce risultato, marcatori, assist, cartellini e infortuni.</li>
+  <li><b>Le partite delle squadre con un manager</b> (anche contro un club CPU) le gioca il <b>commissario in Real Life 27</b> con la distinta del manager, e inserisce risultato, marcatori, assist, cartellini e infortuni.</li>
   <li><b>Le partite tra due club CPU le simula il sito</b> in modo realistico (formazioni, gol, assist, cartellini, infortuni), insieme alle giornate dei manager.</li>
   <li>Per ogni campionato il commissario può anche scegliere di simulare partita per partita oppure di fare tutto a mano. Nell’area admin i campionati sono divisi in <b>«Con manager reali»</b> e <b>«Solo CPU»</b>.</li>
   <li>Se le prime giornate sono state inserite a mano, il commissario può <b>completare il calendario</b> dal sito: le giornate già fatte restano e tutte le altre vengono create senza ripetere nessuna sfida (andata e ritorno, casa e trasferta alternate).</li>
-  <li>Con un solo tasto il commissario può simulare, giornata per giornata, tutte le partite dei <b>campionati senza manager reali</b>. Nei campionati dove c’è almeno un manager reale tutte le partite, anche CPU contro CPU, le gioca il commissario alla Play.</li>
+  <li>Con un solo tasto il commissario può simulare, giornata per giornata, tutte le partite dei <b>campionati senza manager reali</b>. Nei campionati dove c’è almeno un manager reale tutte le partite, anche CPU contro CPU, le gioca il commissario in Real Life 27.</li>
   <li><b>Squalifiche</b>: il rosso vale una giornata; con i gialli si salta una giornata al raggiungimento della soglia (${S.settings?.yellowLimit || 3} gialli nella lega). <b>Infortuni</b>: il giocatore salta le giornate indicate.</li></ul>`],
  ['📝 Le distinte', `<ul>
   <li>Per ogni giornata la distinta si consegna nella <b>finestra decisa dal commissario</b>, uguale per <b>tutti i campionati</b> (per esempio da domenica a mezzanotte fino alle 21:00 del giorno della partita). Dopo la chiusura non si può più modificare.</li>
@@ -3517,7 +3520,7 @@ const RULES_LIST = () => [
   <li>Le notifiche delle partite arrivano <b>solo ai manager dei club in campo</b> (per le partite CPU contro CPU non arriva nessuna notifica): quando la tua partita viene programmata e 2-3 minuti prima dell’inizio, anche con il sito chiuso. Durante la diretta il risultato non compare ancora in classifica: entra in classifica, statistiche e incassi al fischio finale.</li>
   <li>Il commissario inserisce gli eventi in due modi: <b>a tocchi</b> (minuto → tipo di evento → giocatore, dalle rose del sito, con la ricerca per nome) oppure incollando il testo con una riga per evento. In entrambi i casi il sito controlla nomi e risultato prima di partire. Nelle schermate del commissario (risultati, calendario, giornate) tutti i menu lunghi di club e giocatori hanno la <b>ricerca per nome</b>.</li>
   <li>Le partite finite restano nella sezione per qualche giorno, con la cronaca completa.</li>
-  <li>Le partite dei manager <b>non vengono mai simulate dal sito</b>: si giocano sempre alla Play. Se un risultato viene inserito o simulato per sbaglio, il commissario rimette la partita <b>da giocare</b> (cartellini e incasso non si contano due volte).</li>
+  <li>Le partite dei manager <b>non vengono mai simulate dal sito</b>: si giocano sempre in Real Life 27. Se un risultato viene inserito o simulato per sbaglio, il commissario rimette la partita <b>da giocare</b> (cartellini e incasso non si contano due volte).</li>
   <li>Sotto il menu <b>scorrono i risultati</b> dell’ultima giornata giocata e le dirette in corso, <b>un campionato alla volta</b>: a sinistra vedi quale campionato e quale giornata, poi si passa al successivo. Dal menu a destra puoi <b>fissare un solo campionato</b> (o tornare a «Tutti»). Tieni il dito o il mouse sopra per fermarli; con la × li nascondi fino a quando riapri il sito. I risultati delle Premiere compaiono solo a fine video.</li>
   <li>Se in una partita gioca un giocatore che sul sito non c’era (es. un giovane della Primavera), il sito lo <b>aggiunge alla rosa</b> del club (in automatico nella Diretta, con «➕ Giocatore che non c’è» quando si inserisce il risultato; lì ogni menu dei giocatori ha anche la ricerca per nome): da quel momento compare nella squadra, nelle statistiche e nella Diretta.</li></ul>`],
  ['🎬 Premiere su YouTube', `<ul>
@@ -3567,10 +3570,18 @@ const RULES_LIST = () => [
   <li>Il sito legge le distinte: il morale (0–100) sale se il giocatore gioca quanto si aspetta e scende se gioca meno.</li>
   <li><b>Sotto 25</b> il giocatore protesta: i giovani chiedono il <b>prestito</b>, i titolari una <b>rivalutazione</b>, gli altri la <b>cessione</b>. Se gli prometti spazio e nelle 3 giornate dopo non gioca titolare, il morale crolla. Le richieste arrivano in <b>Posta</b>.</li>
   <li>Il morale <b>non cambia il rendimento in partita</b>: pesa su contratti e mercato. Il morale dei club CPU lo gestisce il sito.</li></ul>`],
- ['📈 Crescita dei giocatori', `<ul>
-  <li><b>Due volte a stagione</b> (a metà e a fine stagione) il sito calcola chi sale e chi scende nelle squadre dei manager: conta <b>età</b>, <b>presenze</b> dalle distinte e <b>potenziale</b> (non si supera mai il POT). I giovani che giocano crescono di più, i giocatori sopra i 30 anni calano.</li>
-  <li>Le variazioni sono graduali: di solito 0 o ±1, al massimo +2 per sessione (+3 solo per un giovane fino a 21 anni, titolare, con tanto potenziale) e −2 per chi cala; i giocatori da 85 in su crescono pochissimo. Il commissario modifica le abilità in Real Life 27 (Modifica → Giocatori → Abilità) e l’OVR si aggiorna anche sul sito.</li>
-  <li><b>Crescono solo i giocatori delle squadre dei manager.</b> I giocatori dei club CPU restano come sono. Se un manager compra un giocatore da un club CPU, da quel momento cresce come gli altri (contano le presenze con la nuova squadra). Se un club torna alla CPU, i suoi giocatori smettono di crescere.</li></ul>`],
+ ['🏋️ Allenamento e crescita', `<ul>
+  <li><b>La crescita dei giocatori la decidi tu.</b> A ogni partita il tuo club guadagna <b>Punti Allenamento (PA)</b>: vittoria <b>3</b>, pareggio <b>2</b>, sconfitta <b>1</b>, più <b>+1</b> se non subisci gol e <b>+1</b> se ne segni almeno 3.</li>
+  <li>Li spendi in <b>Squadra → 🏋️ Allenamento</b> sulle voci di Real Life 27:
+    <ul><li><b>Abilità</b> (Finalizzazione, Velocità, Riflessi PT…): <b>1 PA</b> a punto, da +1 a +5 alla volta, massimo <b>15 punti a stagione</b> per giocatore. Le abilità ★ sono le principali del ruolo e alzano l’OVR (circa +1 ogni 3 punti).</li>
+    <li><b>Piede debole</b> (frequenza e precisione, fino a 4) e <b>resistenza infortuni</b> (fino a 3): <b>8 PA</b> a livello.</li>
+    <li><b>Abilità speciale</b> (Tiro di prima, Leader, Para-rigori…): <b>10 PA</b>, massimo 10 per giocatore.</li>
+    <li><b>Stile di gioco COM</b> (Funambolo, Tiratore…): <b>6 PA</b>, massimo 5. <b>Stile di gioco</b> (Rapace d’area, Regista creativo…): <b>12 PA</b>, ne ha uno solo.</li>
+    <li><b>Posizione giocabile</b>: <b>8 PA</b> per il livello B, <b>14 PA</b> per il livello A (ruolo naturale).</li></ul></li>
+  <li>Il prezzo dipende dall’età: fino a 23 anni prezzo pieno, da 24 a 29 anni <b>×1,5</b>, dai 30 <b>×2</b>. I <b>titolari</b> (almeno metà delle partite nelle distinte) hanno lo <b>sconto del 25%</b>.</li>
+  <li>Il commissario riporta ogni allenamento in Real Life 27 e aggiorna l’OVR sul sito con quello del gioco. Finché è «in attesa» puoi annullarlo e riavere i punti.</li>
+  <li><b>Calo per età</b>: due volte a stagione i giocatori dai <b>30 anni</b> in su delle squadre dei manager perdono qualcosa (di solito 0 o −1, al massimo −2). Chi gioca e rende bene cala meno.</li>
+  <li>I giocatori dei club CPU restano come sono.</li></ul>`],
  ['🎓 Mercato allenatori (fine stagione)', `<p>Quando finisce la stagione ogni manager riceve un <b>voto da 1 a 10</b>: conta dove arriva la squadra rispetto alle attese del club (le sue stelle), più titolo e podio, meno la retrocessione.</p><ul>
   <li><b>Da 7,5 in su</b>: 1–3 offerte da club CPU <b>più prestigiosi</b>.</li>
   <li><b>Da 5,5 a 7,4</b>: 1–2 offerte da club CPU dello <b>stesso livello</b> o poco sotto.</li>
@@ -3583,7 +3594,7 @@ const RULES_LIST = () => [
   <li>Un solo mercato a stagione: a mercato aperto <b>stai online</b>.</li>
   <li>Mondo → giocatore → Tratta: società → giocatore → procuratore → firma. Ultimo minuto = +1 minuto per tutti, cifre segrete fino alla firma.</li>
   <li>La CPU entra nelle trattative, nelle aste e fa offerte, ma <b>decidi sempre tu</b> se vendere; i club dei manager non sono mai CPU.</li>
-  <li>Le partite dei manager le gioca il commissario alla Play con la tua distinta; CPU contro CPU le simula il sito.</li>
+  <li>Le partite dei manager le gioca il commissario in Real Life 27 con la tua distinta; CPU contro CPU le simula il sito.</li>
   <li>Consegna la distinta (o salva la formazione tipo): 5 distinte mancate = panchina persa.</li>
   <li>Rose vere aggiornate ogni settimana per i club CPU; le vostre le cambia solo il vostro mercato.</li>
   <li>A fine stagione: crescita dei giocatori, voto del manager, offerte o esonero.</li></ol>`]
@@ -4877,7 +4888,7 @@ async function ytTick(){
   } finally { ytBusy = false; }
 }
 
-/* ================= DIRETTA: partite simulate sul sito con il risultato e gli eventi giocati alla Play ================= */
+/* ================= DIRETTA: partite simulate sul sito con il risultato e gli eventi giocati in Real Life 27 ================= */
 const LV_ICON = {g: '⚽', og: '⚽', y: '🟨', r: '🟥', s: '🔁', i: '🚑'};
 const lvHas = m => !!(m && m[7] && Array.isArray(m[7].tl));
 /* orologio virtuale: primo tempo fino a 46 (45+ compreso), intervallo, secondo tempo fino a fine partita (90+ compreso) */
@@ -4962,7 +4973,7 @@ function lvModal(li, r, j){
   if (m[2] != null) return lvToPrem(li, r, j);
   const H = m[0], A = m[1], L0 = lvHas(m) ? m[7] : null, wmP = wMatches().find(x => x.id === wIdOf(li, r, j)), isPremW = !L0 && watchOf(wmP)?.mode === 'prem';
   const ex = `12' gol Lautaro Martinez (Barella)\n30' giallo Bastoni\n45+1' gol Leao\n58' cambio Thuram > Taremi\n67' infortunio Dimarco 2\n75' rosso Tomori\n88' autogol Gabbia`;
-  openModal(`🔴 Diretta · ${lgCN(H)} – ${lgCN(A)}`, `<p class="sub">Inserisci quello che è successo alla Play <b>a tocchi</b> (minuto → evento → giocatore) oppure scrivendo <b>una riga per evento con il minuto</b>. Il sito fa vedere la partita «in diretta» a tutti i manager e la fa finire esattamente così. Il risultato lo calcola dai gol.</p>
+  openModal(`🔴 Diretta · ${lgCN(H)} – ${lgCN(A)}`, `<p class="sub">Inserisci quello che è successo in Real Life 27 <b>a tocchi</b> (minuto → evento → giocatore) oppure scrivendo <b>una riga per evento con il minuto</b>. Il sito fa vedere la partita «in diretta» a tutti i manager e la fa finire esattamente così. Il risultato lo calcola dai gol.</p>
     <div id="lvq" class="lvq"></div>
     <div class="f full"><label for="lvtx">Eventi della partita</label><textarea id="lvtx" name="lvtx" style="min-height:200px" placeholder="${esc(ex)}">${esc(L0?.src || '')}</textarea>
     <span class="hint">Eventi: <b>gol</b> (assist tra parentesi), <b>autogol</b> (scrivi chi l’ha fatto), <b>giallo</b>, <b>rosso</b>, <b>cambio Esce &gt; Entra</b>, <b>infortunio Nome giornate</b>. Recupero: 45+2' o 90+3'. Puoi aggiungere una riga col risultato (es. «2-1») come controllo.</span></div>
@@ -5121,7 +5132,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214d';
+const APP_BUILD = 'b20261214f';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5160,7 +5171,7 @@ function viewDiretta(){
       ${n.pr ? '<p class="notice" style="margin-top:8px">🎬 Partita in Premiere su YouTube: risultato e cronaca compaiono qui al fischio finale. Niente spoiler!</p>' : ''}
       <div class="list" style="margin-top:8px">${n.pr ? '' : n.ck.pre ? '<p class="muted">La partita non è ancora iniziata.</p>' : stamps.join('') + list + hl + (n.seen.length ? '' : '<p class="muted">Ancora nessun evento.</p>') + '<div class="li"><div class="main"><span class="sub">▶️ Calcio d’inizio</span></div></div>'}</div></div>`;
   }
-  return `<section class="grid2"><div id="lvdet">${det || `<div class="panel"><div class="empty"><strong>Diretta</strong><span>Qui vedi le partite giocate dal commissario alla Play, minuto per minuto: gol, assist, cartellini, cambi e infortuni. Tocca una partita per aprirla.</span></div></div>`}</div><div>${block('🔴 In diretta', live, 'Nessuna partita in diretta adesso.')}${block('🕒 In programma', next, 'Nessuna diretta in programma.')}${block('🏁 Finite', end, 'Nessuna diretta finita negli ultimi giorni.')}</div></section>`;
+  return `<section class="grid2"><div id="lvdet">${det || `<div class="panel"><div class="empty"><strong>Diretta</strong><span>Qui vedi le partite giocate dal commissario in Real Life 27, minuto per minuto: gol, assist, cartellini, cambi e infortuni. Tocca una partita per aprirla.</span></div></div>`}</div><div>${block('🔴 In diretta', live, 'Nessuna partita in diretta adesso.')}${block('🕒 In programma', next, 'Nessuna diretta in programma.')}${block('🏁 Finite', end, 'Nessuna diretta finita negli ultimi giorni.')}</div></section>`;
 }
 
 /* ---------- live e chi è online ---------- */
@@ -5741,6 +5752,7 @@ function homeTodo(mc, myNext, lu, nA){
   if (rec) it.push(['💰', `${rec} ${rec === 1 ? 'offerta ricevuta' : 'offerte ricevute'} da altri manager`, 'href="#mercato"']);
   const cd = cpuDeals().filter(d => d.status === 'open' && (d.buyerId === mid || d.sellerId === mid)).length;
   if (cd) it.push(['🏢', `${cd} ${cd === 1 ? 'trattativa' : 'trattative'} con club CPU in corso`, 'href="#mercato"']);
+  try { const pa = trBalance(mc); if (pa >= 6) it.push(['🏋️', `Hai ${pa} Punti Allenamento da spendere`, 'href="#societa"']); } catch {}
   const mu = mailUnread(); if (mu) it.push(['✉️', `${mu} ${mu === 1 ? 'messaggio' : 'messaggi'} da leggere in Posta`, 'href="#posta"']);
   if (nA) it.push(['🆓', `${nA} ${nA === 1 ? 'asta' : 'aste'} sugli svincolati in corso`, 'href="#svincolati"']);
   return `<div class="panel hdo"><div class="ph"><h3>Da fare</h3></div>${it.length ? `<div class="list">${it.map(([ic, t, a]) => `<div class="li"><div class="main">${ic} <b>${t}</b></div><${a.startsWith('href') ? 'a' : 'button'} class="btn sm" ${a}>Vai</${a.startsWith('href') ? 'a' : 'button'}></div>`).join('')}</div>` : '<p class="muted">✅ Tutto in ordine, non hai niente in sospeso.</p>'}</div>`;
@@ -5977,7 +5989,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -6050,10 +6062,14 @@ document.addEventListener('click', async e => {
       case 'mkt-fc27': await fc27RestoreModal(); break;
       case 'fc27-fill': await fc27SyncRosters(); break;
       case 'gr-make': await grMake(); break;
+      case 'tr-new': trModal(id); break;
+      case 'tr-done': trDoneModal(id); break;
+      case 'tr-no': confirmBox('Rifiuta allenamento', 'I punti tornano al manager.', 'Rifiuta', async () => { await db.doc('offers/' + id).update({status: 'rejected'}); toast('Rifiutato: punti restituiti'); }); break;
+      case 'tr-undo': { const t = (S.train || []).find(x => x.id === id); if (!t || t.status !== 'open' || !canManage(t.clubId)) break; confirmBox('Annulla allenamento', `Annulli «${esc(trTxt(t))}» per ${esc(t.playerName)}? I ${t.cost} PA tornano disponibili.`, 'Annulla allenamento', async () => { await db.doc('offers/' + id).update({status: 'rejected'}); toast('Annullato'); }); break; }
       case 'play-ok': await playMark([id], true); break;
       case 'play-undo': await playMark([id], false); break;
-      case 'play-all': confirmBox('Segna tutti come fatti', 'Tutti i movimenti in elenco vengono segnati come già fatti sulla Play.', 'Conferma', () => playMark(playItems().map(x => x.id), true)); break;
-      case 'play-start': confirmBox('Rose allineate a oggi', 'Da adesso l’elenco mostra solo i movimenti nuovi. Usalo quando le rose sulla Play sono uguali a quelle del sito.', 'Conferma', async () => { await db.doc('league/settings').update({playFrom: now()}); toast('Elenco ripartito da oggi'); }); break;
+      case 'play-all': confirmBox('Segna tutti come fatti', 'Tutti i movimenti in elenco vengono segnati come già fatti in Real Life 27.', 'Conferma', () => playMark(playItems().map(x => x.id), true)); break;
+      case 'play-start': confirmBox('Rose allineate a oggi', 'Da adesso l’elenco mostra solo i movimenti nuovi. Usalo quando le rose in Real Life 27 sono uguali a quelle del sito.', 'Conferma', async () => { await db.doc('league/settings').update({playFrom: now()}); toast('Elenco ripartito da oggi'); }); break;
       case 'al-go': { const cid = document.getElementById('alc')?.value || id, tx = document.getElementById('altx')?.value || ''; if (!cid) return toast('Scegli la squadra'); await alApply(cid, tx); break; }
       case 'gr-all': confirmBox('Applica tutti', 'Segna come fatti tutti i giocatori rimasti e aggiorna il loro OVR sul sito.', 'Applica', () => grDone(id, null, true)); break;
       case 'gr-done': { const [d, pid] = String(id).split('|'); await grDone(d, pid, false); break; }
@@ -6914,27 +6930,55 @@ const admPanel = (title, body, extra = '') => `<div class="panel"><div class="ph
 /* ===================== CRESCITA DEI GIOCATORI (dal sito al gioco) =====================
    Due sessioni a stagione (metà e fine): il sito decide chi sale e chi scende in base a età, potenziale e presenze
    dalle distinte, e dice quali attributi cambiare in Real Life 27 (Modifica giocatore). Il commissario spunta «Fatto». */
-const GR_ATTR = {
-  POR: ['Tuffo Por', 'Riflessi Por', 'Piazzamento Por', 'Presa Por', 'Rinvio Por'],
-  DC: ['Contrasto in piedi', 'Scivolata', 'Intercettazioni', 'Precisione di testa', 'Forza'],
-  TD: ['Contrasto in piedi', 'Intercettazioni', 'Scivolata', 'Velocità scatto', 'Cross'], TS: ['Contrasto in piedi', 'Intercettazioni', 'Scivolata', 'Velocità scatto', 'Cross'],
-  CDC: ['Intercettazioni', 'Contrasto in piedi', 'Passaggi corti', 'Passaggi lunghi', 'Resistenza'],
-  CC: ['Passaggi corti', 'Passaggi lunghi', 'Visione', 'Controllo di palla', 'Dribbling'],
-  COC: ['Passaggi corti', 'Visione', 'Controllo di palla', 'Dribbling', 'Tiri dalla distanza'],
-  ED: ['Dribbling', 'Controllo di palla', 'Cross', 'Accelerazione', 'Velocità scatto'], ES: ['Dribbling', 'Controllo di palla', 'Cross', 'Accelerazione', 'Velocità scatto'],
-  AD: ['Dribbling', 'Controllo di palla', 'Finalizzazione', 'Posizione', 'Accelerazione'], AS: ['Dribbling', 'Controllo di palla', 'Finalizzazione', 'Posizione', 'Accelerazione'],
-  ATT: ['Finalizzazione', 'Posizione', 'Potenza tiro', 'Controllo di palla', 'Precisione di testa']};
+const GR_ATTR = { /* abilità di Real Life 27 / PES 2021 (Modifica → Giocatori → Abilità) */
+  POR: ['Comportamento PT', 'Riflessi PT', 'Presa PT', 'Respinta PT', 'Estensione PT'],
+  DC: ['Comportamento difensivo', 'Recupero palla', 'Coinvolgimento difensivo', 'Contatto fisico', 'Elevazione'],
+  TD: ['Comportamento difensivo', 'Recupero palla', 'Velocità', 'Resistenza', 'Passaggio alto'], TS: ['Comportamento difensivo', 'Recupero palla', 'Velocità', 'Resistenza', 'Passaggio alto'],
+  CDC: ['Recupero palla', 'Comportamento difensivo', 'Passaggio rasoterra', 'Contatto fisico', 'Resistenza'],
+  CC: ['Passaggio rasoterra', 'Controllo palla', 'Passaggio alto', 'Possesso stretto', 'Resistenza'],
+  COC: ['Comportamento offensivo', 'Passaggio rasoterra', 'Controllo palla', 'Possesso stretto', 'Dribbling'],
+  ED: ['Velocità', 'Dribbling', 'Accelerazione', 'Passaggio alto', 'Resistenza'], ES: ['Velocità', 'Dribbling', 'Accelerazione', 'Passaggio alto', 'Resistenza'],
+  AD: ['Velocità', 'Dribbling', 'Accelerazione', 'Finalizzazione', 'Comportamento offensivo'], AS: ['Velocità', 'Dribbling', 'Accelerazione', 'Finalizzazione', 'Comportamento offensivo'],
+  ATT: ['Finalizzazione', 'Comportamento offensivo', 'Colpo di testa', 'Potenza di tiro', 'Controllo palla']};
 const grDoc = (s = season()) => (S.world || []).filter(d => String(d.id).startsWith(`GROW-S${s}-`)).sort((a, b) => a.n - b.n);
 /* presenze dalle distinte della stagione: titolare / entrato */
 function grApps(cid){
-  const s = season(), out = new Map(), add = (pid, k) => { const o = out.get(pid) || {xi: 0, sub: 0}; o[k]++; out.set(pid, o); };
-  const okW = id => { const m = /^W(\d+)-(\d+)-(\d+)-(\d+)__/.exec(id); if (!m || +m[2] !== s) return null; const d = lgDoc(+m[1], s); return lgPlayed(d?.rounds?.[+m[3] - 1]?.m?.[+m[4]]); };
+  const s = season(), out = new Map(), get = pid => { let o = out.get(pid); if (!o){ o = {xi: 0, sub: 0, cs: 0, pos: {}}; out.set(pid, o); } return o; };
+  /* partita giocata? e quanti gol ha preso la squadra */
+  const okW = id => { const m = /^W(\d+)-(\d+)-(\d+)-(\d+)__/.exec(id); if (!m || +m[2] !== s) return null; const d = lgDoc(+m[1], s), x = d?.rounds?.[+m[3] - 1]?.m?.[+m[4]]; if (!lgPlayed(x)) return false; return {ga: 'w' + x[0] === cid ? x[3] : x[2]}; };
   const lm = new Map(seasonMatches().map(m => [m.id, m]));
-  S.lineups.filter(l => l.clubId === cid).forEach(l => { const id = String(l.id), w = okW(id); let ok = w;
-    if (w == null){ const m = lm.get(id.split('__')[0]); ok = !!m?.played; } if (!ok) return;
-    (l.xi || []).forEach(pid => add(pid, 'xi')); (l.subs || []).forEach(x => x?.in && add(x.in, 'sub')); });
+  S.lineups.filter(l => l.clubId === cid && !l.draft && !l.def).forEach(l => { const id = String(l.id); let w = okW(id);
+    if (w == null){ const m = lm.get(id.split('__')[0]); w = m?.played ? {ga: m.homeId === cid ? m.ag : m.hg} : false; } if (!w) return;
+    const sl = Array.isArray(l.slots) && l.slots.length === (l.xi || []).length ? l.slots : slotsOf(l.module);
+    (l.xi || []).forEach((pid, i) => { if (!pid) return; const o = get(pid); o.xi++; if (+w.ga === 0) o.cs++; const ps = sl[i]; if (ps) o.pos[ps] = (o.pos[ps] || 0) + 1; });
+    (l.subs || []).forEach(x => x?.in && get(x.in).sub++); });
   return out; }
-function grDelta(p, ap, played, seed){
+/* gol, assist e rossi di stagione dei giocatori di un club (campionati del Mondo + Serie A/B del sito) */
+function grPerf(){
+  const st = {}; try { Object.values(pstats('season')).forEach(o => st[o.id] = o); } catch {}
+  try { Object.values(wstats('season', '')).forEach(o => { const k = String(o.id); if (!st[k]) st[k] = o; }); } catch {}
+  return p => st[p.id] || st[String(fcOf(p))] || st['fc' + fcOf(p)] || {g: 0, a: 0, y: 0, r: 0}; }
+const GR_EXP = {ATT: .5, AS: .4, AD: .4, COC: .35, ES: .25, ED: .25, CC: .2, CDC: .12};
+/* bonus/malus di rendimento: gol+assist per partita rispetto al ruolo, porta inviolata per portieri e difensori */
+function grPerfBonus(p, ap, pf){
+  const apps = (ap?.xi || 0) + (ap?.sub || 0); if (apps < 4) return {pb: 0, txt: ''};
+  const g = pf.g || 0, a = pf.a || 0, r = pf.r || 0, gk = p.pos === 'POR', def = ['DC', 'TD', 'TS'].includes(p.pos); let pb = 0, txt;
+  if (gk || def){ const cs = ap?.cs || 0, xi = ap?.xi || 0, rate = xi ? cs / xi : 0;
+    if (xi >= 4) pb = rate >= 0.6 ? 1.1 : rate >= 0.45 ? 0.7 : rate >= 0.3 ? 0.2 : rate < 0.1 ? -0.4 : 0;
+    if (def) pb += Math.min(0.5, (g + a) * 0.15);
+    txt = `${cs} ${cs === 1 ? 'porta inviolata' : 'porte inviolate'}${def && (g || a) ? ` · ${g} gol ${a} assist` : ''}`; }
+  else { const ratio = (g + a * 0.7) / apps / (GR_EXP[p.pos] || 0.2);
+    pb = ratio >= 2.2 ? 1.3 : ratio >= 1.5 ? 0.8 : ratio >= 1.1 ? 0.3 : (ratio < 0.3 && (ap?.xi || 0) >= 4 && (GR_EXP[p.pos] || 0) >= 0.25) ? -0.4 : 0;
+    txt = `${g} gol · ${a} assist`; }
+  pb -= 0.3 * r; if (r) txt += ` · ${r} rosso${r === 1 ? '' : 'i'}`;
+  return {pb, txt}; }
+/* cambio di ruolo: se nelle distinte gioca spesso in un altro ruolo */
+function grRole(p, ap){
+  const N = ap?.xi || 0; if (N < 4) return null; const alt = p.alt || [];
+  const [best, n] = Object.entries(ap.pos || {}).filter(([k]) => k !== p.pos).sort((a, b) => b[1] - a[1])[0] || []; if (!best) return null;
+  if (alt.includes(best)) return n / N >= 0.8 && N >= 8 ? {role: best, main: true, n, N} : null;
+  return n / N >= 0.5 ? {role: best, main: false, n, N} : null; }
+function grDelta(p, ap, played, seed, pf){
   const age = ageOf(p) || 25, ovr = p.ovr || 60, pot = p.pot || ovr;
   let base = age <= 20 ? 1.2 : age <= 23 ? 0.9 : age <= 26 ? 0.4 : age <= 29 ? 0.1 : age <= 31 ? -0.3 : age <= 33 ? -0.7 : -1.2;
   const share = played ? ((ap?.xi || 0) + (ap?.sub || 0) * 0.4) / played : 0;
@@ -6942,34 +6986,141 @@ function grDelta(p, ap, played, seed){
   else base *= share >= 0.6 ? 0.6 : 1.1;
   if (base > 0 && pot - ovr >= 8) base += 0.3;
   if (base > 0 && ovr >= 85) base *= 0.5; /* i campioni crescono pochissimo */
-  base += (WH(seed) - 0.5) * 0.8;
-  let d = Math.round(base); const top = age <= 21 && pot - ovr >= 10 && share >= 0.6 ? 3 : 2;
-  if (d > 0) d = Math.min(d, Math.max(0, pot - ovr), top); d = Math.max(-2, d);
-  return {d, share}; }
+  const P = pf ? grPerfBonus(p, ap, pf) : {pb: 0, txt: ''}; base += P.pb;
+  base += (WH(seed) - 0.5) * 0.6;
+  let d = Math.round(base); const top = (age <= 21 && pot - ovr >= 10 && share >= 0.6) || P.pb >= 1.2 ? 3 : 2;
+  if (d > 0) d = Math.min(d, Math.max(0, pot - ovr, P.pb >= 0.7 ? 1 : 0), top); d = Math.max(-2, d);
+  return {d, share, pb: P.pb, why: `${age} anni · presenze ${Math.round(share * 100)}%${P.txt ? ' · ' + P.txt : ''}`}; }
 const grAttrs = (pos, d) => { const a = GR_ATTR[pos] || GR_ATTR.CC; return a.map((x, i) => `${x} ${d > 0 ? '+' : '−'}${Math.abs(d) + (i < 2 ? 1 : 0)}`).join(' · '); };
 async function grMake(){
   if (!S.comm) return toast('Solo il commissario.');
   const s = season(), have = grDoc(s); if (have.length >= 2) return toast('Le due sessioni di crescita di questa stagione sono già state fatte.');
   const n = have.length + 1, list = [];
+  const perf = grPerf();
   for (const c of S.clubs.filter(c => c.managerId)){ const ap = grApps(c.id), played = playedOf(c);
-    for (const p of roster(c.id).filter(p => !p.loan)){ const {d, share} = grDelta(p, ap.get(p.id), played, `gr${s}-${n}-${p.id}`); if (!d) continue;
-      list.push({pid: p.id, name: p.name, pos: p.pos, cid: c.id, club: c.name, from: p.ovr || 0, to: (p.ovr || 0) + d, d, share: Math.round(share * 100), done: false}); } }
-  confirmBox(`Crescita · sessione ${n} di 2`, `${n === 1 ? 'Metà stagione' : 'Fine stagione'}: cambiano <b>${list.length}</b> giocatori delle squadre dei manager (${list.filter(x => x.d > 0).length} salgono, ${list.filter(x => x.d < 0).length} scendono).<br>Poi li modifichi in Real Life 27 e spunti «Fatto» uno alla volta, oppure «Applica tutti».`, 'Calcola', async () => {
-    await wsave(`GROW-S${s}-${n}`, {season: s, n, ts: now(), list}); S.admTab = 'crescita'; toast('Crescita calcolata'); });
+    for (const p of roster(c.id).filter(p => !p.loan)){ const a = ap.get(p.id), g = grDelta(p, a, played, `gr${s}-${n}-${p.id}`, perf(p)), d = (ageOf(p) || 25) >= 30 ? Math.min(g.d, 0) : 0, {share, pb, why} = g, R = null;
+      if (!d) continue;
+      list.push({pid: p.id, name: p.name, pos: p.pos, cid: c.id, club: c.name, from: p.ovr || 0, to: (p.ovr || 0) + d, d, share: Math.round(share * 100), why, star: pb >= 0.7 ? 1 : pb <= -0.4 ? -1 : 0, ...(R ? {role: R.role, main: R.main, rn: `${R.n} su ${R.N}`} : {}), done: false}); } }
+  const nr = list.filter(x => x.role).length;
+  confirmBox(`Calo per età · sessione ${n} di 2`, `${n === 1 ? 'Metà stagione' : 'Fine stagione'}: calano <b>${list.length}</b> giocatori dai 30 anni in su delle squadre dei manager. Chi gioca e rende bene cala meno. La crescita invece la decidono i manager con l’Allenamento. Poi li modifichi in Real Life 27 e spunti «Fatto».`, 'Calcola', async () => {
+    await wsave(`GROW-S${s}-${n}`, {season: s, n, ts: now(), list}); S.admTab = 'play'; toast('Crescita calcolata: la trovi in «Da fare in Real Life 27»'); });
 }
 async function grDone(docId, pid, all){
   const d = (S.world || []).find(x => x.id === docId); if (!d) return; const nd = JSON.parse(JSON.stringify(d));
   for (const x of nd.list.filter(x => !x.done && (all || x.pid === pid))){ const p = S.players.find(q => q.id === x.pid);
-    if (p) await db.doc('players/' + p.id).update({ovr: x.to, value: autoValue(x.to, ageOf(p)), ...(p.pot && p.pot < x.to ? {pot: x.to} : {})}); x.done = true; }
+    if (p){ const up = {};
+      if (x.d){ Object.assign(up, {ovr: x.to, value: autoValue(x.to, ageOf(p)), trend: x.d, trendTs: now()}); if (p.pot && p.pot < x.to) up.pot = x.to; }
+      if (x.role){ const alt = new Set(p.alt || []); if (x.main){ alt.delete(x.role); alt.add(p.pos); up.pos = x.role; } else alt.add(x.role); up.alt = [...alt]; }
+      await db.doc('players/' + p.id).update(up); } x.done = true; }
   const {id: _i, ...rest} = nd; void _i; await wsave(docId, rest); toast(all ? 'Crescita applicata a tutti' : 'Fatto'); }
 function admGrowTab(){
-  const docs = grDoc(), cur = docs[docs.length - 1];
-  const head = admPanel('Crescita dei giocatori', `<p class="sub">Due sessioni a stagione (metà e fine). Il sito decide chi sale e chi scende in base a età, potenziale e presenze dalle distinte. Tu modifichi gli attributi in FC 27 (Modifica giocatore → Fisico → Attributi) e spunti «Fatto»: l’OVR si aggiorna anche sul sito. Per +1 OVR alza di 1 i cinque attributi indicati (+2 i primi due); controlla l’OVR nel gioco e aggiusta se serve.</p><div class="row">${docs.length < 2 ? admBtn('gr-make', null, `Calcola sessione ${docs.length + 1} (${docs.length ? 'fine' : 'metà'} stagione)`, 'primary') : '<span class="pill neutral">Sessioni di questa stagione completate</span>'}${cur && cur.list.some(x => !x.done) ? admBtn('gr-all', cur.id, 'Applica tutti', 'good') : ''}</div>`);
+  const docs = grDoc(), cur = docs[docs.length - 1], left = cur ? cur.list.filter(x => !x.done).length : 0;
+  const head = admPanel('📉 Calo per età', `<p class="sub">La crescita la decidono i manager con l’<b>Allenamento</b>. Qui resta solo il calo dei giocatori dai <b>30 anni</b> in su delle squadre dei manager, due volte a stagione (metà e fine): chi gioca e rende bene (gol, assist, porta inviolata) cala meno.</p>
+    <p class="sub">In Real Life 27: <b>Modifica → Giocatori</b> → scegli il giocatore → <b>Abilità</b>: abbassa di 1 le cinque abilità indicate (di 2 le prime due), controlla l’OVR e premi <b>Fatto</b>.</p>
+    <div class="row">${docs.length < 2 ? admBtn('gr-make', null, `Calcola sessione ${docs.length + 1} (${docs.length ? 'fine' : 'metà'} stagione)`, 'primary') : '<span class="pill neutral">Sessioni di questa stagione completate</span>'}${cur && left ? admBtn('gr-all', cur.id, `Segna tutti come fatti (${left})`, 'ghost') : ''}</div>`);
   if (!cur) return head;
   const by = {}; cur.list.forEach(x => (by[x.club] ||= []).push(x));
-  return head + Object.entries(by).sort((a, b) => a[0].localeCompare(b[0])).map(([cl, arr]) => admPanel(`${cl} · sessione ${cur.n}`, `<div class="list">${arr.sort((a, b) => b.d - a.d).map(x => `<div class="li"><div class="main"><span class="posb ${GRP[x.pos] || 'mid'}">${esc(x.pos || '')}</span> <b>${esc(x.name)}</b> <span class="pill ${x.d > 0 ? 'good' : 'bad'}">${x.from} → ${x.to}</span><br><span class="sub">${esc(grAttrs(x.pos, x.d))} · presenze ${x.share}%</span></div>${x.done ? '<span class="pill good">Fatto</span>' : admBtn('gr-done', cur.id + '|' + x.pid, 'Fatto')}</div>`).join('')}</div>`)).join(''); }
+  const line = x => `<div class="li"><div class="main"><span class="posb ${GRP[x.pos] || 'mid'}">${esc(posL(x.pos || ''))}</span> <b>${esc(x.name)}</b>${x.star > 0 ? ' 🔥' : x.star < 0 ? ' 🥶' : ''} ${x.d ? `<span class="pill ${x.d > 0 ? 'good' : 'bad'}">${x.d > 0 ? '📈' : '📉'} ${x.from} → ${x.to}</span>` : ''}${x.role ? ` <span class="pill info">🔄 ${x.main ? 'ruolo principale' : 'nuovo ruolo'}: ${esc(posL(x.role))}</span>` : ''}
+    <br><span class="sub">${x.why ? esc(x.why) : 'presenze ' + x.share + '%'}${x.role ? ` · giocato da ${esc(posL(x.role))} ${esc(x.rn || '')}` : ''}</span>${x.d ? `<br><span class="sub">✏️ ${esc(grAttrs(x.pos, x.d))}</span>` : ''}</div>${x.done ? '<span class="pill good">Fatto</span>' : admBtn('gr-done', cur.id + '|' + x.pid, 'Fatto', 'good')}</div>`;
+  return head + Object.entries(by).sort((a, b) => a[0].localeCompare(b[0])).map(([cl, arr]) => admPanel(`${cl} · sessione ${cur.n}`, `<div class="list">${arr.sort((a, b) => (b.d || 0) - (a.d || 0)).map(line).join('')}</div>`)).join(''); }
 
-/* ===================== ALLINEA ROSA ALLA PLAY =====================
+/* ===================== ALLENAMENTO (gestito dai manager) =====================
+   Ogni partita dà Punti Allenamento (PA) al club; il manager li spende su abilità, abilità speciali, stili e ruoli di Real Life 27.
+   Le richieste stanno in «offers» con train:true; il commissario le rifà nel gioco (Da fare in Real Life 27) e preme Fatto. */
+const TR_STATS = ['Comportamento offensivo', 'Controllo palla', 'Dribbling', 'Possesso stretto', 'Passaggio rasoterra', 'Passaggio alto', 'Finalizzazione', 'Colpo di testa', 'Calci piazzati', 'Tiro a giro', 'Velocità', 'Accelerazione', 'Potenza di tiro', 'Elevazione', 'Contatto fisico', 'Controllo corpo', 'Resistenza', 'Comportamento difensivo', 'Recupero palla', 'Aggressività', 'Comportamento PT', 'Presa PT', 'Respinta PT', 'Riflessi PT', 'Estensione PT'];
+const TR_XSTATS = {'Frequenza piede debole': 4, 'Precisione piede debole': 4, 'Resistenza infortuni': 3};
+const TR_SKILLS = ['Finta doppio passo', 'Doppio tocco', 'Elastico', 'Veronica', 'Sombrero', 'Finta portoghese', 'Taglio alle spalle e giro', 'Rimbalzo interno', 'Uso della suola', 'Colpo di testa', 'Tiro da lontano', 'Pallonetto mirato', 'Lancio lungo', 'Tiro di collo', 'Tiri a scendere', 'Tiri a salire', 'Finalizz. acrobatica', 'Colpo di tacco', 'Tiro di prima', 'Passaggio di prima', 'Passaggio filtrante', 'Passaggio calibrato', 'Cross calibrato', 'Esterno a giro', 'Rabona', 'No-look', 'Passaggio a scavalcare', 'Traiettoria bassa PT', 'Rimessa profonda PT', 'Rimessa lunga', 'Rimessa lunga PT', 'Specialista dei rigori', 'Para-rigori', 'Astuzia', 'Marcatore', 'Tornante', 'Intercettazione', 'Disimpegno acrobatico', 'Leader', 'Riserva di lusso', 'Spirito combattivo'];
+const TR_STYLES = ['Opportunista', 'Senza palla', "Rapace d'area", 'Fulcro di gioco', 'Regista creativo', 'Ala prolifica', 'Taglio al centro', 'Specialista di cross', 'Classico nº 10', 'Giocatore chiave', 'Onnipresente', 'Incontrista', 'Tra le linee', 'Collante', 'Terzino offensivo', 'Terzino mattatore', 'Terzino difensivo', 'Sviluppo', 'Frontale extra', 'Portiere offensivo', 'Portiere difensivo'];
+const TR_COM = ['Funambolo', 'Serpentina', 'Treno in corsa', 'Inserimento', 'Esperto palle lunghe', 'Cross trequarti', 'Tiratore'];
+const TR_POS = [['P', 'Prima punta'], ['SP', 'Seconda punta'], ['ESA', 'Esterno sinistro alto'], ['EDA', 'Esterno destro alto'], ['TRQ', 'Trequartista'], ['CLS', 'Centrocampista laterale sin.'], ['CLD', 'Centrocampista laterale des.'], ['CC', 'Centrocampista centrale'], ['MED', 'Mediano'], ['TS', 'Terzino sinistro'], ['TD', 'Terzino destro'], ['DC', 'Difensore centrale'], ['PT', 'Portiere']];
+const TR_KIND = {stat: '💪 Abilità', xstat: '🦶 Piede debole e infortuni', skill: '✨ Abilità speciale', com: '🤖 Stile di gioco COM', style: '🎯 Stile di gioco', role: '🔄 Posizione giocabile'};
+const TR_MAXPTS = 15; /* punti abilità per giocatore a stagione */
+const trList = (cid, s = season()) => (S.train || []).filter(t => t.clubId === cid && t.season === s && t.status !== 'rejected');
+/* PA guadagnati: vittoria 3, pari 2, sconfitta 1; +1 porta inviolata, +1 con 3 gol o più */
+function trEarned(c){
+  if (!c) return 0; let pa = 0; const add = (gf, ga) => { gf = +gf; ga = +ga; pa += gf > ga ? 3 : gf === ga ? 2 : 1; if (ga === 0) pa++; if (gf >= 3) pa++; };
+  if (c.lg != null){ try { (lgDoc(c.lg)?.rounds || []).forEach(r => r.m.forEach(m => { if (!lgPlayed(m)) return; if ('w' + m[0] === c.id) add(m[2], m[3]); else if ('w' + m[1] === c.id) add(m[3], m[2]); })); } catch {} }
+  seasonMatches().filter(m => m.played && !m.pre && (m.homeId === c.id || m.awayId === c.id)).forEach(m => m.homeId === c.id ? add(m.hg, m.ag) : add(m.ag, m.hg));
+  return pa + (+c.paBonus || 0); }
+const trSpent = cid => trList(cid).reduce((a, t) => a + (+t.cost || 0), 0);
+const trBalance = c => trEarned(c) - trSpent(c.id);
+const trAgeF = p => { const a = ageOf(p) || 25; return a <= 23 ? 1 : a <= 29 ? 1.5 : 2; };
+const trBase = (kind, n, grade) => kind === 'stat' ? n : kind === 'xstat' ? 8 * n : kind === 'skill' ? 10 : kind === 'com' ? 6 : kind === 'style' ? 12 : grade === 'A' ? 14 : 8;
+function trCost(p, kind, n, grade, starter){ return Math.max(1, Math.ceil(trBase(kind, n || 1, grade) * trAgeF(p) * (starter ? 0.75 : 1))); }
+const trStarters = cid => { try { const c = club(cid), ap = grApps(cid), pl = playedOf(c) || 0, out = new Set(); if (!pl) return out; ap.forEach((o, pid) => { if (o.xi / pl >= 0.5) out.add(pid); }); return out; } catch { return new Set(); } };
+const trPtsUsed = pid => (S.train || []).filter(t => t.playerId === pid && t.season === season() && t.kind === 'stat' && t.status !== 'rejected').reduce((a, t) => a + (+t.n || 0), 0);
+const trTxt = t => t.kind === 'stat' || t.kind === 'xstat' ? `${t.what} +${t.n}` : t.kind === 'role' ? `${t.what} → ${t.grade}` : `${t.what}`;
+/* stima OVR: +1 ogni 3 punti nelle abilità principali del ruolo */
+const trOvrEst = (p, t) => { if (t.kind !== 'stat') return p.ovr || 0; const key = (GR_ATTR[p.pos] || GR_ATTR.CC).includes(t.what); return (p.ovr || 0) + (key ? Math.floor(((p.trKey || 0) + t.n) / 3) - Math.floor((p.trKey || 0) / 3) : 0); };
+function trPanel(c){
+  if (!c || !c.managerId || !canManage(c.id)) return '';
+  const bal = trBalance(c), L = trList(c.id).sort((a, b) => b.ts - a.ts), wait = L.filter(t => t.status === 'open').length;
+  const row = t => `<div class="li"><div class="main"><b>${esc(t.playerName)}</b> <span class="sub">${esc(TR_KIND[t.kind] || '')}</span><br>${esc(trTxt(t))} · <span class="sub">${t.cost} PA</span></div><span class="pill ${t.status === 'done' ? 'good' : 'neutral'}">${t.status === 'done' ? '✅ Fatto nel gioco' : '⏳ In attesa del commissario'}</span>${t.status === 'open' ? ` <button class="btn sm ghost" data-act="tr-undo" data-id="${t.id}">Annulla</button>` : ''}</div>`;
+  return `<div class="panel"><div class="ph"><h3>🏋️ Allenamento</h3><span class="sub">Punti Allenamento: <b style="font-size:1.15em">${bal} PA</b></span></div>
+    <p class="sub">Guadagni PA a ogni partita (vittoria 3, pareggio 2, sconfitta 1, +1 se non subisci gol, +1 se ne fai almeno 3) e li spendi per migliorare i tuoi giocatori in Real Life 27. Il commissario riporta il miglioramento nel gioco.</p>
+    <div class="row"><button class="btn primary" data-act="tr-new" data-id="${c.id}">🏋️ Allena un giocatore</button>${wait ? `<span class="pill neutral">${wait} in attesa</span>` : ''}</div>
+    ${L.length ? `<div class="list" style="margin-top:10px">${L.slice(0, 15).map(row).join('')}</div>` : ''}</div>`;
+}
+function trModal(cid, pid){
+  const c = club(cid); if (!c || !canManage(cid)) return; const st = trStarters(cid), R = roster(cid).filter(p => !p.loan).sort((a, b) => (b.ovr || 0) - (a.ovr || 0));
+  if (!R.length) return toast('Nessun giocatore in rosa.');
+  const body = `<p class="sub">Saldo: <b>${trBalance(c)} PA</b>. Costi: abilità 1 PA a punto, piede debole e infortuni 8 PA a livello, abilità speciale 10, stile COM 6, stile di gioco 12, posizione B 8 / A 14. Sotto i 24 anni prezzo pieno, 24–29 ×1,5, dai 30 ×2. Titolari (almeno metà delle partite): −25%.</p>
+    ${sel('trp', 'Giocatore', R.map(p => [p.id, `${posL(p.pos)} · ${p.name} · ${p.ovr || '—'}${st.has(p.id) ? ' · titolare' : ''}`]), pid || R[0].id, true)}
+    ${sel('trk', 'Cosa vuoi allenare', Object.entries(TR_KIND), 'stat', true)}
+    <div id="trdyn"></div><p id="trcost" class="notice" style="margin-top:10px"></p>`;
+  const f = openModal('🏋️ Allena un giocatore', body, async fd => {
+    const p = S.players.find(x => x.id === fd.get('trp')), k = fd.get('trk'); if (!p) fail('Scegli un giocatore.');
+    const what = fd.get('trw'), n = +fd.get('trn') || 1, grade = fd.get('trg') || null; if (!what) fail('Scegli cosa allenare.');
+    if (k === 'stat' && trPtsUsed(p.id) + n > TR_MAXPTS) fail(`Massimo ${TR_MAXPTS} punti abilità a stagione per giocatore (a ${p.name} ne restano ${TR_MAXPTS - trPtsUsed(p.id)}).`);
+    if (k === 'skill' && (p.skills || []).length >= 10) fail('Ha già 10 abilità speciali (il massimo nel gioco).');
+    if (k === 'com' && (p.com || []).length >= 5) fail('Ha già 5 stili COM (il massimo nel gioco).');
+    if ((k === 'skill' && (p.skills || []).includes(what)) || (k === 'com' && (p.com || []).includes(what)) || (k === 'style' && p.style === what)) fail('Ce l’ha già.');
+    if (k === 'role' && (p.pr || {})[what] && (p.pr[what] === 'A' || p.pr[what] === grade)) fail('Ha già quella posizione a quel livello.');
+    const cost = trCost(p, k, n, grade, st.has(p.id)), bal = trBalance(c); if (cost > bal) fail(`Servono ${cost} PA, ne hai ${bal}.`);
+    const id = 'tr' + now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await db.doc('offers/' + id).set({train: true, cpu: false, status: 'open', clubId: cid, buyerId: cid, sellerId: null, season: season(), playerId: p.id, playerName: p.name, pos: p.pos, ovr: p.ovr || 0, kind: k, what, n: k === 'stat' || k === 'xstat' ? n : 1, ...(grade ? {grade} : {}), cost, ts: now(), by: S.me || null});
+    try { pushSend('admin', '🏋️ Allenamento', `${c.name}: ${p.name} · ${trTxt({kind: k, what, n, grade})}`, '#admin'); } catch {}
+    toast(`Fatto: ${cost} PA spesi. Il commissario lo riporterà in Real Life 27.`, 4000); }, 'Allena');
+  const draw = () => { const k = f.querySelector('#trk').value, p = S.players.find(x => x.id === f.querySelector('#trp').value), D = f.querySelector('#trdyn');
+    const opt = a => a.map(x => Array.isArray(x) ? x : [x, x]);
+    let h = '';
+    if (k === 'stat'){ const key = GR_ATTR[p?.pos] || GR_ATTR.CC; h = sel('trw', 'Abilità', [...key.map(x => [x, x + ' ★']), ...TR_STATS.filter(x => !key.includes(x)).map(x => [x, x])], key[0], true) + sel('trn', 'Quanti punti', [1, 2, 3, 4, 5].map(x => [x, '+' + x]), 1, true) + `<p class="sub">★ = abilità principali del ruolo: alzano l’OVR (circa +1 ogni 3 punti). Ne restano ${TR_MAXPTS - trPtsUsed(p?.id)} su ${TR_MAXPTS} per questa stagione.</p>`; }
+    else if (k === 'xstat') h = sel('trw', 'Cosa', Object.keys(TR_XSTATS).map(x => [x, `${x} (max ${TR_XSTATS[x]})`]), 'Frequenza piede debole', true) + sel('trn', 'Livelli', [[1, '+1']], 1, true);
+    else if (k === 'skill') h = sel('trw', 'Abilità speciale', opt(TR_SKILLS.filter(x => !(p?.skills || []).includes(x))), '', true);
+    else if (k === 'com') h = sel('trw', 'Stile COM', opt(TR_COM.filter(x => !(p?.com || []).includes(x))), '', true);
+    else if (k === 'style') h = sel('trw', 'Stile di gioco (ne ha uno solo: questo sostituisce il vecchio)', opt(TR_STYLES), p?.style || '', true);
+    else h = sel('trw', 'Posizione giocabile', TR_POS.map(([a, b]) => [a, `${a} · ${b}${(p?.pr || {})[a] ? ' (ora ' + p.pr[a] + ')' : ''}`]), 'CC', true) + sel('trg', 'Livello', [['B', 'B · la gioca discretamente'], ['A', 'A · ruolo naturale']], 'B', true);
+    D.innerHTML = h; const w = D.querySelector('#trw'); if (w && w.options.length > 8) try { selSearch(w); } catch {} cost(); };
+  const cost = () => { const p = S.players.find(x => x.id === f.querySelector('#trp').value), k = f.querySelector('#trk').value; if (!p) return;
+    const n = +(f.querySelector('#trn')?.value || 1), g = f.querySelector('#trg')?.value, cs = trCost(p, k, n, g, st.has(p.id)), bal = trBalance(c);
+    f.querySelector('#trcost').innerHTML = `Costo: <b>${cs} PA</b> · ti restano <b>${bal - cs} PA</b>${cs > bal ? ' — <b>non bastano</b>' : ''}`; };
+  f.addEventListener('change', e => { if (e.target.id === 'trp' || e.target.id === 'trk') draw(); else cost(); });
+  draw();
+}
+function trDoneModal(id){
+  const t = (S.train || []).find(x => x.id === id), p = t && S.players.find(x => x.id === t.playerId); if (!t) return;
+  const est = p ? trOvrEst(p, t) : t.ovr;
+  openModal('Fatto in Real Life 27', `<p><b>${esc(t.playerName)}</b> (${esc(cname(t.clubId))}) · ${esc(TR_KIND[t.kind])}: <b>${esc(trTxt(t))}</b></p>
+    <p class="sub">Nel gioco: Modifica → Giocatori → ${t.kind === 'stat' || t.kind === 'xstat' ? 'Abilità' : t.kind === 'skill' ? 'Abilità dei giocatori' : t.kind === 'com' ? 'Stili di gioco COM' : t.kind === 'style' ? 'Stile di gioco' : 'Posizione giocabile'}.</p>
+    ${fld('trovr', 'OVR del giocatore nel gioco dopo la modifica', `type="number" min="40" max="99" value="${est}"`, 'Scrivi l’OVR che vedi nel gioco: il sito si allinea.', true)}`, async fd => {
+    const ovr = Math.round(num(fd, 'trovr')) || (p?.ovr || 0);
+    if (p){ const up = {}; if (ovr && ovr !== p.ovr){ Object.assign(up, {ovr, value: autoValue(ovr, ageOf(p)), trend: ovr - (p.ovr || 0), trendTs: now()}); if (p.pot && p.pot < ovr) up.pot = ovr; }
+      if (t.kind === 'stat' && (GR_ATTR[p.pos] || GR_ATTR.CC).includes(t.what)) up.trKey = (p.trKey || 0) + (+t.n || 0);
+      if (t.kind === 'skill') up.skills = [...new Set([...(p.skills || []), t.what])];
+      if (t.kind === 'com') up.com = [...new Set([...(p.com || []), t.what])];
+      if (t.kind === 'style') up.style = t.what;
+      if (t.kind === 'role') up.pr = {...(p.pr || {}), [t.what]: t.grade};
+      if (Object.keys(up).length) await db.doc('players/' + p.id).update(up); }
+    await db.doc('offers/' + t.id).update({status: 'done', doneTs: now(), ovrAfter: ovr});
+    toast('Fatto: sito aggiornato'); }, 'Fatto');
+}
+function admTrainPanel(){
+  const L = (S.train || []).filter(t => t.status === 'open').sort((a, b) => a.ts - b.ts); const by = {};
+  L.forEach(t => (by[cname(t.clubId)] ||= []).push(t));
+  return admPanel(`🏋️ Allenamenti dei manager (${L.length})`, `<p class="sub">I manager spendono i loro Punti Allenamento. Rifai la modifica in Real Life 27 (Modifica → Giocatori) e premi <b>Fatto</b>: scrivi l’OVR che vedi nel gioco e il sito si allinea. Con <b>Rifiuta</b> i punti tornano al manager.</p>
+    ${L.length ? Object.entries(by).map(([cl, arr]) => `<h3 style="margin-top:12px">${esc(cl)}</h3><div class="list">${arr.map(t => `<div class="li"><div class="main"><b>${esc(t.playerName)}</b> <span class="sub">${esc(posL(t.pos || ''))} · OVR ${t.ovr || '—'}</span><br>${esc(TR_KIND[t.kind] || '')}: <b>${esc(trTxt(t))}</b> <span class="sub">· ${t.cost} PA</span></div>${admBtn('tr-done', t.id, 'Fatto', 'good')}${admBtn('tr-no', t.id, 'Rifiuta', 'ghost')}</div>`).join('')}</div>`).join('') : '<p class="muted">Nessun allenamento da fare.</p>'}`); }
+
+/* ===================== ALLINEA ROSA A REAL LIFE 27 =====================
    Il commissario incolla la rosa che ha in Real Life 27 (una riga per giocatore: Nome; RUOLO; OVR; età facoltativa)
    e la squadra sul sito diventa identica: stessi giocatori, stessi ruoli e OVR. Chi non è nella lista esce dalla rosa. */
 const AL_POS = new Set(['POR', 'DC', 'TD', 'TS', 'CDC', 'CC', 'COC', 'ED', 'ES', 'AD', 'AS', 'ATT', 'TDA', 'TSA', 'SP']);
@@ -6997,7 +7148,7 @@ async function alApply(cid, txt){
   const rows = alParse(txt); if (rows.length < 11) return toast('Servono almeno 11 righe: Nome; RUOLO; OVR');
   const pl = await alPlan(cid, rows), c = club(cid), mg = pl.move.filter(m => club(m.p.clubId)?.managerId);
   const li = a => a.slice(0, 40).map(s => esc(s)).join(', ') + (a.length > 40 ? '…' : '');
-  confirmBox(`Allinea ${c?.name || ''} alla Play`, `<p>Rosa nella lista: <b>${rows.length - pl.bad.length}</b> giocatori.</p>
+  confirmBox(`Allinea ${c?.name || ''} a Real Life 27`, `<p>Rosa nella lista: <b>${rows.length - pl.bad.length}</b> giocatori.</p>
     <p>✏️ OVR o ruolo aggiornati: <b>${pl.upd.length}</b>${pl.upd.length ? ' — ' + li(pl.upd.map(m => `${m.p.name} ${m.p.ovr}→${m.r.ovr}`)) : ''}</p>
     <p>➡️ Arrivano da un altro club: <b>${pl.move.length}</b>${pl.move.length ? ' — ' + li(pl.move.map(m => `${m.p.name} (${cname(m.p.clubId) || 'svincolato'})`)) : ''}</p>
     <p>➕ Nuovi sul sito: <b>${pl.add.length}</b>${pl.add.length ? ' — ' + li(pl.add.map(m => m.r.name)) : ''}</p>
@@ -7009,18 +7160,18 @@ async function alApply(cid, txt){
     for (const {r, x} of pl.add){ const age = r.age || (x ? x[3] : 25), id = x ? 'fc' + x[0] : 'pl' + t.toString(36) + Math.random().toString(36).slice(2, 6);
       await db.doc('players/' + id).set({name: x ? x[1] : r.name, pos: r.pos, age, ageSeason: s, ovr: r.ovr, pot: Math.max(r.ovr, x?.[6] || 0, r.ovr + Math.max(0, 26 - age)), value: autoValue(r.ovr, age), wage: autoWage(r.ovr, age), injured: false, clubId: cid, loan: null, ...(x ? {fcId: x[0]} : {}), contractUntil: s + 1 + Math.floor(WH('c' + id) * 3)}); }
     for (const p of pl.out) await db.doc('players/' + p.id).delete();
-    toast(`${c?.name || 'Squadra'} allineata alla Play`, 5000); });
+    toast(`${c?.name || 'Squadra'} allineata a Real Life 27`, 5000); });
 }
 function admAlignPanel(){
   const mine = S.clubs.filter(c => c.managerId).sort((a, b) => a.name.localeCompare(b.name)), cur = mine.some(c => c.id === S.alC) ? S.alC : mine[0]?.id;
-  return admPanel('Allinea rosa alla Play', `<p class="sub">Per far partire le squadre dei manager identiche a Real Life 27. Incolla la rosa che hai sulla Play, una riga per giocatore: <b>Nome Cognome; RUOLO; OVR</b> (età facoltativa, es. <i>Nicolò Barella; CC; 87; 29</i>). Il sito aggiorna OVR e ruoli, prende i giocatori dal loro club se servono, aggiunge quelli che mancano e toglie quelli che non sono nella lista. Prima di salvare vedi il riepilogo.</p>
+  return admPanel('Allinea rosa a Real Life 27', `<p class="sub">Per far partire le squadre dei manager identiche a Real Life 27. Incolla la rosa che hai in Real Life 27, una riga per giocatore: <b>Nome Cognome; RUOLO; OVR</b> (età facoltativa, es. <i>Nicolò Barella; CC; 87; 29</i>). Il sito aggiorna OVR e ruoli, prende i giocatori dal loro club se servono, aggiunge quelli che mancano e toglie quelli che non sono nella lista. Prima di salvare vedi il riepilogo.</p>
     <div class="f full"><label for="alc">Squadra</label><select id="alc" data-wf="alC">${mine.map(c => `<option value="${c.id}"${c.id === cur ? ' selected' : ''}>${esc(c.name)} · ${esc(S.profiles[c.managerId]?.name || '')}</option>`).join('')}</select></div>
-    <div class="f full"><label for="altx">Rosa sulla Play</label><textarea id="altx" rows="10" placeholder="Yann Sommer; POR; 83&#10;Alessandro Bastoni; DC; 86&#10;…"></textarea></div>
+    <div class="f full"><label for="altx">Rosa in Real Life 27</label><textarea id="altx" rows="10" placeholder="Yann Sommer; POR; 83&#10;Alessandro Bastoni; DC; 86&#10;…"></textarea></div>
     <div class="row">${admBtn('al-go', cur || '', 'Controlla e allinea', 'primary')}</div>`); }
 
 /* ===================== DA FARE SULLA PLAY =====================
    Ogni movimento di giocatori della lega (manager, club CPU, aste, rivali CPU, prestiti, svincoli) da ripetere in Real Life 27,
-   così le rose sulla Play restano uguali a quelle del sito. Il commissario spunta «Fatto». */
+   così le rose in Real Life 27 restano uguali a quelle del sito. Il commissario spunta «Fatto». */
 const playDoc = () => (S.world || []).find(d => d.id === 'PLAYTODO') || {done: {}};
 function playItems(){
   const from = +(S.settings?.playFrom || 0), out = [];
@@ -7065,21 +7216,21 @@ function admYtTab(){
 function admPlayTab(){
   const items = playItems(), done = playDoc().done || {}, todo = items.filter(x => !done[x.id]), gr = grDoc().flatMap(d => d.list.filter(x => !x.done)).length;
   const row = x => `<div class="li"><div class="main"><b>${esc(x.name)}</b> <span class="pill neutral">${esc(x.tag)}</span><br><span class="sub">${esc(x.from)} → <b>${esc(x.to)}</b> · ${new Date(x.ts).toLocaleString('it-IT', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</span></div>${done[x.id] ? `<span class="pill good">Fatto</span> ${admBtn('play-undo', x.id, 'Annulla', 'ghost')}` : admBtn('play-ok', x.id, 'Fatto', 'good')}</div>`;
-  return admPanel('Da fare sulla Play', `<p class="sub">Qui trovi <b>ogni giocatore che cambia squadra</b> nella lega: acquisti e cessioni dei manager, club CPU che comprano, aste, prestiti, rientri e svincoli. Ripeti ogni movimento in Real Life 27 dal menu di <b>modifica delle squadre → trasferimenti giocatori</b> e premi <b>Fatto</b>: così le rose sulla Play restano identiche a quelle del sito e non ti sfugge nessuno.</p>
-    <div class="row"><span class="pill ${todo.length ? 'bad' : 'good'}">${todo.length ? todo.length + ' da fare' : 'Tutto allineato'}</span>${gr ? `<span class="pill neutral">${gr} crescite da fare (scheda Rose e crescita)</span>` : ''}${todo.length > 1 ? admBtn('play-all', null, 'Segna tutti come fatti', 'ghost') : ''}${admBtn('play-start', null, 'Le rose sulla Play sono allineate a oggi', 'ghost')}</div>
+  return admPanel('🔁 Trasferimenti da rifare in Real Life 27', `<p class="sub">Qui trovi <b>ogni giocatore che cambia squadra</b> nella lega: acquisti e cessioni dei manager, club CPU che comprano, aste, prestiti, rientri e svincoli. Ripeti ogni movimento in Real Life 27 dal menu di <b>modifica delle squadre → trasferimenti giocatori</b> e premi <b>Fatto</b>: così le rose nel gioco restano identiche a quelle del sito e non ti sfugge nessuno. Più sotto trovi la <b>crescita</b> e i <b>cambi di ruolo</b> da fare.</p>
+    <div class="row"><span class="pill ${todo.length ? 'bad' : 'good'}">${todo.length ? todo.length + ' da fare' : 'Tutto allineato'}</span>${gr ? `<span class="pill neutral">${gr} crescite o ruoli da fare (più sotto)</span>` : ''}${todo.length > 1 ? admBtn('play-all', null, 'Segna tutti come fatti', 'ghost') : ''}${admBtn('play-start', null, 'Le rose nel gioco sono allineate a oggi', 'ghost')}</div>
     ${S.settings?.playFrom ? `<p class="sub">Elenco dei movimenti dal ${new Date(+S.settings.playFrom).toLocaleString('it-IT', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'})}.</p>` : ''}`)
-    + admPanel(`Da fare (${todo.length})`, `<div class="list">${todo.map(row).join('') || '<p class="muted">Niente da fare: le rose sulla Play sono uguali al sito.</p>'}</div>`)
+    + admPanel(`Da fare (${todo.length})`, `<div class="list">${todo.map(row).join('') || '<p class="muted">Niente da fare: le rose nel gioco sono uguali al sito.</p>'}</div>`)
     + (items.length > todo.length ? admPanel('Già fatti', `<div class="list">${items.filter(x => done[x.id]).slice(0, 60).map(row).join('')}</div>`) : ''); }
 
 function viewAdmin(){
   if (!S.comm) return panelEmpty('Area riservata', 'Solo il commissario può entrare qui.');
   loadWorld();
-  const nPlay = (() => { try { const d = playDoc().done || {}; return playItems().filter(x => !d[x.id]).length; } catch { return 0; } })();
-  const tabs = [['oggi', '📌 Oggi'], ['utenti', '👤 Manager e società'], ['calendari', '🏆 Campionati'], ['giocatori', '⚽ Giocatori e rose'], ['mercato', '💰 Mercato'], ['play', `🎮 Da fare sulla Play${nPlay ? ' · ' + nPlay : ''}`], ['yt', '🎬 Premiere'], ['stagione', '⚙️ Stagione e impostazioni']];
+  const nPlay = (() => { try { const d = playDoc().done || {}; return playItems().filter(x => !d[x.id]).length + grDoc().flatMap(g => g.list.filter(x => !x.done)).length + (S.train || []).filter(t => t.status === 'open').length; } catch { return 0; } })();
+  const tabs = [['oggi', '📌 Oggi'], ['utenti', '👤 Manager e società'], ['calendari', '🏆 Campionati'], ['giocatori', '⚽ Giocatori e rose'], ['mercato', '💰 Mercato'], ['play', `🎮 Da fare in Real Life 27${nPlay ? ' · ' + nPlay : ''}`], ['yt', '🎬 Premiere'], ['stagione', '⚙️ Stagione e impostazioni']];
   if (S.admTab === 'societa') S.admTab = 'utenti'; if (S.admTab === 'crescita') S.admTab = 'giocatori';
   const t = tabs.some(x => x[0] === S.admTab) ? S.admTab : 'oggi';
   const nav = `<nav class="subtabs mkttabs">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="adm-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
-  const body = {oggi: () => admTodayTab(nPlay), utenti: () => admUsersTab() + admClubsTab(), giocatori: () => admPlayersTab() + admAlignPanel() + admGrowTab(), mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: admPlayTab, stagione: () => admSeasonTab() + admMailPanel()}[t]();
+  const body = {oggi: () => admTodayTab(nPlay), utenti: () => admUsersTab() + admClubsTab(), giocatori: () => admPlayersTab() + admAlignPanel(), mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: () => admTrainPanel() + admPlayTab() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
   return `<div class="panel"><div class="ph"><h2>Area admin</h2><span class="sub">Solo commissario</span></div><p class="sub">Parti sempre da <b>📌 Oggi</b>: lì trovi le partite dei manager da giocare, le distinte e le cose in sospeso. Le altre schede servono per le gestioni più rare.</p></div>${nav}${body}`;
 }
 /* admin «Oggi»: cosa c'è da fare adesso, tutto in un posto */
@@ -7094,7 +7245,7 @@ function admTodayTab(nPlay){
   const todo = ms.filter(m => !m.played).length;
   const noClub = usersCache ? usersCache.filter(u => !u.is_admin && !S.clubs.some(c => c.managerId === u.id)).length : 0;
   if (!usersCache) setTimeout(() => { try { loadUsers(); } catch {} }, 0);
-  const alerts = [nPlay ? `<div class="li"><div class="main">🎮 <b>${nPlay} ${nPlay === 1 ? 'movimento' : 'movimenti'} da rifare sulla Play</b></div>${admBtn('adm-tab', 'play', 'Apri', 'primary')}</div>` : '',
+  const alerts = [nPlay ? `<div class="li"><div class="main">🎮 <b>${nPlay} ${nPlay === 1 ? 'cosa' : 'cose'} da fare in Real Life 27</b> (allenamenti, trasferimenti, calo per età)</div>${admBtn('adm-tab', 'play', 'Apri', 'primary')}</div>` : '',
     noClub ? `<div class="li"><div class="main">👤 <b>${noClub} ${noClub === 1 ? 'account aspetta' : 'account aspettano'} una squadra</b></div>${admBtn('adm-tab', 'utenti', 'Apri', 'primary')}</div>` : ''].join('');
   return admPanel('Cose in sospeso', alerts ? `<div class="list">${alerts}</div>` : '<p class="muted">✅ Niente in sospeso.</p>')
     + admPanel(R ? `Partite dei manager · Giornata ${R}${todo ? ` · ${todo} da giocare` : ' · tutte giocate'}` : 'Partite dei manager', `${ms.length ? `<div class="list">${ms.map(row).join('')}</div>` : '<p class="muted">Nessuna partita dei manager.</p>'}
@@ -7225,7 +7376,7 @@ async function boot(){
   subscribe('clubs', d => S.clubs = d.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)));
   subscribe('players', d => S.players = d);
   subscribe('matches', d => S.matches = d);
-  subscribe('offers', d => { S.offers = d.filter(o => !o.cpu); S.cpuDeals = d.filter(o => o.cpu); });
+  subscribe('offers', d => { S.offers = d.filter(o => !o.cpu && !o.train); S.cpuDeals = d.filter(o => o.cpu && !o.train); S.train = d.filter(o => o.train); });
   subscribe('auctions', d => S.auctions = d);
   setInterval(schedule, 30000);
   setInterval(() => { let expired = false;
