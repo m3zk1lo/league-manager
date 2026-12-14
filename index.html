@@ -295,6 +295,10 @@ button.tag:hover{border-color:var(--on-pitch)}
 .hmini b.p{font-family:var(--display);font-size:1.1rem}
 .subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:-4px}
 .subtabs button{flex:none;border:0;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;cursor:pointer}
+.subtabs a{flex:none;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;text-decoration:none}.subtabs a.on{background:var(--accent);color:var(--on-accent);font-weight:800}.camptabs{margin-bottom:12px}
+.tabs .tmore{flex:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:inherit;display:inline-flex;align-items:center;gap:4px}
+.tmenu:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;padding:8px}.tmenu a{flex:1 1 160px;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.tmenu a[aria-current="page"]{border-color:var(--accent);color:var(--accent)}
+.hdo .li a{color:inherit}
 .subtabs button.on{background:var(--accent);color:var(--on-accent);font-weight:800}
 .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:4px}
 .steps span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:5px solid #22304f;padding-top:5px}
@@ -326,6 +330,17 @@ body{background:var(--bg)}
 .tabs a{border-radius:0;color:#c9d0de;letter-spacing:.08em;padding:11px 12px}
 .tabs a:hover{color:#fff}
 .tabs a[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:800;transform:skewX(-10deg)}
+.tabs .tmore{color:#c9d0de;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.02rem;padding:11px 12px;white-space:nowrap}
+.tabs a i,.tabs .tmore i{font-style:normal;margin-right:6px}
+.tabs .tmore[aria-current="page"],.tabs .tmore[aria-expanded="true"]{background:var(--accent);color:var(--on-accent);font-weight:800}
+@media (max-width:760px){
+  html body #tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding-inline:4px;overflow:visible}
+  #tabs a,#tabs .tmore{font-size:10px;letter-spacing:.02em;padding:7px 1px 8px;white-space:normal;text-align:center;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;min-width:0}
+  #tabs a i,#tabs .tmore i{font-style:normal;font-size:18px;line-height:1;margin:0}
+  #tabs a[aria-current="page"]{transform:none;border-radius:10px}
+  #tabs .tmore{border-radius:10px}
+  #tabs .badge{position:absolute;top:2px;right:4px;margin:0}
+}
 h2,h3{font-weight:800;letter-spacing:.05em}
 .panel{border:0;border-top:3px solid var(--navy);border-radius:0;background:var(--surface)}
 .ph h3,.ph h2{font-size:1.3rem}
@@ -383,18 +398,20 @@ dialog{border-radius:0;border:0;border-top:3px solid var(--accent);background:#0
     <div class="meta" id="meta"></div>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="Sezioni">
-    <a href="#home">Centrale</a>
-    <a href="#diretta">🔴 Diretta</a>
-    <a href="#societa">Squadra</a>
-    <a href="#mercato">Mercato<span class="badge" id="mktbadge" hidden></span></a>
-    <a href="#mondo">Mondo</a>
-    <a href="#calendario">Calendario</a>
-    <a href="#classifica">Classifica</a>
-    <a href="#regolamento">Regolamento</a>
-    <a href="#svincolati" hidden><span class="badge" id="aucbadge" hidden></span></a>
-    <a href="#statistiche">Statistiche</a>
-    <a href="#posta">Posta</a><a href="#admin" id="admlink" hidden>Admin</a>
+    <a href="#home"><i>🏠</i>Home</a>
+    <a href="#diretta"><i>🔴</i>Diretta</a>
+    <a href="#classifica"><i>🏆</i>Campionato</a>
+    <a href="#societa"><i>👥</i>Squadra</a>
+    <a href="#mercato"><i>💰</i>Mercato<span class="badge" id="mktbadge" hidden></span></a>
+    <button type="button" id="tmore" class="tmore" aria-expanded="false" aria-controls="tmenu"><i>☰</i>Altro<span class="badge" id="aucbadge" hidden></span></button>
   </nav>
+  <div class="wrap tmenu" id="tmenu" hidden>
+    <a href="#mondo">🌍 Mondo · club e rose</a>
+    <a href="#svincolati">🆓 Svincolati e aste</a>
+    <a href="#posta">✉️ Posta</a>
+    <a href="#regolamento">📖 Regolamento</a>
+    <a href="#admin" id="admlink" hidden>⚙️ Admin</a>
+  </div>
 </header>
 <div class="ticker" id="ticker" hidden></div>
 <main class="wrap" id="main">
@@ -1124,7 +1141,11 @@ function render(){
   if (r === 'svincolati'){ r = 'mondo'; S.wt = 'free'; history.replaceState(null, '', '#mondo'); }
   if (r === 'precampionato'){ r = 'home'; history.replaceState(null, '', '#home'); }
   S.route = ['home','classifica','calendario','societa','mercato','regolamento','mondo','svincolati','statistiche','posta','precampionato','admin','diretta'].includes(r) ? r : 'home';
-  document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + S.route) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  { const grp = ['classifica','calendario','statistiche'].includes(S.route) ? 'classifica' : S.route;
+    document.querySelectorAll('#tabs a, #tmenu a').forEach(a => { if (a.getAttribute('href') === '#' + grp) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+    const tm = $('#tmore'), tmenu = $('#tmenu'), inMore = ['mondo','svincolati','posta','regolamento','admin'].includes(S.route);
+    if (tm){ if (inMore) tm.setAttribute('aria-current','page'); else tm.removeAttribute('aria-current'); }
+    if (tmenu && S.route !== S.lastRoute){ tmenu.hidden = true; tm?.setAttribute('aria-expanded','false'); } S.lastRoute = S.route; }
   { const tb = $('#tabs'), on = tb && tb.querySelector('[aria-current]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }
   $('#lname').textContent = S.settings?.name || 'Lega Carriera';
   const ri = roundInfo(), mc = myClub(), nl = notifs(), unread = nl.filter(n => n.unread).length;
@@ -1147,12 +1168,20 @@ function render(){
   const ae = document.activeElement, fid = ae && ae.id && main.contains(ae) ? ae.id : null;
   const selr = fid && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
   restoreFocus = fid ? () => { const el = document.getElementById(fid); if (!el) return; el.focus(); if (selr) try { el.setSelectionRange(...selr); } catch {} } : null;
-  main.innerHTML = roBanner() + drawBanner() + preBanner() + lvBanner() + (S.notifOpen && mc ? notifPanel(nl, unread) : '') + ({home:viewHome, classifica:viewTable, calendario:viewFixtures, societa:viewClub, mercato:viewMarket, regolamento:viewRules, mondo:viewWorld, svincolati:viewFree, statistiche:viewStats, posta:viewPosta, precampionato:viewPre, admin:viewAdmin, diretta:viewDiretta})[S.route]();
+  main.innerHTML = roBanner() + drawBanner() + preBanner() + lvBanner() + (S.notifOpen && mc ? notifPanel(nl, unread) : '') + (['classifica','calendario','statistiche'].includes(S.route) ? campTabs() : '') + ({home:viewHome, classifica:viewTable, calendario:viewFixtures, societa:viewClub, mercato:viewMarket, regolamento:viewRules, mondo:viewWorld, svincolati:viewFree, statistiche:viewStats, posta:viewPosta, precampionato:viewPre, admin:viewAdmin, diretta:viewDiretta})[S.route]();
   if (S.comm && S.route !== 'admin' && !admInline()) main.querySelectorAll('[data-act]').forEach(b => { const a = b.dataset.act; if (COMM_ONLY.has(a) && !ADM_KEEP.has(a)) b.style.display = 'none'; });
   if (restoreFocus) restoreFocus();
   bnavSync();
 }
 let restoreFocus = null;
+/* menu: le tre pagine del campionato hanno una sola voce «Campionato» con le schede sotto */
+function campTabs(){ let w = false; try { const d = scopeNow(); w = d === 'C' || /^L\d+$/.test(d); } catch {}
+  const T = w ? [['classifica', 'Classifica e partite'], ['statistiche', 'Marcatori e statistiche']] : [['classifica', 'Classifica'], ['calendario', 'Partite'], ['statistiche', 'Marcatori e statistiche']];
+  const cur = w && S.route === 'calendario' ? 'classifica' : S.route;
+  return `<nav class="subtabs camptabs" aria-label="Campionato">${T.map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${l}</a>`).join('')}</nav>`; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#tmore'), m = document.getElementById('tmenu'); if (!m) return;
+  if (b){ e.preventDefault(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); return; }
+  if (!m.hidden && !e.target.closest('#tmenu')){ m.hidden = true; document.getElementById('tmore')?.setAttribute('aria-expanded', 'false'); } });
 function roBanner(){
   if (S.comm || S.state === 'loading' || (S.who === 'member' && myClub())) return '';
   const msg = S.who === 'member'
@@ -1242,8 +1271,6 @@ function viewTable(){
       <div class="panel"><div class="ph"><h3>${ri.cur ? `Giornata ${ri.cur}` : ri.total ? 'Stagione conclusa' : 'Calendario'}</h3><a class="sub" href="#calendario">Tutto il calendario</a></div>
         ${next.length ? next.map(fixture).join('') : `<p class="muted">${ri.total ? 'Tutte le partite sono state giocate. Il commissario può chiudere la stagione da Lega.' : 'Il calendario non è ancora stato generato.'}</p>`}</div>
       ${curDiv() === 'B' && ri.done ? playoffPanel() : ''}
-      <div class="panel"><div class="ph"><h3>Ultimi trasferimenti</h3><a class="sub" href="#mercato">Mercato</a></div>
-        ${tr.length ? `<div class="list">${tr.map(transferRow).join('')}</div>` : '<p class="muted">Nessuna operazione di mercato registrata.</p>'}</div>
     </aside></section>`;
 }
 function fixture(m){
@@ -1369,7 +1396,7 @@ function viewMarket(){
   return `${window_() ? mkNotice() : '<div class="notice">Sessione di mercato chiusa: le trattative ripartono quando il commissario riapre la finestra.</div>'}
   <section class="grid2">
     <div class="stack">
-      ${cpuPanel(true)}
+      ${boardPanel(true)}${cpuPanel(true)}
       <div class="panel"><div class="ph"><h3>Trattative con gli altri manager</h3><span class="sub">${mc ? esc(mc.name) : 'Non alleni nessuna società'}</span></div>
         ${mineOpen.length ? `<div class="list">${mineOpen.map(o => offerRow(o, mid)).join('')}</div>` : `<p class="muted">${mc ? 'Nessuna trattativa aperta. Per fare un’offerta a un altro manager apri la sua squadra e premi «Fai un’offerta» sul giocatore.' : 'Prendi una società per fare mercato.'}</p>`}
         ${S.comm && others.length ? `<h3 style="margin-top:14px">Altre trattative tra manager</h3><div class="list">${others.map(o => offerRow(o, mid)).join('')}</div>` : ''}
@@ -2065,8 +2092,9 @@ function viewWorld(){
     list = list.sort((a, b) => key(a) - key(b) || b.p.ovr - a.p.ovr).slice(0, 80); }
   const pRow = ({p, c}) => { const d = dealsFor(p.fc); return `<div class="li"><div class="main"><span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span> <b>${esc(p.name)}</b> <span class="sub">${p.ovr}${p.pot ? ' (pot ' + p.pot + ')' : ''} · ${p.age} anni · ${esc(c.name)}</span> ${sofifa(p.name, p.fc)}${(() => { const st = p.inj ? {t: 'inj', left: p.injLeft} : typeof p.fc === 'number' ? wStatus(p.fc) : null; const un = !st && !c.lm && !c.free && cpuProfile(c, p).unhappy ? ' <span class="pill info">😠 Scontento · vuole giocare</span>' : ''; return un + (st ? ` <span class="pill ${st.t === 'inj' ? 'warn' : 'bad'}">${st.t === 'inj' ? `Infortunato${st.left ? ' · ' + st.left + ' g.' : ''}` : 'Squalificato'}</span>` : ''); })()}${d.length ? `<br><span class="pill warn">In trattativa: ${d.map(x => esc(club(x.buyerId)?.name || '—')).join(', ')}</span>` : ''}</div>
     <span class="num">${fmtM(autoValue(p.ovr, p.age))}</span>${mc && window_() ? ` <button class="btn sm" data-act="w-offer" data-id="${p.fc}">Tratta</button>` : ''}</div>`; };
+  if (S.wt === 'lg' || S.wt === 'cup'){ if (S.wt === 'cup') S.div = 'C'; else if (S.lgl != null) S.div = (S.lgl === 'A' || S.lgl === 'B') ? S.lgl : 'L' + S.lgl; S.wt = 'club'; setTimeout(() => { location.hash = '#classifica'; }, 0); }
   const sc = S.wc != null ? AC.find(c => String(c.i) === String(S.wc)) : null, wt = S.wt || 'club', nl = tables().length, fl = freeList();
-  const subtabs = `<nav class="subtabs">${[['club', 'Club e rose'], ['lg', 'Campionati'], ['cup', 'Coppe'], ['sala', `Sala trattative${nl ? ` · ${nl}` : ''}`], ['free', `Senza squadra${fl.length ? ` · ${fl.length}` : ''}`]].map(([k, l]) => `<button type="button" class="${wt === k ? 'on' : ''}" data-act="w-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
+  const subtabs = `<nav class="subtabs">${[['club', 'Club e rose'], ['sala', `Sala trattative${nl ? ` · ${nl}` : ''}`], ['free', `Senza squadra${fl.length ? ` · ${fl.length}` : ''}`]].map(([k, l]) => `<button type="button" class="${wt === k ? 'on' : ''}" data-act="w-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
   const head = `${window_() ? mkNotice() : '<div class="notice">Mercato chiuso: puoi guardare le rose, le trattative ripartono quando il commissario riapre la finestra.</div>'}${subtabs}`;
   if (wt === 'sala') return head + salaView();
   if (wt === 'lg') return head + lgView();
@@ -2094,7 +2122,7 @@ function viewWorld(){
   ${srch ? `<div class="panel"><div class="ph"><h3>Risultati</h3><span class="sub">${list.length} giocatori</span></div><div class="list">${list.map(pRow).join('') || '<p class="muted">Nessun giocatore trovato.</p>'}</div></div>` : ''}
   ${sc ? `<div class="panel"><div class="ph"><h3>${esc(sc.name)}</h3><button class="btn sm ghost" data-act="w-club" data-id="">Chiudi</button></div><p class="sub">${starHtml(wClubStars(sc))} · ${esc(sc.league)}${sc.lm ? ' · club della lega gestito dalla CPU' : ''} · media squadra ${sc.avg.toFixed(1)}</p>${coachLine(sc)}<div class="list">${wByRole(wAvailable(sc)).map(([g, ps]) => `<div class="rolehd">${g}</div>` + ps.map(p => pRow({p, c: sc})).join('')).join('')}</div></div>`
     : !srch ? `<div class="panel"><div class="ph"><h3>${esc(WORLD.leagues[li] || '')}</h3></div><div class="list">${S.clubs.filter(c => c.managerId && (c.lg != null ? c.lg : divOf(c) === 'B' ? 1 : 0) === +li).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<div class="li"><div class="main">${clubLink(c, true)}</div><span class="pill info">Manager reale</span></div>`).join('')}${clubs.sort((a, b) => b.avg - a.avg).map(c => `<button type="button" class="li" data-act="w-club" data-id="${c.i}" style="width:100%;text-align:left;cursor:pointer"><div class="main"><b>${esc(c.name)}</b> ${starHtml(wClubStars(c))} <span class="sub">· ${wAvailable(c).length} giocatori</span></div><span class="sub">Apri ›</span></button>`).join('')}</div></div>` : ''}
-  ${cpuPanel()}`;
+`;
 }
 
 /* ---------- tavoli di trattativa: tutti vedono, tutti hanno tempo per entrare ---------- */
@@ -3430,13 +3458,14 @@ function moraleNews(){
 /* ---------- regolamento ufficiale: come funziona il sito ---------- */
 const RULES_LIST = () => [
  ['🧭 Il sito in breve', `<p>League Manager è una <b>lega carriera allenatore di Real Life 27</b> tra manager veri, dentro un Mondo con tutte le squadre e i campionati del gioco. Dal menu in alto:</p><ul>
-  <li><b>Centrale</b>: la tua squadra, la prossima partita con la <b>distinta</b> da consegnare, budget, monte ingaggi, bacheca delle trattative, classifica e le <b>Notizie dal mondo</b>: risultati di tutti i campionati, mercato, panchine. Con la tendina scegli un campionato alla volta (o solo «Mercato e club»), con «Mostra altre» vai indietro nel tempo.</li>
-  <li><b>Squadra</b>: rosa divisa per ruolo (con OVR, età, contratto, morale e link <b>SoFIFA ↗</b> alla scheda esatta del giocatore), stadio, sponsor, staff medico e bilancio.</li>
-  <li><b>Mercato</b>: le tue trattative con i club CPU e con gli altri manager, le aste, le notizie e il registro dei trasferimenti.</li>
-  <li><b>Mondo</b>: tutti i club veri con le rose, i campionati, le coppe, la <b>Sala trattative</b> in diretta e i giocatori <b>Senza squadra</b>.</li>
-  <li><b>Calendario</b> e <b>Classifica</b>: tutti i campionati e le coppe (scegli dal menu), <b>Statistiche</b>: marcatori e assist.</li>
-  <li><b>Posta</b>: le mail dei tuoi giocatori, dei procuratori e delle società (proposte di panchina).</li>
-  <li><b>Regolamento</b>: questa pagina.</li></ul>
+  <li><b>🏠 Home</b>: la tua squadra, la prossima partita con il tasto per la <b>distinta</b>, il riquadro <b>Da fare</b> (distinta da consegnare, offerte ricevute, trattative CPU, posta, aste), budget e la classifica del <b>tuo</b> campionato.</li>
+  <li><b>🔴 Diretta</b>: le partite in diretta.</li>
+  <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Parte sempre dal <b>tuo</b> campionato; dalla tendina «Campionato o coppa» guardi gli altri campionati e le coppe.</li>
+  <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
+  <li><b>💰 Mercato</b>: bacheca trattative, le tue trattative con i club CPU e con gli altri manager, le notizie e il registro dei trasferimenti.</li>
+  <li><b>☰ Altro</b>: <b>Mondo</b> (tutti i club con le rose, la <b>Sala trattative</b> e i giocatori <b>Senza squadra</b>), <b>Svincolati e aste</b>, <b>Posta</b> (mail di giocatori, procuratori e società) e questo <b>Regolamento</b>.</li>
+  <li>Ogni cosa si trova in <b>un solo posto</b>: le notizie e la bacheca trattative stanno nel Mercato, classifiche e calendari dei campionati stanno in Campionato (non più anche nel Mondo).</li>
+</ul>
   <p>🔔 Con <b>«Attiva notifiche»</b> ricevi sul telefono offerte, trattative, distinte e proposte. Su iPhone prima aggiungi il sito alla schermata Home (Condividi → Aggiungi a Home).</p>`],
  ['🧢 Le squadre dei manager', `<ul>
   <li><b>Tutti i club sono uguali</b>: Serie A, Serie B, Premier League, LaLiga o qualsiasi altro campionato. Un club è <b>libero</b> (lo gestisce la CPU) finché non arriva un manager: da quel momento <b>lo gestisce il manager</b>.</li>
@@ -5083,7 +5112,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261212b';
+const APP_BUILD = 'b20261214a';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5695,7 +5724,23 @@ function homeKpis(mc, open, nA){
     ${k('mercato', 'Mercato', open ? 'Aperto' : 'Chiuso', tb ? `${tb} ${tb === 1 ? 'trattativa' : 'trattative'} in corso` : 'nessuna trattativa CPU')}
     ${k('mondo" data-act="w-tab" data-id="free', 'Senza squadra', String(freeList().length), 'giocatori svincolati')}</div>`;
 }
+function homeTodo(mc, myNext, lu, nA){
+  if (!mc) return '';
+  const mid = mc.id, it = [];
+  if (myNext && !lu) it.push(['📝', 'Consegna la distinta per la prossima partita', `data-act="lineup" data-id="${myNext.id}"`]);
+  const rec = S.offers.filter(o => o.status === 'open' && o.sellerId === mid).length;
+  if (rec) it.push(['💰', `${rec} ${rec === 1 ? 'offerta ricevuta' : 'offerte ricevute'} da altri manager`, 'href="#mercato"']);
+  const cd = cpuDeals().filter(d => d.status === 'open' && (d.buyerId === mid || d.sellerId === mid)).length;
+  if (cd) it.push(['🏢', `${cd} ${cd === 1 ? 'trattativa' : 'trattative'} con club CPU in corso`, 'href="#mercato"']);
+  const mu = mailUnread(); if (mu) it.push(['✉️', `${mu} ${mu === 1 ? 'messaggio' : 'messaggi'} da leggere in Posta`, 'href="#posta"']);
+  if (nA) it.push(['🆓', `${nA} ${nA === 1 ? 'asta' : 'aste'} sugli svincolati in corso`, 'href="#svincolati"']);
+  return `<div class="panel hdo"><div class="ph"><h3>Da fare</h3></div>${it.length ? `<div class="list">${it.map(([ic, t, a]) => `<div class="li"><div class="main">${ic} <b>${t}</b></div><${a.startsWith('href') ? 'a' : 'button'} class="btn sm" ${a}>Vai</${a.startsWith('href') ? 'a' : 'button'}></div>`).join('')}</div>` : '<p class="muted">✅ Tutto in ordine, non hai niente in sospeso.</p>'}</div>`;
+}
 function homeTable(mc){
+  if (mc && mc.lg != null){ try { loadWorld(); const doc = WORLD && !WORLD.err ? lgDoc(mc.lg) : null; if (!doc) return '';
+    const st = lgTable(doc), me = normKey(mc.name), i = st.findIndex(r => normKey(lgCN(r.i) || '') === me), from = Math.max(0, Math.min(i - 2, st.length - 5)), rows = st.slice(i < 0 ? 0 : from, (i < 0 ? 0 : from) + 5);
+    return `<div class="panel"><div class="ph"><h3>Classifica · ${esc(WORLD.leagues?.[mc.lg] || '')}</h3><a href="#classifica" class="sub">Tutta ›</a></div>
+    ${rows.map(r => `<div class="hmini${st.indexOf(r) === i ? ' me' : ''}"><b>${st.indexOf(r) + 1}</b><span>${esc(lgCN(r.i) || '')}</span><span class="sub">${r.g}</span><b class="p">${r.pt}</b></div>`).join('')}</div>`; } catch { return ''; } }
   const st = standings(); if (!st.length) return '';
   const i = mc ? st.findIndex(r => r.c.id === mc.id) : -1, from = Math.max(0, Math.min(i - 2, st.length - 5)), rows = st.slice(i < 0 ? 0 : from, (i < 0 ? 0 : from) + 5);
   return `<div class="panel"><div class="ph"><h3>Classifica${hasB() ? ' · ' + DIVS[curDiv()] : ''}</h3><a href="#classifica" class="sub">Tutta ›</a></div>
@@ -5725,8 +5770,9 @@ function viewHome(){
           ${myNext.w ? `<div class="hsub" style="text-align:center">${esc(watchTxt(watchOf(myNext)))}${ytBtn(myNext.id, true) ? '<br>' + ytBtn(myNext.id, true) : ''}</div>` : ''}
           <button class="btn primary hbtn" data-act="lineup" data-id="${myNext.id}">${lu ? 'Modifica la distinta' : 'Consegna la distinta'}</button></div>` : ''}
     </section>
+    ${homeTodo(mc, myNext, lu, nA)}
     ${homeKpis(mc, open, nA)}
-    ${boardPanel(true)}${newsItems().length ? newsPanel(6, 'Notizie dal mondo') : ''}${homeTable(mc)}`;
+    ${homeTable(mc)}`;
 }
 function bnavSync(){
   const nav = $('#bnav'); if (!nav) return;
