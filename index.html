@@ -2106,7 +2106,7 @@ function viewWorld(){
     const key = {ovr: x => -x.p.ovr, pot: x => -(x.p.pot || x.p.ovr), age: x => x.p.age, val: x => x.v}[ws] || (x => -x.p.ovr);
     list = list.sort((a, b) => key(a) - key(b) || b.p.ovr - a.p.ovr).slice(0, 80); }
   const pRow = ({p, c}) => { const d = dealsFor(p.fc); return `<div class="li"><div class="main"><span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span> <b>${esc(p.name)}</b> <span class="sub">${p.ovr}${p.pot ? ' (pot ' + p.pot + ')' : ''} · ${p.age} anni · ${esc(c.name)}</span> ${sofifa(p.name, p.fc)}${(() => { const st = p.inj ? {t: 'inj', left: p.injLeft} : typeof p.fc === 'number' ? wStatus(p.fc) : null; const un = !st && !c.lm && !c.free && cpuProfile(c, p).unhappy ? ' <span class="pill info">😠 Scontento · vuole giocare</span>' : ''; return un + (st ? ` <span class="pill ${st.t === 'inj' ? 'warn' : 'bad'}">${st.t === 'inj' ? `Infortunato${st.left ? ' · ' + st.left + ' g.' : ''}` : 'Squalificato'}</span>` : ''); })()}${d.length ? `<br><span class="pill warn">In trattativa: ${d.map(x => esc(club(x.buyerId)?.name || '—')).join(', ')}</span>` : ''}</div>
-    <span class="num">${fmtM(autoValue(p.ovr, p.age))}</span>${mc && window_() ? ` <button class="btn sm" data-act="w-offer" data-id="${p.fc}">Tratta</button>` : ''}</div>`; };
+    <span class="num">${fmtM(autoValue(p.ovr, p.age))}</span>${mc || S.comm ? ` <button class="btn sm${window_() && mc ? '' : ' ghost'}" data-act="w-offer" data-id="${p.fc}">Tratta</button>` : ''}</div>`; };
   if (S.wt === 'lg' || S.wt === 'cup'){ if (S.wt === 'cup') S.div = 'C'; else if (S.lgl != null) S.div = (S.lgl === 'A' || S.lgl === 'B') ? S.lgl : 'L' + S.lgl; S.wt = 'club'; setTimeout(() => { location.hash = '#classifica'; }, 0); }
   const sc = S.wc != null ? AC.find(c => String(c.i) === String(S.wc)) : null, wt = S.wt || 'club', nl = tables().length, fl = freeList();
   const subtabs = `<nav class="subtabs">${[['club', 'Club e rose'], ['sala', `Sala trattative${nl ? ` · ${nl}` : ''}`], ['free', `Senza squadra${fl.length ? ` · ${fl.length}` : ''}`]].map(([k, l]) => `<button type="button" class="${wt === k ? 'on' : ''}" data-act="w-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
@@ -2116,7 +2116,7 @@ function viewWorld(){
   if (wt === 'cup') return head + cupView();
   if (wt === 'free'){
     const fr = x => { const key = 'p_' + x.id, d = dealsFor(key); return `<div class="li"><div class="main"><span class="posb ${GRP[x.pos] || 'mid'}">${esc(x.pos || '')}</span> <b>${esc(x.name)}</b> <span class="sub">${x.ovr || ''} · ${ageOf(x)} anni · svincolato</span>${d.length ? `<br><span class="pill warn">In trattativa: ${d.map(y => esc(dn(y))).join(', ')}</span>` : ''}</div>
-      <span class="num">${fmtM(autoValue(x.ovr || 0, ageOf(x)))}</span>${mc && window_() ? ` <button class="btn sm" data-act="w-offer" data-id="${key}">Tratta</button>` : ''}</div>`; };
+      <span class="num">${fmtM(autoValue(x.ovr || 0, ageOf(x)))}</span>${mc || S.comm ? ` <button class="btn sm${window_() && mc ? '' : ' ghost'}" data-act="w-offer" data-id="${key}">Tratta</button>` : ''}</div>`; };
     return head + `<div class="panel"><div class="ph"><h3>Senza squadra</h3><span class="sub">Giocatori svincolati dai manager: niente cartellino, si tratta subito con giocatore e procuratore.</span></div>
       ${fl.length ? `<div class="list">${wByRole(fl).map(([g, ps]) => `<div class="rolehd">${g}</div>` + ps.map(fr).join('')).join('')}</div>` : '<p class="muted">Nessun giocatore senza squadra. Quando un manager svincola un giocatore, lo trovi qui.</p>'}</div>`;
   }
@@ -3499,7 +3499,7 @@ const RULES_LIST = () => [
   <li>L’aggiornamento settimanale vale <b>solo per i club CPU</b>. <b>Le rose dei manager sono bloccate</b>: le cambia solo il vostro mercato. Un giocatore comprato nella lega resta vostro anche se nella realtà cambia squadra.</li>
   <li>I giocatori passati alla CPU con il nostro mercato (venduti, vinti all’asta o in trattativa da un club CPU) restano in quel club anche dopo gli aggiornamenti: <b>gli acquisti dei club CPU fatti sul sito valgono più della realtà</b>.</li>
   <li>Ogni movimento della lega il commissario lo ripete in Real Life 27 (sezione <b>Da fare in Real Life 27</b> dell’area admin), così le rose in Real Life 27 restano identiche a quelle del sito.</li>
-  <li><b>OVR</b>: quello del database del Mondo (preso da FC 27). Quando usciranno i voti aggiornati, il sito li applicherà da solo. Per i dettagli di ogni giocatore c’è il link <b>SoFIFA ↗</b>.</li></ul>`],
+  <li><b>OVR</b>: quello del database del Mondo (preso da FC 27). Quando usciranno i voti aggiornati, il sito li applicherà da solo. Il link a SoFIFA è stato tolto: i giocatori si guardano in Real Life 27.</li></ul>`],
  ['📅 La stagione e il calciomercato', `<p><b>Il calciomercato è una sola sessione, a inizio stagione. Non esiste il mercato di gennaio.</b></p><ol>
   <li>Il commissario apre il mercato (lo annuncia nel gruppo).</li><li>Si fa mercato.</li><li>Il mercato chiude.</li><li>Si gioca tutta la stagione.</li>
   <li>Fine stagione: premi, stipendi, crescita dei giocatori e <b>mercato allenatori</b>.</li><li>Si riapre il mercato per la stagione dopo.</li></ol>
@@ -3714,7 +3714,8 @@ const SOFIFA_ID = true; /* true = apre la scheda esatta dall'ID; se non porta al
 const fcOf = p => p?.fcId || (/^fc\d+$/.test(String(p?.id)) ? +String(p.id).slice(2) : null);
 let SFN = null;
 const sofifaId = name => { if (!FC27_CACHE) return null; if (!SFN || SFN.ref !== FC27_CACHE){ const m = new Map(); FC27_CACHE.p.forEach(r => { if (r[0] >= 9e8) return; const k = normKey(r[1]); m.set(k, m.has(k) ? null : r[0]); }); SFN = {ref: FC27_CACHE, m}; } return SFN.m.get(normKey(name)) || null; };
-const sofifa = (name, id0) => { const id = /^\d{4,7}$/.test(String(id0 ?? '')) ? id0 : sofifaId(name); const pid = SOFIFA_ID && /^\d{4,7}$/.test(String(id ?? '')) ? +id : null;
+const sofifa = () => ''; /* link SoFIFA tolto (si gioca su Real Life 27) */
+const sofifaOld = (name, id0) => { const id = /^\d{4,7}$/.test(String(id0 ?? '')) ? id0 : sofifaId(name); const pid = SOFIFA_ID && /^\d{4,7}$/.test(String(id ?? '')) ? +id : null;
   const q = String(name || '').replace(/[ıİ]/g, 'i').replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
   const href = pid ? `https://sofifa.com/player/${pid}` : `https://sofifa.com/players?keyword=${encodeURIComponent(q)}`;
   const srch = `https://sofifa.com/players?keyword=${encodeURIComponent(q)}`;
@@ -5149,7 +5150,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214h';
+const APP_BUILD = 'b20261214i';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -6181,7 +6182,9 @@ document.addEventListener('click', async e => {
       case 'sell': releaseModal(p()); break;
       case 'offer': makeOffer(p()); break;
       case 'redeem': redeem(p()); break;
-      case 'w-offer': wOffer(id); break;
+      case 'w-offer': if (!myClub()) { toast(S.comm ? 'Non alleni nessuna società: per provare usa Admin → Oggi → 🧪 Prova il mercato.' : 'Prendi una società per fare mercato.', 6000); break; }
+        if (!window_()) { toast(S.comm ? 'Il mercato è chiuso: aprilo da Admin → Mercato, oppure provalo con Admin → Oggi → 🧪 Prova il mercato.' : 'Il mercato è chiuso: le trattative ripartono quando il commissario lo riapre.', 6000); break; }
+        wOffer(id); break;
       case 'w-tab': S.wt = id; S.mt = id === 'sala' || id === 'free' ? id : 'cerca'; if (S.route !== 'mercato') location.hash = '#mercato'; else schedule(); break;
       case 'm-tab': S.mt = id; if (id === 'cerca') S.wc = S.wc ?? null; if (S.route !== 'mercato') location.hash = '#mercato'; else { schedule(); window.scrollTo(0, 0); } break;
       case 'w-club': S.wc = id === '' ? null : id; if (id !== '') S.wt = 'club'; schedule(); window.scrollTo(0, 0); break;
