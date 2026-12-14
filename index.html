@@ -1527,6 +1527,8 @@ function confirmBox(title, msg, label, fn){ openModal(title, `<p>${msg}</p>`, fn
 const now = () => Date.now() + (SBX.skew || 0);
 const ledger = (clubId, amount, reason, extra) => db.collection('ledger').add({clubId, amount, reason, ts: now(), season: season(), ...(extra || {})});
 const logTransfer = t => db.collection('transfers').add({ts: now(), season: season(), ...t});
+/* pagamento con chiave fissa: se due pagine chiudono lo stesso affare nello stesso momento, i soldi si muovono UNA volta sola */
+const ledgerOnce = (key, clubId, amount, reason, extra) => db.doc('ledger/' + String(key).replace(/[^\w-]/g, '_')).set({clubId, amount, reason, ts: now(), season: season(), ...(extra || {})});
 
 function settingsModal(){
   const s = S.settings || {name:'', startBudget:50*M, startWage:800*K, maxSquad:30, yellowLimit:3, prizes:[30,20,15,10,8,6,4,2].map(x => x*M),
@@ -1869,6 +1871,24 @@ async function paySellOn(p, seller, fee){
   await Promise.all([ledger(seller.id, -amt, `${so.pct}% sulla rivendita di ${p.name} al ${to.name}`), ledger(to.id, amt, `${so.pct}% sulla rivendita di ${p.name}`)]);
 }
 /* il cuore di ogni trasferimento tra due club umani */
+/* CONTROLLO SOLDI DEL MERCATO: per ogni trasferimento pagato cerca il pagamento di chi compra e l'incasso di chi vende; segnala mancanti e doppioni */
+function moneyCheck(){
+  const s = season(), L = S.ledger || [], out = [];
+  const has = (cid, amt, name, ts) => L.some(l => l.clubId === cid && Math.abs((l.amount || 0) - amt) < 1 && String(l.reason || '').includes(name) && Math.abs((l.ts || 0) - (ts || 0)) < 6 * 3600e3);
+  (S.transfers || []).filter(t => (t.season || s) === s && (t.fee || 0) > 0 && !['clause', 'buyback', 'rescind', 'swap'].includes(t.kind)).forEach(t => {
+    const amt = t.rates?.n > 1 ? t.rates.amt : t.fee;
+    if (t.toClubId && club(t.toClubId) && !has(t.toClubId, -amt, t.playerName, t.ts)) out.push({k: 'b', t, cid: t.toClubId, amt: -amt, why: `${t.mode === 'loan' ? 'Prestito' : 'Acquisto'} ${t.playerName} da ${t.fromLabel} (controllo mercato)`});
+    if (t.fromClubId && club(t.fromClubId) && !has(t.fromClubId, amt, t.playerName, t.ts)) out.push({k: 's', t, cid: t.fromClubId, amt, why: `Cessione ${t.playerName} a ${t.toLabel} (controllo mercato)`}); });
+  const seen = new Map(), dup = [];
+  L.filter(l => (l.season || s) === s && /Acquisto|Cessione|Asta|Prestito|Commissione/.test(l.reason || '')).sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(l => {
+    const k = l.clubId + '|' + l.amount + '|' + l.reason, prev = seen.get(k); if (prev && (l.ts || 0) - (prev.ts || 0) < 10 * 60e3) dup.push(l); else seen.set(k, l); });
+  return {miss: out, dup}; }
+function admMoneyPanel(){
+  const {miss, dup} = moneyCheck();
+  const r1 = miss.map((x, i) => `<div class="li"><div class="main"><b>${esc(cname(x.cid))}</b>: ${x.k === 'b' ? 'manca il <b>pagamento</b>' : 'manca l’<b>incasso</b>'} di <b>${fmtM(Math.abs(x.amt))}</b><br><span class="sub">${esc(x.t.playerName)} · ${esc(x.t.fromLabel || '')} → ${esc(x.t.toLabel || '')} · ${new Date(x.t.ts || 0).toLocaleString('it-IT', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</span></div>${admBtn('mc-fix', String(i), x.k === 'b' ? 'Addebita' : 'Accredita', 'primary')}</div>`).join('');
+  const r2 = dup.map(l => `<div class="li"><div class="main"><b>${esc(cname(l.clubId))}</b>: movimento ripetuto <b>${fmtM(l.amount)}</b><br><span class="sub">${esc(l.reason)}</span></div>${admBtn('mc-undup', l.id, 'Storna il doppione', 'bad')}</div>`).join('');
+  return admPanel(`🔎 Controllo soldi del mercato${miss.length + dup.length ? ' · ' + (miss.length + dup.length) + ' da sistemare' : ''}`, `<p class="sub">Confronta ogni trasferimento di questa stagione con i movimenti di cassa: se a un club non sono stati tolti (o dati) i soldi, o se sono stati tolti due volte, lo trovi qui e lo sistemi con un tasto.</p>
+    ${r1 || r2 ? `<div class="list">${r1}${r2}</div>` : '<p class="muted">✅ Tutto a posto: ogni trasferimento ha il suo pagamento.</p>'}`); }
 async function completeDeal(o, B, Se, p){
   const x = o.x || {}, loan = isLoan(o.type), fee = o.fee || 0, first = x.rates > 1 ? Math.ceil(fee / x.rates) : fee;
   const sw = (x.swap || []).map(id => S.players.find(q => q.id === id)).filter(Boolean);
@@ -1877,8 +1897,8 @@ async function completeDeal(o, B, Se, p){
   await db.doc('players/' + p.id).update({clubId: B.id, wage: o.wage, injured: !!p.injured, ...(loan ? {loan: {...loanDoc(o, Se.id, Se.name), counter: x.counter || 0}} : {}), ...rights});
   const what = loan ? 'Prestito' : 'Acquisto', whatS = loan ? 'Prestito' : 'Cessione';
   await Promise.all([db.doc('offers/' + o.id).update({status: 'accepted', ts: now(), actorClub: turnOf(o), ...altSwap(o)}),
-    first ? ledger(B.id, -first, `${what} ${p.name} da ${Se.name}${x.rates > 1 ? ` (rata 1 di ${x.rates})` : ''}`) : null, first ? ledger(Se.id, first, `${whatS} ${p.name} a ${B.name}${x.rates > 1 ? ` (rata 1 di ${x.rates})` : ''}`) : null,
-    x.back ? ledger(Se.id, -x.back, `Conguaglio scambio ${p.name} al ${B.name}`) : null, x.back ? ledger(B.id, x.back, `Conguaglio scambio ${p.name} dal ${Se.name}`) : null,
+    first ? ledgerOnce(`off-${o.id}-b`, B.id, -first, `${what} ${p.name} da ${Se.name}${x.rates > 1 ? ` (rata 1 di ${x.rates})` : ''}`) : null, first ? ledgerOnce(`off-${o.id}-s`, Se.id, first, `${whatS} ${p.name} a ${B.name}${x.rates > 1 ? ` (rata 1 di ${x.rates})` : ''}`) : null,
+    x.back ? ledgerOnce(`off-${o.id}-xb`, Se.id, -x.back, `Conguaglio scambio ${p.name} al ${B.name}`) : null, x.back ? ledgerOnce(`off-${o.id}-xs`, B.id, x.back, `Conguaglio scambio ${p.name} dal ${Se.name}`) : null,
     logTransfer({playerId: p.id, playerName: p.name, fromLabel: Se.name, toLabel: B.name, fromClubId: Se.id, toClubId: B.id, fee, kind: 'user', mode: o.type || 'transfer', buyout: o.buyout || 0, ovr: p.ovr || 0,
       ...(x.rates > 1 ? {rates: {n: x.rates, left: x.rates - 1, amt: Math.ceil(fee / x.rates), from: B.id, to: Se.id}} : {}), ...(sw.length ? {swap: sw.map(q => q.name)} : {})}),
     ...S.offers.filter(y => y.id !== o.id && y.playerId === p.id && ['open', 'prel'].includes(y.status)).map(y => db.doc('offers/' + y.id).update({status: 'expired', ts: now(), actorClub: null}))]);
@@ -2382,17 +2402,19 @@ async function resolveAgent(fc){
     if (win.d.rival){
       const d = win.d, lmp = String(fc).startsWith('l_') || free;
       if (lmp) await db.doc('players/' + String(fc).slice(2)).delete();
-      await Promise.all([c.lm && d.fee ? ledger(c.lm, d.fee, `Cessione ${p.name} a ${d.rival}`) : null,
+      await Promise.all([c.lm && d.fee ? ledgerOnce(`cpu-${d.id}-s`, c.lm, d.fee, `Cessione ${p.name} a ${d.rival}`) : null,
         upd(d, {status: 'done', wage: win.rw, years: 3}, `${p.name} sceglie ${d.rival}.`, `UFFICIALE: ${p.name} firma con ${d.rival}${d.fee ? ` · ${fmtM(d.fee)} a ${c.name}` : ''}`, 'sign'),
         ...scored.filter(x => x.d.id !== d.id).map(x => upd(x.d, {status: 'rejected'}, `${p.name} ha scelto ${d.rival}.${x.why ? ' ' + x.why : ''}`, null))]);
       return;
     }
     try { squadRoom(win.B.id); } catch (e){ win.why = 'La rosa è piena.'; continue; }
     const d = win.d, B = win.B, until = season() + (d.years || 3) - 1, Lt = d.ltype && isLoan(d.ltype) ? loanDoc({type: d.ltype, dur: d.ldur || 1, wagePct: d.lwage ?? 100, buyout: d.lbuy || 0}, c.lm || null, c.name) : null;
+    if (d.fee) await ledgerOnce(`cpu-${d.id}-b`, B.id, -d.fee, `${Lt ? 'Prestito' : 'Acquisto'} ${p.name} da ${c.name}`);
+    if (win.a.comm) await ledgerOnce(`cpu-${d.id}-c`, B.id, -win.a.comm, `Commissione ${pr.agency.name} per ${p.name}`);
     if (free || c.lm){ await db.doc('players/' + String(fc).slice(2)).update({clubId: B.id, wage: d.wage, contractUntil: until, freeSince: null, loan: Lt, agency: pr.agency.name, role: d.role || 'imp', morale: 75, req: null, listed: false, mHist: [], promiseUntil: 0}); }
     else await db.doc('players/fc' + fc).set({name: p.name, pos: p.pos, age: p.age, ageSeason: season(), ovr: p.ovr, value: autoValue(p.ovr, p.age), wage: d.wage, injured: false, clubId: B.id, loan: Lt, fcId: fc, contractUntil: until, agency: pr.agency.name, role: d.role || 'imp', morale: 75});
     const pid = free || c.lm ? String(fc).slice(2) : 'fc' + fc, money = d.fee ? `${fmtM(d.fee)} a ${c.name}, ` : '';
-    await Promise.all([d.fee ? ledger(B.id, -d.fee, `${Lt ? 'Prestito' : 'Acquisto'} ${p.name} da ${c.name}`) : null, d.fee && c.lm ? ledger(c.lm, d.fee, `Cessione ${p.name} a ${B.name}`) : null, win.a.comm ? ledger(B.id, -win.a.comm, `Commissione ${pr.agency.name} per ${p.name}`) : null,
+    await Promise.all([d.fee && c.lm ? ledgerOnce(`cpu-${d.id}-s`, c.lm, d.fee, `Cessione ${p.name} a ${B.name}`) : null,
       logTransfer({playerId: pid, playerName: p.name, fromLabel: c.name, toLabel: B.name, fromClubId: c.lm || null, toClubId: B.id, fee: d.fee || 0, kind: 'cpu-in', mode: d.ltype || 'transfer', buyout: Lt?.buyout || 0, ovr: p.ovr}),
       upd(d, {status: 'done'}, `Firmato! ${p.name} sceglie ${B.name}: ${fmtW(d.wage)} per ${d.years} anni.`, `UFFICIALE: ${p.name} ${Lt ? 'arriva in prestito (' + MODE[d.ltype] + ') al ' : 'firma con '}${B.name} · ${money}${fmtW(d.wage)} per ${d.years} anni`, 'sign'),
       ...scored.filter(x => x.d.id !== d.id).map(x => upd(x.d, {status: 'rejected'}, `${p.name} ha scelto ${B.name}.${x.why ? ' ' + x.why : ''}`, null))]);
@@ -2417,7 +2439,7 @@ async function cpuSellDone(d, fee, byCpu){
     return toast(`${p.name} va in prestito al ${d.cpuClub}`);
   }
   await db.doc('players/' + p.id).delete();
-  await Promise.all([ledger(Se.id, fee, `Cessione ${p.name} a ${d.cpuClub}`),
+  await Promise.all([ledgerOnce(`cps-${d.id}`, Se.id, fee, `Cessione ${p.name} a ${d.cpuClub}`),
     logTransfer({playerId: p.id, playerName: p.name, fromLabel: Se.name, toLabel: d.cpuClub, fromClubId: Se.id, toClubId: null, fee, kind: 'cpu-out', mode: 'transfer', ovr: p.ovr || 0}),
     db.doc('offers/' + d.id).update({status: 'done', fee, waiting: null, ts: t, ...(fcOf(p) != null ? {fcId: fcOf(p)} : {}), pos: p.pos || null, age: ageOf(p) || null, ovr: p.ovr || 0, msg: `${p.name} ceduto a ${d.cpuClub} per ${fmtM(fee)}.`, hist: [...(d.hist || []), {who: byCpu ? 'cpu' : 'user', t: `Affare chiuso a ${fmtM(fee)}`, ts: t}]}),
     ...S.offers.filter(o => o.playerId === p.id && ['open', 'prel'].includes(o.status)).map(o => db.doc('offers/' + o.id).update({status: 'expired', ts: t, actorClub: null}))]);
@@ -3484,7 +3506,7 @@ const RULES_LIST = () => [
   <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Tre schede: <b>Classifica</b> (tabella e zone), <b>Partite</b> (una giornata alla volta con ‹ ›, risultati, marcatori e distinte) e <b>Marcatori</b> (gol, assist e cartellini). Parte sempre dal <b>tuo</b> campionato; la tendina «Campionato o coppa» è la stessa nelle tre schede e ti fa guardare gli altri campionati e le coppe.</li>
   <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
   <li><b>💰 Mercato</b>: tutto il mercato in un posto, a schede: <b>Le mie trattative</b> (con i club CPU e con gli altri manager), <b>Cerca giocatori</b> (tutti i club del Mondo con le rose e i filtri per ruolo, OVR, età e valore), <b>Sala trattative</b> (le trattative di tutti in diretta), <b>Svincolati e aste</b> e <b>Notizie e registro</b> (notizie, registro dei trasferimenti e trattative chiuse).</li>
-  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>, che si apre sulla scheda <b>📌 Oggi</b> (partite dei manager da giocare con i tasti Diretta e Risultato, distinte consegnate o mancanti, cose in sospeso). Da lì il commissario può anche entrare in <b>🧪 modalità prova</b> per provare il mercato senza salvare nulla.</li>
+  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>, che si apre sulla scheda <b>📌 Oggi</b> (partite dei manager da giocare con i tasti Diretta e Risultato, distinte consegnate o mancanti, cose in sospeso). Da lì il commissario può anche entrare in <b>🧪 modalità prova</b> per provare il mercato senza salvare nulla. Il sito controlla da solo che ogni trasferimento sia stato <b>pagato una volta sola</b>: se a un club mancano soldi tolti o dati, o un pagamento è doppio, il commissario lo sistema con un tasto.</li>
   <li>Ogni cosa si trova in <b>un solo posto</b>: tutto quello che riguarda comprare e vendere sta nel Mercato (il vecchio «Mondo» ora è la scheda «Cerca giocatori»), classifiche, partite e marcatori stanno in Campionato.</li>
 </ul>
   <p>🔔 Con <b>«Attiva notifiche»</b> ricevi sul telefono offerte, trattative, distinte e proposte. Su iPhone prima aggiungi il sito alla schermata Home (Condividi → Aggiungi a Home).</p>`],
@@ -3933,7 +3955,7 @@ async function closeAuction(a){
     if (!p || p.clubId !== cur.sellerClubId || p.loan || !sc){ await ref.update({status: 'void', closedTs: now(), reason: 'Giocatore non più disponibile'}); return; }
     await ref.update({status: 'closed', closedTs: now(), cpuWin: cn, ...(fcOf(p) != null ? {cpuFc: fcOf(p)} : {}), pos: p.pos || null, age: ageOf(p) || null, ovr: p.ovr || 0});
     await db.doc('players/' + p.id).delete();
-    await Promise.all([ledger(sc.id, cur.highBid, `Asta: ${p.name} venduto al ${cn}`),
+    await Promise.all([ledgerOnce(`auc-${a.id}-s`, sc.id, cur.highBid, `Asta: ${p.name} venduto al ${cn}`),
       logTransfer({playerId: p.id, playerName: p.name, fromLabel: sc.name, toLabel: cn, fromClubId: sc.id, toClubId: null, fee: cur.highBid, kind: 'cpu-out', mode: 'auction', ovr: p.ovr || 0})]);
     await paySellOn(p, sc, cur.highBid);
     if (sc.managerId) pushSend([sc.managerId], `🔨 Asta chiusa: ${p.name}`, `Se lo aggiudica ${cn} per ${fmtM(cur.highBid)}.`, './#mercato', 'auc-' + a.id);
@@ -3944,8 +3966,9 @@ async function closeAuction(a){
     const sc = club(cur.sellerClubId);
     if (!p || p.clubId !== cur.sellerClubId || p.loan || !w || !sc){ await ref.update({status: 'void', closedTs: now(), reason: !cur.highClubId ? 'Nessuna offerta: il giocatore resta al club' : 'Giocatore non più disponibile'}); return; }
     await ref.update({status: 'closed', closedTs: now()});
+    await ledgerOnce(`auc-${a.id}-b`, w.id, -cur.highBid, `Asta vinta: ${p.name} dal ${sc.name}`);
     await db.doc('players/' + p.id).update({clubId: w.id});
-    await Promise.all([ledger(w.id, -cur.highBid, `Asta vinta: ${p.name} dal ${sc.name}`), ledger(sc.id, cur.highBid, `Asta: ${p.name} venduto al ${w.name}`),
+    await Promise.all([ledgerOnce(`auc-${a.id}-s`, sc.id, cur.highBid, `Asta: ${p.name} venduto al ${w.name}`),
       logTransfer({playerId: p.id, playerName: p.name, fromLabel: sc.name, toLabel: w.name, fromClubId: sc.id, toClubId: w.id, fee: cur.highBid, kind: 'auction', mode: 'auction', ovr: p.ovr || 0})]);
     await paySellOn(p, sc, cur.highBid); await db.doc('players/' + p.id).update({sellOn: null, buyBack: null, prel: null, bonusDeal: null, clause: 0});
     await mkTax(w, cur.highBid, p.name);
@@ -3953,8 +3976,9 @@ async function closeAuction(a){
   }
   if (!p || p.clubId || p.loan || !w){ await ref.update({status: 'void', closedTs: now(), reason: !cur.highClubId ? 'Nessuna offerta' : 'Giocatore non più disponibile'}); return; }
   await ref.update({status: 'closed', closedTs: now()});
+  if (cur.highBid) await ledgerOnce(`auc-${a.id}-b`, w.id, -cur.highBid, `Asta vinta: ${p.name}`);
   await db.doc('players/' + p.id).update({clubId: w.id, injured: false});
-  await Promise.all([cur.highBid ? ledger(w.id, -cur.highBid, `Asta vinta: ${p.name}`) : null,
+  await Promise.all([
     logTransfer({playerId: p.id, playerName: p.name, fromLabel: 'Svincolato', toLabel: w.name, fromClubId: null, toClubId: w.id, fee: cur.highBid, kind: 'auction', mode: 'auction', ovr: p.ovr || 0})]);
   await mkTax(w, cur.highBid, p.name);
 }
@@ -5150,7 +5174,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214i';
+const APP_BUILD = 'b20261214j';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -6007,7 +6031,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['sbx-go', 'tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['mc-fix', 'mc-undup', 'sbx-go', 'tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -6081,6 +6105,8 @@ document.addEventListener('click', async e => {
       case 'fc27-fill': await fc27SyncRosters(); break;
       case 'gr-make': await grMake(); break;
       case 'tr-new': trModal(id); break;
+      case 'mc-fix': { const x = moneyCheck().miss[+id]; if (!x) break; confirmBox(x.amt < 0 ? 'Addebita' : 'Accredita', `${esc(cname(x.cid))}: ${x.amt < 0 ? 'tolgo' : 'aggiungo'} <b>${fmtM(Math.abs(x.amt))}</b> per ${esc(x.t.playerName)}.`, 'Conferma', async () => { await ledgerOnce(`fix-${x.k}-${x.t.id}`, x.cid, x.amt, x.why); toast('Sistemato'); }); break; }
+      case 'mc-undup': { const l = (S.ledger || []).find(q => q.id === id); if (!l) break; confirmBox('Storna il doppione', `${esc(cname(l.clubId))}: annullo il movimento ripetuto di <b>${fmtM(l.amount)}</b>.`, 'Storna', async () => { await ledgerOnce(`undup-${l.id}`, l.clubId, -(l.amount || 0), `Storno doppione: ${l.reason}`); toast('Doppione stornato'); }); break; }
       case 'sbx-go': sbxStart(document.getElementById('sbxc')?.value); break;
       case 'sbx-skew': SBX.skew += +id; toast('Orologio della prova avanti'); schedule(); break;
       case 'sbx-exit': location.reload(); break;
@@ -7253,7 +7279,7 @@ function viewAdmin(){
   if (S.admTab === 'societa') S.admTab = 'utenti'; if (S.admTab === 'crescita') S.admTab = 'giocatori';
   const t = tabs.some(x => x[0] === S.admTab) ? S.admTab : 'oggi';
   const nav = `<nav class="subtabs mkttabs">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="adm-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
-  const body = {oggi: () => admTodayTab(nPlay), utenti: () => admUsersTab() + admClubsTab(), giocatori: () => admPlayersTab() + admAlignPanel(), mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: () => admTrainPanel() + admPlayTab() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
+  const body = {oggi: () => admTodayTab(nPlay), utenti: () => admUsersTab() + admClubsTab(), giocatori: () => admPlayersTab() + admAlignPanel(), mercato: () => admMoneyPanel() + admMarketTab(), calendari: admCalTab, yt: admYtTab, play: () => admTrainPanel() + admPlayTab() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
   return `<div class="panel"><div class="ph"><h2>Area admin</h2><span class="sub">Solo commissario</span></div><p class="sub">Parti sempre da <b>📌 Oggi</b>: lì trovi le partite dei manager da giocare, le distinte e le cose in sospeso. Le altre schede servono per le gestioni più rare.</p></div>${nav}${body}`;
 }
 /* admin «Oggi»: cosa c'è da fare adesso, tutto in un posto */
@@ -7269,6 +7295,7 @@ function admTodayTab(nPlay){
   const noClub = usersCache ? usersCache.filter(u => !u.is_admin && !S.clubs.some(c => c.managerId === u.id)).length : 0;
   if (!usersCache) setTimeout(() => { try { loadUsers(); } catch {} }, 0);
   const alerts = [nPlay ? `<div class="li"><div class="main">🎮 <b>${nPlay} ${nPlay === 1 ? 'cosa' : 'cose'} da fare in Real Life 27</b> (allenamenti, trasferimenti, calo per età)</div>${admBtn('adm-tab', 'play', 'Apri', 'primary')}</div>` : '',
+    (() => { try { const m = moneyCheck(), n = m.miss.length + m.dup.length; return n ? `<div class="li"><div class="main">🔎 <b>${n} ${n === 1 ? 'problema' : 'problemi'} di soldi nel mercato</b> (pagamenti mancanti o doppi)</div>${admBtn('adm-tab', 'mercato', 'Apri', 'primary')}</div>` : ''; } catch { return ''; } })(),
     noClub ? `<div class="li"><div class="main">👤 <b>${noClub} ${noClub === 1 ? 'account aspetta' : 'account aspettano'} una squadra</b></div>${admBtn('adm-tab', 'utenti', 'Apri', 'primary')}</div>` : ''].join('');
   const sbxP = admPanel('🧪 Prova il mercato (senza salvare nulla)', `<p class="sub">Entri nel sito come se fossi il manager della squadra che scegli e puoi fare offerte, trattative con i club CPU, aste, allenamenti… Il mercato è aperto solo per te e <b>niente viene salvato</b>: nessuno vede niente e nessuno riceve notifiche. Con ⏩ mandi avanti l’orologio per vedere le risposte dei club CPU. Per uscire premi «Esci dalla prova» (o ricarica la pagina) e tutto torna com’era.</p>
     <div class="f full"><label for="sbxc">Prova come</label><select id="sbxc">${[...S.clubs].sort((a, b) => (b.managerId ? 1 : 0) - (a.managerId ? 1 : 0) || a.name.localeCompare(b.name)).map(c => `<option value="${c.id}">${esc(c.name)}${c.managerId ? ' · ' + esc(S.profiles[c.managerId]?.name || 'manager') : ''}</option>`).join('')}</select></div>
