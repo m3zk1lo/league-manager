@@ -295,7 +295,7 @@ button.tag:hover{border-color:var(--on-pitch)}
 .hmini b.p{font-family:var(--display);font-size:1.1rem}
 .subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:-4px}
 .subtabs button{flex:none;border:0;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;cursor:pointer}
-.subtabs a{flex:none;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;text-decoration:none}.subtabs a.on{background:var(--accent);color:var(--on-accent);font-weight:800}.camptabs{margin-bottom:12px}
+.subtabs a{flex:none;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;text-decoration:none}.subtabs a.on{background:var(--accent);color:var(--on-accent);font-weight:800}.camptabs{margin-bottom:12px}.mkttabs{margin-bottom:12px;flex-wrap:wrap;overflow:visible}@media (max-width:760px){.mkttabs button,.camptabs a{font-size:11.5px;padding:8px 10px;min-height:40px;flex:1 1 auto;justify-content:center}}
 .tabs .tmore{flex:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:inherit;display:inline-flex;align-items:center;gap:4px}
 .tmenu:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;padding:8px}.tmenu a{flex:1 1 160px;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.tmenu a[aria-current="page"]{border-color:var(--accent);color:var(--accent)}
 .hdo .li a{color:inherit}
@@ -340,6 +340,7 @@ body{background:var(--bg)}
   #tabs a[aria-current="page"]{transform:none;border-radius:10px}
   #tabs .tmore{border-radius:10px}
   #tabs .badge{position:absolute;top:2px;right:4px;margin:0}
+  #tabs .badge.auc{right:auto;left:4px}
 }
 h2,h3{font-weight:800;letter-spacing:.05em}
 .panel{border:0;border-top:3px solid var(--navy);border-radius:0;background:var(--surface)}
@@ -402,12 +403,10 @@ dialog{border-radius:0;border:0;border-top:3px solid var(--accent);background:#0
     <a href="#diretta"><i>🔴</i>Diretta</a>
     <a href="#classifica"><i>🏆</i>Campionato</a>
     <a href="#societa"><i>👥</i>Squadra</a>
-    <a href="#mercato"><i>💰</i>Mercato<span class="badge" id="mktbadge" hidden></span></a>
-    <button type="button" id="tmore" class="tmore" aria-expanded="false" aria-controls="tmenu"><i>☰</i>Altro<span class="badge" id="aucbadge" hidden></span></button>
+    <a href="#mercato"><i>💰</i>Mercato<span class="badge" id="mktbadge" hidden></span><span class="badge auc" id="aucbadge" hidden></span></a>
+    <button type="button" id="tmore" class="tmore" aria-expanded="false" aria-controls="tmenu"><i>☰</i>Altro</button>
   </nav>
   <div class="wrap tmenu" id="tmenu" hidden>
-    <a href="#mondo">🌍 Mondo · club e rose</a>
-    <a href="#svincolati">🆓 Svincolati e aste</a>
     <a href="#posta">✉️ Posta</a>
     <a href="#regolamento">📖 Regolamento</a>
     <a href="#admin" id="admlink" hidden>⚙️ Admin</a>
@@ -1138,12 +1137,13 @@ function render(){
   if (S.gate) return;
   try { tickerDraw(); } catch {}
   let r = (location.hash || '#home').slice(1);
-  if (r === 'svincolati'){ r = 'mondo'; S.wt = 'free'; history.replaceState(null, '', '#mondo'); }
+  if (r === 'svincolati'){ r = 'mercato'; S.mt = 'free'; history.replaceState(null, '', '#mercato'); }
+  if (r === 'mondo'){ r = 'mercato'; S.mt = S.wt === 'sala' ? 'sala' : S.wt === 'free' ? 'free' : 'cerca'; history.replaceState(null, '', '#mercato'); }
   if (r === 'precampionato'){ r = 'home'; history.replaceState(null, '', '#home'); }
   S.route = ['home','classifica','calendario','societa','mercato','regolamento','mondo','svincolati','statistiche','posta','precampionato','admin','diretta'].includes(r) ? r : 'home';
   { const grp = ['classifica','calendario','statistiche'].includes(S.route) ? 'classifica' : S.route;
     document.querySelectorAll('#tabs a, #tmenu a').forEach(a => { if (a.getAttribute('href') === '#' + grp) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-    const tm = $('#tmore'), tmenu = $('#tmenu'), inMore = ['mondo','svincolati','posta','regolamento','admin'].includes(S.route);
+    const tm = $('#tmore'), tmenu = $('#tmenu'), inMore = ['posta','regolamento','admin'].includes(S.route);
     if (tm){ if (inMore) tm.setAttribute('aria-current','page'); else tm.removeAttribute('aria-current'); }
     if (tmenu && S.route !== S.lastRoute){ tmenu.hidden = true; tm?.setAttribute('aria-expanded','false'); } S.lastRoute = S.route; }
   { const tb = $('#tabs'), on = tb && tb.querySelector('[aria-current]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }
@@ -1383,29 +1383,35 @@ function offerRow(o, mineId){
     ${myTurn && !o.alt ? `<button class="btn sm good" data-act="offer-accept" data-id="${o.id}">Accetta</button><button class="btn sm" data-act="offer-counter" data-id="${o.id}">Rilancia</button><button class="btn sm bad" data-act="offer-reject" data-id="${o.id}">Rifiuta</button>` : ''}
     ${iWait ? `<span class="sub">in attesa di risposta</span><button class="btn sm ghost" data-act="offer-withdraw" data-id="${o.id}">Ritira</button>` : ''}</div></div>`;
 }
+/* MERCATO UNICO: trattative, ricerca giocatori (ex Mondo), sala trattative, svincolati e registro, a schede */
+function mktTabs(){ const mc = myClub(), mid = mc?.id, nl = tables().length, fl = freeList().length, na = openAuctions().length;
+  const mine = (mc ? S.offers.filter(o => o.status === 'open' && (o.buyerId === mid || o.sellerId === mid)).length + cpuDeals().filter(d => d.status === 'open' && (d.buyerId === mid || d.sellerId === mid)).length : 0);
+  const t = S.mt || 'mie', T = [['mie', `Le mie trattative${mine ? ' · ' + mine : ''}`], ['cerca', 'Cerca giocatori'], ['sala', `Sala trattative${nl ? ' · ' + nl : ''}`], ['free', `Svincolati e aste${na ? ' · ' + na + ' aste' : fl ? ' · ' + fl : ''}`], ['reg', 'Notizie e registro']];
+  return `<nav class="subtabs mkttabs" aria-label="Mercato">${T.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="m-tab" data-id="${k}">${l}</button>`).join('')}</nav>`; }
 function viewMarket(){
+  const t = ['mie', 'cerca', 'sala', 'free', 'reg'].includes(S.mt) ? S.mt : 'mie'; S.mt = t;
+  const note = window_() ? mkNotice() : '<div class="notice">Mercato chiuso: puoi guardare le rose, le trattative ripartono quando il commissario riapre la finestra.</div>';
+  if (t === 'cerca' || t === 'sala' || t === 'free'){ S.wt = t === 'cerca' ? 'club' : t; return note + mktTabs() + viewWorld(); }
   const mc = myClub(), mid = mc?.id;
-  const open = S.offers.filter(o => o.status === 'open').sort((a, b) => b.ts - a.ts);
-  const mineOpen = open.filter(o => o.buyerId === mid || o.sellerId === mid);
-  const others = open.filter(o => !mineOpen.includes(o));
-  const closed = S.offers.filter(o => o.status !== 'open' && (S.comm || o.buyerId === mid || o.sellerId === mid)).sort((a, b) => b.ts - a.ts).slice(0, 10);
-  const tr = [...S.transfers].sort((a, b) => b.ts - a.ts);
-  return `${window_() ? mkNotice() : '<div class="notice">Sessione di mercato chiusa: le trattative ripartono quando il commissario riapre la finestra.</div>'}
-  <section class="grid2">
-    <div class="stack">
-      ${boardPanel(true)}${cpuPanel(true)}
-      <div class="panel"><div class="ph"><h3>Trattative con gli altri manager</h3><span class="sub">${mc ? esc(mc.name) : 'Non alleni nessuna società'}</span></div>
-        ${mineOpen.length ? `<div class="list">${mineOpen.map(o => offerRow(o, mid)).join('')}</div>` : `<p class="muted">${mc ? 'Nessuna trattativa aperta. Per fare un’offerta a un altro manager apri la sua squadra e premi «Fai un’offerta» sul giocatore.' : 'Prendi una società per fare mercato.'}</p>`}
-        ${S.comm && others.length ? `<h3 style="margin-top:14px">Altre trattative tra manager</h3><div class="list">${others.map(o => offerRow(o, mid)).join('')}</div>` : ''}
-      </div>
-      ${newsPanel(10)}
-    </div>
-    <aside class="stack">
+  if (t === 'reg'){
+    const closed = S.offers.filter(o => o.status !== 'open' && (S.comm || o.buyerId === mid || o.sellerId === mid)).sort((a, b) => b.ts - a.ts).slice(0, 10);
+    const tr = [...S.transfers].sort((a, b) => b.ts - a.ts);
+    return note + mktTabs() + `<section class="grid2"><div class="stack">${newsPanel(10)}</div><aside class="stack">
       <div class="panel"><div class="ph"><h3>Registro trasferimenti</h3><span class="sub">${tr.length} operazioni</span></div>
         ${tr.length ? `<div class="list">${tr.slice(0, 25).map(transferRow).join('')}</div>` : '<p class="muted">Ancora nessuna operazione.</p>'}</div>
       <div class="panel"><div class="ph"><h3>Trattative chiuse</h3></div>
-        ${closed.length ? `<div class="list">${closed.map(o => offerRow(o, mid)).join('')}</div>` : '<p class="muted">Nessuna.</p>'}</div>
-    </aside></section>`;
+        ${closed.length ? `<div class="list">${closed.map(o => offerRow(o, mid)).join('')}</div>` : '<p class="muted">Nessuna.</p>'}</div></aside></section>`;
+  }
+  const open = S.offers.filter(o => o.status === 'open').sort((a, b) => b.ts - a.ts);
+  const mineOpen = open.filter(o => o.buyerId === mid || o.sellerId === mid);
+  const others = open.filter(o => !mineOpen.includes(o));
+  return note + mktTabs() + `<section class="grid2"><div class="stack">
+      ${cpuPanel(true)}
+      <div class="panel"><div class="ph"><h3>Trattative con gli altri manager</h3><span class="sub">${mc ? esc(mc.name) : 'Non alleni nessuna società'}</span></div>
+        ${mineOpen.length ? `<div class="list">${mineOpen.map(o => offerRow(o, mid)).join('')}</div>` : `<p class="muted">${mc ? 'Nessuna trattativa aperta. Per fare un’offerta a un altro manager apri la sua squadra e premi «Fai un’offerta» sul giocatore.' : 'Prendi una società per fare mercato.'}</p>`}
+        ${S.comm && others.length ? `<h3 style="margin-top:14px">Altre trattative tra manager</h3><div class="list">${others.map(o => offerRow(o, mid)).join('')}</div>` : ''}
+      </div></div>
+    <aside class="stack">${boardPanel()}</aside></section>`;
 }
 
 /* statistiche dei campionati del Mondo (dove giocano i manager): gol, assist e cartellini dai risultati */
@@ -2093,7 +2099,7 @@ function viewWorld(){
   if (S.wt === 'lg' || S.wt === 'cup'){ if (S.wt === 'cup') S.div = 'C'; else if (S.lgl != null) S.div = (S.lgl === 'A' || S.lgl === 'B') ? S.lgl : 'L' + S.lgl; S.wt = 'club'; setTimeout(() => { location.hash = '#classifica'; }, 0); }
   const sc = S.wc != null ? AC.find(c => String(c.i) === String(S.wc)) : null, wt = S.wt || 'club', nl = tables().length, fl = freeList();
   const subtabs = `<nav class="subtabs">${[['club', 'Club e rose'], ['sala', `Sala trattative${nl ? ` · ${nl}` : ''}`], ['free', `Senza squadra${fl.length ? ` · ${fl.length}` : ''}`]].map(([k, l]) => `<button type="button" class="${wt === k ? 'on' : ''}" data-act="w-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
-  const head = `${window_() ? mkNotice() : '<div class="notice">Mercato chiuso: puoi guardare le rose, le trattative ripartono quando il commissario riapre la finestra.</div>'}${subtabs}`;
+  const head = S.route === 'mercato' ? '' : `${window_() ? mkNotice() : '<div class="notice">Mercato chiuso: puoi guardare le rose, le trattative ripartono quando il commissario riapre la finestra.</div>'}${subtabs}`;
   if (wt === 'sala') return head + salaView();
   if (wt === 'lg') return head + lgView();
   if (wt === 'cup') return head + cupView();
@@ -2104,7 +2110,7 @@ function viewWorld(){
       ${fl.length ? `<div class="list">${wByRole(fl).map(([g, ps]) => `<div class="rolehd">${g}</div>` + ps.map(fr).join('')).join('')}</div>` : '<p class="muted">Nessun giocatore senza squadra. Quando un manager svincola un giocatore, lo trovi qui.</p>'}</div>`;
   }
   return `${head}
-  <div class="panel"><div class="ph"><h3>Mondo · club CPU</h3><span class="sub">Squadre e rose vere di Real Life 27. Tratti con il direttore sportivo, poi con il procuratore.</span></div>
+  <div class="panel"><div class="ph"><h3>Cerca giocatori</h3><span class="sub">Squadre e rose vere di Real Life 27. Tratti con il direttore sportivo, poi con il procuratore.</span></div>
     <div class="fgrid">
       <div class="f"><label for="wq">Cerca giocatore o squadra</label><input id="wq" data-wf="wq" value="${esc(S.wq || '')}" placeholder="Es. Benfica o Leão"></div>
       <div class="f"><label for="wr">Ruolo</label><select id="wr" data-wf="wr"><option value="">Tutti</option>${[['g:gk', 'Portieri'], ['g:def', 'Difensori'], ['g:mid', 'Centrocampisti'], ['g:att', 'Attaccanti']].map(([k, l]) => `<option value="${k}"${wr === k ? ' selected' : ''}>${l}</option>`).join('')}${['POR', 'DC', 'TD', 'TS', 'CDC', 'CC', 'COC', 'ED', 'ES', 'AD', 'AS', 'ATT'].map(k => `<option value="${k}"${wr === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
@@ -2149,7 +2155,7 @@ function boardPanel(compact){
   const tb = tables();
   if (!tb.length) return compact ? '' : `<div class="panel"><div class="ph"><h3>Bacheca trattative</h3></div><p class="muted">Nessuna trattativa in corso. Quando un manager tratta un giocatore, la vedi comparire qui in tempo reale.</p></div>`;
   const mc = myClub();
-  return `<div class="panel"><div class="ph"><h3>Bacheca trattative</h3><a class="sub" href="#mondo" data-act="w-tab" data-id="sala">Sala trattative ›</a></div><div class="list">${tb.map(t => `<div class="li"><div class="main">
+  return `<div class="panel"><div class="ph"><h3>Bacheca trattative</h3><a class="sub" href="#mercato" data-act="m-tab" data-id="sala">Sala trattative ›</a></div><div class="list">${tb.map(t => `<div class="li"><div class="main">
     <span class="posb ${GRP[t.pos] || 'mid'}">${esc(t.pos || '')}</span> <b>${esc(t.name)}</b> <span class="sub">${t.ovr || ''} · ${esc(t.club)}</span><br>
     <span class="sub">${STAGE_TXT[t.stage]} · in corsa: <b>${t.deals.map(d => esc(dn(d))).join(', ')}</b></span></div>
     <div style="text-align:right"><b class="cd" data-end="${t.end}">${timeLeft(t.end - now())}</b>
@@ -2185,7 +2191,7 @@ function cpuPanel(noBoard){
   const mc = myClub(), all = cpuDeals().sort((a, b) => b.ts - a.ts);
   const mine = mc ? all.filter(d => (d.buyerId === mc.id || d.sellerId === mc.id) && (d.status === 'open' || now() - d.ts < 864e5)) : [];
   return `${noBoard ? '' : boardPanel()}<div class="panel"><div class="ph"><h3>${noBoard ? 'Trattative con i club CPU' : 'Le tue trattative'}</h3><span class="sub">${mc ? esc(mc.name) : ''}</span></div>
-    ${mine.length ? `<div class="list">${mine.map(cpuRow).join('')}</div>` : `<p class="muted">Nessuna trattativa in corso.${noBoard ? ' Per comprare da un club CPU vai nel <a href="#mondo">Mondo</a>.' : ''}</p>`}</div>`;
+    ${mine.length ? `<div class="list">${mine.map(cpuRow).join('')}</div>` : `<p class="muted">Nessuna trattativa in corso.${noBoard ? ' Per comprare da un club CPU vai in <a href="#mercato" data-act="m-tab" data-id="cerca">Cerca giocatori</a>.' : ''}</p>`}</div>`;
 }
 function cpuRow(d){
   const mc = myClub(), mineB = mc && d.buyerId === mc.id, mineS = mc && d.sellerId === mc.id, open = d.status === 'open';
@@ -3465,9 +3471,9 @@ const RULES_LIST = () => [
   <li><b>🔴 Diretta</b>: le partite in diretta.</li>
   <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Tre schede: <b>Classifica</b> (tabella e zone), <b>Partite</b> (una giornata alla volta con ‹ ›, risultati, marcatori e distinte) e <b>Marcatori</b> (gol, assist e cartellini). Parte sempre dal <b>tuo</b> campionato; la tendina «Campionato o coppa» è la stessa nelle tre schede e ti fa guardare gli altri campionati e le coppe.</li>
   <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
-  <li><b>💰 Mercato</b>: bacheca trattative, le tue trattative con i club CPU e con gli altri manager, le notizie e il registro dei trasferimenti.</li>
-  <li><b>☰ Altro</b>: <b>Mondo</b> (tutti i club con le rose, la <b>Sala trattative</b> e i giocatori <b>Senza squadra</b>), <b>Svincolati e aste</b>, <b>Posta</b> (mail di giocatori, procuratori e società) e questo <b>Regolamento</b>.</li>
-  <li>Ogni cosa si trova in <b>un solo posto</b>: le notizie e la bacheca trattative stanno nel Mercato, classifiche e calendari dei campionati stanno in Campionato (non più anche nel Mondo).</li>
+  <li><b>💰 Mercato</b>: tutto il mercato in un posto, a schede: <b>Le mie trattative</b> (con i club CPU e con gli altri manager), <b>Cerca giocatori</b> (tutti i club del Mondo con le rose e i filtri per ruolo, OVR, età e valore), <b>Sala trattative</b> (le trattative di tutti in diretta), <b>Svincolati e aste</b> e <b>Notizie e registro</b> (notizie, registro dei trasferimenti e trattative chiuse).</li>
+  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>.</li>
+  <li>Ogni cosa si trova in <b>un solo posto</b>: tutto quello che riguarda comprare e vendere sta nel Mercato (il vecchio «Mondo» ora è la scheda «Cerca giocatori»), classifiche, partite e marcatori stanno in Campionato.</li>
 </ul>
   <p>🔔 Con <b>«Attiva notifiche»</b> ricevi sul telefono offerte, trattative, distinte e proposte. Su iPhone prima aggiungi il sito alla schermata Home (Condividi → Aggiungi a Home).</p>`],
  ['🧢 Le squadre dei manager', `<ul>
@@ -5115,7 +5121,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214b';
+const APP_BUILD = 'b20261214c';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -6140,7 +6146,8 @@ document.addEventListener('click', async e => {
       case 'offer': makeOffer(p()); break;
       case 'redeem': redeem(p()); break;
       case 'w-offer': wOffer(id); break;
-      case 'w-tab': S.wt = id; if (S.route !== 'mondo') location.hash = '#mondo'; else schedule(); break;
+      case 'w-tab': S.wt = id; S.mt = id === 'sala' || id === 'free' ? id : 'cerca'; if (S.route !== 'mercato') location.hash = '#mercato'; else schedule(); break;
+      case 'm-tab': S.mt = id; if (id === 'cerca') S.wc = S.wc ?? null; if (S.route !== 'mercato') location.hash = '#mercato'; else { schedule(); window.scrollTo(0, 0); } break;
       case 'w-club': S.wc = id === '' ? null : id; if (id !== '') S.wt = 'club'; schedule(); window.scrollTo(0, 0); break;
       case 'cpu-reply': cpuReply(cpuDeals().find(x => x.id === id)); break;
       case 'cpu-quit': { const d = cpuDeals().find(x => x.id === id); if (d) await db.doc('offers/' + id).update({status: d.dir === 'sell' ? 'rejected' : 'withdrawn', waiting: null, ts: now(), msg: d.dir === 'sell' ? 'Offerta rifiutata.' : 'Trattativa abbandonata.'}); break; }
