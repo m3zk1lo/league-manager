@@ -1339,7 +1339,7 @@ function viewClub(){
       <div class="pc-st">${sus.has(p.id) ? '<span class="pill bad">Squalificato</span>' : ''}${p.injured ? `<span class="pill warn">Infortunato${injLeft(p) ? ' · ' + injLeft(p) + ' g.' : ''}</span>` : ''}${p.loan ? `<span class="pill info">Prestito · ${loanNote(p.loan)}</span>` : ''}${!sus.has(p.id) && !p.injured && !p.loan ? '<span class="pill neutral">Disponibile</span>' : ''}</div>
       <div class="pc-act">${acts(p)}</div></div>`; }).join('')}</div>`;
   return `<div class="panel">
-    <div class="clubhead"><div class="who">${crest(c, true)}<div><h2>${esc(c.name)}</h2><span class="sub">${hasB() ? DIVS[divOf(c)] + ' · ' : ''}${esc(mgrName(c))} · ${rs.length}/${S.settings.maxSquad || 30} giocatori</span></div></div>
+    <div class="clubhead"><div class="who">${crest(c, true)}<div><h2>${esc(c.name)}</h2><span class="sub">${hasB() ? DIVS[divOf(c)] + ' · ' : ''}${esc(mgrName(c))} · ${rs.length} giocatori</span></div></div>
       <div class="row"><select class="inl" id="clubsel" data-act="clubsel" aria-label="Scegli società">${S.clubs.map(x => `<option value="${x.id}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
       ${S.comm ? `<button class="btn sm" data-act="adjust" data-id="${c.id}">Rettifica budget</button>` : ''}</div></div>
     <div class="kpis" style="margin-top:16px">
@@ -1479,7 +1479,7 @@ function viewLeague0(){
           <div class="li"><span>Budget di partenza</span><b class="num">A ${fmtM(divBudget('A'))} · B ${fmtM(divBudget('B'))}</b></div>
           <div class="li"><span>Monte ingaggi</span><b>rosa iniziale + ${wageMarginOf('A')}% (A) · + ${wageMarginOf('B')}% (B)</b></div>
           ${hasB() ? `<div class="li"><span>Bonus promozione</span><b class="num">${fmtM(promoBonus())} a chi sale in A</b></div>` : ''}
-          <div class="li"><span>Rosa massima</span><b class="num">${s.maxSquad} giocatori</b></div>
+          <div class="li"><span>Rosa</span><b class="num">senza limite di giocatori</b></div>
           <div class="li"><span>Distinta di gara</span><b>${luRequired() ? 'obbligatoria' : 'facoltativa'} · panchina ${maxBench()} · max ${maxSubs()} cambi</b></div>
           <div class="li"><span>Squalifica</span><b>rosso o ${s.yellowLimit}° giallo</b></div>
           <div class="li"><span>Aste svincolati</span><b class="num">${AUC().mins} min · rilancio ${fmtM(AUC().step)}</b></div>
@@ -1540,7 +1540,6 @@ function settingsModal(){
     ${fld('wageMargin', 'Margine monte ingaggi Serie A (%)', `type="number" min="0" max="100" step="1" value="${wageMargin()}"`, 'Monte ingaggi = ingaggi della rosa iniziale + questa percentuale.')}
     ${fld('wageMarginB', 'Margine monte ingaggi Serie B (%)', `type="number" min="0" max="100" step="1" value="${wageMarginOf('B')}"`)}
     ${fld('promoBonus', 'Bonus promozione in Serie A (milioni €)', `type="number" min="0" step="0.5" value="${promoBonus() / M}"`)}
-    ${fld('maxSquad', 'Rosa massima', `type="number" min="11" max="52" value="${s.maxSquad}"`)}
     ${fld('yellowLimit', 'Gialli per la squalifica', `type="number" min="1" max="10" value="${s.yellowLimit}"`)}
     ${fld('maxSubs', 'Cambi massimi in distinta', `type="number" min="0" max="11" value="${s.maxSubs ?? 5}"`)}
     ${fld('maxBench', 'Giocatori in panchina', `type="number" min="1" max="12" value="${s.maxBench ?? 9}"`)}
@@ -1621,7 +1620,7 @@ function playerFields(p = {}){
 }
 const readPlayer = fd => ({name: String(fd.get('pname')).trim() || fail('Scrivi il nome del giocatore.'), pos: String(fd.get('ppos')),
   age: Math.round(num(fd, 'page')), ageSeason: season(), ovr: Math.round(num(fd, 'povr')), pot: Math.round(num(fd, 'ppot')), value: autoValue(Math.round(num(fd, 'povr')), Math.round(num(fd, 'page'))), wage: autoWage(Math.round(num(fd, 'povr')), Math.round(num(fd, 'page')))});
-function squadRoom(cid, add = 1){ if (roster(cid).length + add > (S.settings.maxSquad || 30)) fail(`Rosa piena: il limite è ${S.settings.maxSquad} giocatori.`); }
+function squadRoom(){ /* nessun limite alla rosa */ }
 
 function addPlayer(cid){ openModal(cid ? 'Aggiungi giocatore' : 'Aggiungi svincolato', playerFields() + `<p class="sub">${cid ? 'Per i giocatori già in rosa all’inizio della carriera. I nuovi arrivi passano dalle trattative o dalle aste degli svincolati, così il budget si aggiorna.' : 'Il giocatore entra nella lista svincolati: ogni allenatore potrà avviare un’asta.'}</p>`,
   async fd => { if (cid) squadRoom(cid); await db.collection('players').add({...readPlayer(fd), clubId: cid, injured: false}); toast('Giocatore aggiunto'); }, 'Aggiungi'); }
@@ -4639,8 +4638,6 @@ function assignModal(cid){
     async () => {
       const ids = [...f.querySelectorAll('#aslist input:checked')].map(x => x.value);
       if (!ids.length) fail('Spunta almeno un giocatore.');
-      const max = S.settings?.maxSquad || 99;
-      if (roster(cid).length + ids.length > max) fail(`La rosa supererebbe il massimo di ${max} giocatori.`);
       const list = S.players.filter(p => ids.includes(p.id));
       for (let i = 0; i < list.length; i += 10) await Promise.all(list.slice(i, i + 10).map(async p => {
         await db.doc('players/' + p.id).update({clubId: cid, loan: null}); }));
@@ -5152,7 +5149,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214g';
+const APP_BUILD = 'b20261214h';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
