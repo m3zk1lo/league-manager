@@ -3472,7 +3472,7 @@ const RULES_LIST = () => [
   <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Tre schede: <b>Classifica</b> (tabella e zone), <b>Partite</b> (una giornata alla volta con ‹ ›, risultati, marcatori e distinte) e <b>Marcatori</b> (gol, assist e cartellini). Parte sempre dal <b>tuo</b> campionato; la tendina «Campionato o coppa» è la stessa nelle tre schede e ti fa guardare gli altri campionati e le coppe.</li>
   <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
   <li><b>💰 Mercato</b>: tutto il mercato in un posto, a schede: <b>Le mie trattative</b> (con i club CPU e con gli altri manager), <b>Cerca giocatori</b> (tutti i club del Mondo con le rose e i filtri per ruolo, OVR, età e valore), <b>Sala trattative</b> (le trattative di tutti in diretta), <b>Svincolati e aste</b> e <b>Notizie e registro</b> (notizie, registro dei trasferimenti e trattative chiuse).</li>
-  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>.</li>
+  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>, che si apre sulla scheda <b>📌 Oggi</b> (partite dei manager da giocare con i tasti Diretta e Risultato, distinte consegnate o mancanti, cose in sospeso).</li>
   <li>Ogni cosa si trova in <b>un solo posto</b>: tutto quello che riguarda comprare e vendere sta nel Mercato (il vecchio «Mondo» ora è la scheda «Cerca giocatori»), classifiche, partite e marcatori stanno in Campionato.</li>
 </ul>
   <p>🔔 Con <b>«Attiva notifiche»</b> ricevi sul telefono offerte, trattative, distinte e proposte. Su iPhone prima aggiungi il sito alla schermata Home (Condividi → Aggiungi a Home).</p>`],
@@ -5121,7 +5121,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214c';
+const APP_BUILD = 'b20261214d';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -7074,11 +7074,32 @@ function admPlayTab(){
 function viewAdmin(){
   if (!S.comm) return panelEmpty('Area riservata', 'Solo il commissario può entrare qui.');
   loadWorld();
-  const tabs = [['utenti', 'Utenti'], ['societa', 'Società'], ['giocatori', 'Giocatori'], ['mercato', 'Mercato'], ['calendari', 'Calendari e classifiche'], ['yt', '🎬 Premiere'], ['play', 'Da fare sulla Play'], ['crescita', 'Rose e crescita'], ['stagione', 'Stagione e impostazioni']];
-  const t = tabs.some(x => x[0] === S.admTab) ? S.admTab : 'utenti';
-  const nav = `<nav class="subtabs">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="adm-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
-  const body = {utenti: admUsersTab, societa: admClubsTab, giocatori: admPlayersTab, mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: admPlayTab, crescita: () => admAlignPanel() + admGrowTab(), stagione: () => admSeasonTab() + admMailPanel()}[t]();
-  return `<div class="panel"><div class="ph"><h2>Area admin</h2><span class="sub">Solo commissario</span></div><p class="sub">Da qui gestisci tutto il sito: utenti, società, giocatori, mercato, calendari, classifiche e stagione. Le altre pagine servono solo a consultare.</p></div>${nav}${body}`;
+  const nPlay = (() => { try { const d = playDoc().done || {}; return playItems().filter(x => !d[x.id]).length; } catch { return 0; } })();
+  const tabs = [['oggi', '📌 Oggi'], ['utenti', '👤 Manager e società'], ['calendari', '🏆 Campionati'], ['giocatori', '⚽ Giocatori e rose'], ['mercato', '💰 Mercato'], ['play', `🎮 Da fare sulla Play${nPlay ? ' · ' + nPlay : ''}`], ['yt', '🎬 Premiere'], ['stagione', '⚙️ Stagione e impostazioni']];
+  if (S.admTab === 'societa') S.admTab = 'utenti'; if (S.admTab === 'crescita') S.admTab = 'giocatori';
+  const t = tabs.some(x => x[0] === S.admTab) ? S.admTab : 'oggi';
+  const nav = `<nav class="subtabs mkttabs">${tabs.map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="adm-tab" data-id="${k}">${l}</button>`).join('')}</nav>`;
+  const body = {oggi: () => admTodayTab(nPlay), utenti: () => admUsersTab() + admClubsTab(), giocatori: () => admPlayersTab() + admAlignPanel() + admGrowTab(), mercato: admMarketTab, calendari: admCalTab, yt: admYtTab, play: admPlayTab, stagione: () => admSeasonTab() + admMailPanel()}[t]();
+  return `<div class="panel"><div class="ph"><h2>Area admin</h2><span class="sub">Solo commissario</span></div><p class="sub">Parti sempre da <b>📌 Oggi</b>: lì trovi le partite dei manager da giocare, le distinte e le cose in sospeso. Le altre schede servono per le gestioni più rare.</p></div>${nav}${body}`;
+}
+/* admin «Oggi»: cosa c'è da fare adesso, tutto in un posto */
+function admTodayTab(nPlay){
+  const all = [...seasonMatches().filter(m => !m.pre && !m.stage), ...wMatches()];
+  const rs = [...new Set(all.map(m => m.round).filter(Boolean))].sort((a, b) => a - b);
+  const R = rs.find(r => all.some(m => m.round === r && !m.played)) || rs[rs.length - 1];
+  const ms = all.filter(m => m.round === R && (club(m.homeId)?.managerId || club(m.awayId)?.managerId));
+  const row = m => { const W = m.w ? (() => { try { return watchOf(m); } catch { return null; } })() : null;
+    const btns = m.w ? `${!m.played ? admBtn('lv-new', `${m.li}|${m.r}|${m.j}`, '🔴 Diretta', 'primary') : ''}${admBtn('lg-res', `${m.li}|${m.r}|${m.j}`, m.played ? 'Correggi' : 'Risultato')}` : admBtn('result', m.id, m.played ? 'Correggi' : 'Risultato', 'primary');
+    return `<div class="li"><div class="main"><b>${esc(club(m.homeId)?.name || '—')} – ${esc(club(m.awayId)?.name || '—')}</b>${m.w && WORLD?.leagues ? ` <span class="sub">${esc(WORLD.leagues[m.li] || '')}</span>` : ''}<br><span class="sub">${m.played ? `Finita ${m.hg}–${m.ag}` : 'Da giocare'}</span>${W ? ` <span class="pill ${W.mode === 'prem' ? 'info' : 'neutral'}">${W.mode === 'prem' ? '🎬 Premiere' : '🔴 Live'}</span>` : ''}</div>${btns}${admBtn('lu-view', m.id, '👁 Distinte', 'ghost')}</div>`; };
+  const todo = ms.filter(m => !m.played).length;
+  const noClub = usersCache ? usersCache.filter(u => !u.is_admin && !S.clubs.some(c => c.managerId === u.id)).length : 0;
+  if (!usersCache) setTimeout(() => { try { loadUsers(); } catch {} }, 0);
+  const alerts = [nPlay ? `<div class="li"><div class="main">🎮 <b>${nPlay} ${nPlay === 1 ? 'movimento' : 'movimenti'} da rifare sulla Play</b></div>${admBtn('adm-tab', 'play', 'Apri', 'primary')}</div>` : '',
+    noClub ? `<div class="li"><div class="main">👤 <b>${noClub} ${noClub === 1 ? 'account aspetta' : 'account aspettano'} una squadra</b></div>${admBtn('adm-tab', 'utenti', 'Apri', 'primary')}</div>` : ''].join('');
+  return admPanel('Cose in sospeso', alerts ? `<div class="list">${alerts}</div>` : '<p class="muted">✅ Niente in sospeso.</p>')
+    + admPanel(R ? `Partite dei manager · Giornata ${R}${todo ? ` · ${todo} da giocare` : ' · tutte giocate'}` : 'Partite dei manager', `${ms.length ? `<div class="list">${ms.map(row).join('')}</div>` : '<p class="muted">Nessuna partita dei manager.</p>'}
+      ${R ? `<div class="row" style="margin-top:10px">${admBtn('sim-all', R, `⚡ Simula giornata ${R} · campionati senza manager reali`)}</div>` : ''}`)
+    + admPanel('Distinte', `<div class="row">${admBtn('lu-win', null, 'Finestra distinte')}${admBtn('lu-copy', null, 'Copia distinte mancanti')}</div>${luAdmPanel()}`);
 }
 function admUsersTab(){
   const P = admOld(); let users;
@@ -7152,7 +7173,7 @@ function luAdmPanel(){
 function admSeasonTab(){
   return admPanel('Stagione', `<div class="row">${admBtn('settings', null, 'Impostazioni della lega')}${admBtn('start-budgets', null, 'Applica budget iniziali')}${admBtn('close-season', null, 'Chiudi la stagione', 'bad')}${admBtn('reset-league', null, 'Azzera la lega', 'bad')}</div>`)
     + admPanel('Sorteggio panchine', `<p class="sub">${S.draw?.active ? 'Sorteggio in corso.' : 'Nessun sorteggio attivo.'}</p><div class="row">${admBtn('draw-new', null, 'Nuovo sorteggio')}${admBtn('draw-next', null, 'Prossimo turno')}${admBtn('draw-all', null, 'Tutti i turni')}${admBtn('draw-skip', null, 'Salta')}${admBtn('draw-end', null, 'Chiudi sorteggio', 'bad')}</div>`)
-    + admPanel('Dati e distinte', `<div class="row">${admBtn('lu-win', null, 'Finestra distinte')}${admBtn('lu-copy', null, 'Copia distinte mancanti')}</div><p class="sub" style="margin-top:8px">🔔 Notifica al commissario quando un manager consegna la distinta o salva la formazione tipo: <b>${S.settings?.luPushOff ? 'spenta' : 'attiva'}</b> ${admBtn('lu-push', null, S.settings?.luPushOff ? 'Accendi' : 'Spegni', S.settings?.luPushOff ? 'ghost' : 'good')}</p>${luAdmPanel()}`)
+    + admPanel('Notifiche distinte', `<p class="sub">🔔 Notifica al commissario quando un manager consegna la distinta o salva la formazione tipo: <b>${S.settings?.luPushOff ? 'spenta' : 'attiva'}</b> ${admBtn('lu-push', null, S.settings?.luPushOff ? 'Accendi' : 'Spegni', S.settings?.luPushOff ? 'ghost' : 'good')}</p>`)
     + admPanel('Sezioni della società', `<p class="sub">Nascondi a tutti queste sezioni dalla pagina società: i dati restano salvati e le puoi riattivare quando vuoi.</p><div class="list">${Object.entries(SEC_HIDE).map(([k, l]) => `<div class="li"><div class="main"><b>${l}</b> <span class="pill ${secHidden(k) ? 'warn' : 'info'}">${secHidden(k) ? 'nascosta' : 'visibile'}</span></div>${admBtn('sec-toggle', k, secHidden(k) ? 'Mostra' : 'Nascondi', secHidden(k) ? 'primary' : '')}</div>`).join('')}</div>`)
     + admPanel('Pulsanti admin nelle altre pagine', `<label><input type="checkbox" data-act="adm-inline"${admInline() ? ' checked' : ''}> Mostra i pulsanti admin anche nelle altre pagine</label><p class="sub">Di base sono nascosti: si gestisce tutto da qui.</p>`)
     + realismPanel();
