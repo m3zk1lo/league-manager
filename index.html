@@ -509,6 +509,8 @@ const S = {settings:null, clubs:[], players:[], matches:[], offers:[], ledger:[]
   route:'classifica', viewClub:null, round:null, statScope:'season', mktPos:'all', profiles:{}, state:'loading', seenAt:null, notifOpen:false, faQ:'', faPos:'all'};
 const BOOT = Date.now();
 let db = null, user = null;
+/* MODALITÀ PROVA: le scritture restano solo in questa pagina (niente sul database, niente notifiche); si esce ricaricando */
+const SBX = {on: false, ov: {}, skew: 0, club: null};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf = (n, d=2) => Number(n||0).toLocaleString('it-IT', {maximumFractionDigits:d});
@@ -525,7 +527,7 @@ const WCL = new Map(); function wClub(id){ if (!WCL.has(id)){ const c = WORLD.cl
 const wMatches = () => { const s_ = season(), hum = new Set(S.clubs.filter(c => c.lg != null && c.managerId).map(c => c.id)), out = []; if (!hum.size) return out;
   (S.world || []).filter(d => d.li != null && d.season === s_ && d.rounds).forEach(d => d.rounds.forEach((r, ri) => r.m.forEach((m, j) => { const h = 'w' + m[0], a = 'w' + m[1]; if (!hum.has(h) && !hum.has(a)) return;
     out.push({id: `W${d.li}-${s_}-${ri + 1}-${j}`, w: true, li: d.li, r: ri, j, season: s_, round: ri + 1, homeId: h, awayId: a, played: m[2] != null, hg: m[2], ag: m[3], div: 'W'}); }))); return out; };
-const myClub = () => S.me ? S.clubs.find(c => c.managerId === S.me) : null;
+const myClub = () => SBX.on ? (SBX.club ? S.clubs.find(c => c.id === SBX.club) || null : null) : S.me ? S.clubs.find(c => c.managerId === S.me) : null;
 const season = () => S.settings?.season || 1;
 /* sezioni della società che l'admin può nascondere (non eliminate): stadio e biglietteria, staff medico e cure, sponsor */
 const SEC_HIDE = {stadium: 'Stadio e biglietteria', medical: 'Staff medico e cure', sponsor: 'Sponsor'};
@@ -633,8 +635,8 @@ const AGE_W = a => a <= 21 ? 0.6 : a <= 24 ? 0.85 : a <= 30 ? 1 : 1.1;
 const roundTo = (x, st) => Math.max(st, Math.round(x / st) * st);
 function autoValue(ovr, age){ if (!ovr) return 0; const v = 0.3 * M * Math.exp(0.205 * (ovr - 60)) * AGE_V(age || 25); return v < M ? roundTo(v, 25 * K) : v < 10 * M ? roundTo(v, 100 * K) : roundTo(v, 500 * K); }
 function autoWage(ovr, age){ if (!ovr) return 0; return roundTo(2.5 * K * Math.exp(0.17 * (ovr - 60)) * AGE_W(age || 25), 500); }
-const canManage = cid => S.comm || (!!S.me && club(cid)?.managerId === S.me);
-const window_ = () => !!S.settings?.windowOpen;
+const canManage = cid => SBX.on ? cid === SBX.club : S.comm || (!!S.me && club(cid)?.managerId === S.me);
+const window_ = () => SBX.on || !!S.settings?.windowOpen;
 const COACHES = {Lecce: 'Eusebio Di Francesco', Fiorentina: 'Paolo Vanoli', Sassuolo: 'Alberto Aquilani', Bologna: 'Raffaele Palladino', Torino: 'Ignazio Abate', Cagliari: 'Fabio Pisacane', Frosinone: 'Massimiliano Alvini', Udinese: 'Paolo Zanetti', Venezia: 'Davide Nicola', Genoa: 'Daniele De Rossi', Monza: 'Ivan Juric', Parma: 'Alberto Gilardino',
   Padova: 'Antonio Calabro', Mantova: 'Francesco Modesto', Cesena: 'Alessandro Diamanti', 'Südtirol': 'Davide Possanzini', Carrarese: 'Guido Pagliuca', Benevento: 'Antonio Floro Flores', Ascoli: 'Francesco Tomei', 'Juve Stabia': 'Pietro De Giorgio', Entella: 'Andrea Chiappella', Arezzo: 'Cristian Bucchi', Empoli: 'Matteo Andreoletti', Vicenza: 'Fabio Gallo'};
 const mgrName = c => c?.managerId ? (S.profiles[c.managerId]?.name || (c.managerId === S.me ? 'Tu' : 'Allenatore')) : c?.coach ? 'All. ' + c.coach + ' · CPU' : c?.prevCoach ? 'Panchina libera · esonerato ' + c.prevCoach : 'Panchina libera';
@@ -1168,12 +1170,19 @@ function render(){
   const ae = document.activeElement, fid = ae && ae.id && main.contains(ae) ? ae.id : null;
   const selr = fid && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
   restoreFocus = fid ? () => { const el = document.getElementById(fid); if (!el) return; el.focus(); if (selr) try { el.setSelectionRange(...selr); } catch {} } : null;
-  main.innerHTML = roBanner() + drawBanner() + preBanner() + lvBanner() + (S.notifOpen && mc ? notifPanel(nl, unread) : '') + (['classifica','calendario','statistiche'].includes(S.route) ? campTabs() : '') + ({home:viewHome, classifica:viewTable, calendario:viewFixtures, societa:viewClub, mercato:viewMarket, regolamento:viewRules, mondo:viewWorld, svincolati:viewFree, statistiche:viewStats, posta:viewPosta, precampionato:viewPre, admin:viewAdmin, diretta:viewDiretta})[S.route]();
+  main.innerHTML = sbxBanner() + roBanner() + drawBanner() + preBanner() + lvBanner() + (S.notifOpen && mc ? notifPanel(nl, unread) : '') + (['classifica','calendario','statistiche'].includes(S.route) ? campTabs() : '') + ({home:viewHome, classifica:viewTable, calendario:viewFixtures, societa:viewClub, mercato:viewMarket, regolamento:viewRules, mondo:viewWorld, svincolati:viewFree, statistiche:viewStats, posta:viewPosta, precampionato:viewPre, admin:viewAdmin, diretta:viewDiretta})[S.route]();
   if (S.comm && S.route !== 'admin' && !admInline()) main.querySelectorAll('[data-act]').forEach(b => { const a = b.dataset.act; if (COMM_ONLY.has(a) && !ADM_KEEP.has(a)) b.style.display = 'none'; });
   if (restoreFocus) restoreFocus();
   bnavSync();
 }
 let restoreFocus = null;
+function sbxBanner(){ if (!SBX.on) return ''; const c = myClub(), t = new Date(now());
+  return `<div class="notice" style="border-color:#ff4fd8;background:rgba(255,79,216,.12);color:inherit;position:sticky;top:0;z-index:5"><b>🧪 MODALITÀ PROVA</b>${c ? ` · sei <b>${esc(c.name)}</b>` : ''} · <b>niente viene salvato</b> e nessuno riceve notifiche. Ora simulata: ${t.toLocaleString('it-IT', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="sbx-skew" data-id="3600000">⏩ +1 ora</button><button class="btn sm" data-act="sbx-skew" data-id="86400000">⏩ +1 giorno</button><button class="btn sm bad" data-act="sbx-exit">Esci dalla prova</button></div></div>`; }
+function sbxStart(cid){ const c = club(cid); if (!c) return toast('Scegli una squadra.');
+  SBX.on = true; SBX.club = cid; SBX.wasComm = S.comm; S.comm = false; SBX.ov = {}; SBX.skew = 0;
+  try { document.getElementById('admlink').hidden = true; } catch {}
+  location.hash = '#mercato'; schedule(); toast(`Modalità prova: sei ${c.name}. Niente viene salvato.`, 5000); }
 /* menu: le tre pagine del campionato hanno una sola voce «Campionato» con le schede sotto */
 function campTabs(){ let w = false; try { const d = scopeNow(); w = d === 'C' || /^L\d+$/.test(d); } catch {}
   const T = [['classifica', 'Classifica'], ['calendario', 'Partite'], ['statistiche', 'Marcatori']], cur = S.route;
@@ -1515,7 +1524,7 @@ function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.hi
 function confirmBox(title, msg, label, fn){ openModal(title, `<p>${msg}</p>`, fn, label, true); }
 
 /* ---------- writes ---------- */
-const now = () => Date.now();
+const now = () => Date.now() + (SBX.skew || 0);
 const ledger = (clubId, amount, reason, extra) => db.collection('ledger').add({clubId, amount, reason, ts: now(), season: season(), ...(extra || {})});
 const logTransfer = t => db.collection('transfers').add({ts: now(), season: season(), ...t});
 
@@ -2480,6 +2489,7 @@ const RESOLVE = {club: resolveClub, player: resolvePlayer, agent: resolveAgent};
 /* le squadre CPU possono avviare proposte (acquisto o prestito) SOLO per i giocatori delle società che hanno un manager vero (cpuGenerate guarda solo quelle); possono anche inserirsi nelle trattative aperte dai manager. Metti false per spegnere le proposte spontanee */
 const CPU_CAN_START = true;
 function cpuLeader(overdue){
+  if (SBX.on) return true;
   if (overdue > 40e3 || !S.online || !S.online.length) return true;
   const ids = S.online.map(o => o.id).sort(); return ids[0] === S.me;
 }
@@ -3475,7 +3485,7 @@ const RULES_LIST = () => [
   <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Tre schede: <b>Classifica</b> (tabella e zone), <b>Partite</b> (una giornata alla volta con ‹ ›, risultati, marcatori e distinte) e <b>Marcatori</b> (gol, assist e cartellini). Parte sempre dal <b>tuo</b> campionato; la tendina «Campionato o coppa» è la stessa nelle tre schede e ti fa guardare gli altri campionati e le coppe.</li>
   <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
   <li><b>💰 Mercato</b>: tutto il mercato in un posto, a schede: <b>Le mie trattative</b> (con i club CPU e con gli altri manager), <b>Cerca giocatori</b> (tutti i club del Mondo con le rose e i filtri per ruolo, OVR, età e valore), <b>Sala trattative</b> (le trattative di tutti in diretta), <b>Svincolati e aste</b> e <b>Notizie e registro</b> (notizie, registro dei trasferimenti e trattative chiuse).</li>
-  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>, che si apre sulla scheda <b>📌 Oggi</b> (partite dei manager da giocare con i tasti Diretta e Risultato, distinte consegnate o mancanti, cose in sospeso).</li>
+  <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>, che si apre sulla scheda <b>📌 Oggi</b> (partite dei manager da giocare con i tasti Diretta e Risultato, distinte consegnate o mancanti, cose in sospeso). Da lì il commissario può anche entrare in <b>🧪 modalità prova</b> per provare il mercato senza salvare nulla.</li>
   <li>Ogni cosa si trova in <b>un solo posto</b>: tutto quello che riguarda comprare e vendere sta nel Mercato (il vecchio «Mondo» ora è la scheda «Cerca giocatori»), classifiche, partite e marcatori stanno in Campionato.</li>
 </ul>
   <p>🔔 Con <b>«Attiva notifiche»</b> ricevi sul telefono offerte, trattative, distinte e proposte. Su iPhone prima aggiungi il sito alla schermata Home (Condividi → Aggiungi a Home).</p>`],
@@ -3660,6 +3670,7 @@ async function pushEnable(){
   } catch (e){ toast('Non sono riuscito ad attivare le notifiche: ' + (e.message || 'riprova')); }
 }
 async function pushSend(to, title, body, url, key){
+  if (SBX.on) return null;
   try {
     if (!sb || !S.me || (Array.isArray(to) && !to.filter(Boolean).length)) return;
     const {data} = await sb.auth.getSession(); const tok = data?.session?.access_token; if (!tok) return;
@@ -4379,11 +4390,17 @@ function dbErr(e){
 }
 const listeners = {};
 let channel = null;
+const sbxApply = (col, map) => { const o = SBX.ov[col]; if (!o) return; o.forEach((d, id) => d === null ? map.delete(id) : map.set(id, {id, data: d})); };
+function sbxPut(col, id, d){ (SBX.ov[col] ||= new Map()).set(id, d === null ? null : JSON.parse(JSON.stringify(d)));
+  const L = listeners[col]; if (L){ sbxApply(col, L.map); L.emit(); }
+  if (col === 'world'){ S.world = (S.world || []).filter(x => x.id !== id); if (d) S.world.push({...JSON.parse(JSON.stringify(d)), id}); }
+  schedule(); }
 function ensureChannel(){
   if (channel) return;
   channel = sb.channel('lm-docs').on('postgres_changes', {event: '*', schema: 'public', table: 'docs'}, p => {
     const row = p.eventType === 'DELETE' ? p.old : p.new; const L = listeners[row?.col]; if (!L) return;
     if (p.eventType === 'DELETE') L.map.delete(row.id); else L.map.set(row.id, {id: row.id, data: row.data});
+    if (SBX.on) sbxApply(row.col, L.map);
     if (L.ready){ clearTimeout(L.rt); L.rt = setTimeout(() => L.emit(), (typeof importing !== 'undefined' && importing.on) ? 3000 : 250); }
   }).subscribe(st => { if (st === 'SUBSCRIBED' && ensureChannel.was){ Object.keys(listeners).forEach(reload); } if (st === 'SUBSCRIBED') ensureChannel.was = true; });
 }
@@ -4393,6 +4410,7 @@ async function reload(col){
   for (;;){ const {data, error} = await sb.from('docs').select('id,data').eq('col', col).order('id').range(from, from + 999);
     if (error){ L.onErr && L.onErr({code: error.message}); return; }
     data.forEach(r => fresh.set(r.id, r)); if (data.length < 1000) break; from += 1000; }
+  if (SBX.on) sbxApply(col, fresh);
   L.map = fresh; L.ready = true; L.emit();
   if (col === 'matches' && S.comm){ clearTimeout(reload.heal); reload.heal = setTimeout(() => { if (typeof autoHeal === 'function') autoHeal().catch(() => {}); }, 1500); }
   if (col === 'players' && S.comm && !reload.autoDone){ reload.autoDone = true; setTimeout(() => { if (typeof recalcAll === 'function') recalcAll().then(n => { if (n) toast(`Valori e ingaggi aggiornati per ${n} giocatori (età + overall)`, 4000); }).catch(() => {}); }, 1500); }
@@ -4410,7 +4428,7 @@ function makeDb(){
   const newId = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6);
   return {
     collection(col){ return {
-      async add(data){ const id = newId(); const {error} = await tbl().insert({col, id, data}); if (error) throw dbErr(error); bump(col); return {id}; },
+      async add(data){ const id = newId(); if (SBX.on){ sbxPut(col, id, data); return {id}; } const {error} = await tbl().insert({col, id, data}); if (error) throw dbErr(error); bump(col); return {id}; },
       onSnapshot(cb, onErr){
         ensureChannel();
         listeners[col] = {map: new Map(), ready: false, onErr,
@@ -4423,12 +4441,14 @@ function makeDb(){
       const read = async () => { const {data, error} = await tbl().select('data,updated_at').eq('col', col).eq('id', id).maybeSingle(); if (error) throw dbErr(error); return data; };
       const write = async (cur, patch) => { const {data, error} = await tbl().update({data: {...cur.data, ...patch}}).eq('col', col).eq('id', id).eq('updated_at', cur.updated_at).select('id');
         if (error) throw dbErr(error); if (data.length) bump(col); return data.length > 0; };
+      const sbxCur = async () => { const o = SBX.ov[col]; if (o && o.has(id)) return o.get(id); const L = listeners[col]; if (L && L.map.has(id)) return L.map.get(id).data; const r = await read(); return r ? r.data : null; };
       return {
-        async get(){ seen = await read(); return {exists: !!seen, id, data: () => seen ? seen.data : undefined}; },
+        async get(){ if (SBX.on){ const d = await sbxCur(); return {exists: !!d, id, data: () => d || undefined}; } seen = await read(); return {exists: !!seen, id, data: () => seen ? seen.data : undefined}; },
         async acquire(){ return {acquired: true}; },
-        async set(data){ const {error} = await tbl().upsert({col, id, data}); if (error) throw dbErr(error); bump(col); },
-        async delete(){ const {error} = await tbl().delete().eq('col', col).eq('id', id); if (error) throw dbErr(error); bump(col); },
+        async set(data){ if (SBX.on) return sbxPut(col, id, data); const {error} = await tbl().upsert({col, id, data}); if (error) throw dbErr(error); bump(col); },
+        async delete(){ if (SBX.on) return sbxPut(col, id, null); const {error} = await tbl().delete().eq('col', col).eq('id', id); if (error) throw dbErr(error); bump(col); },
         async update(patch){
+          if (SBX.on){ const cur = await sbxCur(); if (!cur) throw new Error('Elemento non trovato: forse è stato eliminato.'); return sbxPut(col, id, {...cur, ...patch}); }
           if (seen){ const cur = seen; seen = null; if (await write(cur, patch)) return;
             const now_ = await read(); if (now_ && now_.updated_at === cur.updated_at) throw new Error('Operazione non permessa con il tuo account.');
             throw new Error('Qualcun altro ha appena modificato questi dati: riprova.'); }
@@ -5132,7 +5152,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214f';
+const APP_BUILD = 'b20261214g';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5989,7 +6009,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['sbx-go', 'tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -6063,6 +6083,9 @@ document.addEventListener('click', async e => {
       case 'fc27-fill': await fc27SyncRosters(); break;
       case 'gr-make': await grMake(); break;
       case 'tr-new': trModal(id); break;
+      case 'sbx-go': sbxStart(document.getElementById('sbxc')?.value); break;
+      case 'sbx-skew': SBX.skew += +id; toast('Orologio della prova avanti'); schedule(); break;
+      case 'sbx-exit': location.reload(); break;
       case 'tr-done': trDoneModal(id); break;
       case 'tr-no': confirmBox('Rifiuta allenamento', 'I punti tornano al manager.', 'Rifiuta', async () => { await db.doc('offers/' + id).update({status: 'rejected'}); toast('Rifiutato: punti restituiti'); }); break;
       case 'tr-undo': { const t = (S.train || []).find(x => x.id === id); if (!t || t.status !== 'open' || !canManage(t.clubId)) break; confirmBox('Annulla allenamento', `Annulli «${esc(trTxt(t))}» per ${esc(t.playerName)}? I ${t.cost} PA tornano disponibili.`, 'Annulla allenamento', async () => { await db.doc('offers/' + id).update({status: 'rejected'}); toast('Annullato'); }); break; }
@@ -7247,7 +7270,10 @@ function admTodayTab(nPlay){
   if (!usersCache) setTimeout(() => { try { loadUsers(); } catch {} }, 0);
   const alerts = [nPlay ? `<div class="li"><div class="main">🎮 <b>${nPlay} ${nPlay === 1 ? 'cosa' : 'cose'} da fare in Real Life 27</b> (allenamenti, trasferimenti, calo per età)</div>${admBtn('adm-tab', 'play', 'Apri', 'primary')}</div>` : '',
     noClub ? `<div class="li"><div class="main">👤 <b>${noClub} ${noClub === 1 ? 'account aspetta' : 'account aspettano'} una squadra</b></div>${admBtn('adm-tab', 'utenti', 'Apri', 'primary')}</div>` : ''].join('');
-  return admPanel('Cose in sospeso', alerts ? `<div class="list">${alerts}</div>` : '<p class="muted">✅ Niente in sospeso.</p>')
+  const sbxP = admPanel('🧪 Prova il mercato (senza salvare nulla)', `<p class="sub">Entri nel sito come se fossi il manager della squadra che scegli e puoi fare offerte, trattative con i club CPU, aste, allenamenti… Il mercato è aperto solo per te e <b>niente viene salvato</b>: nessuno vede niente e nessuno riceve notifiche. Con ⏩ mandi avanti l’orologio per vedere le risposte dei club CPU. Per uscire premi «Esci dalla prova» (o ricarica la pagina) e tutto torna com’era.</p>
+    <div class="f full"><label for="sbxc">Prova come</label><select id="sbxc">${[...S.clubs].sort((a, b) => (b.managerId ? 1 : 0) - (a.managerId ? 1 : 0) || a.name.localeCompare(b.name)).map(c => `<option value="${c.id}">${esc(c.name)}${c.managerId ? ' · ' + esc(S.profiles[c.managerId]?.name || 'manager') : ''}</option>`).join('')}</select></div>
+    <div class="row">${admBtn('sbx-go', null, '🧪 Entra in modalità prova', 'primary')}</div>`);
+  return sbxP + admPanel('Cose in sospeso', alerts ? `<div class="list">${alerts}</div>` : '<p class="muted">✅ Niente in sospeso.</p>')
     + admPanel(R ? `Partite dei manager · Giornata ${R}${todo ? ` · ${todo} da giocare` : ' · tutte giocate'}` : 'Partite dei manager', `${ms.length ? `<div class="list">${ms.map(row).join('')}</div>` : '<p class="muted">Nessuna partita dei manager.</p>'}
       ${R ? `<div class="row" style="margin-top:10px">${admBtn('sim-all', R, `⚡ Simula giornata ${R} · campionati senza manager reali`)}</div>` : ''}`)
     + admPanel('Distinte', `<div class="row">${admBtn('lu-win', null, 'Finestra distinte')}${admBtn('lu-copy', null, 'Copia distinte mancanti')}</div>${luAdmPanel()}`);
