@@ -1176,8 +1176,7 @@ function render(){
 let restoreFocus = null;
 /* menu: le tre pagine del campionato hanno una sola voce «Campionato» con le schede sotto */
 function campTabs(){ let w = false; try { const d = scopeNow(); w = d === 'C' || /^L\d+$/.test(d); } catch {}
-  const T = w ? [['classifica', 'Classifica e partite'], ['statistiche', 'Marcatori e statistiche']] : [['classifica', 'Classifica'], ['calendario', 'Partite'], ['statistiche', 'Marcatori e statistiche']];
-  const cur = w && S.route === 'calendario' ? 'classifica' : S.route;
+  const T = [['classifica', 'Classifica'], ['calendario', 'Partite'], ['statistiche', 'Marcatori']], cur = S.route;
   return `<nav class="subtabs camptabs" aria-label="Campionato">${T.map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${l}</a>`).join('')}</nav>`; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#tmore'), m = document.getElementById('tmenu'); if (!m) return;
   if (b){ e.preventDefault(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); return; }
@@ -1268,8 +1267,6 @@ function viewTable(){
   return `<section class="grid2">
     <div class="panel">${divTabs()}<div class="ph"><h2>Classifica${hasB() ? ' ' + DIVS[curDiv()] : ''}</h2><span class="sub">Stagione ${season()} · ${ri.played} giornate giocate · 3 punti a vittoria</span></div>${tbl}</div>
     <aside class="stack">
-      <div class="panel"><div class="ph"><h3>${ri.cur ? `Giornata ${ri.cur}` : ri.total ? 'Stagione conclusa' : 'Calendario'}</h3><a class="sub" href="#calendario">Tutto il calendario</a></div>
-        ${next.length ? next.map(fixture).join('') : `<p class="muted">${ri.total ? 'Tutte le partite sono state giocate. Il commissario può chiudere la stagione da Lega.' : 'Il calendario non è ancora stato generato.'}</p>`}</div>
       ${curDiv() === 'B' && ri.done ? playoffPanel() : ''}
     </aside></section>`;
 }
@@ -1425,13 +1422,14 @@ function wstats(scope, lf){
 }
 function viewStats(){
   try { loadWorld(); } catch {}
-  const lf = S.statLg ?? '', lgs = lgList().filter(L => (S.world || []).some(d => d.li === L.li && d.rounds?.some(r => r.m.some(m => m[2] != null))));
-  const st = [...Object.values(lf === '' ? pstats(S.statScope) : {}), ...Object.values(wstats(S.statScope, lf))];
+  let d = 'A'; try { d = scopeNow(); } catch {}
+  const lf = /^L\d+$/.test(d) ? d.slice(1) : '';
+  const st = (d === 'A' || d === 'B') ? Object.values(pstats(S.statScope)) : [...Object.values(lf === '' ? pstats(S.statScope) : {}), ...Object.values(wstats(S.statScope, lf))];
   const tbl = (title, key, label) => { const rows = st.filter(o => o[key] > 0).sort((a, b) => b[key] - a[key] || a.n.localeCompare(b.n)).slice(0, 15);
     return `<div class="panel"><div class="ph"><h3>${title}</h3></div>${rows.length ? `<div class="tscroll"><table><thead><tr><th>#</th><th>Giocatore</th><th>Società</th><th class="r">${label}</th></tr></thead><tbody>
       ${rows.map((o, i) => `<tr><td class="pos">${i+1}</td><td><b>${esc(o.n)}</b></td><td>${club(o.c) ? clubLink(club(o.c)) : esc(o.cn || '')}</td><td class="r pts">${o[key]}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nessun dato ancora.</p>'}</div>`; };
   const cards = st.filter(o => o.y || o.r).sort((a, b) => (b.r*3 + b.y) - (a.r*3 + a.y)).slice(0, 15);
-  return `<div class="row"><span class="lbl">Periodo</span><select class="inl" id="statscope" data-act="statscope" aria-label="Periodo statistiche"><option value="season"${S.statScope === 'season' ? ' selected' : ''}>Stagione ${season()}</option><option value="all"${S.statScope === 'all' ? ' selected' : ''}>Tutte le stagioni</option></select><span class="lbl" style="margin-left:10px">Campionato</span><select class="inl" id="statlg" aria-label="Campionato"><option value="">Tutti</option>${lgs.map(L => `<option value="${L.li}"${String(lf) === String(L.li) ? ' selected' : ''}>${esc(L.name)}</option>`).join('')}</select></div>
+  return `${divTabs()}<div class="row"><span class="lbl">Periodo</span><select class="inl" id="statscope" data-act="statscope" aria-label="Periodo statistiche"><option value="season"${S.statScope === 'season' ? ' selected' : ''}>Stagione ${season()}</option><option value="all"${S.statScope === 'all' ? ' selected' : ''}>Tutte le stagioni</option></select></div>
   <section class="grid2"><div class="stack">${tbl('Classifica marcatori', 'g', 'Gol')}${tbl('Classifica assist', 'a', 'Assist')}</div>
   <aside class="stack"><div class="panel"><div class="ph"><h3>Disciplina</h3></div>${cards.length ? `<div class="tscroll"><table><thead><tr><th>Giocatore</th><th>Società</th><th class="r"><span class="card-y"></span></th><th class="r"><span class="card-r"></span></th></tr></thead><tbody>
     ${cards.map(o => `<tr><td><b>${esc(o.n)}</b></td><td>${club(o.c) ? clubLink(club(o.c)) : esc(o.cn || '')}</td><td class="r">${o.y}</td><td class="r">${o.r}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nessun cartellino.</p>'}</div></aside></section>`;
@@ -3052,17 +3050,22 @@ function lgView0(){
   const firstOpen = doc ? doc.rounds.findIndex(r => r.m.some(m => !lgPlayed(m))) : -1, r = Math.min(Math.max(1, +S.lgr || (firstOpen >= 0 ? firstOpen + 1 : nR)), nR || 1), rd = doc?.rounds[r - 1], sc = doc ? lgScorerTable(doc) : [];
   const done = doc ? doc.rounds.filter(x => x.m.length && x.m.every(lgPlayed)).length : 0;
   const clubBtn = i => `<button type="button" class="clublink" data-act="w-club" data-id="${i}"><span><span class="nm">${esc(lgCN(i))}</span>${(() => { const cl = lgClub(i), t = cl ? wCoachLine(cl.name) : ''; return t ? `<span class="mgr">${esc(t)}</span>` : ''; })()}</span></button>`;
-  return sel_ + `<div class="panel"><div class="ph"><h3>${esc(L.name)}</h3><span class="row"><span class="sub">${doc ? `Giornate giocate ${done} di ${doc.total}` : 'Calendario non ancora creato'}</span>${S.comm ? `<button class="btn sm good" data-act="gtab" data-id="${li}">🖼️ Grafica classifica</button>` : ''}</span></div><div class="tscroll"><table><thead><tr><th></th><th>Squadra</th><th class="r">G</th><th class="r">V</th><th class="r">N</th><th class="r">P</th><th class="r">DR</th><th class="r">Pt</th></tr></thead><tbody>
+  const pT = `<div class="panel"><div class="ph"><h3>${esc(L.name)}</h3><span class="row"><span class="sub">${doc ? `Giornate giocate ${done} di ${doc.total}` : 'Calendario non ancora creato'}</span>${S.comm ? `<button class="btn sm good" data-act="gtab" data-id="${li}">🖼️ Grafica classifica</button>` : ''}</span></div><div class="tscroll"><table><thead><tr><th></th><th>Squadra</th><th class="r">G</th><th class="r">V</th><th class="r">N</th><th class="r">P</th><th class="r">DR</th><th class="r">Pt</th></tr></thead><tbody>
     ${tab.map((x, k) => `<tr class="${lzone(L.name, k, tab.length)[0]}"><td class="pos">${k + 1}</td><td>${clubBtn(x.i)}</td><td class="r">${x.g}</td><td class="r">${x.v}</td><td class="r">${x.n}</td><td class="r">${x.p}</td><td class="r">${x.gf - x.gs > 0 ? '+' : ''}${x.gf - x.gs}</td><td class="r pts">${x.pt}</td></tr>`).join('')}</tbody></table></div>${lzoneLegend(L.name, tab.length)}
-    ${doc?.moves ? (() => { const mv = doc.moves, L_ = (a, t) => a?.length ? `${t}: <b>${a.map(lgCN).map(esc).join(', ')}</b>` : ''; const parts = [L_(mv.up, '⬆️ Neopromosse'), L_(mv.rin, '⬇️ Retrocesse dalla serie superiore')].filter(Boolean); return parts.length ? `<p class="sub">Novità della stagione · ${parts.join(' · ')}${mv.note?.length ? '<br>' + mv.note.map(esc).join(' · ') : ''}</p>` : ''; })() : ''}</div>
+    ${doc?.moves ? (() => { const mv = doc.moves, L_ = (a, t) => a?.length ? `${t}: <b>${a.map(lgCN).map(esc).join(', ')}</b>` : ''; const parts = [L_(mv.up, '⬆️ Neopromosse'), L_(mv.rin, '⬇️ Retrocesse dalla serie superiore')].filter(Boolean); return parts.length ? `<p class="sub">Novità della stagione · ${parts.join(' · ')}${mv.note?.length ? '<br>' + mv.note.map(esc).join(' · ') : ''}</p>` : ''; })() : ''}</div>`;
+  const pR = `
     ${rd ? `<div class="panel"><div class="ph"><h3>Giornata ${r}</h3><span class="row">${S.comm && lgMode(li) === 'sim' && rd.m.some(x => !lgPlayed(x)) ? `<button class="btn sm primary" data-act="lg-simr" data-id="${li}|${r - 1}">Simula giornata</button>` : ''}${r > 1 ? `<button class="btn sm ghost" data-act="lg-r" data-id="${r - 1}">‹</button>` : ''}${r < nR ? `<button class="btn sm ghost" data-act="lg-r" data-id="${r + 1}">›</button>` : ''}</span></div><div class="list">
-      ${rd.m.map((x, j) => { const lvn = !lgPlayed(x) && lvHas(x) ? lvNow(x) : null; return `<div class="li"><div class="main"${lvHas(x) ? ` style="cursor:pointer" data-act="lv-open" data-id="${li}|${r - 1}|${j}"` : ''}><b>${esc(lgCN(x[0]))}</b> ${lgPlayed(x) ? `<b>${x[2]}-${x[3]}</b>` : lvn && !lvn.ck.pre ? lvTag({li, r: r - 1, j}, lvn) : lvn ? `<span class="pill info">🔴 diretta ${new Date(x[7].st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}</span>` : '<span class="sub">vs</span>'} <b>${esc(lgCN(x[1]))}</b>${lgPlayed(x) ? '<br>' + lgScoreLine(x) + lgEvLine(x) : ''}${ytGet(wIdOf(li, r - 1, j)) ? '<br>' + ytBtn(wIdOf(li, r - 1, j)) : ''}</div>${(() => { const pm = wMatches().find(q => q.li === li && q.r === r - 1 && q.j === j); return pm ? `<button class="btn sm" data-act="w-lu" data-id="${pm.id}">Distinte</button>` : ''; })()}${S.comm && !lgPlayed(x) && lgMode(li) === 'sim' ? `<button class="btn sm primary" data-act="lg-sim" data-id="${li}|${r - 1}|${j}">Simula</button>` : ''}${S.comm && x[2] == null ? `<button class="btn sm${lvHas(x) ? '' : ' primary'}" data-act="lv-new" data-id="${li}|${r - 1}|${j}">🔴 ${lvHas(x) ? 'Diretta' : 'Diretta'}</button>` : ''}${S.comm && !(lvHas(x) && x[2] == null) ? `<button class="btn sm ghost" data-act="lg-res" data-id="${li}|${r - 1}|${j}">${lgPlayed(x) ? 'Correggi' : 'Risultato'}</button>` : ''}</div>`; }).join('') || '<p class="muted">Nessuna partita in questa giornata.</p>'}</div></div>` : ''}
+      ${rd.m.map((x, j) => { const lvn = !lgPlayed(x) && lvHas(x) ? lvNow(x) : null; return `<div class="li"><div class="main"${lvHas(x) ? ` style="cursor:pointer" data-act="lv-open" data-id="${li}|${r - 1}|${j}"` : ''}><b>${esc(lgCN(x[0]))}</b> ${lgPlayed(x) ? `<b>${x[2]}-${x[3]}</b>` : lvn && !lvn.ck.pre ? lvTag({li, r: r - 1, j}, lvn) : lvn ? `<span class="pill info">🔴 diretta ${new Date(x[7].st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}</span>` : '<span class="sub">vs</span>'} <b>${esc(lgCN(x[1]))}</b>${lgPlayed(x) ? '<br>' + lgScoreLine(x) + lgEvLine(x) : ''}${ytGet(wIdOf(li, r - 1, j)) ? '<br>' + ytBtn(wIdOf(li, r - 1, j)) : ''}</div>${(() => { const pm = wMatches().find(q => q.li === li && q.r === r - 1 && q.j === j); return pm ? `<button class="btn sm" data-act="w-lu" data-id="${pm.id}">Distinte</button>` : ''; })()}${S.comm && !lgPlayed(x) && lgMode(li) === 'sim' ? `<button class="btn sm primary" data-act="lg-sim" data-id="${li}|${r - 1}|${j}">Simula</button>` : ''}${S.comm && x[2] == null ? `<button class="btn sm${lvHas(x) ? '' : ' primary'}" data-act="lv-new" data-id="${li}|${r - 1}|${j}">🔴 ${lvHas(x) ? 'Diretta' : 'Diretta'}</button>` : ''}${S.comm && !(lvHas(x) && x[2] == null) ? `<button class="btn sm ghost" data-act="lg-res" data-id="${li}|${r - 1}|${j}">${lgPlayed(x) ? 'Correggi' : 'Risultato'}</button>` : ''}</div>`; }).join('') || '<p class="muted">Nessuna partita in questa giornata.</p>'}</div></div>` : ''}`;
+  const pP = `
     ${S.comm && doc && (ruleOf(L.name).po || ruleOf(L.name).relpo || ruleOf(L.name).relpo3) ? (() => { const r_ = ruleOf(L.name), t = tab.map(x => x.i), out = [];
       if (r_.po){ const pool = t.slice(r_.po[0] - 1, r_.po[1]), cur = (S.world || []).find(d => d.id === `PO-${L.name}-S${season()}`)?.winner; out.push(`<div class="f full"><label>Vincitore dei playoff promozione (dalla ${r_.po[0]}ª alla ${r_.po[1]}ª)</label><select data-act-change="po" data-id="PO-${L.name}">${['', ...pool].map(i => `<option value="${i}"${String(cur ?? '') === String(i) ? ' selected' : ''}>${i === '' ? '— decidi a fine stagione —' : esc(lgCN(i))}</option>`).join('')}</select></div>`); }
       const upper = Object.entries(LG_RULES).find(([, x]) => x.lower === L.name && x.relpo);
       if (upper){ const cur = (S.world || []).find(d => d.id === `RP-${upper[0]}-S${season()}`)?.winner, third = t[2]; out.push(`<div class="f full"><label>Spareggio con la ${upper[0]}: la 3ª (${esc(lgCN(third))}) sale?</label><select data-act-change="po" data-id="RP-${upper[0]}"><option value="">No, resta qui</option><option value="${third}"${String(cur ?? '') === String(third) ? ' selected' : ''}>Sì, vince lo spareggio</option></select></div>`); }
-      return out.length ? `<div class="panel"><div class="ph"><h3>Playoff e spareggi</h3><span class="sub">Li decidi tu a fine stagione</span></div>${out.join('')}</div>` : ''; })() : ''}
+      return out.length ? `<div class="panel"><div class="ph"><h3>Playoff e spareggi</h3><span class="sub">Li decidi tu a fine stagione</span></div>${out.join('')}</div>` : ''; })() : ''}`;
+  const pS = `
     <div class="panel"><div class="ph"><h3>Marcatori</h3></div>${sc.length ? `<div class="list">${sc.map((e, k) => { const p = fcName(e.fc); return `<div class="li"><div class="main"><b>${k + 1}.</b> ${p ? `<span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span> ` : ''}<b>${esc(p?.name || '?')}</b> <span class="sub">${esc(lgCN(e.ci))}</span></div><b class="pts">${e.g}</b></div>`; }).join('')}</div>` : '<p class="muted">Ancora nessun gol inserito.</p>'}</div>`;
+  const part = S.route === 'classifica' ? 't' : S.route === 'calendario' ? 'c' : 'all';
+  return sel_ + (part !== 'c' ? pT + pP : '') + (part !== 't' ? pR : '') + (part === 'all' ? pS : '');
 }
 const LG_TOP = /^(Premier League|LaLiga|Bundesliga|Ligue 1|Liga Portugal|Eredivisie)$/;
 function lgNews(){
@@ -3460,7 +3463,7 @@ const RULES_LIST = () => [
  ['🧭 Il sito in breve', `<p>League Manager è una <b>lega carriera allenatore di Real Life 27</b> tra manager veri, dentro un Mondo con tutte le squadre e i campionati del gioco. Dal menu in alto:</p><ul>
   <li><b>🏠 Home</b>: la tua squadra, la prossima partita con il tasto per la <b>distinta</b>, il riquadro <b>Da fare</b> (distinta da consegnare, offerte ricevute, trattative CPU, posta, aste), budget e la classifica del <b>tuo</b> campionato.</li>
   <li><b>🔴 Diretta</b>: le partite in diretta.</li>
-  <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Parte sempre dal <b>tuo</b> campionato; dalla tendina «Campionato o coppa» guardi gli altri campionati e le coppe.</li>
+  <li><b>🏆 Campionato</b>: classifica, partite e marcatori in un unico posto, con le schede in alto. Tre schede: <b>Classifica</b> (tabella e zone), <b>Partite</b> (una giornata alla volta con ‹ ›, risultati, marcatori e distinte) e <b>Marcatori</b> (gol, assist e cartellini). Parte sempre dal <b>tuo</b> campionato; la tendina «Campionato o coppa» è la stessa nelle tre schede e ti fa guardare gli altri campionati e le coppe.</li>
   <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
   <li><b>💰 Mercato</b>: bacheca trattative, le tue trattative con i club CPU e con gli altri manager, le notizie e il registro dei trasferimenti.</li>
   <li><b>☰ Altro</b>: <b>Mondo</b> (tutti i club con le rose, la <b>Sala trattative</b> e i giocatori <b>Senza squadra</b>), <b>Svincolati e aste</b>, <b>Posta</b> (mail di giocatori, procuratori e società) e questo <b>Regolamento</b>.</li>
@@ -5112,7 +5115,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214a';
+const APP_BUILD = 'b20261214b';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
