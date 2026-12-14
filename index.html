@@ -3583,7 +3583,7 @@ const RULES_LIST = () => [
   <p><b>👤 2. Il giocatore (circa 1 minuto e mezzo)</b> — valuta ogni squadra: posto da titolare, forza della rosa, campionato, età e ambizione.</p>
   <p><b>🧑‍💼 3. Il procuratore (4 minuti)</b> — chiede ingaggio, anni e commissione; fai la tua proposta e prometti un ruolo. Ogni procuratore ha il suo carattere. Se nessuno arriva alla cifra ma qualcuno ci va vicino, alza la richiesta e dà altri 2 minuti.</p>
   <p><b>✍️ 4. La firma</b> — paghi cartellino e commissione, il giocatore entra subito in rosa e parte la notizia <b>UFFICIALE</b>.</p>
-  <p>⚠️ Controlli automatici: budget, monte ingaggi e numero massimo di giocatori.</p>`],
+  <p>⚠️ Controlli automatici: budget e monte ingaggi (la rosa non ha limite di giocatori).</p>`],
  ['👀 Tutti vedono tutto', `<p>In <b>Sala trattative</b> e nella <b>Bacheca</b> vedi in diretta chi tratta, chi è in corsa (manager e CPU), la fase, il tempo che manca e la cronaca.</p><p>🔒 <b>Le cifre restano segrete fino alla firma.</b> A mercato aperto bisogna stare online: le trattative durano minuti.</p>`],
  ['🤖 La CPU nel mercato', `<ul>
   <li><b>Possono partecipare solo i club CPU</b>, mai un club che ha un manager (anche se il manager non è online).</li>
@@ -5174,7 +5174,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214j';
+const APP_BUILD = 'b20261214k';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
