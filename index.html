@@ -793,9 +793,9 @@ const cmCoach = k => { const c = cmClubOfKey(k); return c ? (c.coach || wCoachNa
 /* classifiche di fine stagione: posizione vera e posizione attesa (in base alle stelle) */
 function cmStandings(s){
   const out = [];
-  ['A', 'B'].forEach(dv => { if (dv === 'B' && !hasB()) return; let rows; try { rows = standings(s, dv); } catch { return; } const n = rows.length; if (!n) return;
+  ['A', 'B'].forEach(dv => { if (dv === 'B' && !hasB()) return; let rows; try { rows = standings(s, dv).filter(x => x.c.lg == null); } catch { return; } const n = rows.length; if (!n) return;
     const exp = rows.slice().sort((a, b) => cmStars('s:' + b.c.id) - cmStars('s:' + a.c.id) || a.c.name.localeCompare(b.c.name)).map(x => x.c.id);
-    rows.forEach((x, i) => out.push({key: 's:' + x.c.id, name: x.c.name, uid: x.c.managerId || null, league: DIVS[dv] || ('Serie ' + dv), pos: i + 1, n, exp: exp.indexOf(x.c.id) + 1, pts: x.pt, g: x.g, stars: cmStars('s:' + x.c.id)})); });
+    rows.forEach((x, i) => out.push({key: 's:' + x.c.id, name: x.c.name, uid: x.c.managerId || null, league: DIVS[dv] || ('Serie ' + dv), pos: i + 1, n, exp: exp.indexOf(x.c.id) + 1, pts: x.pt, g: x.g, stars: cmStars('s:' + x.c.id), src: 'leg'})); });
   if (WORLD && !WORLD.err) for (const L of lgList()){ const doc = lgDoc(L.li, s); if (!doc) continue; const t = lgTable(doc), n = t.length; if (!n) continue;
     const keyOf = r => S.clubs.some(c => c.id === 'w' + r.i) ? 's:w' + r.i : 'w:' + r.i, st = r => cmStars(keyOf(r)), exp = t.slice().sort((a, b) => st(b) - st(a)).map(r => r.i);
     t.forEach((r, i) => { const k = keyOf(r), sc = cmClubOfKey(k); out.push({key: k, name: cmName(k) || lgCN(r.i), uid: sc?.managerId || null, league: L.name, pos: i + 1, n, exp: exp.indexOf(r.i) + 1, pts: r.pt, g: r.g, stars: st(r)}); }); }
@@ -941,12 +941,12 @@ const bdDoc = (s = season()) => (S.world || []).find(d => d.id === `BOARD-S${s}`
 function clubResults(c){
   const out = [];
   if (c.lg != null){ try { (lgDoc(c.lg)?.rounds || []).forEach((r, ri) => r.m.forEach(m => { if (!lgPlayed(m)) return; if ('w' + m[0] === c.id) out.push([+m[2], +m[3], ri]); else if ('w' + m[1] === c.id) out.push([+m[3], +m[2], ri]); })); } catch {} }
-  seasonMatches().filter(m => m.played && !m.pre && !m.stage && (m.homeId === c.id || m.awayId === c.id)).forEach(m => out.push(m.homeId === c.id ? [+m.hg, +m.ag, m.round || 0] : [+m.ag, +m.hg, m.round || 0]));
+  if (c.lg == null) seasonMatches().filter(m => m.played && !m.pre && !m.stage && (m.homeId === c.id || m.awayId === c.id)).forEach(m => out.push(m.homeId === c.id ? [+m.hg, +m.ag, m.round || 0] : [+m.ag, +m.hg, m.round || 0]));
   return out.sort((a, b) => a[2] - b[2]); }
 let BD_MEMO = {t: 0, map: null};
 function fidOf(c){
-  if (!c || !S.loaded?.players) return null; /* senza le rose caricate le stelle (e quindi le attese) sarebbero sbagliate */
-  if (!BD_MEMO.map || Date.now() - BD_MEMO.t > 8000){ const m = new Map(); try { const all = cmStandings(season());
+  if (!c || !S.loaded?.players || (c.lg != null && (!WORLD || WORLD.err || !lgDoc(c.lg)))) return null; /* senza rose e campionato caricati le attese sarebbero sbagliate */
+  if (!BD_MEMO.map || Date.now() - BD_MEMO.t > 8000){ const m = new Map(); try { const all = cmStandings(season()).filter(x => !(x.src === 'leg' && club(x.key.slice(2))?.lg != null)); /* i club dei campionati del Mondo si giudicano solo sul loro campionato */
       /* posizione attesa con i pari merito: squadre con le stesse stelle hanno la stessa attesa (la media dei loro posti) */
       all.forEach(x => { const lg = all.filter(y => y.league === x.league), hi = lg.filter(y => y.stars > x.stars + 1e-9).length, eq = lg.filter(y => Math.abs(y.stars - x.stars) < 1e-9).length; m.set(x.key, {...x, exp: Math.round((hi + 1 + (eq - 1) / 2) * 10) / 10}); }); } catch {} BD_MEMO = {t: Date.now(), map: m}; }
   const x = BD_MEMO.map.get('s:' + c.id), res = clubResults(c), g = res.length, pts = res.reduce((a, [f, a2]) => a + (f > a2 ? 3 : f === a2 ? 1 : 0), 0);
@@ -5275,7 +5275,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261215c';
+const APP_BUILD = 'b20261215d';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
