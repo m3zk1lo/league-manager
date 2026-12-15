@@ -945,11 +945,14 @@ function clubResults(c){
   return out.sort((a, b) => a[2] - b[2]); }
 let BD_MEMO = {t: 0, map: null};
 function fidOf(c){
-  if (!c) return null;
-  if (!BD_MEMO.map || Date.now() - BD_MEMO.t > 8000){ const m = new Map(); try { cmStandings(season()).forEach(x => m.set(x.key, x)); } catch {} BD_MEMO = {t: Date.now(), map: m}; }
+  if (!c || !S.loaded?.players) return null; /* senza le rose caricate le stelle (e quindi le attese) sarebbero sbagliate */
+  if (!BD_MEMO.map || Date.now() - BD_MEMO.t > 8000){ const m = new Map(); try { const all = cmStandings(season());
+      /* posizione attesa con i pari merito: squadre con le stesse stelle hanno la stessa attesa (la media dei loro posti) */
+      all.forEach(x => { const lg = all.filter(y => y.league === x.league), hi = lg.filter(y => y.stars > x.stars + 1e-9).length, eq = lg.filter(y => Math.abs(y.stars - x.stars) < 1e-9).length; m.set(x.key, {...x, exp: Math.round((hi + 1 + (eq - 1) / 2) * 10) / 10}); }); } catch {} BD_MEMO = {t: Date.now(), map: m}; }
   const x = BD_MEMO.map.get('s:' + c.id), res = clubResults(c), g = res.length, pts = res.reduce((a, [f, a2]) => a + (f > a2 ? 3 : f === a2 ? 1 : 0), 0);
   if (!x || g < 3) return {v: 60, g, pts, x, form: null};
-  let pos = 50 + (x.exp - x.pos) / Math.max(1, x.n - 1) * 100; if (x.pos > x.n - 3) pos -= 10; pos = Math.max(0, Math.min(100, pos));
+  /* all'inizio la classifica conta poco: il suo peso cresce fino alla 10ª partita */
+  const w = Math.min(1, g / 10); let pos = 50 + (x.exp - x.pos) / Math.max(1, x.n - 1) * 100 * w; if (g >= BD_MIN_G && x.n >= 10 && x.pos > x.n - 3) pos -= 10; pos = Math.max(0, Math.min(100, pos));
   const l5 = res.slice(-5), f5 = l5.reduce((a, [f, a2]) => a + (f > a2 ? 3 : f === a2 ? 1 : 0), 0), form = l5.length ? f5 / (3 * l5.length) * 100 : 50;
   return {v: Math.round(0.6 * pos + 0.4 * form), g, pts, x, form: l5.map(([f, a2]) => f > a2 ? 'V' : f === a2 ? 'P' : 'S').join('')}; }
 const fidCol = v => v >= 60 ? 'var(--good, #22c55e)' : v >= 35 ? '#f5b301' : '#ef4444';
@@ -958,7 +961,7 @@ function fidPanel(c, compact){
   const left = st.status === 'ult' ? Math.max(0, st.g0 + BD_ULT_G - f.g) : 0, done = st.status === 'ult' ? f.pts - st.pts0 : 0;
   const note = st.status === 'ult' ? `<p class="notice" style="margin-top:8px">⚠️ <b>Ultimatum della società</b>: ${left ? `ancora <b>${left} ${left === 1 ? 'partita' : 'partite'}</b> per` : 'tempo scaduto per'} fare almeno <b>${BD_ULT_PTS} punti</b> (finora ${done}) o riportare la fiducia sopra ${BD_SAFE}.</p>`
     : st.status === 'pending' ? `<p class="notice" style="margin-top:8px;border-color:#ef4444">🧢 <b>La società sta valutando il tuo esonero.</b> Il commissario deciderà a breve.</p>` : '';
-  const why = f.x && f.g >= 3 ? `${f.x.pos}° posto (atteso ${f.x.exp}°)${f.form ? ' · ultime partite ' + f.form.split('').map(r => r === 'V' ? '🟢' : r === 'P' ? '🟡' : '🔴').join('') : ''}` : 'Si calcola dopo le prime 3 partite.';
+  const why = f.x && f.g >= 3 ? `${f.x.pos}° posto (atteso ${String(f.x.exp).replace('.', ',')}°)${f.form ? ' · ultime partite ' + f.form.split('').map(r => r === 'V' ? '🟢' : r === 'P' ? '🟡' : '🔴').join('') : ''}` : 'Si calcola dopo le prime 3 partite.';
   return `<div class="panel"><div class="ph"><h3>📊 Fiducia della società</h3><b style="color:${fidCol(f.v)};font-size:1.3em">${f.v}/100</b></div>
     <div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:${f.v}%;background:${fidCol(f.v)}"></div></div>
     <p class="sub" style="margin-top:6px">${why}</p>${compact ? '' : `<p class="sub">Dipende dalla posizione rispetto alle attese del club (più stelle = attese più alte) e dalla forma delle ultime 5 partite. Dalla ${BD_MIN_G}ª partita, sotto ${BD_LOW} scatta l’ultimatum.</p>`}${note}</div>`; }
@@ -3693,7 +3696,7 @@ const RULES_LIST = () => [
   <li><b>Sotto 25</b> il giocatore protesta: i giovani chiedono il <b>prestito</b>, i titolari una <b>rivalutazione</b>, gli altri la <b>cessione</b>. Se gli prometti spazio e nelle 3 giornate dopo non gioca titolare, il morale crolla. Le richieste arrivano in <b>Posta</b>.</li>
   <li>Il morale <b>non cambia il rendimento in partita</b>: pesa su contratti e mercato. Il morale dei club CPU lo gestisce il sito.</li></ul>`],
  ['🧢 Fiducia della società ed esonero', `<ul>
-  <li>Ogni manager ha una <b>Fiducia della società</b> da 0 a 100, che vede in Home e in Squadra. Dipende per il 60% dalla <b>posizione rispetto alle attese</b> del club (una squadra con più stelle deve stare più in alto) e per il 40% dalla <b>forma delle ultime 5 partite</b>. Si calcola dalla 3ª partita.</li>
+  <li>Ogni manager ha una <b>Fiducia della società</b> da 0 a 100, che vede in Home e in Squadra. Dipende per il 60% dalla <b>posizione rispetto alle attese</b> del club (una squadra con più stelle deve stare più in alto) e per il 40% dalla <b>forma delle ultime 5 partite</b>. Si calcola dalla 3ª partita; all’inizio la classifica pesa poco e il suo peso cresce fino alla 10ª. Le squadre con le stesse stelle hanno la stessa posizione attesa.</li>
   <li><b>⚠️ Ultimatum</b>: dalla ${BD_MIN_G}ª partita, se la fiducia scende sotto <b>${BD_LOW}</b> arrivano una mail e una notifica: nelle <b>${BD_ULT_G} partite</b> successive devi fare almeno <b>${BD_ULT_PTS} punti</b> (oppure riportare la fiducia sopra ${BD_SAFE}).</li>
   <li>Se ce la fai la società ti conferma e per 5 partite non può darti un altro ultimatum. Se non ce la fai ricevi la notifica <b>«rischi l’esonero»</b> e decide il <b>commissario</b>: <b>conferma l’esonero</b> oppure concede la <b>grazia</b>.</li>
   <li><b>Dopo l’esonero</b> la tua squadra passa alla CPU e in <b>Posta</b> ricevi da 2 a 3 proposte da club CPU <b>del tuo livello</b> (stesse stelle o poco meno), anche di altri campionati. Accetti e prendi subito la nuova squadra per il resto della stagione. Non puoi tornare nel club che ti ha esonerato.</li>
@@ -5272,7 +5275,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261215a';
+const APP_BUILD = 'b20261215c';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
