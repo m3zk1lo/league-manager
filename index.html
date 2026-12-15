@@ -295,7 +295,7 @@ button.tag:hover{border-color:var(--on-pitch)}
 .hmini b.p{font-family:var(--display);font-size:1.1rem}
 .subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:-4px}
 .subtabs button{flex:none;border:0;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;cursor:pointer}
-.subtabs a{flex:none;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;text-decoration:none}.subtabs a.on{background:var(--accent);color:var(--on-accent);font-weight:800}.camptabs{margin-bottom:12px}.mkttabs{margin-bottom:12px;flex-wrap:wrap;overflow:visible}@media (max-width:760px){.mkttabs button,.camptabs a{font-size:11.5px;padding:8px 10px;min-height:40px;flex:1 1 auto;justify-content:center}}
+.subtabs a{flex:none;background:#141b2e;color:#c9d0de;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;text-decoration:none}.subtabs a.on{background:var(--accent);color:var(--on-accent);font-weight:800}.camptabs{margin-bottom:12px}.crest.xs{width:22px;height:22px;min-width:22px;font-size:.55rem;vertical-align:middle;margin-right:6px}.crest.xs img{width:100%;height:100%;object-fit:contain}.mkttabs{margin-bottom:12px;flex-wrap:wrap;overflow:visible}@media (max-width:760px){.mkttabs button,.camptabs a{font-size:11.5px;padding:8px 10px;min-height:40px;flex:1 1 auto;justify-content:center}}
 .tabs .tmore{flex:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:inherit;display:inline-flex;align-items:center;gap:4px}
 .tmenu:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;padding:8px}.tmenu a{flex:1 1 160px;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.tmenu a[aria-current="page"]{border-color:var(--accent);color:var(--accent)}
 .hdo .li a{color:inherit}
@@ -1071,7 +1071,20 @@ let coachFill = false;
 async function coachTick(){ if (!S.comm || coachFill || !S.loaded.clubs) return; const todo = S.clubs.filter(c => !c.managerId && c.coach === undefined && COACHES[c.name]); if (!todo.length) return; coachFill = true;
   try { await Promise.all(todo.map(c => db.doc('clubs/' + c.id).update({coach: COACHES[c.name]}))); } finally { coachFill = false; } }
 
+/* logo di un club dal nome: prima i club del sito, poi i loghi caricati per i club CPU del Mondo */
+const LOGO_OK = /^data:image\/(png|jpeg|webp);base64,/;
+function logoByName(name){ if (!name) return null; const k = logoKey(name);
+  const c = S.clubs.find(x => x.logo && LOGO_OK.test(x.logo) && logoKey(x.name) === k); if (c) return c.logo;
+  return S.logos?.get(k) || null; }
+const hashCol = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) | 0; const H = Math.abs(h) % 360, f = (a, b, l) => { const k2 = (a + H / 30) % 12, x = 0.62 * Math.min(l, 1 - l); return Math.round(255 * (l - x * Math.max(-1, Math.min(k2 - 3, 9 - k2, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0, 0, .42) + f(8, 0, .42) + f(4, 0, .42); };
+/* stemma di un club del Mondo (anche CPU): logo se c'è, altrimenti sigla colorata */
+function wCrest(i, sz){ const c = club('w' + i), name = c?.name || lgCN(i) || '?';
+  const x = {name, short: c?.short, color: c?.color && c.color !== '#1a2a6b' ? c.color : hashCol(name), logo: c?.logo && LOGO_OK.test(c.logo) ? c.logo : logoByName(name)};
+  return crest(x).replace('class="crest', `class="crest ${sz || 'xs'}`); }
+const nCrest = (name, sz) => { const c = S.clubs.find(x => normKey(x.name) === normKey(name)); if (c) return crest(c).replace('class="crest', `class="crest ${sz || 'xs'}`);
+  return crest({name, color: hashCol(name), logo: logoByName(name)}).replace('class="crest', `class="crest ${sz || 'xs'}`); };
 function crest(c, lg){ if (!c) return '<span class="crest" style="--c:#8a9a91;--ct:#fff">?</span>';
+  if (!(c.logo && LOGO_OK.test(c.logo)) && c.name){ const l = logoByName(c.name); if (l) c = {...c, logo: l}; }
   if (c.logo && /^data:image\/(png|jpeg|webp);base64,/.test(c.logo)) return `<span class="crest logo${lg?' lg':''}"><img src="${c.logo}" alt="" loading="lazy"></span>`;
   const col = hexOk(c.color); return `<span class="crest${lg?' lg':''}" style="--c:${col};--ct:${textOn(col)}">${esc((c.short||c.name||'?').slice(0,3).toUpperCase())}</span>`; }
 function clubLink(c, withMgr){ if (!c) return '<span class="muted">Club rimosso</span>';
@@ -2249,8 +2262,8 @@ function viewWorld(){
       <div class="f full"><label for="wl">Campionato</label><select id="wl" data-wf="wl">${WORLD.leagues.map((l, i) => `<option value="${i}"${+li === i ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
     </div></div>
   ${srch ? `<div class="panel"><div class="ph"><h3>Risultati</h3><span class="sub">${list.length} giocatori</span></div><div class="list">${list.map(pRow).join('') || '<p class="muted">Nessun giocatore trovato.</p>'}</div></div>` : ''}
-  ${sc ? `<div class="panel"><div class="ph"><h3>${esc(sc.name)}</h3><button class="btn sm ghost" data-act="w-club" data-id="">Chiudi</button></div><p class="sub">${starHtml(wClubStars(sc))} · ${esc(sc.league)}${sc.lm ? ' · club della lega gestito dalla CPU' : ''} · media squadra ${sc.avg.toFixed(1)}</p>${coachLine(sc)}<div class="list">${wByRole(wAvailable(sc)).map(([g, ps]) => `<div class="rolehd">${g}</div>` + ps.map(p => pRow({p, c: sc})).join('')).join('')}</div></div>`
-    : !srch ? `<div class="panel"><div class="ph"><h3>${esc(WORLD.leagues[li] || '')}</h3></div><div class="list">${S.clubs.filter(c => c.managerId && (c.lg != null ? c.lg : divOf(c) === 'B' ? 1 : 0) === +li).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<div class="li"><div class="main">${clubLink(c, true)}</div><span class="pill info">Manager reale</span></div>`).join('')}${clubs.sort((a, b) => b.avg - a.avg).map(c => `<button type="button" class="li" data-act="w-club" data-id="${c.i}" style="width:100%;text-align:left;cursor:pointer"><div class="main"><b>${esc(c.name)}</b> ${starHtml(wClubStars(c))} <span class="sub">· ${wAvailable(c).length} giocatori</span></div><span class="sub">Apri ›</span></button>`).join('')}</div></div>` : ''}
+  ${sc ? `<div class="panel"><div class="ph"><h3>${wCrest(sc.i, 'sm')}${esc(sc.name)}</h3><button class="btn sm ghost" data-act="w-club" data-id="">Chiudi</button></div><p class="sub">${starHtml(wClubStars(sc))} · ${esc(sc.league)}${sc.lm ? ' · club della lega gestito dalla CPU' : ''} · media squadra ${sc.avg.toFixed(1)}</p>${coachLine(sc)}<div class="list">${wByRole(wAvailable(sc)).map(([g, ps]) => `<div class="rolehd">${g}</div>` + ps.map(p => pRow({p, c: sc})).join('')).join('')}</div></div>`
+    : !srch ? `<div class="panel"><div class="ph"><h3>${esc(WORLD.leagues[li] || '')}</h3></div><div class="list">${S.clubs.filter(c => c.managerId && (c.lg != null ? c.lg : divOf(c) === 'B' ? 1 : 0) === +li).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<div class="li"><div class="main">${clubLink(c, true)}</div><span class="pill info">Manager reale</span></div>`).join('')}${clubs.sort((a, b) => b.avg - a.avg).map(c => `<button type="button" class="li" data-act="w-club" data-id="${c.i}" style="width:100%;text-align:left;cursor:pointer"><div class="main">${wCrest(c.i, 'sm')}<b>${esc(c.name)}</b> ${starHtml(wClubStars(c))} <span class="sub">· ${wAvailable(c).length} giocatori</span></div><span class="sub">Apri ›</span></button>`).join('')}</div></div>` : ''}
 `;
 }
 
@@ -3183,13 +3196,13 @@ function lgView0(){
   const tab = doc ? lgTable(doc) : L.clubs.map(c => ({i: c.i, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, pt: 0})), nR = doc ? doc.rounds.length : 0;
   const firstOpen = doc ? doc.rounds.findIndex(r => r.m.some(m => !lgPlayed(m))) : -1, r = Math.min(Math.max(1, +S.lgr || (firstOpen >= 0 ? firstOpen + 1 : nR)), nR || 1), rd = doc?.rounds[r - 1], sc = doc ? lgScorerTable(doc) : [];
   const done = doc ? doc.rounds.filter(x => x.m.length && x.m.every(lgPlayed)).length : 0;
-  const clubBtn = i => `<button type="button" class="clublink" data-act="w-club" data-id="${i}"><span><span class="nm">${esc(lgCN(i))}</span>${(() => { const cl = lgClub(i), t = cl ? wCoachLine(cl.name) : ''; return t ? `<span class="mgr">${esc(t)}</span>` : ''; })()}</span></button>`;
+  const clubBtn = i => `<button type="button" class="clublink" data-act="w-club" data-id="${i}">${wCrest(i, 'sm')}<span><span class="nm">${esc(lgCN(i))}</span>${(() => { const cl = lgClub(i), t = cl ? wCoachLine(cl.name) : ''; return t ? `<span class="mgr">${esc(t)}</span>` : ''; })()}</span></button>`;
   const pT = `<div class="panel"><div class="ph"><h3>${esc(L.name)}</h3><span class="row"><span class="sub">${doc ? `Giornate giocate ${done} di ${doc.total}` : 'Calendario non ancora creato'}</span>${S.comm ? `<button class="btn sm good" data-act="gtab" data-id="${li}">🖼️ Grafica classifica</button>` : ''}</span></div><div class="tscroll"><table><thead><tr><th></th><th>Squadra</th><th class="r">G</th><th class="r">V</th><th class="r">N</th><th class="r">P</th><th class="r">DR</th><th class="r">Pt</th></tr></thead><tbody>
     ${tab.map((x, k) => `<tr class="${lzone(L.name, k, tab.length)[0]}"><td class="pos">${k + 1}</td><td>${clubBtn(x.i)}</td><td class="r">${x.g}</td><td class="r">${x.v}</td><td class="r">${x.n}</td><td class="r">${x.p}</td><td class="r">${x.gf - x.gs > 0 ? '+' : ''}${x.gf - x.gs}</td><td class="r pts">${x.pt}</td></tr>`).join('')}</tbody></table></div>${lzoneLegend(L.name, tab.length)}
     ${doc?.moves ? (() => { const mv = doc.moves, L_ = (a, t) => a?.length ? `${t}: <b>${a.map(lgCN).map(esc).join(', ')}</b>` : ''; const parts = [L_(mv.up, '⬆️ Neopromosse'), L_(mv.rin, '⬇️ Retrocesse dalla serie superiore')].filter(Boolean); return parts.length ? `<p class="sub">Novità della stagione · ${parts.join(' · ')}${mv.note?.length ? '<br>' + mv.note.map(esc).join(' · ') : ''}</p>` : ''; })() : ''}</div>`;
   const pR = `
     ${rd ? `<div class="panel"><div class="ph"><h3>Giornata ${r}</h3><span class="row">${S.comm && lgMode(li) === 'sim' && rd.m.some(x => !lgPlayed(x)) ? `<button class="btn sm primary" data-act="lg-simr" data-id="${li}|${r - 1}">Simula giornata</button>` : ''}${r > 1 ? `<button class="btn sm ghost" data-act="lg-r" data-id="${r - 1}">‹</button>` : ''}${r < nR ? `<button class="btn sm ghost" data-act="lg-r" data-id="${r + 1}">›</button>` : ''}</span></div><div class="list">
-      ${rd.m.map((x, j) => { const lvn = !lgPlayed(x) && lvHas(x) ? lvNow(x) : null; return `<div class="li"><div class="main"${lvHas(x) ? ` style="cursor:pointer" data-act="lv-open" data-id="${li}|${r - 1}|${j}"` : ''}><b>${esc(lgCN(x[0]))}</b> ${lgPlayed(x) ? `<b>${x[2]}-${x[3]}</b>` : lvn && !lvn.ck.pre ? lvTag({li, r: r - 1, j}, lvn) : lvn ? `<span class="pill info">🔴 diretta ${new Date(x[7].st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}</span>` : '<span class="sub">vs</span>'} <b>${esc(lgCN(x[1]))}</b>${lgPlayed(x) ? '<br>' + lgScoreLine(x) + lgEvLine(x) : ''}${ytGet(wIdOf(li, r - 1, j)) ? '<br>' + ytBtn(wIdOf(li, r - 1, j)) : ''}</div>${(() => { const pm = wMatches().find(q => q.li === li && q.r === r - 1 && q.j === j); return pm ? `<button class="btn sm" data-act="w-lu" data-id="${pm.id}">Distinte</button>` : ''; })()}${S.comm && !lgPlayed(x) && lgMode(li) === 'sim' ? `<button class="btn sm primary" data-act="lg-sim" data-id="${li}|${r - 1}|${j}">Simula</button>` : ''}${S.comm && x[2] == null ? `<button class="btn sm${lvHas(x) ? '' : ' primary'}" data-act="lv-new" data-id="${li}|${r - 1}|${j}">🔴 ${lvHas(x) ? 'Diretta' : 'Diretta'}</button>` : ''}${S.comm && !(lvHas(x) && x[2] == null) ? `<button class="btn sm ghost" data-act="lg-res" data-id="${li}|${r - 1}|${j}">${lgPlayed(x) ? 'Correggi' : 'Risultato'}</button>` : ''}</div>`; }).join('') || '<p class="muted">Nessuna partita in questa giornata.</p>'}</div></div>` : ''}`;
+      ${rd.m.map((x, j) => { const lvn = !lgPlayed(x) && lvHas(x) ? lvNow(x) : null; return `<div class="li"><div class="main"${lvHas(x) ? ` style="cursor:pointer" data-act="lv-open" data-id="${li}|${r - 1}|${j}"` : ''}>${wCrest(x[0])}<b>${esc(lgCN(x[0]))}</b> ${lgPlayed(x) ? `<b>${x[2]}-${x[3]}</b>` : lvn && !lvn.ck.pre ? lvTag({li, r: r - 1, j}, lvn) : lvn ? `<span class="pill info">🔴 diretta ${new Date(x[7].st).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}</span>` : '<span class="sub">vs</span>'} <b>${esc(lgCN(x[1]))}</b>${wCrest(x[1]).replace('margin-right', 'margin-left')}${lgPlayed(x) ? '<br>' + lgScoreLine(x) + lgEvLine(x) : ''}${ytGet(wIdOf(li, r - 1, j)) ? '<br>' + ytBtn(wIdOf(li, r - 1, j)) : ''}</div>${(() => { const pm = wMatches().find(q => q.li === li && q.r === r - 1 && q.j === j); return pm ? `<button class="btn sm" data-act="w-lu" data-id="${pm.id}">Distinte</button>` : ''; })()}${S.comm && !lgPlayed(x) && lgMode(li) === 'sim' ? `<button class="btn sm primary" data-act="lg-sim" data-id="${li}|${r - 1}|${j}">Simula</button>` : ''}${S.comm && x[2] == null ? `<button class="btn sm${lvHas(x) ? '' : ' primary'}" data-act="lv-new" data-id="${li}|${r - 1}|${j}">🔴 ${lvHas(x) ? 'Diretta' : 'Diretta'}</button>` : ''}${S.comm && !(lvHas(x) && x[2] == null) ? `<button class="btn sm ghost" data-act="lg-res" data-id="${li}|${r - 1}|${j}">${lgPlayed(x) ? 'Correggi' : 'Risultato'}</button>` : ''}</div>`; }).join('') || '<p class="muted">Nessuna partita in questa giornata.</p>'}</div></div>` : ''}`;
   const pP = `
     ${S.comm && doc && (ruleOf(L.name).po || ruleOf(L.name).relpo || ruleOf(L.name).relpo3) ? (() => { const r_ = ruleOf(L.name), t = tab.map(x => x.i), out = [];
       if (r_.po){ const pool = t.slice(r_.po[0] - 1, r_.po[1]), cur = (S.world || []).find(d => d.id === `PO-${L.name}-S${season()}`)?.winner; out.push(`<div class="f full"><label>Vincitore dei playoff promozione (dalla ${r_.po[0]}ª alla ${r_.po[1]}ª)</label><select data-act-change="po" data-id="PO-${L.name}">${['', ...pool].map(i => `<option value="${i}"${String(cur ?? '') === String(i) ? ' selected' : ''}>${i === '' ? '— decidi a fine stagione —' : esc(lgCN(i))}</option>`).join('')}</select></div>`); }
@@ -3197,7 +3210,7 @@ function lgView0(){
       if (upper){ const cur = (S.world || []).find(d => d.id === `RP-${upper[0]}-S${season()}`)?.winner, third = t[2]; out.push(`<div class="f full"><label>Spareggio con la ${upper[0]}: la 3ª (${esc(lgCN(third))}) sale?</label><select data-act-change="po" data-id="RP-${upper[0]}"><option value="">No, resta qui</option><option value="${third}"${String(cur ?? '') === String(third) ? ' selected' : ''}>Sì, vince lo spareggio</option></select></div>`); }
       return out.length ? `<div class="panel"><div class="ph"><h3>Playoff e spareggi</h3><span class="sub">Li decidi tu a fine stagione</span></div>${out.join('')}</div>` : ''; })() : ''}`;
   const pS = `
-    <div class="panel"><div class="ph"><h3>Marcatori</h3></div>${sc.length ? `<div class="list">${sc.map((e, k) => { const p = fcName(e.fc); return `<div class="li"><div class="main"><b>${k + 1}.</b> ${p ? `<span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span> ` : ''}<b>${esc(p?.name || '?')}</b> <span class="sub">${esc(lgCN(e.ci))}</span></div><b class="pts">${e.g}</b></div>`; }).join('')}</div>` : '<p class="muted">Ancora nessun gol inserito.</p>'}</div>`;
+    <div class="panel"><div class="ph"><h3>Marcatori</h3></div>${sc.length ? `<div class="list">${sc.map((e, k) => { const p = fcName(e.fc); return `<div class="li"><div class="main"><b>${k + 1}.</b> ${p ? `<span class="posb ${GRP[p.pos] || 'mid'}">${esc(posL(p.pos))}</span> ` : ''}<b>${esc(p?.name || '?')}</b> <span class="sub">${wCrest(e.ci)}${esc(lgCN(e.ci))}</span></div><b class="pts">${e.g}</b></div>`; }).join('')}</div>` : '<p class="muted">Ancora nessun gol inserito.</p>'}</div>`;
   const part = S.route === 'classifica' ? 't' : S.route === 'calendario' ? 'c' : 'all';
   return sel_ + (part !== 'c' ? pT + pP : '') + (part !== 't' ? pR : '') + (part === 'all' ? pS : '');
 }
@@ -3601,6 +3614,7 @@ const RULES_LIST = () => [
   <li><b>👥 Squadra</b>: rosa divisa per ruolo (OVR, età, contratto, morale), distinta tipo, stadio, sponsor, staff medico e bilancio.</li>
   <li><b>💰 Mercato</b>: tutto il mercato in un posto, a schede: <b>Le mie trattative</b> (con i club CPU e con gli altri manager), <b>Cerca giocatori</b> (tutti i club del Mondo con le rose e i filtri per ruolo, OVR, età e valore), <b>Sala trattative</b> (le trattative di tutti in diretta), <b>Svincolati e aste</b> e <b>Notizie e registro</b> (notizie, registro dei trasferimenti e trattative chiuse).</li>
   <li><b>☰ Altro</b>: <b>Posta</b> (mail di giocatori, procuratori e società), questo <b>Regolamento</b> e, per il commissario, l’<b>Admin</b>, che si apre sulla scheda <b>📌 Oggi</b> (partite dei manager da giocare con i tasti Diretta e Risultato, distinte consegnate o mancanti, cose in sospeso). Da lì il commissario può anche entrare in <b>🧪 modalità prova</b> per provare il mercato senza salvare nulla. Il sito controlla da solo che ogni trasferimento sia stato <b>pagato una volta sola</b>: se a un club mancano soldi tolti o dati, o un pagamento è doppio, il commissario lo sistema con un tasto.</li>
+  <li>Accanto a ogni squadra c’è il suo <b>logo</b> (classifiche, partite, marcatori, mercato e grafiche); se il logo non è ancora stato caricato c’è la sigla colorata. Il commissario carica i loghi da Admin, anche per i club CPU.</li>
   <li>Ogni cosa si trova in <b>un solo posto</b>: tutto quello che riguarda comprare e vendere sta nel Mercato (il vecchio «Mondo» ora è la scheda «Cerca giocatori»), classifiche, partite e marcatori stanno in Campionato.</li>
 </ul>
   <p>🔔 Con <b>«Attiva notifiche»</b> ricevi sul telefono offerte, trattative, distinte e proposte. Su iPhone prima aggiungi il sito alla schermata Home (Condividi → Aggiungi a Home).</p>`],
@@ -3742,8 +3756,8 @@ function viewRules(){ const RULES_SECTIONS = RULES_LIST();
 const logoKey = s => normKey(String(s).replace(/\.[a-z0-9]+$/i, '').replace(/[_\-.]+/g, ' ').replace(/\b(fc|ac|as|ssc|calcio|us|ss|logo|stemma)\b/gi, ' '));
 function logoMatch(fname){
   const k = logoKey(fname); if (!k) return null;
-  const all = S.clubs.map(c => ({c, k: logoKey(c.name)}));
-  return (all.find(x => x.k === k) || all.find(x => x.k && (k.includes(x.k) || x.k.includes(k))))?.c || null;
+  const all = [...S.clubs.map(c => ({c, k: logoKey(c.name)})), ...((WORLD && !WORLD.err ? WORLD.clubs : []).filter(w => !S.clubs.some(c => normKey(c.name) === normKey(w.name))).map(w => ({c: {id: 'n:' + w.name, name: w.name}, k: logoKey(w.name)})))];
+  return (all.find(x => x.k === k) || all.find(x => x.k && x.k.length > 3 && (k.includes(x.k) || x.k.includes(k))))?.c || null;
 }
 function logosBulk(){
   openModal('Carica loghi', `<p class="sub">Scegli tutti i file insieme (PNG con sfondo trasparente è l’ideale). Il nome del file deve contenere il nome della squadra: es. <b>Genoa.png</b>, <b>Juve Stabia.png</b>, <b>logo-fiorentina.png</b>.</p>
@@ -3753,7 +3767,9 @@ function logosBulk(){
       const sel_ = [...document.querySelectorAll('#lgprev select')].map(s => ({i: +s.dataset.i, cid: s.value})).filter(x => x.cid);
       if (!sel_.length) fail('Nessun logo da salvare: scegli i file e controlla gli abbinamenti.');
       const used = new Set(); for (const x of sel_){ if (used.has(x.cid)) fail(`Due file sono abbinati alla stessa squadra (${club(x.cid)?.name}).`); used.add(x.cid); }
-      let n = 0; for (const x of sel_){ const d = logosBulk.data[x.i]; if (!d) continue; await db.doc('clubs/' + x.cid).update({logo: d}); n++; }
+      let n = 0; for (const x of sel_){ const d = logosBulk.data[x.i]; if (!d) continue;
+        if (x.cid.startsWith('n:')){ const nm = x.cid.slice(2), k = logoKey(nm); await db.doc('logos/' + k.replace(/[^\w-]/g, '_')).set({key: k, name: nm, logo: d}); }
+        else await db.doc('clubs/' + x.cid).update({logo: d}); n++; }
       toast(`Loghi salvati: ${n}`, 5000);
     }, 'Salva tutti i loghi');
   logosBulk.data = [];
@@ -3764,7 +3780,7 @@ function logosBulk(){
       let d = null; try { d = await shrinkLogo(files[i]); } catch {}
       logosBulk.data[i] = d; const m = d ? logoMatch(files[i].name) : null;
       rows.push(`<div class="li"><div class="main" style="display:flex;gap:10px;align-items:center">${d ? `<img src="${d}" alt="" style="width:40px;height:40px;object-fit:contain">` : '❌'}<span class="sub">${esc(files[i].name)}</span></div>
-        ${d ? `<select class="inl" data-i="${i}" aria-label="Squadra per ${esc(files[i].name)}"><option value="">— non salvare —</option>${S.clubs.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}"${m && m.id === c.id ? ' selected' : ''}>${esc(c.name)}${c.logo ? ' (ha già un logo)' : ''}</option>`).join('')}</select>` : '<span class="sub">immagine non valida</span>'}</div>`);
+        ${d ? `<select class="inl" data-i="${i}" aria-label="Squadra per ${esc(files[i].name)}"><option value="">— non salvare —</option>${S.clubs.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}"${m && m.id === c.id ? ' selected' : ''}>${esc(c.name)}${c.logo ? ' (ha già un logo)' : ''}</option>`).join('')}${m && m.id.startsWith('n:') ? `<option value="${esc(m.id)}" selected>${esc(m.name)} · club CPU${S.logos?.get(logoKey(m.name)) ? ' (ha già un logo)' : ''}</option>` : ''}</select>` : '<span class="sub">immagine non valida</span>'}</div>`);
     }
     const ok = rows.length - (box.innerHTML = rows.join(''), [...box.querySelectorAll('select')].filter(s => !s.value).length);
     box.insertAdjacentHTML('afterbegin', `<p class="sub">${ok} file abbinati in automatico. Controlla e correggi dove serve, poi premi «Salva tutti i loghi».</p>`);
@@ -4859,7 +4875,7 @@ const GFX_STYLES = [['lega', '🏆 Stile campionato'], ['notte', '🌙 Notte'], 
 const gfxHash = t => { let h = 0; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
 function gfxClub(ci){ const c = club('w' + ci), name = c?.name || lgCN(ci);
   const col = c?.color && hexOk(c.color) !== '#5b6b63' && c.color !== '#1a2a6b' ? hexOk(c.color) : `hsl(${Math.abs(gfxHash(name)) % 360},62%,42%)`;
-  return {name, short: (c?.short || name.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3)).toUpperCase().slice(0, 3), color: col, logo: c?.logo && /^data:image\//.test(c.logo) ? c.logo : null}; }
+  return {name, short: (c?.short || name.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3)).toUpperCase().slice(0, 3), color: col, logo: c?.logo && /^data:image\//.test(c.logo) ? c.logo : logoByName(name)}; }
 const gfxImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function gfxFit(ctx, t, maxW, size, w = 800, fam = '"Barlow Condensed","Arial Narrow",Arial,sans-serif'){ let s = size; do { ctx.font = `${w} ${s}px ${fam}`; if (ctx.measureText(t).width <= maxW) break; s -= 2; } while (s > 12); return s; }
 function gfxText(ctx, t, x, y, maxW, size, color, w = 800, align = 'center', fam){ ctx.textAlign = align; ctx.fillStyle = color; gfxFit(ctx, t, maxW, size, w, fam); ctx.fillText(t, x, y); }
@@ -5275,7 +5291,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261215d';
+const APP_BUILD = 'b20261215e';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5904,7 +5920,7 @@ function homeTable(mc){
   if (mc && mc.lg != null){ try { loadWorld(); const doc = WORLD && !WORLD.err ? lgDoc(mc.lg) : null; if (!doc) return '';
     const st = lgTable(doc), me = normKey(mc.name), i = st.findIndex(r => normKey(lgCN(r.i) || '') === me), from = Math.max(0, Math.min(i - 2, st.length - 5)), rows = st.slice(i < 0 ? 0 : from, (i < 0 ? 0 : from) + 5);
     return `<div class="panel"><div class="ph"><h3>Classifica · ${esc(WORLD.leagues?.[mc.lg] || '')}</h3><a href="#classifica" class="sub">Tutta ›</a></div>
-    ${rows.map(r => `<div class="hmini${st.indexOf(r) === i ? ' me' : ''}"><b>${st.indexOf(r) + 1}</b><span>${esc(lgCN(r.i) || '')}</span><span class="sub">${r.g}</span><b class="p">${r.pt}</b></div>`).join('')}</div>`; } catch { return ''; } }
+    ${rows.map(r => `<div class="hmini${st.indexOf(r) === i ? ' me' : ''}"><b>${st.indexOf(r) + 1}</b><span>${wCrest(r.i)}${esc(lgCN(r.i) || '')}</span><span class="sub">${r.g}</span><b class="p">${r.pt}</b></div>`).join('')}</div>`; } catch { return ''; } }
   const st = standings(); if (!st.length) return '';
   const i = mc ? st.findIndex(r => r.c.id === mc.id) : -1, from = Math.max(0, Math.min(i - 2, st.length - 5)), rows = st.slice(i < 0 ? 0 : from, (i < 0 ? 0 : from) + 5);
   return `<div class="panel"><div class="ph"><h3>Classifica${hasB() ? ' · ' + DIVS[curDiv()] : ''}</h3><a href="#classifica" class="sub">Tutta ›</a></div>
@@ -7543,6 +7559,7 @@ async function boot(){
   if (S.me) db.doc(`data/users/${S.me}/prefs`).onSnapshot(d => { S.seenAt = d.exists ? (d.data().seenAt || 0) : 0; schedule(); }, () => { S.seenAt = 0; });
   subscribe('ledger', d => S.ledger = d);
   subscribe('transfers', d => S.transfers = d);
+  subscribe('logos', d => { S.logos = new Map(d.filter(x => x.logo).map(x => [x.key || x.id, x.logo])); });
   subscribe('lineups', d => S.lineups = d);
   subscribe('world', d => { S.world = d; schedule(); });
 }
