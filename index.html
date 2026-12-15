@@ -682,7 +682,7 @@ const ofrSave = d => wsave(`OFR-S${season()}`, {season: season(), list: d.list |
 /* ---------- POSTA: a fine stagione le società CPU che vanno male esonerano l’allenatore e scrivono ai manager che hanno fatto meglio ---------- */
 const mailDoc = uid => (S.world || []).find(d => d.id === 'MAIL-' + uid) || {list: []};
 const mailSave = (uid, d) => wsave('MAIL-' + uid, {list: d.list || []});
-const mailDead = m => m.kind ? false : season() !== m.forSeason || seasonMatches().some(x => x.played && !x.pre);
+const mailDead = m => m.bs ? season() !== m.forSeason : m.kind ? false : season() !== m.forSeason || seasonMatches().some(x => x.played && !x.pre);
 const mailUnread = () => S.me ? (mailDoc(S.me).list || []).filter(m => !m.read).length : 0;
 
 /* mail dei giocatori: arrivano in qualsiasi momento (scontento, vuole giocare, chiede un aumento) */
@@ -906,7 +906,7 @@ function viewPosta(){
     <p class="sub">Qui ti scrivono i tuoi giocatori (scontenti, che vogliono giocare o chiedono un aumento) e i procuratori di chi cerca squadra, quando capita durante la stagione. A fine stagione arrivano anche le proposte delle società CPU che esonerano l’allenatore: valgono fino all’inizio del campionato.</p>
     ${list.length ? `<div class="list">${list.map(m => { const [t, c, live] = stl(m), op = S.mailOpen === m.id;
       return `<div><button type="button" class="li" data-act="mail-open" data-id="${m.id}" style="width:100%;text-align:left;cursor:pointer"><div class="main"><b>${m.read ? '' : '● '}${esc(m.subject)}</b><br><span class="sub">${esc(m.from)} · ${day(m.ts)}</span></div><span class="pill ${c}">${t}</span></button>
-        ${op ? `<div style="padding:4px 4px 12px;white-space:pre-line">${esc(m.body)}</div>${live ? (m.kind === 'player' ? `<div class="row" style="padding-bottom:12px"><button class="btn sm good" data-act="mail-pl" data-id="${m.pid}">Rispondi al giocatore</button></div>` : m.kind === 'agent' ? `<div class="row" style="padding-bottom:12px">${window_() ? `<button class="btn sm good" data-act="mail-ag" data-id="${m.id}">Avvia la trattativa</button>` : '<span class="sub">Mercato chiuso: potrai trattare quando riapre.</span>'}<button class="btn sm ghost" data-act="mail-no" data-id="${m.id}">Non mi interessa</button></div>` : `<div class="row" style="padding-bottom:12px">${S.comm || m.cm ? `<button class="btn sm good" data-act="mail-ok" data-id="${m.id}">Accetta l’incarico</button>` : '<span class="sub">La panchina la assegna l’admin.</span>'}<button class="btn sm ghost" data-act="mail-no" data-id="${m.id}">Rifiuta</button></div>`) : ''}` : ''}</div>`; }).join('')}</div>`
+        ${op ? `<div style="padding:4px 4px 12px;white-space:pre-line">${esc(m.body)}</div>${live ? (m.kind === 'player' ? `<div class="row" style="padding-bottom:12px"><button class="btn sm good" data-act="mail-pl" data-id="${m.pid}">Rispondi al giocatore</button></div>` : m.kind === 'agent' ? `<div class="row" style="padding-bottom:12px">${window_() ? `<button class="btn sm good" data-act="mail-ag" data-id="${m.id}">Avvia la trattativa</button>` : '<span class="sub">Mercato chiuso: potrai trattare quando riapre.</span>'}<button class="btn sm ghost" data-act="mail-no" data-id="${m.id}">Non mi interessa</button></div>` : `<div class="row" style="padding-bottom:12px">${S.comm || m.cm || m.bs ? `<button class="btn sm good" data-act="mail-ok" data-id="${m.id}">Accetta l’incarico</button>` : '<span class="sub">La panchina la assegna l’admin.</span>'}<button class="btn sm ghost" data-act="mail-no" data-id="${m.id}">Rifiuta</button></div>`) : ''}` : ''}</div>`; }).join('')}</div>`
       : '<div class="empty"><strong>Nessuna mail</strong><span>Per ora nessuno ti ha scritto.</span></div>'}</div>`;
 }
 const admMailPanel = () => admPanel('Mercato allenatori di fine stagione', `<p class="sub">Quando chiudi la stagione ogni manager riceve un voto (posizione rispetto alle attese del club). Sopra ${String(CM_TOP).replace('.', ',')}: offerte da club CPU più prestigiosi · da ${String(CM_MID).replace('.', ',')}: offerte dallo stesso livello · sotto ${CM_SACK}: esonero e candidature alle panchine libere. Anche gli allenatori CPU cambiano squadra. Qui vedi l’anteprima sulla classifica di adesso, senza inviare nulla.</p><div class="row">${admBtn('mail-prev', null, 'Anteprima mercato allenatori')}</div>`) + cmVotesPanel();
@@ -932,6 +932,95 @@ async function sackTick(){ if (!S.comm || sackBusy || !S.loaded.clubs || !S.load
           if (WH('wsack' + wc.i + season() + x.g) < 0.3) return await fire('w:' + wc.i, wc.name, wCoachName(wc.name), null); } } }
   } finally { sackBusy = false; } }
 /* un manager prende una squadra di QUALSIASI campionato: la squadra del Mondo diventa sua (rosa, budget, mercato) */
+/* ===================== FIDUCIA DELLA SOCIETÀ ED ESONERO A STAGIONE IN CORSO =====================
+   Fiducia 0-100 (posizione rispetto alle attese + forma ultime 5). Dalla 8ª partita sotto 25 → ultimatum (3 partite, almeno 4 punti
+   o fiducia sopra 35). Se fallisce → il commissario conferma l'esonero o concede la grazia. L'esonerato riceve 2-3 proposte da club CPU
+   del suo livello. Un solo esonero a stagione per manager. Stato in world/BOARD-S{stagione}, scritto solo dal commissario. */
+const BD_MIN_G = 8, BD_LOW = 25, BD_SAFE = 35, BD_ULT_G = 3, BD_ULT_PTS = 4;
+const bdDoc = (s = season()) => (S.world || []).find(d => d.id === `BOARD-S${s}`) || {u: {}, sacked: [], news: []};
+function clubResults(c){
+  const out = [];
+  if (c.lg != null){ try { (lgDoc(c.lg)?.rounds || []).forEach((r, ri) => r.m.forEach(m => { if (!lgPlayed(m)) return; if ('w' + m[0] === c.id) out.push([+m[2], +m[3], ri]); else if ('w' + m[1] === c.id) out.push([+m[3], +m[2], ri]); })); } catch {} }
+  seasonMatches().filter(m => m.played && !m.pre && !m.stage && (m.homeId === c.id || m.awayId === c.id)).forEach(m => out.push(m.homeId === c.id ? [+m.hg, +m.ag, m.round || 0] : [+m.ag, +m.hg, m.round || 0]));
+  return out.sort((a, b) => a[2] - b[2]); }
+let BD_MEMO = {t: 0, map: null};
+function fidOf(c){
+  if (!c) return null;
+  if (!BD_MEMO.map || Date.now() - BD_MEMO.t > 8000){ const m = new Map(); try { cmStandings(season()).forEach(x => m.set(x.key, x)); } catch {} BD_MEMO = {t: Date.now(), map: m}; }
+  const x = BD_MEMO.map.get('s:' + c.id), res = clubResults(c), g = res.length, pts = res.reduce((a, [f, a2]) => a + (f > a2 ? 3 : f === a2 ? 1 : 0), 0);
+  if (!x || g < 3) return {v: 60, g, pts, x, form: null};
+  let pos = 50 + (x.exp - x.pos) / Math.max(1, x.n - 1) * 100; if (x.pos > x.n - 3) pos -= 10; pos = Math.max(0, Math.min(100, pos));
+  const l5 = res.slice(-5), f5 = l5.reduce((a, [f, a2]) => a + (f > a2 ? 3 : f === a2 ? 1 : 0), 0), form = l5.length ? f5 / (3 * l5.length) * 100 : 50;
+  return {v: Math.round(0.6 * pos + 0.4 * form), g, pts, x, form: l5.map(([f, a2]) => f > a2 ? 'V' : f === a2 ? 'P' : 'S').join('')}; }
+const fidCol = v => v >= 60 ? 'var(--good, #22c55e)' : v >= 35 ? '#f5b301' : '#ef4444';
+function fidPanel(c, compact){
+  if (!c || !c.managerId || !(canManage(c.id) || S.comm)) return ''; const f = fidOf(c), st = bdDoc().u?.[c.id] || {}; if (!f) return '';
+  const left = st.status === 'ult' ? Math.max(0, st.g0 + BD_ULT_G - f.g) : 0, done = st.status === 'ult' ? f.pts - st.pts0 : 0;
+  const note = st.status === 'ult' ? `<p class="notice" style="margin-top:8px">⚠️ <b>Ultimatum della società</b>: ${left ? `ancora <b>${left} ${left === 1 ? 'partita' : 'partite'}</b> per` : 'tempo scaduto per'} fare almeno <b>${BD_ULT_PTS} punti</b> (finora ${done}) o riportare la fiducia sopra ${BD_SAFE}.</p>`
+    : st.status === 'pending' ? `<p class="notice" style="margin-top:8px;border-color:#ef4444">🧢 <b>La società sta valutando il tuo esonero.</b> Il commissario deciderà a breve.</p>` : '';
+  const why = f.x && f.g >= 3 ? `${f.x.pos}° posto (atteso ${f.x.exp}°)${f.form ? ' · ultime partite ' + f.form.split('').map(r => r === 'V' ? '🟢' : r === 'P' ? '🟡' : '🔴').join('') : ''}` : 'Si calcola dopo le prime 3 partite.';
+  return `<div class="panel"><div class="ph"><h3>📊 Fiducia della società</h3><b style="color:${fidCol(f.v)};font-size:1.3em">${f.v}/100</b></div>
+    <div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:${f.v}%;background:${fidCol(f.v)}"></div></div>
+    <p class="sub" style="margin-top:6px">${why}</p>${compact ? '' : `<p class="sub">Dipende dalla posizione rispetto alle attese del club (più stelle = attese più alte) e dalla forma delle ultime 5 partite. Dalla ${BD_MIN_G}ª partita, sotto ${BD_LOW} scatta l’ultimatum.</p>`}${note}</div>`; }
+function bdOffers(c, uid, s){
+  const stars = cmStars('s:' + c.id) || 2.5, pool = cmPool().filter(p => p.key !== 's:' + c.id && cmName(p.key) !== c.name);
+  const pick = (lo, hi) => pool.filter(p => p.stars >= lo - 1e-9 && p.stars <= hi + 1e-9).sort((a, b) => WH('bd' + s + uid + a.key) - WH('bd' + s + uid + b.key)).slice(0, 3);
+  let l = pick(stars - 1, stars); if (l.length < 2) l = pick(stars - 1.5, stars + 0.5);
+  const nm = S.profiles[uid]?.name || 'mister';
+  return l.map(p => ({id: 'm' + now().toString(36) + Math.random().toString(36).slice(2, 6), bs: 1, key: p.key, club: p.name, from: 'Dirigenza ' + p.name, forSeason: s, ts: now(), read: false, st: 'open',
+    subject: `${p.name} (${String(p.stars).replace('.', ',')}★): ti offriamo la panchina subito`,
+    body: `Gentile ${nm},\n\nabbiamo saputo del suo addio al ${c.name}. Il ${p.name}${p.league ? ' (' + p.league + ')' : ''} cerca un nuovo allenatore da subito e crediamo che lei possa rilanciarsi qui.\n\nSe accetta, prende la squadra per il resto della stagione ${s}. La proposta vale fino alla fine della stagione, ma un’altra società potrebbe scegliere prima di lei.\n\nCordiali saluti,\nla Dirigenza`})); }
+let bdBusy = false, bdLast = 0;
+async function boardTick(){
+  if (!S.comm || SBX.on || bdBusy || !S.loaded?.clubs || !S.loaded?.world || Date.now() - bdLast < 45000) return; bdBusy = true; bdLast = Date.now();
+  try {
+    const s = season(), d = JSON.parse(JSON.stringify(bdDoc(s))); d.u ||= {}; d.sacked ||= []; d.news ||= []; let ch = false;
+    for (const c of S.clubs.filter(c => c.managerId)){
+      const uid = c.managerId, f = fidOf(c); if (!f) continue; let st = d.u[c.id] || {};
+      if (st.uid && st.uid !== uid){ st = {}; } st.uid = uid; if (st.v !== f.v){ st.v = f.v; ch = true; } d.u[c.id] = st;
+      if (d.sacked.includes(uid)) continue;
+      if ((!st.status || st.status === 'safe') && f.g >= BD_MIN_G && f.v < BD_LOW && (!st.safeG || f.g >= st.safeG)){
+        Object.assign(st, {status: 'ult', g0: f.g, pts0: f.pts, ts: now()}); ch = true;
+        try { pushSend([uid], `⚠️ ${c.name}: ultimatum della società`, `Fiducia a ${f.v}/100. Hai ${BD_ULT_G} partite per fare almeno ${BD_ULT_PTS} punti, altrimenti rischi l’esonero.`, './#societa', 'bdu-' + c.id + s + f.g); } catch {}
+        const md = JSON.parse(JSON.stringify(mailDoc(uid))); md.list ||= []; md.list.push({id: 'm' + now().toString(36), bs: 1, info: 1, key: 's:' + c.id, club: c.name, from: 'Presidenza ' + c.name, forSeason: s, ts: now(), read: false, st: 'info', subject: `${c.name}: ultimatum della società`, body: `Mister,\n\ni risultati non sono all’altezza delle attese: la fiducia della società è scesa a ${f.v}/100.\n\nNelle prossime ${BD_ULT_G} partite ci aspettiamo almeno ${BD_ULT_PTS} punti. In caso contrario valuteremo il suo esonero.\n\nLa Presidenza`}); await mailSave(uid, md);
+        d.news.push({ts: now(), ic: '⚠️', html: `<b>${esc(c.name)}</b>: ultimatum della società a <b>${esc(S.profiles[uid]?.name || 'l’allenatore')}</b>`}); }
+      else if (st.status === 'ult' && f.g >= st.g0 + BD_ULT_G){
+        const gained = f.pts - st.pts0; ch = true;
+        if (gained >= BD_ULT_PTS || f.v >= BD_SAFE){ Object.assign(st, {status: 'safe', safeG: f.g + 5});
+          try { pushSend([uid], `✅ ${c.name}: fiducia ritrovata`, `${gained} punti nelle ultime ${BD_ULT_G} partite: la società ti conferma.`, './#societa', 'bds-' + c.id + s + f.g); } catch {}
+          d.news.push({ts: now(), ic: '✅', html: `<b>${esc(c.name)}</b> conferma <b>${esc(S.profiles[uid]?.name || 'l’allenatore')}</b> dopo l’ultimatum`}); }
+        else { Object.assign(st, {status: 'pending', pts1: gained});
+          try { pushSend([uid], `🧢 ${c.name}: rischi l’esonero`, `Solo ${gained} punti nelle ultime ${BD_ULT_G} partite. La società sta valutando il tuo esonero.`, './#societa', 'bdp-' + c.id + s); } catch {}
+          try { pushSend('admin', '🧢 Esonero da decidere', `${c.name} vuole esonerare ${S.profiles[uid]?.name || 'il manager'}: decidi da Admin → Oggi.`, './#admin', 'bda-' + c.id + s); } catch {} } } }
+    if (ch) await wsave(`BOARD-S${s}`, d);
+    /* proposte accettate dagli esonerati */
+    for (const w of (S.world || []).filter(w => String(w.id).startsWith('MAIL-'))){ const uid = String(w.id).slice(5), m = (w.list || []).find(x => x.bs && x.st === 'want'); if (!m) continue;
+      const md = JSON.parse(JSON.stringify(w)), mm = md.list.find(x => x.id === m.id), tid = m.key[0] === 'w' ? 'w' + m.key.slice(2) : m.key.slice(2), tc = club(tid);
+      if ((tc && tc.managerId && tc.managerId !== uid) || S.clubs.some(c => c.managerId === uid)){ mm.st = 'void'; await mailSave(uid, md); continue; }
+      try { await takeClub(m.key, uid, true); mm.st = 'yes'; md.list.forEach(x => { if (x.bs && x.st === 'open') x.st = 'void'; }); await mailSave(uid, md);
+        const d2 = JSON.parse(JSON.stringify(bdDoc(s))); d2.news ||= []; d2.news.push({ts: now(), ic: '🆕', html: `<b>${esc(S.profiles[uid]?.name || 'Un manager')}</b> è il nuovo allenatore del <b>${esc(m.club)}</b>`}); await wsave(`BOARD-S${s}`, d2);
+        try { pushSend([uid], `🆕 Sei il nuovo allenatore del ${m.club}`, 'Benvenuto: la squadra è tua da subito.', './#societa', 'bdy-' + uid + s); } catch {} } catch {} }
+  } finally { bdBusy = false; } }
+async function bdSack(cid){
+  const c = club(cid), s = season(); if (!c || !c.managerId) return; const uid = c.managerId, nm = S.profiles[uid]?.name || 'il manager';
+  await db.doc('clubs/' + cid).update({managerId: null, coach: inventCoach(c.name + 'bs' + s), prevCoach: null, vacant: false, sackedSeason: s, bsBan: uid});
+  const d = JSON.parse(JSON.stringify(bdDoc(s))); d.u ||= {}; d.sacked ||= []; d.news ||= [];
+  d.u[cid] = {...(d.u[cid] || {}), status: 'sacked', ts: now()}; d.sacked.push(uid); d.news.push({ts: now(), ic: '🧢', html: `<b>${esc(c.name)}</b> esonera <b>${esc(nm)}</b>`}); await wsave(`BOARD-S${s}`, d);
+  const offers = bdOffers(c, uid, s), md = JSON.parse(JSON.stringify(mailDoc(uid))); md.list ||= [];
+  md.list.push({id: 'm' + now().toString(36) + 'x', bs: 1, info: 1, key: 's:' + cid, club: c.name, from: 'Presidenza ' + c.name, forSeason: s, ts: now(), read: false, st: 'info', subject: `${c.name}: esonero`, body: `Gentile ${nm},\n\ndopo l’ultimatum i risultati non sono arrivati e la società ha deciso di sollevarla dall’incarico. La ringraziamo per il lavoro svolto.\n\n${offers.length ? `Qui in Posta trova ${offers.length} ${offers.length === 1 ? 'società che le offre' : 'società che le offrono'} subito una panchina del suo livello.` : 'Al momento nessuna società ha una panchina libera per lei: arriveranno proposte con il mercato allenatori di fine stagione.'}\n\nLa Presidenza`}, ...offers);
+  await mailSave(uid, md);
+  try { pushSend([uid], `🧢 ${c.name}: sei stato esonerato`, offers.length ? `Hai ${offers.length} proposte di panchina in Posta.` : 'Guarda la Posta.', './#posta', 'bdk-' + uid + s); } catch {}
+  toast(`${c.name} esonera ${nm}: ${offers.length} proposte inviate`, 5000); }
+async function bdKeep(cid){ const c = club(cid), s = season(), f = fidOf(c), d = JSON.parse(JSON.stringify(bdDoc(s))); d.u ||= {}; d.news ||= [];
+  d.u[cid] = {...(d.u[cid] || {}), status: 'safe', safeG: (f?.g || 0) + 5}; d.news.push({ts: now(), ic: '🤝', html: `<b>${esc(c.name)}</b> conferma la fiducia a <b>${esc(S.profiles[c.managerId]?.name || 'l’allenatore')}</b>`}); await wsave(`BOARD-S${s}`, d);
+  try { pushSend([c.managerId], `🤝 ${c.name}: la società ti conferma`, 'Hai ancora la fiducia della società. Non sprecarla.', './#societa', 'bdg-' + cid + s); } catch {}
+  toast('Grazia concessa'); }
+function admBoardPanel(){
+  const u = bdDoc().u || {}, pend = Object.entries(u).filter(([cid, st]) => st.status === 'pending' && club(cid)?.managerId), ult = Object.entries(u).filter(([cid, st]) => st.status === 'ult' && club(cid)?.managerId);
+  const low = S.clubs.filter(c => c.managerId).map(c => [c, fidOf(c)]).filter(([, f]) => f && f.g >= 3).sort((a, b) => a[1].v - b[1].v).slice(0, 5);
+  return admPanel(`🧢 Fiducia ed esoneri${pend.length ? ' · ' + pend.length + ' da decidere' : ''}`, `${pend.length ? `<div class="list">${pend.map(([cid, st]) => { const c = club(cid); return `<div class="li"><div class="main">🧢 <b>${esc(c.name)}</b> vuole esonerare <b>${esc(S.profiles[c.managerId]?.name || 'il manager')}</b><br><span class="sub">${st.pts1 ?? '?'} punti nelle ${BD_ULT_G} partite dell’ultimatum · fiducia ${st.v ?? '—'}/100</span></div>${admBtn('bd-sack', cid, 'Conferma esonero', 'bad')}${admBtn('bd-keep', cid, 'Grazia', 'good')}</div>`; }).join('')}</div>` : ''}
+    ${ult.length ? `<p class="sub" style="margin-top:8px">⚠️ In ultimatum: ${ult.map(([cid]) => esc(club(cid).name)).join(', ')}</p>` : ''}
+    ${low.length ? `<p class="sub" style="margin-top:8px">Fiducia più bassa: ${low.map(([c, f]) => `${esc(c.name)} <b style="color:${fidCol(f.v)}">${f.v}</b>`).join(' · ')}</p>` : '<p class="muted">Nessun dato: si calcola dopo le prime 3 partite.</p>'}`); }
 async function takeClub(key, uid, free){
   const old = S.clubs.find(c => c.managerId === uid); let cid = key.slice(2);
   if (key[0] === 'w'){ const wc = WORLD.clubs.find(c => String(c.i) === cid); if (!wc) throw new Error('Squadra non trovata.'); cid = 'w' + wc.i;
@@ -1351,6 +1440,7 @@ function viewClub(){
   <section class="grid2">
     ${secHidden('stadium') && secHidden('medical') ? '' : `<section class="grid2">${secHidden('stadium') ? '' : stadiumPanel(c)}${secHidden('medical') ? '' : medicalPanel(c)}</section>`}
     ${secHidden('sponsor') ? '' : sponsorPanel(c)}
+    ${fidPanel(c)}
     ${trPanel(c)}
     ${tplPanel(c)}
     ${kitPanel(c)}
@@ -1793,6 +1883,7 @@ function newsItems(){
   out.push(...cpuNews());
   try { out.push(...moraleNews()); } catch {}
   try { out.push(...lgNews()); } catch {}
+  try { out.push(...(bdDoc().news || [])); } catch {}
   try { (S.world || []).filter(d => String(d.id).startsWith('GROW-S')).forEach(d => d.list.filter(x => x.done && (Math.abs(x.d || 0) >= 2 || (x.d && x.star) || x.role)).forEach(x => out.push({ts: d.ts || 0, ic: x.role && !x.d ? '🔄' : x.d > 0 ? '📈' : '📉',
     html: x.role && !x.d ? `<b>${esc(x.name)}</b> (${esc(x.club)}) ${x.main ? 'cambia ruolo: ora è' : 'impara un nuovo ruolo:'} <b>${esc(posL(x.role))}</b>` : `${x.d > 0 ? (x.star > 0 ? 'Boom' : 'Cresce') : 'Cala'} <b>${esc(x.name)}</b> (${esc(x.club)}): OVR <b>${x.from} → ${x.to}</b>${x.role ? ` e ${x.main ? 'diventa' : 'gioca anche da'} ${esc(posL(x.role))}` : ''}`}))); } catch {}
   try { out.push(...cupNews()); } catch {}
@@ -3601,6 +3692,12 @@ const RULES_LIST = () => [
   <li>Il sito legge le distinte: il morale (0–100) sale se il giocatore gioca quanto si aspetta e scende se gioca meno.</li>
   <li><b>Sotto 25</b> il giocatore protesta: i giovani chiedono il <b>prestito</b>, i titolari una <b>rivalutazione</b>, gli altri la <b>cessione</b>. Se gli prometti spazio e nelle 3 giornate dopo non gioca titolare, il morale crolla. Le richieste arrivano in <b>Posta</b>.</li>
   <li>Il morale <b>non cambia il rendimento in partita</b>: pesa su contratti e mercato. Il morale dei club CPU lo gestisce il sito.</li></ul>`],
+ ['🧢 Fiducia della società ed esonero', `<ul>
+  <li>Ogni manager ha una <b>Fiducia della società</b> da 0 a 100, che vede in Home e in Squadra. Dipende per il 60% dalla <b>posizione rispetto alle attese</b> del club (una squadra con più stelle deve stare più in alto) e per il 40% dalla <b>forma delle ultime 5 partite</b>. Si calcola dalla 3ª partita.</li>
+  <li><b>⚠️ Ultimatum</b>: dalla ${BD_MIN_G}ª partita, se la fiducia scende sotto <b>${BD_LOW}</b> arrivano una mail e una notifica: nelle <b>${BD_ULT_G} partite</b> successive devi fare almeno <b>${BD_ULT_PTS} punti</b> (oppure riportare la fiducia sopra ${BD_SAFE}).</li>
+  <li>Se ce la fai la società ti conferma e per 5 partite non può darti un altro ultimatum. Se non ce la fai ricevi la notifica <b>«rischi l’esonero»</b> e decide il <b>commissario</b>: <b>conferma l’esonero</b> oppure concede la <b>grazia</b>.</li>
+  <li><b>Dopo l’esonero</b> la tua squadra passa alla CPU e in <b>Posta</b> ricevi da 2 a 3 proposte da club CPU <b>del tuo livello</b> (stesse stelle o poco meno), anche di altri campionati. Accetti e prendi subito la nuova squadra per il resto della stagione. Non puoi tornare nel club che ti ha esonerato.</li>
+  <li>Ogni manager può essere esonerato <b>al massimo una volta a stagione</b>. A fine stagione resta il voto del mercato allenatori.</li></ul>`],
  ['🏋️ Allenamento e crescita', `<ul>
   <li><b>La crescita dei giocatori la decidi tu.</b> A ogni partita il tuo club guadagna <b>Punti Allenamento (PA)</b>: vittoria <b>3</b>, pareggio <b>2</b>, sconfitta <b>1</b>, più <b>+1</b> se non subisci gol e <b>+1</b> se ne segni almeno 3.</li>
   <li>Li spendi in <b>Squadra → 🏋️ Allenamento</b> sulle voci di Real Life 27:
@@ -3991,6 +4088,7 @@ function autoClose(){
   try { eaTick(); } catch {}
   try { rvTick(); } catch {}
   try { cmTick(); } catch {}
+  try { boardTick(); } catch {}
   try { cpuMatchTick(); } catch {}
   try { coachTick(); } catch {}
   try { vacTick(); } catch {}
@@ -5174,7 +5272,7 @@ function lvRefresh(){
 }
 setInterval(() => { try { if (S.world && lvAll().some(x => !x.m[7].ok && x.m[2] == null)){ lvRefresh(); tickerDraw(); } } catch {} }, 4000);
 /* aggiornamento automatico: se su GitHub c'è una versione nuova del sito, la pagina si ricarica da sola (mai con una finestra aperta) */
-const APP_BUILD = 'b20261214k';
+const APP_BUILD = 'b20261215a';
 async function verCheck(){
   try { const t = await (await fetch('./index.html?vb=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/const APP_BUILD = '([^']+)'/);
     if (!m || m[1] === APP_BUILD) return; if (dlg.open || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
@@ -5834,6 +5932,7 @@ function viewHome(){
           <button class="btn primary hbtn" data-act="lineup" data-id="${myNext.id}">${lu ? 'Modifica la distinta' : 'Consegna la distinta'}</button></div>` : ''}
     </section>
     ${homeTodo(mc, myNext, lu, nA)}
+    ${fidPanel(mc, true)}
     ${homeKpis(mc, open, nA)}
     ${homeTable(mc)}`;
 }
@@ -6031,7 +6130,7 @@ function viewPre(){
 const preBanner = () => ''; const preBannerOld = () => { const mc = myClub(); return preOn() && !S.pre.done && S.route !== 'precampionato' && mc && preCanPick(mc.id) ? `<div class="notice" style="margin-bottom:14px">🏟️ Precampionato: <b>tocca a te scegliere il girone!</b> · <a href="#precampionato">Vai al precampionato</a></div>` : ''; };
 
 /* ---------- permessi ---------- */
-const COMM_ONLY = new Set(['mc-fix', 'mc-undup', 'sbx-go', 'tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
+const COMM_ONLY = new Set(['bd-sack', 'bd-keep', 'mc-fix', 'mc-undup', 'sbx-go', 'tr-done', 'tr-no', 'gtab', 'lg-comp', 'lg-undo', 'gfx', 'lu-view', 'sim-all', 'yt-set','lv-new','lv-del','lu-push','play-ok','play-undo','play-all','play-start','al-go','gr-make','gr-all','gr-done','rv-mgr','fc27-fill','fc27-wipe','fc27-upload','sofifa-paste','sofifa-multi','mkt-fc27-sync','mkt-fc27','mkt-fc27-rt','mkt-undo-all','ratings','logos-bulk','lu-win','lu-copy','lg-gen','lg-round','lg-cal','coach-edit','lg-bulk','lg-res','lg-sim','lg-simr','lg-mode-all','serie-sim','serie-simr','clubs-wipe','cup-res','cpu-clubs','fx-round','mkt-edit','mkt-start','fx-add','fx-edit','fx-del','fx-clear','fa-file','draw-skip','draw-new','draw-next','draw-all','draw-end','start-budgets','live','assign','recalc','reset-league','settings','club-new','club-edit','club-leave','club-del','result','add-player','import','edit-player','auc-cancel','auc-time','fa-add','fa-import','fa-del','obj-add','obj-done','obj-fail','obj-del','adjust','window','adm-o-force','adm-o-edit','adm-o-alt','adm-o-del','adm-c-del','adm-t-undo','adm-t-del','adm-l-back','adm-l-keep','adm-club-fix','adm-pl-move','adm-tab','adm-inline','sec-toggle','adm-u-free','adm-u-assign','adm-u-pass','adm-u-mail','adm-u-del','adm-p-free','adm-p-move','adm-p-del','gen','close-season']);
 const MKT_ACTS = new Set(['w-offer','cpu-reply','clause-set','clause-pay','buyback','rescind','prel-match','sell','offer','redeem','auc-start','bid','cpu-buy','offer-accept','offer-counter','offer-accept-alt','offer-counter-alt']);
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -6105,6 +6204,8 @@ document.addEventListener('click', async e => {
       case 'fc27-fill': await fc27SyncRosters(); break;
       case 'gr-make': await grMake(); break;
       case 'tr-new': trModal(id); break;
+      case 'bd-sack': { const c = club(id); if (!c) break; confirmBox('Conferma esonero', `${esc(c.name)} esonera <b>${esc(S.profiles[c.managerId]?.name || 'il manager')}</b>. La squadra passa alla CPU e lui riceve 2-3 proposte da club del suo livello.`, 'Esonera', () => bdSack(id)); break; }
+      case 'bd-keep': await bdKeep(id); break;
       case 'mc-fix': { const x = moneyCheck().miss[+id]; if (!x) break; confirmBox(x.amt < 0 ? 'Addebita' : 'Accredita', `${esc(cname(x.cid))}: ${x.amt < 0 ? 'tolgo' : 'aggiungo'} <b>${fmtM(Math.abs(x.amt))}</b> per ${esc(x.t.playerName)}.`, 'Conferma', async () => { await ledgerOnce(`fix-${x.k}-${x.t.id}`, x.cid, x.amt, x.why); toast('Sistemato'); }); break; }
       case 'mc-undup': { const l = (S.ledger || []).find(q => q.id === id); if (!l) break; confirmBox('Storna il doppione', `${esc(cname(l.clubId))}: annullo il movimento ripetuto di <b>${fmtM(l.amount)}</b>.`, 'Storna', async () => { await ledgerOnce(`undup-${l.id}`, l.clubId, -(l.amount || 0), `Storno doppione: ${l.reason}`); toast('Doppione stornato'); }); break; }
       case 'sbx-go': sbxStart(document.getElementById('sbxc')?.value); break;
@@ -6135,6 +6236,7 @@ document.addEventListener('click', async e => {
       case 'mail-open': { S.mailOpen = S.mailOpen === id ? null : id; const d = JSON.parse(JSON.stringify(mailDoc(S.me))), m = (d.list || []).find(x => x.id === id); if (m && !m.read){ m.read = true; try { await mailSave(S.me, d); } catch {} } schedule(); break; }
       case 'mail-no': case 'mail-ok': { const d = JSON.parse(JSON.stringify(mailDoc(S.me))), m = (d.list || []).find(x => x.id === id); if (!m || m.st !== 'open') return;
         if (act === 'mail-no'){ m.st = 'no'; await mailSave(S.me, d); return toast('Proposta rifiutata'); }
+        if (m.bs){ if (mailDead(m)) return toast('La proposta è scaduta.'); if (myClub()) return toast('Alleni già una squadra.'); m.st = 'want'; await mailSave(S.me, d); toast('Scelta inviata: la firma arriva appena il commissario apre il sito', 5000); break; }
         if (m.cm){ if (mailDead(m)) return toast('La proposta è scaduta: il campionato è già iniziato.'); if (mvBy()[S.me]) return toast('Hai già cambiato squadra in questa stagione.');
           m.st = 'want'; await mailSave(S.me, d); toast(S.comm ? 'Accettata' : 'Scelta inviata: la firma arriva appena il commissario apre il sito', 5000); if (S.comm) setTimeout(() => cmTick(), 800); break; }
         if (!S.comm) return toast(ADMIN_ONLY_MSG, 5000);
@@ -7300,7 +7402,7 @@ function admTodayTab(nPlay){
   const sbxP = admPanel('🧪 Prova il mercato (senza salvare nulla)', `<p class="sub">Entri nel sito come se fossi il manager della squadra che scegli e puoi fare offerte, trattative con i club CPU, aste, allenamenti… Il mercato è aperto solo per te e <b>niente viene salvato</b>: nessuno vede niente e nessuno riceve notifiche. Con ⏩ mandi avanti l’orologio per vedere le risposte dei club CPU. Per uscire premi «Esci dalla prova» (o ricarica la pagina) e tutto torna com’era.</p>
     <div class="f full"><label for="sbxc">Prova come</label><select id="sbxc">${[...S.clubs].sort((a, b) => (b.managerId ? 1 : 0) - (a.managerId ? 1 : 0) || a.name.localeCompare(b.name)).map(c => `<option value="${c.id}">${esc(c.name)}${c.managerId ? ' · ' + esc(S.profiles[c.managerId]?.name || 'manager') : ''}</option>`).join('')}</select></div>
     <div class="row">${admBtn('sbx-go', null, '🧪 Entra in modalità prova', 'primary')}</div>`);
-  return sbxP + admPanel('Cose in sospeso', alerts ? `<div class="list">${alerts}</div>` : '<p class="muted">✅ Niente in sospeso.</p>')
+  return admBoardPanel() + sbxP + admPanel('Cose in sospeso', alerts ? `<div class="list">${alerts}</div>` : '<p class="muted">✅ Niente in sospeso.</p>')
     + admPanel(R ? `Partite dei manager · Giornata ${R}${todo ? ` · ${todo} da giocare` : ' · tutte giocate'}` : 'Partite dei manager', `${ms.length ? `<div class="list">${ms.map(row).join('')}</div>` : '<p class="muted">Nessuna partita dei manager.</p>'}
       ${R ? `<div class="row" style="margin-top:10px">${admBtn('sim-all', R, `⚡ Simula giornata ${R} · campionati senza manager reali`)}</div>` : ''}`)
     + admPanel('Distinte', `<div class="row">${admBtn('lu-win', null, 'Finestra distinte')}${admBtn('lu-copy', null, 'Copia distinte mancanti')}</div>${luAdmPanel()}`);
