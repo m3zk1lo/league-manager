@@ -219,7 +219,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261217j';
+const BUILD = 'b20261217k';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game'];
 /* ogni account ha la sua partita: se sul telefono entra un altro utente, si riparte pulito (poi si recupera il salvataggio online) */
@@ -1492,13 +1492,16 @@ async function deadlineTick(){ if (DLBUSY || !REAL || !SCHED) return; DLBUSY = t
   v.prepend(d); }; }
 
 /* ---------- impostazione delle scadenze nell'Area admin ---------- */
-function schedAdmin(m){ const c = SCHED || {days: [1, 3, 5], time: '21:30'}; m.insertAdjacentHTML('beforeend', `<div class="pnl" style="margin-top:12px"><h4>⏰ SCADENZE DELLE GIORNATE</h4><p class="hint">Valgono per i campionati con manager reali. Alla scadenza le partite non giocate si giocano da sole con la formazione salvata; le partite tra manager si giocano alla scadenza con le scelte di tutti e due.</p>
+/* giornata in corso nella lega = la prima con una partita di un manager ancora da giocare */
+function leagueRound(){ if (!REAL) return S.round; for (let r = 0; r < S.fix.length; r++){ if ((S.fix[r] || []).some(([a, b]) => [a, b].some(t => TAKEN[TEAMS[t][6]]) && !(S.mres || {})[r + '-' + a + '-' + b] && !SHARED[realId(r, TEAMS[a][6], TEAMS[b][6])])) return r; } return S.round; }
+function schedAdmin(m){ const c = SCHED || {days: [1, 3, 5], time: '21:30'}, lr = leagueRound(); m.insertAdjacentHTML('beforeend', `<div class="pnl" style="margin-top:12px"><h4>⏰ SCADENZE DELLE GIORNATE</h4><p class="hint">Valgono per i campionati con manager reali. Alla scadenza le partite non giocate si giocano da sole con la formazione salvata; le partite tra manager si giocano alla scadenza con le scelte di tutti e due.</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label style="display:flex;gap:4px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:700 14px Inter"><input type="checkbox" data-dw="${d}" ${c.days.includes(d) ? 'checked' : ''}>${DOW[d]}</label>`).join('')}</div>
+  <label style="font:700 13px Inter;display:block;margin-bottom:4px">Giornata in corso nella lega</label><select id="scR" style="height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:600 15px Inter;margin-bottom:10px">${S.fix.map((_, r) => `<option value="${r}" ${r === lr ? 'selected' : ''}>${r + 1}ª giornata${r === lr ? ' (consigliata: ci sono ancora partite da giocare)' : ''}</option>`).join('')}</select><br>
   <label style="font:700 13px Inter">Orario</label> <input type="time" id="scT" value="${c.time}" style="height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:600 15px Inter">
-  <p style="margin:10px 0 6px">${SCHED ? `Giornata attuale (${S.round + 1}): scadenza <b>${deadline(S.round) ? fmtDL(deadline(S.round)) : '—'}</b>` : '⚠️ Scadenze non ancora attive: le partite si possono giocare quando si vuole.'}</p>
+  <p style="margin:10px 0 6px">${SCHED ? `Ora: la <b>${SCHED.r0 + 1}ª giornata</b> si chiude <b>${fmtDL(SCHED.t0)}</b>, poi una giornata a ogni scadenza.${SCHED.r0 !== lr ? ` ⚠️ Nella lega ci sono ancora partite della ${lr + 1}ª da giocare: scegli la ${lr + 1}ª qui sopra e salva.` : ''}` : '⚠️ Scadenze non ancora attive: le partite si possono giocare quando si vuole.'}</p>
   <button class="btn g" id="scGo" style="width:100%">${SCHED ? 'Salva e riparti da questa giornata' : 'Attiva le scadenze'}</button></div>`);
   m.querySelector('#scGo').onclick = async () => { const days = [...m.querySelectorAll('[data-dw]:checked')].map(x => +x.dataset.dw), time = m.querySelector('#scT').value || '21:30'; if (!days.length) return toast('Scegli almeno un giorno');
-    const r0 = S.round, t0 = slotAfter(Date.now(), days, time); if (!confirm(`La giornata ${r0 + 1} si chiude ${fmtDL(t0)}, poi una giornata per ogni ${days.map(d => DOW[d]).join(', ')} alle ${time}. Confermi?`)) return;
+    const r0 = +m.querySelector('#scR').value, t0 = slotAfter(Date.now(), days, time); if (!confirm(`La giornata ${r0 + 1} si chiude ${fmtDL(t0)}, poi una giornata per ogni ${days.map(d => DOW[d]).join(', ')} alle ${time}. Confermi?`)) return;
     const d = {days, time, r0, t0, by: LMUSER.id, ts: Date.now()}; const {error} = await sb.from('docs').upsert({col: 'gioco_cfg', id: 'sched', data: d}, {onConflict: 'col,id'}); if (error) return toast('Salvataggio non riuscito');
     SCHED = d; localStorage.setItem('lm_sched', JSON.stringify(d)); pushTo(Object.values(TAKEN), '⏰ Scadenze delle giornate', `Giornata ${r0 + 1} entro ${fmtDL(t0)}. Poi ogni ${days.map(x => DOW[x]).join(', ')} alle ${time}.`, './'); toast('⏰ Scadenze attivate'); draw(); }; }
 
