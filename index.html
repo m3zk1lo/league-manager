@@ -30,6 +30,7 @@ button{font:700 14px "Inter",sans-serif;border:0;cursor:pointer;color:inherit;ba
 .ib b{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:800 11px Inter;display:grid;place-items:center;padding:0 4px}
 .av{width:36px;height:36px;border-radius:50%;background:#dfe8f5;position:relative;flex:none;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .av svg{width:100%;height:100%}.lvl{display:none}
+#app{grid-template-rows:minmax(0,1fr)}#main{min-height:0}#view{min-height:0}
 #view{overflow:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch;padding-bottom:14px}
 .bgst{display:none}
 .h1{font:800 clamp(18px,2.4vw,24px) Inter;margin:6px 16px 10px}
@@ -219,7 +220,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261217zq';
+const BUILD = 'b20261217zr';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn'];
 /* carriera da solo: salvataggio, campionato e club a parte, tutto contro la CPU */
@@ -510,7 +511,7 @@ $('#bMenu').onclick = () => side(true); $('#sidebg').onclick = () => side(false)
 $('#bMail').onclick = () => go('posta'); $('#bRules').onclick = () => go('reg'); $('#bTodo').onclick = todoModal;
 const TTL = {get home(){ const h = new Date().getHours(); return (h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera') + ', Mister 👋'; }, help: 'Segnala / idee 📣', admin: 'Area admin 🛠️', coppe: 'Coppe europee 🌟', form: 'Formazione', tat: 'Tattiche', spec: 'Specialisti', rosa: 'Rosa', all: 'Allenamento', merc: 'Mercato', stad: 'Stadio e sponsor', staff: 'Staff', dir: 'Dirigenza', camp: 'Campionato', stampa: 'Sala stampa', chat: 'Chat 💬', live: 'Partite in diretta 🔴', press: 'Conferenza stampa 🎤', posta: 'Posta', miss: 'Missioni', reg: 'Regolamento', arb: 'Carriera da arbitro 🟨', cal: 'Carriera da calciatore ⚽', kit: 'Divise 👕'};
 document.querySelectorAll('#rail [data-r]').forEach(b => b.onclick = () => go(b.dataset.r));
-function draw(){ $('#ttl').textContent = TTL[ROUTE] || ''; document.querySelectorAll('#rail [data-r]').forEach(b => b.toggleAttribute('aria-current', b.dataset.r === ROUTE)); const v = $('#view'); $('#bgst').classList.toggle('dim', !['home', 'form'].includes(ROUTE)); const f = VIEWS[ROUTE] || VIEWS.home; if (typeof euTick === 'function' && isMgr()) euTick(); v.innerHTML = ''; f(v); if (ROUTE === 'home' && typeof siteBanner === 'function'){ const bn = siteBanner(); if (bn) v.insertAdjacentHTML('afterbegin', bn); if (seasonLocked()) v.insertAdjacentHTML('afterbegin', '<div style="margin:0 12px 10px;padding:12px 14px;border-radius:14px;background:#e8f0ff;border:1px solid #b8ccf5;font:700 15px/1.4 Inter;color:#1d3a7a">⏳ Nuova stagione: si riparte dalla 1ª giornata. Le partite e le formazioni si aprono quando l’admin avvia la stagione.</div>'); } res(); if (typeof tutAuto === 'function') setTimeout(() => tutAuto(ROUTE), 450); }
+function draw(){ $('#ttl').textContent = TTL[ROUTE] || ''; document.querySelectorAll('#rail [data-r]').forEach(b => b.toggleAttribute('aria-current', b.dataset.r === ROUTE)); const v = $('#view'), keepY = v.scrollTop; $('#bgst').classList.toggle('dim', !['home', 'form'].includes(ROUTE)); const f = VIEWS[ROUTE] || VIEWS.home; if (typeof euTick === 'function' && isMgr()) euTick(); v.innerHTML = ''; f(v); v.scrollTop = keepY; if (ROUTE === 'home' && typeof siteBanner === 'function'){ const bn = siteBanner(); if (bn) v.insertAdjacentHTML('afterbegin', bn); if (seasonLocked()) v.insertAdjacentHTML('afterbegin', '<div style="margin:0 12px 10px;padding:12px 14px;border-radius:14px;background:#e8f0ff;border:1px solid #b8ccf5;font:700 15px/1.4 Inter;color:#1d3a7a">⏳ Nuova stagione: si riparte dalla 1ª giornata. Le partite e le formazioni si aprono quando l’admin avvia la stagione.</div>'); } res(); if (typeof tutAuto === 'function') setTimeout(() => tutAuto(ROUTE), 450); }
 /* ======================= COSE DA FARE ======================= */
 function todos(){ const t = []; if (seasonLocked()) return t;
   const xi = S.xi || []; if (xi.filter(id => avail(P(id))).length < 11) t.push(['📋', 'Formazione titolare incompleta', 'Scegli i tuoi 11 titolari!', 'form']);
@@ -1692,7 +1693,7 @@ function matchModal(hc, ac, x, y, key, ta, tb){ const r = seedR('mr' + key + '-'
 let ONLINE = {}, ONCH = null;
 function onlineStart(){ if (!sb || !LMUSER || !sb.channel || ONCH) return; try {
   ONCH = sb.channel('lm-online', {config: {presence: {key: LMUSER.id}}});
-  ONCH.on('presence', {event: 'sync'}, () => { const st = ONCH.presenceState(), o = {}; Object.entries(st).forEach(([k, arr]) => { if (arr && arr[0]) o[k] = arr[0]; }); ONLINE = o; onlineDot(); if (['camp', 'admin'].includes(ROUTE) && !document.querySelector('.ov')) draw(); });
+  ONCH.on('presence', {event: 'sync'}, () => { const st = ONCH.presenceState(), o = {}; Object.entries(st).forEach(([k, arr]) => { if (arr && arr[0]) o[k] = arr[0]; }); ONLINE = o; onlineDot(); if (['camp', 'admin'].includes(ROUTE) && !document.querySelector('.ov') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){ clearTimeout(window.__onT); window.__onT = setTimeout(() => { if (['camp', 'admin'].includes(ROUTE) && !document.querySelector('.ov')) draw(); }, 4000); } });
   ONCH.subscribe(async status => { if (status === 'SUBSCRIBED') await ONCH.track(onlineMe()); });
   document.addEventListener('visibilitychange', () => { if (!ONCH) return; if (document.hidden) ONCH.untrack(); else ONCH.track(onlineMe()); }); } catch (e){ console.warn('online', e); } }
 const onlineMe = () => { const mode = localStorage.getItem('lm_mode') || 'man'; return {name: NICK, mode, club: mode === 'man' ? MYN : mode === 'solo' ? MYN + ' (da solo)' : '', lega: mode === 'man' ? LEGA : '', at: Date.now()}; };
