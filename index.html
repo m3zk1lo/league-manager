@@ -184,7 +184,7 @@ body.m-man #rail [data-r="cal"], body.m-man #rail [data-r="arb"]{display:none}
 @media (max-width:600px){.tabs{flex-wrap:wrap;position:static}.tabs button{padding:7px 10px;font-size:12.5px}}
 
 body.m-adm #rail [data-r]{display:none !important}
-</style>
+.btn[aria-pressed="true"]{background:#00c27a!important;color:#fff!important;box-shadow:0 0 0 3px #0e1726 inset}</style>
 </head>
 <body>
 <div id="app">
@@ -221,7 +221,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261218e';
+const BUILD = 'b20261218f';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1216,7 +1216,7 @@ VIEWS.cal = v => { plLoad(); refLoad();
     <label style="font:700 13px Inter">Ruolo</label><div id="pR" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:4px 0 12px">${Object.entries(PROLE).map(([k, [ic, n]]) => `<button class="btn gr" data-r="${k}" style="height:56px">${ic} ${n}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><label style="font:700 13px Inter">Piede<select id="pF" style="display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;margin-top:4px"><option>Destro</option><option>Sinistro</option></select></label><label style="font:700 13px Inter">Età<select id="pA" style="display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;margin-top:4px">${[17, 18, 19, 20, 21, 22, 23, 24, 25].map(a => `<option>${a}</option>`).join('')}</select></label><label style="font:700 13px Inter">Regione<select id="pG" style="display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;margin-top:4px">${Object.entries(REGIONI).map(([a, L]) => L.map(r => `<option value="${a}|${r}">${r}</option>`).join('')).join('')}</select></label></div>
     <button class="btn g" id="pGo" style="height:46px;padding:0 22px;margin-top:14px">Inizia la carriera →</button></div></div></div>`;
-    let role = null; v.querySelectorAll('#pR [data-r]').forEach(b => b.onclick = () => { role = b.dataset.r; v.querySelectorAll('#pR [data-r]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+    let role = null; v.querySelectorAll('#pR [data-r]').forEach(b => b.onclick = () => { role = b.dataset.r; v.querySelectorAll('#pR [data-r]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); toast('Ruolo: ' + PROLE[role][1]); });
     v.querySelector('#pGo').onclick = () => { const n = v.querySelector('#pN').value.trim(); if (!n) return toast('Scrivi il tuo nome'); if (!role) return toast('Scegli il ruolo'); const [area, reg] = v.querySelector('#pG').value.split('|'), age = +v.querySelector('#pA').value, r0 = PROLE[role][2];
       const att = genAtt(r0, 50), club = pick(lvlClubs(0, area)); PLR = {name: n, role, foot: v.querySelector('#pF').value, age, area, reg, att, pot: talent('pl' + n + Date.now(), age), xp: 0, en: 3, club, wage: 8000, years: 2, round: 0, season: 1, hist: [], offers: [], season_vs: [], since: new Date().toLocaleDateString('it-IT')}; plSave(); toast(`✍️ Firmi con ${club.n}!`); draw(); }; return; }
   const C = PLR.club, ovr = plOvr(), [ic, rn] = PROLE[PLR.role], st = PLR.st || {p: 0, g: 0, a: 0, vs: []}, avg = st.vs.length ? (st.vs.reduce((p, q) => p + q, 0) / st.vs.length).toFixed(2) : '—', cc = colOf(C);
