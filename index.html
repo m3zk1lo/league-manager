@@ -221,7 +221,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261217zu';
+const BUILD = 'b20261217zv';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn'];
 /* carriera da solo: salvataggio, campionato e club a parte, tutto contro la CPU */
@@ -1016,7 +1016,7 @@ const missDone = () => MISS.slice(0, 3).filter(([k]) => S.miss.d[k]).length;
 VIEWS.miss = v => { v.innerHTML = `<div class="h1">🎯 Completa le missioni e ottieni ricompense</div><div class="wrap"><div class="grid">${MISS.map(([k, n, rw]) => { const ok = !!S.miss.d[k], got = S.miss['g' + k];
     return `<div style="background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #0e17260a;border-radius:18px;color:var(--ink);padding:18px;text-align:center;min-height:170px;display:grid;align-content:center;gap:10px"><b style="font:800 15px/1.15 Inter">${n}</b><span style="background:var(--soft);border-radius:20px;padding:4px 16px;justify-self:center;font:700 14px Inter">${ok ? 1 : 0}/1</span>${ok && !got ? `<button class="btn g" data-k="${k}">Riscuoti +${rw} PA</button>` : got ? '<span>✔ Riscossa</span>' : `<span>Premio: +${rw} PA</span>`}</div>`; }).join('')}</div>
     <div class="card"><h3>🔥 Striscia accessi: ${S.streak.n} giorno/i</h3><div class="mb">Ogni giorno che entri ricevi PA (fino a 5 al giorno con la striscia).</div></div>
-    ${pronHTML()}</div>`;
+    </div>`;
   v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, rw = MISS.find(x => x[0] === k)[2]; S.miss['g' + k] = 1; S.pa += rw; save(); toast(`+${rw} PA`); draw(); }); bindPron(v); };
 function pronHTML(){ const F = (S.fix[S.round] || []).filter(([a, b]) => a !== ME && b !== ME); if (!F.length) return ''; if (!S.pron || S.pron.r !== S.round) S.pron = {r: S.round, m: F[0], a: 0, b: 0, sent: false}; const p = S.pron;
   return `<div class="card"><h3>Pronostica e vinci · Giornata ${S.round + 1}</h3><div class="mb" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;align-items:start">
