@@ -221,9 +221,9 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261217zw';
+const BUILD = 'b20261217zy';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
-const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn'];
+const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome'];
 /* carriera da solo: salvataggio, campionato e club a parte, tutto contro la CPU */
 const SOLO = localStorage.getItem('lm_mode') === 'solo';
 const isMgr = () => ['man', 'solo'].includes(localStorage.getItem('lm_mode') || 'man');
@@ -1327,7 +1327,7 @@ const TUT = {
   arb: [[null, '🟨 Carriera da arbitro', 'Parti dall’Eccellenza: arbitri le partite e decidi tu falli, cartellini, fuorigioco, rigori e VAR. La partita si ferma finché non decidi.'], [null, '📈 Promozioni', 'Ogni stagione hai 5 designazioni. Con una media voto alta sali di categoria fino alla Serie A; con una media bassa scendi.']]};
 const tutSeen = () => { try { return JSON.parse(localStorage.getItem('lm_tut') || '{}'); } catch { return {}; } };
 function tutShow(key, force){ const T = TUT[key]; if (!T || document.querySelector('#tut')) return; let k = 0; const o = document.createElement('div'); o.id = 'tut'; o.style.cssText = 'position:fixed;inset:0;z-index:150'; document.body.appendChild(o);
-  const end = () => { o.remove(); const s0 = tutSeen(); s0[key] = 1; localStorage.setItem('lm_tut', JSON.stringify(s0)); };
+  const end = () => { o.remove(); const s0 = tutSeen(); s0[key] = 1; localStorage.setItem('lm_tut', JSON.stringify(s0)); try { cloudSave(); } catch {} };
   const paint = () => { const [sel, t, txt] = T[k], el = sel && document.querySelector(sel), r = el && el.offsetParent !== null ? el.getBoundingClientRect() : null, W = innerWidth, H = innerHeight;
     const hole = r ? `<div style="position:fixed;left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;border-radius:14px;box-shadow:0 0 0 9999px #0e1726b8;outline:3px solid #00d68f;pointer-events:none"></div>` : `<div style="position:fixed;inset:0;background:#0e1726b8"></div>`;
     const below = r && r.bottom + 230 < H, bw = Math.min(360, W - 24), left = r ? Math.max(12, Math.min(W - bw - 12, r.left + r.width / 2 - bw / 2)) : (W - bw) / 2;
@@ -1704,11 +1704,12 @@ function onlineStart(){ if (!sb || !LMUSER || !sb.channel || ONCH) return; try {
   ONCH.on('presence', {event: 'sync'}, () => { const st = ONCH.presenceState(), o = {}; Object.entries(st).forEach(([k, arr]) => { if (arr && arr[0]) o[k] = arr[0]; }); ONLINE = o; onlineDot(); if (['camp', 'admin'].includes(ROUTE) && !document.querySelector('.ov') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){ clearTimeout(window.__onT); window.__onT = setTimeout(() => { if (['camp', 'admin'].includes(ROUTE) && !document.querySelector('.ov')) draw(); }, 4000); } });
   ONCH.subscribe(async status => { if (status === 'SUBSCRIBED') await ONCH.track(onlineMe()); });
   document.addEventListener('visibilitychange', () => { if (!ONCH) return; if (document.hidden) ONCH.untrack(); else ONCH.track(onlineMe()); }); } catch (e){ console.warn('online', e); } }
-const onlineMe = () => { const mode = localStorage.getItem('lm_mode') || 'man'; return {name: NICK, mode, club: mode === 'man' ? MYN : mode === 'solo' ? MYN + ' (da solo)' : '', lega: mode === 'man' ? LEGA : '', at: Date.now()}; };
+const onlineMe = () => { const mode = localStorage.getItem('lm_mode'), mine = LMUSER ? Object.keys(TAKEN).find(ci => TAKEN[ci] === LMUSER.id) : null, cl = mine != null && FCW.clubs[mine] ? FCW.clubs[mine] : null;
+  return {name: NICK, mode: mode || 'nuovo', club: mode === 'solo' ? MYN + ' (da solo)' : cl ? cl[0] : mode === 'cal' ? '👟 calciatore' : mode === 'arb' ? '🟨 arbitro' : mode === 'adm' ? '🛠️ admin' : '⏳ sta scegliendo il club', lega: cl ? FCW.leagues[cl[1]] : '', at: Date.now()}; };
 const onlineN = () => Object.keys(ONLINE).length;
 function onlineDot(){ let el = document.getElementById('onB'); if (!el){ const t = document.getElementById('tutB'); if (!t) return; el = document.createElement('button'); el.id = 'onB'; el.className = 'back'; el.setAttribute('aria-label', 'Chi è online'); el.style.cssText = 'width:auto;min-width:34px;padding:0 8px;font:800 13px Inter;color:#00a060;white-space:nowrap'; t.before(el); el.onclick = onlineModal; } el.textContent = '● ' + onlineN(); }
 function onlineModal(){ const L = Object.entries(ONLINE).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '')), ML = {man: '🧑‍💼', cal: '👟', arb: '🟨', adm: '🛠️'};
-  modal(`🟢 Online adesso (${L.length})`, L.length ? L.map(([k, u]) => `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span style="width:10px;height:10px;border-radius:50%;background:#00c46a;flex:none"></span><div style="min-width:0"><b>${esc(u.name || 'Utente')}${k === LMUSER.id ? ' (tu)' : ''}</b><div class="hint">${ML[u.mode] || ''} ${u.club ? esc(u.club) + ' · ' + esc(u.lega) : u.mode === 'cal' ? 'Carriera da calciatore' : u.mode === 'arb' ? 'Carriera da arbitro' : u.mode === 'adm' ? 'Admin' : ''}</div></div></div>`).join('') : '<p class="hint">Nessuno online in questo momento.</p>'); }
+  modal(`🟢 Online adesso (${L.length})`, L.length ? L.map(([k, u]) => `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span style="width:10px;height:10px;border-radius:50%;background:#00c46a;flex:none"></span><div style="min-width:0"><b>${esc(u.name || 'Utente')}${k === LMUSER.id ? ' (tu)' : ''}</b><div class="hint">${u.lega ? ML[u.mode] || '' : ''} ${u.club ? esc(u.club) + (u.lega ? ' · ' + esc(u.lega) : '') : u.mode === 'cal' ? 'Carriera da calciatore' : u.mode === 'arb' ? 'Carriera da arbitro' : u.mode === 'adm' ? 'Admin' : ''}</div></div></div>`).join('') : '<p class="hint">Nessuno online in questo momento.</p>'); }
 
 /* ======================= ROSE AGGIORNATE CON API-FOOTBALL (solo admin, dal telefono) ======================= */
 const APIL = {'Serie A': 135, 'Serie B': 136, 'Premier League': 39, 'EFL Championship': 40, 'EFL League One': 41, 'EFL League Two': 42, 'LaLiga': 140, 'LaLiga 2': 141, 'Bundesliga': 78, 'Bundesliga 2': 79, '3. Liga': 80, 'Ligue 1': 61, 'Ligue 2': 62, 'Eredivisie': 88, 'Liga Portugal': 94, '1A Pro League': 144, 'Trendyol Süper Lig': 203, 'ROSHN Saudi League': 307, 'MLS': 253, 'Liga BBVA MX': 262, 'LPF': 128, 'Liga do Brasil': 71, 'Scottish Premiership': 179, 'Ö. Bundesliga': 218, 'Brack Super League': 207, 'SUPERLIGA': 119, 'Allsvenskan': 113, 'Eliteserien': 103, 'Ekstraklasa': 106, 'Hellas Liga': 197, 'Česká Liga': 345, 'Ukrayina Liha': 333, 'Liga Hrvatska': 210, 'Liga Cyprus': 318, 'Magyar Liga': 271, 'Liga Bulgaria': 172, 'Liga Azerbaijan': 419, 'Finnliiga': 244, "SSE Airtricity Men's Premier Division": 357, 'ISL': 323, 'Isuzu UTE A League': 188, 'K League 1': 292, 'CSL': 169, 'Thailand League': 296, 'Liga Colombia': 239, 'United Emirates League': 301};
@@ -1847,7 +1848,7 @@ function starAuto(){ if (S.starsDone) return; REP.forEach((_, k) => { const p = 
   S.starsDone = true; S.roster.forEach(p => { if (p.star) p.ruolo = 0; }); autoXI(); save(); draw(); }
 function starPicker(){ starsOff(); }
 const MODE = localStorage.getItem('lm_mode') || (localStorage.getItem('lm_lega') ? 'man' : null); document.body.classList.add('m-' + (MODE === 'solo' ? 'man' : MODE || 'man'));
-lmBoot().then(ok => { if (!ok) return; drawSide(); if (!localStorage.getItem('lm_welcome') && MODE !== 'adm') return welcomeWizard(() => { if (!MODE) modeScreen(); else tutAuto(ROUTE); }); if (!MODE) modeScreen(); else if (MODE === 'adm'){ go('admin'); } else if (MODE === 'solo' && !localStorage.getItem('lm_solo_lega')) setupScreen(true); else if (MODE !== 'solo' && !localStorage.getItem('lm_lega')) setupScreen(); else tutAuto(ROUTE); });
+lmBoot().then(async ok => { if (!ok) return; drawSide(); await seenSync(); if (!localStorage.getItem('lm_welcome') && MODE !== 'adm') return welcomeWizard(() => { if (!MODE) modeScreen(); else tutAuto(ROUTE); }); if (!MODE) modeScreen(); else if (MODE === 'adm'){ go('admin'); } else if (MODE === 'solo' && !localStorage.getItem('lm_solo_lega')) setupScreen(true); else if (MODE !== 'solo' && !localStorage.getItem('lm_lega')) setupScreen(); else tutAuto(ROUTE); });
 load(); if (SITE.fresh && S.freshv !== SITE.fresh && (localStorage.getItem('lm_mode') || 'man') === 'man'){ newGame(); S.freshv = SITE.fresh; S.realKey = null; save(); }
 /* la partita salvata deve essere del mio club: se è di un altro (es. creata prima di riconoscere il manager), si rifà per il club giusto */
 { const myCi = TEAMS[ME][6]; if (S.club == null){ const ws = S.roster.filter(p => p.wid != null && PIDX[p.wid]).map(p => PIDX[p.wid][5]); S.club = ws.length && ws.filter(c => c === myCi).length < ws.length / 2 ? -1 : myCi; } if (S.club !== myCi){ const keep = {nick: S.nick}; newGame(); S.club = myCi; S.lmv = 1; save(); news(`Rosa caricata per la ${MYN}.`); } }
@@ -1904,7 +1905,7 @@ VIEWS.chat = v => { if (!sb || !LMUSER){ v.innerHTML = '<p class="hint" style="p
     if (atEnd || !L.dataset.once){ L.scrollTop = L.scrollHeight; L.dataset.once = 1; }
     const se = chatSeen(); se[ch] = M.length ? M[M.length - 1].data.ts : Date.now(); localStorage.setItem('lm_chats', JSON.stringify(se)); };
   const send = async () => { const txt = T.value.trim().slice(0, 300); if (!txt) return; if ((SITE.muted || {})[LMUSER.id]) return toast('🔇 L’admin ti ha tolto la possibilità di scrivere in chat'); T.value = ''; const d = {ch, uid: LMUSER.id, nick: NICK || 'Mister', club: (localStorage.getItem('lm_mode') || 'man') === 'man' ? MYN : '', txt, ts: Date.now()};
-    const {error} = await sb.from('docs').upsert({col: 'gioco_chat', id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data: d}); if (error){ T.value = txt; return toast('Messaggio non inviato, riprova'); } L.dataset.sig = ''; paint(); };
+    const {error} = await sb.from('docs').upsert({col: 'gioco_chat', id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data: d}); if (error){ T.value = txt; console.warn(error); return toast('Messaggio non inviato: ' + (error.message || 'riprova'), 6000); } L.dataset.sig = ''; paint(); };
   v.querySelector('#chS').onclick = send; T.onkeydown = e => { if (e.key === 'Enter') send(); };
   clearInterval(CHAT.t); CHAT.t = setInterval(() => { if (ROUTE !== 'chat') return clearInterval(CHAT.t); paint(); }, 5000); paint(); CHATNEW = 0; };
 async function chatPing(){ if (!sb || !LMUSER || ROUTE === 'chat') return; const se = chatSeen(); let n = 0; for (const [ch] of chatChs()){ const M = await chatLoad(ch); n += M.filter(x => x.data.ts > (se[ch] || 0) && x.data.uid !== LMUSER.id).length; }
@@ -2283,7 +2284,7 @@ function welcomeWizard(done){ let st = 0; const d = document.createElement('div'
     const pb = d.querySelector('#wPush'); if (pb) pb.onclick = async () => { await pushEnable(); paint(); };
     const bk = d.querySelector('#wBack'); if (bk) bk.onclick = () => { st--; paint(); };
     const sk = d.querySelector('#wSkip'); if (sk) sk.onclick = e => { e.preventDefault(); st = n - 1; paint(); };
-    d.querySelector('#wNext').onclick = () => { if (st < n - 1){ st++; return paint(); } localStorage.setItem('lm_welcome', '1'); d.remove(); done && done(); }; };
+    d.querySelector('#wNext').onclick = () => { if (st < n - 1){ st++; return paint(); } localStorage.setItem('lm_welcome', '1'); try { cloudSave(); } catch {} d.remove(); done && done(); }; };
   document.body.appendChild(d); paint(); }
 
 /* ======================= ESONERO REALISTICO ======================= */
@@ -2374,6 +2375,11 @@ function tgShow(){ const v = document.getElementById('tgS'); if (!v || !TG.segs)
   try { speechSynthesis.cancel(); } catch {} mouth = setInterval(() => talk(Math.random() < .6), 140);
   if (TG.audio && 'speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(sg.say); u.lang = 'it-IT'; u.rate = 1.02; const it = speechSynthesis.getVoices().find(x => /^it/i.test(x.lang)); if (it) u.voice = it; u.onend = end; u.onerror = end; speechSynthesis.speak(u); }
   else TG.t = setTimeout(end, Math.min(14000, 3500 + sg.say.length * 45)); }
+
+/* benvenuto e guide: viste una volta sola per account, anche cambiando telefono o browser */
+async function seenSync(){ if (!sb || !LMUSER) return; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); const d = data && data.data; if (!d) return;
+    if (d.lm_welcome && !localStorage.getItem('lm_welcome')) localStorage.setItem('lm_welcome', '1');
+    if (d.lm_tut){ let c = {}; try { c = JSON.parse(d.lm_tut) || {}; } catch {} const m = {...c, ...tutSeen()}; localStorage.setItem('lm_tut', JSON.stringify(m)); } } catch {} }
 </script>
 </body>
 </html>
