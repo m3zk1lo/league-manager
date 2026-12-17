@@ -219,7 +219,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261217zd';
+const BUILD = 'b20261217ze';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game'];
 /* ogni account ha la sua partita: se sul telefono entra un altro utente, si riparte pulito (poi si recupera il salvataggio online) */
@@ -1409,7 +1409,7 @@ async function realBoot(){ try {
   const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), NB = ORIG.map(norm), byFuzzy = n => { const k = norm(n); if (!k) return -1; let i = NB.indexOf(k); if (i >= 0) return i; i = NB.findIndex(x => x.length > 3 && (k.includes(x) || x.includes(k))); return i; };
   const hum = {}, humLi = {}, lost = []; (cl.data || []).forEach(r => { const d = r.data || {}; if (!d.managerId) return; let ci = /^w\d+$/.test(r.id) ? ciOf(+r.id.slice(1)) : -1; if (ci < 0 && d.lg != null) ci = byFuzzy(d.name); if (ci < 0){ if (d.lg != null) lost.push(d.name || r.id); return; } hum[ci] = d.managerId; humLi[ci] = d.lg != null ? FCW.leagues.indexOf(lgName(d.lg)) : FCW.clubs[ci][1]; });
   const FREE = {}; try { const {data: fr} = await docs('gioco_free'); (fr || []).forEach(r => { FREE[+r.id] = 1; delete hum[+r.id]; }); } catch {}
-  try { const {data: gc} = await docs('gioco_club'); (gc || []).forEach(r => { const ci = +r.id, d = r.data || {}; if (!d.uid || !FCW.clubs[ci] || (hum[ci] && !d.adm)) return; if (d.adm) Object.keys(hum).forEach(k => { if (hum[k] === d.uid && +k !== ci) delete hum[k]; }); hum[ci] = d.uid; humLi[ci] = FCW.leagues.indexOf(d.lg); }); } catch {}
+  try { const {data: gc} = await docs('gioco_club'); (gc || []).forEach(r => { const ci0 = +r.id, d = r.data || {}, ci = clubRemap(ci0, d); if (ci !== ci0 || (!d.nm && FCW.clubs[ci])) clubFixDoc(r.id, ci, d); if (!d.uid || !FCW.clubs[ci] || (hum[ci] && !d.adm)) return; if (d.adm) Object.keys(hum).forEach(k => { if (hum[k] === d.uid && +k !== ci) delete hum[k]; }); hum[ci] = d.uid; humLi[ci] = FCW.leagues.indexOf(d.lg); }); } catch {}
   const L = {}; (wd.data || []).forEach(r => { const d = r.data || {}; if (d.li == null || d.season !== s || !Array.isArray(d.rounds)) return; const lname = lgName(d.li);
     const rounds = d.rounds.map(rd => (rd.m || []).map(m => [ciOf(m[0]), ciOf(m[1]), m[2] == null ? null : m[2], m[3] == null ? null : m[3]]).filter(m => m[0] >= 0 && m[1] >= 0));
     const h = {}; rounds.flat().forEach(m => { [m[0], m[1]].forEach(ci => { if (hum[ci]) h[ci] = hum[ci]; }); }); if (Object.keys(h).length) L[lname] = {s, rounds, hum: h}; });
@@ -1449,7 +1449,18 @@ function realMineDone(){ if (!REAL) return null; const nx = nextMatch(); if (!nx
 
 
 /* il club scelto da un manager nuovo diventa suo per tutti (non lo può prendere nessun altro e le sue partite le gioca lui) */
-async function clubClaim(ci, lg){ if (!sb || !LMUSER) return; try { await sb.from('docs').delete().eq('col', 'gioco_club').eq('data->>uid', LMUSER.id); await sb.from('docs').upsert({col: 'gioco_club', id: String(ci), data: {uid: LMUSER.id, lg, ts: Date.now()}}, {onConflict: 'col,id', ignoreDuplicates: true}); await sb.from('docs').delete().eq('col', 'gioco_free').eq('id', String(ci)); localStorage.removeItem('lm_real'); } catch {} }
+async function clubClaim(ci, lg){ if (!sb || !LMUSER) return; try { await sb.from('docs').delete().eq('col', 'gioco_club').eq('data->>uid', LMUSER.id); await sb.from('docs').upsert({col: 'gioco_club', id: String(ci), data: {uid: LMUSER.id, lg, nm: clubLab(ci), ts: Date.now()}}, {onConflict: 'col,id', ignoreDuplicates: true}); await sb.from('docs').delete().eq('col', 'gioco_free').eq('id', String(ci)); localStorage.removeItem('lm_real'); } catch {} }
+
+/* i club di Serie C/D cambiano posto quando arrivano i gironi veri: ritrova il club giusto dal nome */
+const clubLab = i => (window.CTOWN && window.CTOWN[i]) || ORIG[i] || '';
+const TOWNAL = {'Salerno': 'Salernitana', 'Terni': 'Ternana', 'Reggio Emilia': 'Reggiana', 'La Spezia': 'Spezia', 'Caserta': 'Casertana', 'Cava de’ Tirreni': 'Cavese', 'Busto Arsizio': 'Pro Patria', 'Vercelli': 'Pro Vercelli', 'Sesto San Giovanni': 'Pro Sesto', 'Gorgonzola': 'Giana Erminio', 'Albino': 'AlbinoLeffe', 'Piancastagnaio': 'Pianese', 'San Benedetto': 'Sambenedettese', 'Pesaro': 'Vis Pesaro', 'Sassari': 'Torres', 'Forlì': 'Forli', 'Cerignola': 'Audace Cerignola', 'Ospitaletto': 'Ospitaletto Franciacorta', 'Arzignano': 'Arzignano Valchiampo', 'Renate': 'Renate', 'Guidonia': 'Guidonia Montecelio'};
+const townHit = (town, real) => { const t = nrm(TOWNAL[town] || town).replace(/[^a-z ]/g, ''), r = nrm(real).replace(/[^a-z ]/g, ''); if (!t || !r) return false; return r.includes(t) || t.includes(r) || (t.length >= 5 && r.split(' ').some(w => w.slice(0, 5) === t.slice(0, 5))); };
+function clubRemap(ci, d){ const L = clubLab; if (d.nm){ if (L(ci) === d.nm) return ci; const k = FCW.clubs.findIndex((c, i) => L(i) === d.nm); return k >= 0 ? k : ci; }
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, sc = rd('lm_sc'), sd = rd('lm_sd'), ts = d.ts || 0, find = (a, b, town) => { for (let i = a; i < b; i++) if (townHit(town, L(i))) return i; return -1; };
+  if (sc && ci >= window.CSTART && ci < window.CSTART + 60 && ts < sc.d){ const town = SERIEC.flat()[ci - window.CSTART], k = find(window.CSTART, window.CSTART + 60, town); if (k >= 0) return k; }
+  if (sd && ci >= window.DSTART && ts < sd.d){ const flat = ['Nord', 'Centro', 'Sud'].flatMap(a => SERIED[a].slice(0, 54)), town = flat[ci - window.DSTART], k = town ? find(window.DSTART, FCW.clubs.length, town) : -1; if (k >= 0) return k; }
+  return ci; }
+async function clubFixDoc(id0, ci, d){ try { if (!sb) return; const nd = {...d, nm: clubLab(ci), lg: FCW.leagues[FCW.clubs[ci][1]], ts: Date.now(), fixed: 1}; if (String(ci) !== String(id0)) await sb.from('docs').delete().eq('col', 'gioco_club').eq('id', String(id0)); await sb.from('docs').upsert({col: 'gioco_club', id: String(ci), data: nd}, {onConflict: 'col,id'}); } catch {} }
 
 /* l'admin assegna o cambia la squadra di un manager */
 function admAssign(u, U){ if (!u) return; const nameOf = uid => ((U || []).find(x => x.id === uid) || {}).name || 'un manager', cur = Object.keys(TAKEN).filter(ci => TAKEN[ci] === u.id).map(ci => FCW.clubs[ci][0]);
@@ -1467,7 +1478,7 @@ function admAssign(u, U){ if (!u) return; const nameOf = uid => ((U || []).find(
     if (!confirm(`Assegnare ${nm} a ${u.name || u.email}?${o ? `\n${nameOf(o)} perde la squadra.` : ''}`)) return;
     try { if (o) { await clubRelease(o, 'sostituito dall’admin'); pushTo([o], '🚪 Non sei più il manager del club', `L’admin ha assegnato ${nm} a un altro manager. Puoi sceglierne un altro quando rientri.`, './'); }
       await clubRelease(u.id, 'cambio squadra dall’admin');
-      const {error} = await sb.from('docs').upsert({col: 'gioco_club', id: String(ci), data: {uid: u.id, lg: FCW.leagues[li], adm: 1, by: LMUSER.id, ts: Date.now()}}, {onConflict: 'col,id'}); if (error) return toast('Non riuscito: ' + (error.message || ''));
+      const {error} = await sb.from('docs').upsert({col: 'gioco_club', id: String(ci), data: {uid: u.id, lg: FCW.leagues[li], nm: clubLab(ci), adm: 1, by: LMUSER.id, ts: Date.now()}}, {onConflict: 'col,id'}); if (error) return toast('Non riuscito: ' + (error.message || ''));
       pushTo([u.id], '🔁 Hai una nuova squadra', `L’admin ti ha assegnato ${nm} (${FCW.leagues[li]}). Entra nel gioco per iniziare.`, './');
       closeModal(); toast(`✅ ${nm} assegnata a ${u.name || ''}`); localStorage.removeItem('lm_real'); sessionStorage.removeItem('lm_rr'); setTimeout(() => location.reload(), 1200); } catch (e) { toast('Non riuscito'); } }; }
 
