@@ -129,8 +129,8 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const ARB = /[?&]arb=1/.test(location.search); let G = null; try { G = JSON.parse(localStorage.getItem(ARB ? 'lm_arb' : 'lm_game') || 'null'); } catch {}
 const MANAGED = !ARB, EPMAX = ARB && G && G.maxEp ? G.maxEp : 6, HASVAR = !ARB || !G || G.var !== false, DIFF = ARB && G ? (G.diff || 0) : 2;
 const EMB = window.parent !== window;
-const HOMEROLES = ['POR', 'TD', 'DC', 'DC', 'TS', 'CC', 'CDC', 'CC', 'ED', 'ATT', 'ES'];
-const LBL = {POR: 'POR', DC: 'DIF', TD: 'TER', TS: 'TER', CDC: 'MED', REG: 'REG', CC: 'MEZ', COC: 'FAN', ES: 'ALA', ED: 'ALA', ATT: 'ATT'};
+const HOMEROLES = ['POR', 'TD', 'DC', 'DC', 'TS', 'CC', 'CDC', 'CC', 'AD', 'ATT', 'AS'];
+const LBL = {POR: 'POR', DC: 'DC', TS: 'TS', TD: 'TD', CDC: 'CDC', CC: 'CC', ES: 'ES', ED: 'ED', COC: 'COC', AS: 'AS', AD: 'AD', ATT: 'ATT', REG: 'CC'};
 let MY = [['A. Ferrante', 'POR', 78, 1], ['L. Galvani', 'TD', 76, 2], ['P. Orsini', 'DC', 79, 4], ['M. Lombardo', 'DC', 80, 5], ['R. Benassi', 'TS', 75, 3], ['F. Marchetti', 'CC', 78, 8], ['D. Calabrò', 'CDC', 79, 6], ['G. Delfino', 'CC', 76, 16], ['K. Santoro', 'ED', 77, 7], ['N. Volpe', 'ATT', 80, 9], ['T. Ruggeri', 'ES', 79, 11], ['S. Bellomo', 'POR', 72, 12], ['E. Costa', 'TD', 73, 22], ['J. Mendes', 'DC', 73, 15], ['O. Silva', 'CC', 73, 14], ['H. Diallo', 'ED', 74, 17], ['I. Novak', 'ATT', 74, 19], ['L. Haddad', 'ATT', 75, 21]].map(([nm, role, ovr, num]) => ({nm, role, ovr, num}));
 if (G && G.roster && G.roster.length >= 11) MY = G.roster.map(r => ({...r}));
 let XI = G && Array.isArray(G.xi) && G.xi.length === 11 ? G.xi.slice() : (() => { const used = new Set(), out = []; HOMEROLES.forEach(r => { const c = MY.map((p, k) => k).filter(k => !used.has(k)).sort((a, b) => (MY[b].ovr - (MY[b].role === r ? 0 : 4)) - (MY[a].ovr - (MY[a].role === r ? 0 : 4)))[0]; used.add(c); out.push(c); }); return out; })();
@@ -162,13 +162,13 @@ function drawMom(){ const c = $('#mom'), x = c.getContext('2d'), w = c.width, h 
   S.mom.forEach((v, i) => { const bx = i / 90 * w, bw = w / 90 - 1, hh = Math.abs(v) * (h / 2 - 4); x.fillStyle = v >= 0 ? T[0].c : T[1].c; x.fillRect(bx, v >= 0 ? h / 2 - hh : h / 2, bw, hh); });
   S.ev.filter(e => e.ic === '⚽').forEach(e => { x.font = '14px sans-serif'; x.fillText('⚽', e.m / 90 * w - 7, e.team === 0 ? 14 : h - 2); }); }
 /* motore: un minuto alla volta */
-function scorer(team){ if (team === mi){ const L = XI.filter(k => MY[k].role !== 'POR'), w = L.map(k => ({ATT: 5, ES: 3, ED: 3, COC: 3, CC: 1.5, REG: .9, CDC: .8, TS: .5, TD: .5, DC: .6}[MY[k].role] || 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++){ r -= w[i]; if (r <= 0) return L[i]; } return L[0]; } return null; }
+function scorer(team){ if (team === mi){ const L = XI.filter(k => MY[k].role !== 'POR'), w = L.map(k => ({ATT: 5, AS: 3, AD: 3, COC: 3, ES: 1.6, ED: 1.6, CC: 1.5, REG: 1.5, CDC: .8, TS: .5, TD: .5, DC: .6}[MY[k].role] || 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++){ r -= w[i]; if (r <= 0) return L[i]; } return L[0]; } return null; }
 function goal(team, how, k, ok){ if (ARB && !ok) return refGoal(team, how, k); S.g[team]++; $('#score').textContent = S.g.join(' - '); const mine = team === mi;
   let nm = mine ? MY[k ?? scorer(team)] : null; if (mine){ const kk = k ?? XI.find(x => MY[x] === nm); nm = MY[kk]; nm.goals = (nm.goals || 0) + 1; S.rating[kk] = clamp(S.rating[kk] + 1, 4, 10); S.scorers.push(nm.nm); }
   const on = mine ? nm.nm : oppN('a'); S.ev.unshift({m: S.min, ic: '⚽', txt: `<b>GOL ${T[team].n}!</b> ${esc(on)} ${how || ''}`, cls: mine ? 'big' : 'bad', team}); if (TAB === 'cr') drawFeed(); drawTL(); banner('GOL', `${esc(on)} · ${T[0].ab} ${S.g[0]} - ${S.g[1]} ${T[1].ab}`, mine ? {num: nm.num, c: ME.c, mine: true} : {num: '', c: OP.c, mine: false}); if (!mine){ const oi = 8 + Math.floor(Math.random() * 3); S.orat[oi] = clamp(S.orat[oi] + 1, 4, 10); } live(`⚽ <b>GOL ${esc(T[team].n)}!</b> ${esc(on)}`); drawSide(); }
 /* ===== motore più vivo: cronaca con i nomi, campo dal vivo, decisioni ===== */
 const OPN = (OPP.full || OPP.nm || []).map(String); const oppN = g => OPN.length ? OPN[g === 'a' ? 8 + Math.floor(Math.random() * 3) : g === 'm' ? 5 + Math.floor(Math.random() * 3) : g === 'd' ? 1 + Math.floor(Math.random() * 4) : 0] || pick(OPN) : T[1 - mi].n;
-const myN = g => { const L = XI.filter(k => (g === 'a' ? ['ATT', 'ES', 'ED', 'COC'] : g === 'm' ? ['CC', 'CDC', 'COC', 'REG'] : g === 'd' ? ['DC', 'TS', 'TD'] : ['POR']).includes(MY[k].role)); return MY[pick(L.length ? L : XI)].nm; };
+const myN = g => { const L = XI.filter(k => (g === 'a' ? ['ATT', 'AS', 'AD', 'COC'] : g === 'm' ? ['CC', 'CDC', 'COC', 'ES', 'ED', 'REG'] : g === 'd' ? ['DC', 'TS', 'TD'] : ['POR']).includes(MY[k].role)); return MY[pick(L.length ? L : XI)].nm; };
 const nameOf = (team, g) => esc(team === mi ? myN(g) : oppN(g)), ex = t => (t === 0 ? 1 : -1); /* casa attacca verso destra */
 const BALL = {x: .5, y: .5, tx: .5, ty: .5}; let LIVE = '', flash = 0, lastAtt = 0, red = [0, 0], decDone = {};
 function setBall(team, depth, y){ BALL.tx = .5 + ex(team) * depth * .5; BALL.ty = y ?? rnd(.2, .8); lastAtt = team; }
@@ -231,7 +231,7 @@ function tick(){ if (!S.run || S.fin || MO) return; S.min++; $('#min').textConte
 function markMent(){ document.querySelectorAll('#ment [data-m]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.m === S.ment))); ev('📢', `Il mister chiede: <b>${['difendersi', 'equilibrio', 'attaccare'][S.ment]}</b>.`); }
 /* ===== AZIONI PERICOLOSE: decide il manager ===== */
 const AV = (k, a) => (MY[k].att && MY[k].att[a]) || MY[k].ovr || 50, nm = k => esc(MY[k].nm);
-const ROLESA = ['ATT', 'ES', 'ED', 'COC'], ROLESM = ['CC', 'CDC', 'COC', 'REG'];
+const ROLESA = ['ATT', 'AS', 'AD', 'COC'], ROLESM = ['CC', 'CDC', 'COC', 'ES', 'ED', 'REG'];
 function pickMy(roles, not){ const L = XI.filter(k => roles.includes(MY[k].role) && k !== not); return L.length ? pick(L) : pick(XI.filter(k => MY[k].role !== 'POR' && k !== not)); }
 const TAC = (G && G.tac) || {}, OPOV = () => opStr - red[1 - mi] * 3;
 let ACT = null;
@@ -245,7 +245,7 @@ function shotEnd(team, k, quality, how){ if (team === mi && (k == null || !MY[k]
   if (on){ S.sot[team]++; if (Math.random() < quality * 1.6){ flash = 1; BALL.tx = team === 0 ? 1 : 0; return goal(team, how, team === mi ? k : undefined); }
     line('🧤', `${team === mi ? nm(k) : esc(oppN('a'))} calcia: <b>parata</b> di ${team === mi ? esc(oppN('g')) : esc(myN('g'))}!`); if (Math.random() < .35){ S.cor[team]++; line('🚩', `Calcio d’angolo per ${esc(T[team].n)}.`); } }
   else line('↗️', `${team === mi ? nm(k) : esc(oppN('a'))} calcia: fuori di poco.`); }
-function actAttack(){ const car = pickMy(ROLESA), mate = pickMy([...ROLESA, ...ROLESM], car), wing = ['ES', 'ED'].includes(MY[car].role);
+function actAttack(){ const car = pickMy(ROLESA), mate = pickMy([...ROLESA, ...ROLESM], car), wing = ['ES', 'ED', 'AS', 'AD'].includes(MY[car].role);
   const sc = pick(['tiro', 'pass', 'drib', ...(wing ? ['cross', 'cross'] : [])]);
   const sit = {tiro: `<b>${nm(car)}</b> ha spazio al limite dell’area. ${nm(mate)} si propone sulla fascia.`, pass: `<b>${nm(car)}</b> è chiuso da due difensori, ma <b>${nm(mate)}</b> è libero in area!`, drib: `<b>${nm(car)}</b> punta l’ultimo difensore, uno contro uno.`, cross: `<b>${nm(car)}</b> arriva sul fondo, <b>${nm(mate)}</b> attacca il primo palo.`}[sc];
   const ops = [{k: 'tiro', ic: '🎯', t: 'Tira', sub: `Tiro ${AV(car, 'TIR')}`}, {k: 'pass', ic: '🅿️', t: 'Passa a ' + MY[mate].nm.split(' ').slice(-1)[0], sub: `Passaggio ${AV(car, 'PAS')}`}, {k: 'drib', ic: '🌀', t: 'Dribbla', sub: `Dribbling ${AV(car, 'DRI')}`}];
@@ -408,7 +408,7 @@ function mkCrowd(){ const c = document.createElement('canvas'); c.width = SW * D
   x.globalAlpha = 1; x.fillStyle = '#0b0f17'; x.fillRect(0, G2.top - 10, SW, 6); /* cartelloni */ x.fillStyle = '#0e1726'; x.fillRect(0, G2.top - 22, SW, 14); x.fillStyle = '#7ef0c6'; x.font = '800 10px Inter'; for (let xx = 20; xx < SW; xx += 160) x.fillText('LEAGUE MANAGER', xx, G2.top - 12);
   CROWD = c; }
 function teamPos(t, now){ const out = [], home = t === 0, ph = now / 1000;
-  const slots = t === mi ? XI.map(k => ({s: POS[k] || [50, 50], lab: `${LBL[MY[k].role] || ''} ${sur(MY[k].nm)}`, gk: MY[k].role === 'POR'})) : DEFSLOT.slice(0, 11 - red[t]).map((s2, i) => ({s: s2, lab: `${['POR', 'TER', 'DIF', 'DIF', 'TER', 'MEZ', 'MED', 'MEZ', 'ALA', 'ATT', 'ALA'][i]} ${sur(OPN[i] || '')}`, gk: i === 0}));
+  const slots = t === mi ? XI.map(k => ({s: POS[k] || [50, 50], lab: `${LBL[MY[k].role] || ''} ${sur(MY[k].nm)}`, gk: MY[k].role === 'POR'})) : DEFSLOT.slice(0, 11 - red[t]).map((s2, i) => ({s: s2, lab: `${['POR', 'TD', 'DC', 'DC', 'TS', 'CC', 'CDC', 'CC', 'AD', 'ATT', 'AS'][i]} ${sur(OPN[i] || '')}`, gk: i === 0}));
   slots.forEach((o, i) => { let X = .045 + (100 - o.s[1]) / 100 * .44, Y = .08 + o.s[0] / 100 * .84; if (!home){ X = 1 - X; Y = 1 - Y; }
     X += (BALL.x - .5) * (o.gk ? .08 : .5) + Math.sin(ph * .6 + i * 1.7 + t) * .012; Y += (BALL.y - .5) * (o.gk ? .1 : .18) + Math.cos(ph * .5 + i * 2.3) * .015; out.push({X: clamp(X, .01, .99), Y: clamp(Y, .02, .98), lab: o.lab, gk: o.gk}); });
   /* il più vicino al pallone della squadra in possesso va sul pallone */
@@ -447,8 +447,8 @@ document.querySelectorAll('#spd [data-s]').forEach(b => b.onclick = () => setSpe
 document.querySelectorAll('#ment [data-m]').forEach(b => b.onclick = () => { S.ment = +b.dataset.m; document.querySelectorAll('#ment [data-m]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); ev('📢', `Il mister chiede: <b>${['difendersi', 'equilibrio', 'attaccare'][S.ment]}</b>.`); });
 $('#pp').onclick = () => { if (S.run){ S.run = false; $('#pp').textContent = '▶'; } else { if (['#end', '#dec', '#act', '#mov', '#grida'].some(q => $(q) && $(q).classList.contains('on'))) return toast('Prima prendi la decisione'); resume(); } };
 /* cambi: ruolo, energia e voto di ognuno, e chi può entrare al suo posto */
-const RG = r => r === 'POR' ? 0 : ['DC', 'TD', 'TS'].includes(r) ? 1 : ['CDC', 'REG', 'CC', 'COC'].includes(r) ? 2 : 3, RGN = ['Portiere', 'Difesa', 'Centrocampo', 'Attacco'], RGC = ['#f5a623', '#2f6fdb', '#12a150', '#e0473c'];
-const ROLEF = {POR: 'Portiere', DC: 'Difensore centrale', TD: 'Terzino destro', TS: 'Terzino sinistro', CDC: 'Mediano', REG: 'Regista', CC: 'Mezzala', COC: 'Fantasista', ES: 'Ala sinistra', ED: 'Ala destra', ATT: 'Attaccante'};
+const RG = r => r === 'POR' ? 0 : ['DC', 'TD', 'TS'].includes(r) ? 1 : ['CDC', 'REG', 'CC', 'COC', 'ES', 'ED'].includes(r) ? 2 : 3, RGN = ['Portiere', 'Difesa', 'Centrocampo', 'Attacco'], RGC = ['#f5a623', '#2f6fdb', '#12a150', '#e0473c'];
+const ROLEF = {POR: 'Portiere', DC: 'Difensore centrale', TS: 'Terzino sinistro', TD: 'Terzino destro', CDC: 'Centrocampista difensivo', CC: 'Centrocampista centrale', ES: 'Esterno sinistro', ED: 'Esterno destro', COC: 'Centrocampista offensivo', AS: 'Ala sinistra', AD: 'Ala destra', ATT: 'Attaccante centrale', REG: 'Centrocampista centrale'};
 function openSubs(pre){ if (S.subs >= 5) return toast('Hai già fatto 5 cambi'); S.run = false; $('#pp').textContent = '▶'; let o = pre ?? null;
   const badge = r => `<span style="display:inline-block;min-width:38px;text-align:center;font:800 11px Inter;color:#fff;background:${RGC[RG(r)]};border-radius:6px;padding:3px 4px">${LBL[r]}</span>`;
   const bar = f => { const v = Math.round((f ?? 1) * 100), c = v >= 80 ? '#12a150' : v >= 70 ? '#f5a623' : '#e0473c'; return `<div style="display:flex;align-items:center;gap:6px;font:700 11px Inter;color:${c}"><div style="flex:1;height:6px;background:#e9edf3;border-radius:3px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div>${v}%</div>`; };
@@ -472,7 +472,7 @@ const avgA = (roles, a) => { const L = XI.filter(k => roles.includes(MY[k].role)
 /* probabilità di arrivare al tiro e qualità del tiro: dipendono da tattica e voci dei giocatori */
 function tacP(mine){ if (mine) return {possesso: .9, contropiede: .85, lanci: 1.08, equilibrio: 1}[TC.stile] * (TC.linea === 0 ? .9 : TC.linea === 2 ? 1.06 : 1) * (S.mark && S.min <= S.mark ? .95 : 1);
   return (TC.press === 2 ? .94 : TC.press === 0 ? 1.06 : 1) * (S.dbl && S.min <= S.dbl ? .82 : 1); }
-function tacXg(mine, xg){ if (mine){ const tir = avgA(['ATT', 'ES', 'ED', 'COC'], 'TIR'), pas = avgA(['CC', 'CDC', 'COC', 'REG'], 'PAS'), vis = avgA(['REG', 'COC', 'CC'], 'VIS'), vel = avgA(['ES', 'ED', 'ATT'], 'VEL'); return clamp(xg * (.7 + tir / 250 + pas / 1100 + vis / 1100 + (TC.stile === 'contropiede' ? vel / 500 : vel / 1200)) * ({possesso: 1.15, contropiede: 1.08, lanci: .88, equilibrio: 1}[TC.stile]), .02, .6); }
+function tacXg(mine, xg){ if (mine){ const tir = avgA(['ATT', 'AS', 'AD', 'COC'], 'TIR'), pas = avgA(['CC', 'CDC', 'COC', 'ES', 'ED'], 'PAS'), vis = avgA(['CC', 'COC', 'CDC'], 'VIS'), vel = avgA(['ES', 'ED', 'AS', 'AD', 'ATT'], 'VEL'); return clamp(xg * (.7 + tir / 250 + pas / 1100 + vis / 1100 + (TC.stile === 'contropiede' ? vel / 500 : vel / 1200)) * ({possesso: 1.15, contropiede: 1.08, lanci: .88, equilibrio: 1}[TC.stile]), .02, .6); }
   const dif = avgA(['DC', 'TS', 'TD', 'CDC'], 'DIF'), gk = avgA(['POR'], 'POR'); return clamp(xg * (1.35 - dif / 300 - gk / 600) * (TC.linea === 2 ? 1.12 : TC.linea === 0 ? .9 : 1) * (S.mark && S.min <= S.mark ? .88 : 1), .02, .6); }
 function tacPanel(){ if (!MANAGED) return; S.run = false; $('#pp').textContent = '▶'; const seg = (k, L) => `<div class="seg" data-t="${k}">${L.map(([v, t]) => `<button data-v="${v}" aria-pressed="${String(TC[k]) === String(v)}">${t}</button>`).join('')}</div>`;
   const d = $('#dec'); d.innerHTML = `<b>🧠 Tattica</b><div style="display:grid;gap:8px;margin-top:8px"><div class="k">Pressing</div>${seg('press', [[0, '⬇️ Basso'], [1, '➖ Medio'], [2, '⬆️ Alto']])}<div class="k">Linea difensiva</div>${seg('linea', [[0, 'Bassa'], [1, 'Media'], [2, 'Alta']])}<div class="k">Stile di gioco</div>${seg('stile', [['equilibrio', '⚖️ Equilibrio'], ['possesso', '🔄 Possesso'], ['contropiede', '⚡ Contropiede'], ['lanci', '🚀 Lanci lunghi']])}<div class="k">Mentalità</div>${seg('ment', [[0, '🛡️ Difendi'], [1, '⚖️ Equilibrio'], [2, '⚔️ Attacca']])}</div><div class="ctrl" style="margin-top:10px"><button class="btn g" id="tacOk">✔️ Torna in campo</button></div>`;
