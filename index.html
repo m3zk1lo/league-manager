@@ -219,7 +219,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261217t';
+const BUILD = 'b20261217u';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game'];
 /* ogni account ha la sua partita: se sul telefono entra un altro utente, si riparte pulito (poi si recupera il salvataggio online) */
@@ -290,9 +290,9 @@ function pEvoke(name, id){ const w = name.split(' '); let k = w.length - 1; whil
     ROLES20.forEach((ro, k) => FCW.p.push([PID++, window.LM_PLNAME(L, seed + '_' + k), ro, 18 + Math.floor(r() * 16), 50, ci])); return ci; };
   const CNAME = (town, seed) => { const r = seedR('cn' + seed); return [`${town} Calcio`, `Città di ${town}`, `US ${town}`, `${town} 19${10 + Math.floor(r() * 80)}`, `Pro ${town}`, `Unione ${town}`, `Real ${town}`, `${town} FC`][Math.floor(r() * 8)]; };
   /* Serie C: 3 gironi da 20 */
-  SERIEC.forEach((G, gi) => { const li = FCW.leagues.push('Serie C · Girone ' + 'ABC'[gi]) - 1; LANG[FCW.leagues[li]] = 'it'; G.forEach((tw, k) => addClub(CNAME(tw, 'c' + gi + k), li, 'it', 'C' + gi + tw)); });
+  SERIEC.forEach((G, gi) => { const li = FCW.leagues.push('Serie C · Girone ' + 'ABC'[gi]) - 1; LANG[FCW.leagues[li]] = 'it'; G.forEach((tw, k) => { (window.CTOWN = window.CTOWN || {})[addClub(CNAME(tw, 'c' + gi + k), li, 'it', 'C' + gi + tw)] = tw; }); });
   /* Serie D: 9 gironi da 18 (A-C Nord, D-F Centro, G-I Sud) */
-  ['Nord', 'Centro', 'Sud'].forEach((a, ai) => { const L2 = SERIED[a].slice(); for (let g = 0; g < 3; g++){ const li = FCW.leagues.push('Serie D · Girone ' + 'ABCDEFGHI'[ai * 3 + g]) - 1; LANG[FCW.leagues[li]] = 'it'; L2.slice(g * 18, g * 18 + 18).forEach((tw, k) => addClub(CNAME(tw, 'd' + ai + g + k), li, 'it', 'D' + tw)); } });
+  ['Nord', 'Centro', 'Sud'].forEach((a, ai) => { const L2 = SERIED[a].slice(); for (let g = 0; g < 3; g++){ const li = FCW.leagues.push('Serie D · Girone ' + 'ABCDEFGHI'[ai * 3 + g]) - 1; LANG[FCW.leagues[li]] = 'it'; L2.slice(g * 18, g * 18 + 18).forEach((tw, k) => { (window.CTOWN = window.CTOWN || {})[addClub(CNAME(tw, 'd' + ai + g + k), li, 'it', 'D' + tw)] = tw; }); } });
   /* club saliti dai dilettanti nelle stagioni passate */
   (SAVE0.xclubs || []).forEach(x => { const li = FCW.leagues.indexOf(x.lg); if (li >= 0) addClub(x.n, li, x.L || 'it', x.seed); });
   /* spostamenti di lega delle stagioni passate (promozioni e retrocessioni) */
@@ -323,7 +323,7 @@ Object.entries(CLUBP).forEach(([ci0, L]) => { const ci = +ci0, ln = FCW.leagues[
 const ROSE2 = (() => { try { return JSON.parse(localStorage.getItem('lm_rose2') || 'null'); } catch { return null; } })();
 const ROSEALL = (() => { const m = new Map(); ((window.ROSE27 && window.ROSE27.t) || []).forEach(t => m.set(t[0], t)); ((ROSE2 && ROSE2.t) || []).forEach(t => m.set(t[0], t)); return {d: ((window.ROSE27 && window.ROSE27.d) || 0) + '|' + ((ROSE2 && ROSE2.d) || 0), t: [...m.values()]}; })();
 if (ROSEALL.t.length){ const moved = new Set(), upd = new Set(ROSEALL.t.map(t => t[0]));
-  ROSEALL.t.forEach(([ci, sq]) => { if (!FCW.clubs[ci]) return; const ln = FCW.leagues[FCW.clubs[ci][1]] || '', lv = LV[ln] ?? 62, cb = (CB[ORIG[ci]] || 0) + Math.round(seedR('cb' + ci)() * 4 - 2), L = [];
+  ROSEALL.t.forEach(([ci, sq]) => { if (!FCW.clubs[ci]) return; const ln = FCW.leagues[FCW.clubs[ci][1]] || '', lv = LV[ln] ?? (ln.startsWith('Serie C') ? 60 : ln.startsWith('Serie D') ? 53 : 62), cb = (CB[ORIG[ci]] || 0) + Math.round(seedR('cb' + ci)() * 4 - 2), L = [];
     sq.forEach(([mid, nid, nm, role, age]) => { let x = mid && PIDX[mid]; if (x && !moved.has(mid)){ x[5] = ci; x[2] = role; x[3] = age; moved.add(mid); }
       else { x = [nid, pEvoke(nm, nid), role, age, 50, ci]; (window.ORIGP = window.ORIGP || {})[nid] = nm; FCW.p.push(x); PIDX[nid] = x; const ag = age < 19 ? -5 : age < 21 ? -3 : age < 23 ? -1.5 : age <= 30 ? 0 : age <= 32 ? -1 : age <= 34 ? -2.5 : -4, sqv = role === 'POR' ? -6 : -3;
         PR[nid] = Math.max(38, Math.min(94, STARS0[nm] || Math.round(lv + cb + sqv + ag + seedR('pv' + nid)() * 4 - 2))); }
@@ -1264,7 +1264,7 @@ const TUT = {
   posta: [[null, '✉️ La posta', 'Qui arrivano i messaggi del presidente, della federazione, le offerte e i risultati. Alcuni ti chiedono di prendere una decisione.']],
   miss: [[null, '🎯 Le missioni', 'Obiettivi giornalieri e settimanali: completandoli ricevi PA e soldi.']],
   help: [[null, '📣 Segnalazioni e idee', 'Qui scrivi all’admin un problema che hai trovato (bug) o un’idea per il gioco. Sotto vedi tutte le tue segnalazioni con lo stato e le risposte.'], [null, '🔔 Notifiche', 'Attiva le notifiche per sapere quando l’admin ti risponde e quando il tuo avversario ha giocato.']],
-  admin: [[null, '🛠️ Area admin', 'Solo tu la vedi. Segnalazioni: leggi bug e idee, cambia lo stato e rispondi (l’utente riceve la notifica). Comunicazioni: scrivi a tutti in Posta e con notifica.'], [null, '👥 Giocatori e lega', 'Giocatori: chi è iscritto, con email e club (anche il nome vero, es. «era Tottenham»), cerca per nome o club, togli un manager dal club o azzera una partita. Lega: i campionati con i manager reali importati dal vecchio sito e le scadenze delle giornate (giorni e orario). Rose: aggiorna le rose di tutti i club con API-Football (mettendo la tua chiave), per tutti i giocatori. Archivio: apre il vecchio sito.']],
+  admin: [[null, '🛠️ Area admin', 'Solo tu la vedi. Segnalazioni: leggi bug e idee, cambia lo stato e rispondi (l’utente riceve la notifica). Comunicazioni: scrivi a tutti in Posta e con notifica.'], [null, '👥 Giocatori e lega', 'Giocatori: chi è iscritto, con email e club (anche il nome vero, es. «era Tottenham»), cerca per nome o club, togli un manager dal club o azzera una partita. Lega: i campionati con i manager reali importati dal vecchio sito e le scadenze delle giornate (giorni e orario). Rose: aggiorna le rose di tutti i club con API-Football (mettendo la tua chiave), per tutti i giocatori; per Serie C e Serie D aggiorna i club delle città che sono davvero in quella serie, gli altri restano con le rose inventate. Archivio: apre il vecchio sito.']],
   reg: [[null, '📖 Il regolamento', 'Qui trovi tutte le regole del gioco, sempre aggiornate. Se una cosa non ti è chiara, è scritta qui.']],
   cal: [[null, '👟 Carriera da calciatore', 'Hai creato il tuo giocatore: allenati per crescere e gioca le partite, dove tocca a te fare le azioni (tiri, parate, contrasti).'], [null, '⚡ L’energia', 'Ogni allenamento consuma energia, che si ricarica col tempo. Ogni 5 partite arrivano offerte dai club: più giochi bene, più alto è il livello delle offerte.']],
   arb: [[null, '🟨 Carriera da arbitro', 'Parti dall’Eccellenza: arbitri le partite e decidi tu falli, cartellini, fuorigioco, rigori e VAR. La partita si ferma finché non decidi.'], [null, '📈 Promozioni', 'Ogni stagione hai 5 designazioni. Con una media voto alta sali di categoria fino alla Serie A; con una media bassa scendi.']]};
@@ -1608,10 +1608,14 @@ async function apiGet(key, path){ const r = await fetch('https://v3.football.api
 async function roseUpdate(key, leagues, log){ const season = 2026, out = [], usedMid = new Set(); let rem = '?';
   const byName = {}, bySur = {}; Object.entries(window.ORIGP || {}).forEach(([id, n]) => { if (+id >= 400000 && +id < 2000000) return; const k = nrm(n); (byName[k] = byName[k] || []).push(+id); const w = k.split(' '); (bySur[w[w.length - 1]] = bySur[w[w.length - 1]] || []).push(+id); });
   const PATD = ['DC', 'DC', 'TD', 'TS', 'DC', 'TD', 'TS', 'DC'], PATM = ['CC', 'CDC', 'COC', 'CC', 'CDC', 'CC', 'COC'], PATO = ['ATT', 'ES', 'ED', 'ATT', 'ES', 'ED'];
-  for (const ln of leagues){ const li = FCW.leagues.indexOf(ln), lid = APIL[ln]; if (li < 0 || !lid) continue; const ours = FCW.clubs.map((c, i) => [i, c]).filter(([i, c]) => c[1] === li);
-    let teams; try { const r = await apiGet(key, `/teams?league=${lid}&season=${season}`); teams = r.res; rem = r.rem; } catch (e){ log(`❌ ${ln}: ${e.message}`); if (/limit|requests/i.test(e.message)) break; continue; }
+  let itL = null;
+  for (const ln of leagues){ const multi = ln === 'Serie C' || ln === 'Serie D', li = FCW.leagues.indexOf(ln), lid = APIL[ln]; if (!multi && (li < 0 || !lid)) continue;
+    const ours = FCW.clubs.map((c, i) => [i, c]).filter(([i, c]) => multi ? (FCW.leagues[c[1]] || '').startsWith(ln + ' ·') : c[1] === li);
+    let teams = []; try { if (multi){ if (!itL){ const r = await apiGet(key, `/leagues?country=Italy&season=${season}`); itL = r.res; rem = r.rem; } const ids = itL.filter(x => x.league && x.league.type === 'League' && nrm(x.league.name).startsWith(nrm(ln))).map(x => x.league.id);
+        for (const id of ids){ const r = await apiGet(key, `/teams?league=${id}&season=${season}`); teams = teams.concat(r.res); rem = r.rem; } }
+      else { const r = await apiGet(key, `/teams?league=${lid}&season=${season}`); teams = r.res; rem = r.rem; } } catch (e){ log(`❌ ${ln}: ${e.message}`); if (/limit|requests/i.test(e.message)) break; continue; }
     log(`📋 ${ln}: ${teams.length} squadre trovate`);
-    for (const T of teams){ const tn = cnm(T.team.name); let hit = ours.find(([i]) => cnm(ORIG[i]) === tn) || ours.find(([i]) => { const o = cnm(ORIG[i]); return o.length > 2 && (tn.includes(o) || o.includes(tn)); }); if (!hit) continue; const ci = hit[0];
+    for (const T of teams){ const tn = cnm(T.team.name), lab = i => cnm((window.CTOWN && window.CTOWN[i]) || ORIG[i] || ''); let hit = ours.find(([i]) => lab(i) === tn) || ours.find(([i]) => { const o = lab(i); return o.length > 2 && (tn.includes(o) || o.includes(tn)); }); if (!hit) continue; const ci = hit[0]; ours.splice(ours.indexOf(hit), 1);
       let sq; try { const r = await apiGet(key, `/players/squads?team=${T.team.id}`); sq = (r.res[0] && r.res[0].players) || []; rem = r.rem; } catch (e){ log(`❌ ${T.team.name}: ${e.message}`); if (/limit|requests/i.test(e.message)) return {out, rem, stop: true}; continue; }
       if (!sq.length) continue; const cnt = {D: 0, M: 0, A: 0}, rows = [];
       sq.forEach(p => { const k = nrm(p.name), w = k.split(' '), sur = w[w.length - 1], ini = w[0] && w[0].length <= 2 ? w[0][0] : null; let mid = (byName[k] || []).find(id => !usedMid.has(id));
@@ -1623,11 +1627,11 @@ async function roseUpdate(key, leagues, log){ const season = 2026, out = [], use
 async function roseSync(){ if (!sb) return false; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_rose').eq('id', 'ver').maybeSingle(); const v = data && data.data && data.data.d; if (!v || (ROSE2 && ROSE2.d === v)) return false;
   const {data: all} = await sb.from('docs').select('id,data').eq('col', 'gioco_rose'); const t = (all || []).filter(x => x.id !== 'ver').flatMap(x => (x.data && x.data.t) || []); if (!t.length) return false;
   localStorage.setItem('lm_rose2', JSON.stringify({d: v, t})); if (!sessionStorage.getItem('lm_rr2')){ sessionStorage.setItem('lm_rr2', '1'); location.reload(); return true; } } catch (e){ console.warn('rose', e); } return false; }
-function roseAdmin(m){ const key = localStorage.getItem('lm_apikey') || '', LG = Object.keys(APIL).filter(l => FCW.leagues.includes(l)), withM = new Set(Object.keys(TAKEN).map(ci => FCW.leagues[FCW.clubs[ci][1]]));
+function roseAdmin(m){ const key = localStorage.getItem('lm_apikey') || '', LG = [...Object.keys(APIL).filter(l => FCW.leagues.includes(l)), 'Serie C', 'Serie D'], withM = new Set(Object.keys(TAKEN).map(ci => FCW.leagues[FCW.clubs[ci][1]]));
   m.innerHTML = `<div class="pnl"><h4>🔄 AGGIORNA LE ROSE (API-FOOTBALL)</h4><p class="hint">Scarica le rose di oggi e le salva per tutti i giocatori della lega. La chiave resta solo su questo telefono. Ogni squadra usa una richiesta, più una per campionato.</p>
     <label style="font:700 13px Inter">Chiave API-Football</label><input id="akey" value="${esc(key)}" placeholder="la tua chiave (dashboard api-football.com)" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 14px Inter;margin:4px 0 10px">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn gr" id="aSelM" style="background:#eef1f6;color:#0e1726">Solo campionati con manager</button><button class="btn gr" id="aSelA" style="background:#eef1f6;color:#0e1726">Tutti</button><button class="btn gr" id="aSelN" style="background:#eef1f6;color:#0e1726">Nessuno</button></div>
-    <div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff">${LG.map(l => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font:600 14px Inter"><input type="checkbox" data-al="${esc(l)}" ${withM.has(l) ? 'checked' : ''}>${esc(l)}${withM.has(l) ? ' <span class="hint">· con manager</span>' : ''}</label>`).join('')}</div>
+    <div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff">${LG.map(l => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font:600 14px Inter"><input type="checkbox" data-al="${esc(l)}" ${withM.has(l) ? 'checked' : ''}>${esc(l)}${l === 'Serie C' || l === 'Serie D' ? ' <span class="hint">· tutti i gironi (i club si riconoscono dalla città)</span>' : ''}${withM.has(l) ? ' <span class="hint">· con manager</span>' : ''}</label>`).join('')}</div>
     <button class="btn g" id="aGo" style="width:100%;margin-top:10px">🔄 Aggiorna le rose scelte</button>
     <p class="hint" style="margin-top:8px">${ROSE2 ? `Ultimo aggiornamento: ${new Date(ROSE2.d).toLocaleString('it-IT')} · ${ROSE2.t.length} squadre` : 'Mai aggiornate con API-Football: ora valgono le rose di dicembre per i campionati principali.'}</p>
     <div id="aLog" style="font:500 12px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;margin-top:6px"></div></div>`;
