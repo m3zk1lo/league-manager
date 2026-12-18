@@ -1716,6 +1716,10 @@ function authGate(note = ''){ let reg = false; const d = document.createElement(
 async function lmUpdate(auto){ try { const r = await fetch(location.pathname + '?chk=' + Date.now(), {cache: 'no-store'}); const t = await r.text(), m = t.match(/const BUILD = '([^']+)'/);
   if (m && m[1] !== BUILD){ if (auto && sessionStorage.getItem('lm_upd') === m[1]) return false; sessionStorage.setItem('lm_upd', m[1]); try { await cloudSave(); } catch {} location.replace(location.pathname + '?v=' + m[1]); return true; } } catch {} return false; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) lmUpdate(true); });
+/* controllo ogni minuto: se c'è una versione nuova compare un avviso con il pulsante per aggiornare (senza interrompere la partita) */
+async function lmUpdPoll(){ try { if (document.hidden || document.getElementById('updBar')) return; const r = await fetch(location.pathname + '?chk=' + Date.now(), {cache: 'no-store'}), t = await r.text(), m = t.match(/const BUILD = '([^']+)'/);
+  if (m && m[1] !== BUILD){ const b = document.createElement('div'); b.id = 'updBar'; b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:84px;z-index:9500;background:#0e1726;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0006;font:700 14px Inter,system-ui'; b.innerHTML = '<span style="flex:1">🔄 C’è una versione nuova del gioco</span><button style="background:#00c389;color:#04230f;border:0;border-radius:10px;padding:10px 14px;font:800 14px Inter">Aggiorna</button>'; document.body.appendChild(b); b.querySelector('button').onclick = async () => { sessionStorage.removeItem('lm_upd'); b.querySelector('button').textContent = '…'; try { await cloudSave(); } catch {} location.replace(location.pathname + '?v=' + m[1]); }; } } catch {} }
+setInterval(lmUpdPoll, 60000); setTimeout(lmUpdPoll, 15000);
 async function lmBoot(){
   if (await lmUpdate(true)) return false;
   if (!window.supabase){ authGate('Non riesco a collegarmi al server. Controlla la connessione e ricarica la pagina.'); return false; }
