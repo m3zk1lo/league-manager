@@ -433,6 +433,10 @@ function goneW(wid){ S.gone = S.gone || {}; S.gone[wid] = 1; WORLD = WORLD.filte
 function myRoster(){ const ci = TEAMS[ME][6], L = (CLUBP[ci] || []).slice().sort((a, b) => prOf(b[0]) - prOf(a[0])), used = new Set(); let gkDone = false;
   return L.map(x => { const role = ROLEMAP(x[2]); let num = 2; if (role === 'POR' && !gkDone){ num = 1; gkDone = true; } else { while (used.has(num) || num === 1) num++; } used.add(num);
     const r = seedR('w' + x[0]), v = prOf(x[0]), p = mkP(x[1], role, v, num, x[3], ''); p.att = genAtt(role, v, r); p.ovr = calcOvr(p); p.pot = talentR(x[0], x[3], p.ovr); p.wid = x[0]; p.xp = 0; return p; }); }
+/* «Riparti da zero» dell'admin: riparte SOLO il campionato (calendario, classifica, risultati, statistiche di stagione).
+   Rosa, nomi cambiati, acquisti e vendite, budget, aste, formazione, tattiche, stadio e staff restano come sono. */
+function leagueRestart(){ S.round = 0; S.doneRound = -1; S.mres = {}; S.lr = {}; S.lt = {}; S.mrep = {}; S.fix = mkFixtures(); S.table = TEAMS.map(() => ({g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, f: []})); S.last = null; S.scorers = {}; S.played = 0; S.pend = []; S.realKey = null; S.fid = 60; S.fidAdj = 0; S.ult = null; S.obj = null;
+  (S.roster || []).forEach(p => { p.gio = 0; p.g = 0; p.a = 0; p.vt = 0; p.yc = 0; p.inj = 0; p.sus = 0; }); try { autoXI(); } catch {} save(); }
 function newGame(){ UID = 1; CG = {}; const fv = S && S.freshv;
   S = {v: 9, rolev: 2, rose: ROSEALL.d, club: TEAMS[ME][6], cg: CG, money: 30e6, pa: 6, round: 0, fix: mkFixtures(), table: TEAMS.map(() => ({g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, f: []})), roster: myRoster(), xi: null, form: '4-3-3',
     tac: {att: 'Contropiede', cos: 'Corta', zona: 'Centro', posz: 'Flessibile', sup: 5, dif: 'Pressing alto', cont: 'Centro', pres: 'Aggressivo', linea: 5, comp: 5, ia: [], id: [], set: false}, spec: {}, stad: {cap: 2, campo: 1, med: 1}, build: null, price: 30,
@@ -1963,7 +1967,7 @@ function starAuto(){ if (S.starsDone) return; REP.forEach((_, k) => { const p = 
 function starPicker(){ starsOff(); }
 const MODE = localStorage.getItem('lm_mode') || (localStorage.getItem('lm_lega') ? 'man' : null); document.body.classList.add('m-' + (MODE === 'solo' ? 'man' : MODE || 'man'));
 lmBoot().then(async ok => { if (!ok) return; drawSide(); await seenSync(); if (!localStorage.getItem('lm_welcome') && MODE !== 'adm') return welcomeWizard(() => { if (!MODE) modeScreen(); else tutAuto(ROUTE); }); if (!MODE) modeScreen(); else if (MODE === 'adm'){ go('admin'); } else if (MODE === 'solo' && !localStorage.getItem('lm_solo_lega')) setupScreen(true); else if (MODE !== 'solo' && !localStorage.getItem('lm_lega')) setupScreen(); else tutAuto(ROUTE); });
-load(); if (SITE.fresh && S.freshv !== SITE.fresh && (localStorage.getItem('lm_mode') || 'man') === 'man'){ newGame(); S.freshv = SITE.fresh; S.realKey = null; save(); }
+load(); if (SITE.fresh && S.freshv !== SITE.fresh && (localStorage.getItem('lm_mode') || 'man') === 'man'){ if (S.freshv === undefined && !S.roster) newGame(); else leagueRestart(); S.freshv = SITE.fresh; S.realKey = null; save(); }
 /* la partita salvata deve essere del mio club: se è di un altro (es. creata prima di riconoscere il manager), si rifà per il club giusto */
 { const myCi = TEAMS[ME][6]; if (S.club == null){ const ws = S.roster.filter(p => p.wid != null && PIDX[p.wid]).map(p => PIDX[p.wid][5]); S.club = ws.length && ws.filter(c => c === myCi).length < ws.length / 2 ? -1 : myCi; } if (S.club !== myCi){ const keep = {nick: S.nick}; newGame(); S.club = myCi; S.lmv = 1; save(); news(`Rosa caricata per la ${MYN}.`); } }
 { const scv = (() => { try { return (JSON.parse(localStorage.getItem('lm_sc') || 'null') || {}).d || 0; } catch { return 0; } })(); if ((S.scv || 0) !== scv){ FCW.leagues.forEach((l, li) => { if (l.startsWith('Serie C') && S.lt) delete S.lt[li]; if (l.startsWith('Serie C') && S.lr) delete S.lr[li]; }); S.scv = scv; save(); } }
