@@ -32,7 +32,7 @@ button{font:700 14px "Inter",sans-serif;border:0;cursor:pointer;color:inherit;ba
 .av svg{width:100%;height:100%}.lvl{display:none}
 #app{grid-template-rows:minmax(0,1fr)}#main{min-height:0}#view{min-height:0}
 @keyframes tkr{from{transform:translateX(0)}to{transform:translateX(-100%)}}#ticker:active .tkr{animation-play-state:paused}
-#view{overflow:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch;padding-bottom:14px}
+#view{overflow:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch;padding-bottom:104px}
 .bgst{display:none}
 .h1{font:800 clamp(18px,2.4vw,24px) Inter;margin:6px 16px 10px}
 .tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 14px 10px;overflow-x:auto;position:sticky;top:0;z-index:3;scrollbar-width:none}
@@ -2042,7 +2042,7 @@ let ADM = {users: null, busy: false};
 VIEWS.admin = v => { if (!ISADMIN){ v.innerHTML = '<p class="hint">Sezione riservata all’admin.</p>'; return; } const t = SUB.t || 'home';
   v.innerHTML = `<div class="tabs">${[['home', '📊 Panoramica'], ['sito', '⚙️ Sito'], ['rep', '📣 Segnalazioni'], ['avv', '📢 Comunicazioni'], ['ute', '👥 Giocatori'], ['ris', '⚽ Risultati'], ['camp', '🏆 Campionati'], ['mod', '🧹 Moderazione'], ['merc', '💸 Mercato'], ['lega', '📅 Lega'], ['rose', '🔄 Rose']].map(([k, n]) => `<button data-t="${k}" ${k === t ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div><div id="adm" style="margin-top:10px"></div>`;
   v.querySelectorAll('.tabs [data-t]').forEach(b => b.onclick = () => { SUB.t = b.dataset.t; draw(); }); const m = v.querySelector('#adm');
-  if (t === 'home') return admPanel(m); if (t === 'sito') return admSite(m); if (t === 'ris') return admRis(m); if (t === 'camp') return admCamp(m); if (t === 'mod') return admMod(m); if (t === 'merc') return admMerc(m);
+  if (t === 'home') return admPanel(m); if (t === 'sito'){ admSite(m); admClean(m); return; } if (t === 'ris') return admRis(m); if (t === 'camp') return admCamp(m); if (t === 'mod') return admMod(m); if (t === 'merc') return admMerc(m);
   if (t === 'rep'){ if (ALLREP === null){ ALLREP = []; repLoad(true); } const f = SUB.f || 'aperte', L = ALLREP.filter(r => f === 'tutte' || (f === 'aperte' ? ['nuova', 'lavoro'].includes(r.st || 'nuova') : r.type === f));
     m.innerHTML = `<div class="tabs" id="aF">${[['aperte', 'Aperte'], ['bug', '🐞 Bug'], ['idea', '💡 Idee'], ['tutte', 'Tutte']].map(([k, n]) => `<button data-f="${k}" ${k === f ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div>
       <p class="hint" style="margin:8px 4px">${ALLREP.filter(r => (r.st || 'nuova') === 'nuova').length} nuove · ${ALLREP.length} in totale</p>
@@ -2371,6 +2371,14 @@ function proView(m){ if (!pOn()){ m.innerHTML = '<p class="hint" style="padding:
   m.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => propAccept(b.dataset.pa)); m.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => propReject(b.dataset.pr)); m.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => propWd(b.dataset.pw)); m.querySelectorAll('[data-rb]').forEach(b => b.onclick = () => propBuyOut(+b.dataset.rb));
   m.querySelectorAll('[data-pb]').forEach(b => b.onclick = () => { const ci = +b.dataset.pb; propBrowse(TAKEN[ci], FCW.clubs[ci][0]); }); }
 
+/* ADMIN: toglie dalla lista pubblica i movimenti sbagliati (giocatori di club con manager vero) */
+function admClean(m){ const d = document.createElement('div'); d.className = 'pnl'; d.style.marginTop = '10px';
+  d.innerHTML = `<h4>🧹 PULIZIA MOVIMENTI DI MERCATO</h4><p class="hint">Toglie per tutti le trattative e i movimenti visibili in "Trattative di tutti" / "Chiuse da poco".</p><button class="btn g" id="cA" style="width:100%">Togli quelli dei club con manager vero (acquisti non validi)</button><button class="btn gr" id="cB" style="width:100%;margin-top:8px">Svuota tutti i movimenti chiusi</button><div id="cM" class="hint" style="margin-top:6px"></div>`; m.appendChild(d);
+  const run = async mode => { const out = d.querySelector('#cM'); out.textContent = '⏳ Controllo…'; try { const {data, error} = await sb.from('docs').select('id,data').eq('col', 'gioco_off'); if (error) throw error;
+      const L = (data || []).filter(x => { const o = x.data || {}; return mode === 'all' ? !!o.win : (o.club && TAKEN[FCW.clubs.findIndex(c => c[0] === o.club)]); });
+      if (!L.length){ out.textContent = 'Niente da togliere.'; return; } if (!confirm(`Tolgo ${L.length} movimenti per tutti?\n\n` + L.slice(0, 12).map(x => `${x.data.nm} (${x.data.club})`).join('\n'))) { out.textContent = ''; return; }
+      for (const x of L){ const r = await sb.from('docs').delete().eq('col', 'gioco_off').eq('id', x.id); if (r.error) throw r.error; } out.textContent = `✅ Tolti ${L.length} movimenti. Gli altri li vedono sparire entro pochi secondi.`; try { await offSync(); } catch {} } catch (e){ out.textContent = '❌ ' + (e.message || e); } };
+  d.querySelector('#cA').onclick = () => run('taken'); d.querySelector('#cB').onclick = () => run('all'); }
 /* ROSA A MANO DI UN CLUB (admin): incolli "Nome; ruolo; età", il sito la salva per tutti. I cognomi vengono inventati dal gioco come per gli altri club. */
 function roseManual(m){ const d = document.createElement('div'); d.className = 'pnl'; d.style.marginTop = '10px';
   d.innerHTML = `<h4>✍️ ROSA A MANO DI UN CLUB</h4><p class="hint">Scrivi il nome del club, poi incolla un giocatore per riga: <b>Nome Cognome; ruolo; età</b>. Ruolo: POR, TD, DC, TS, CDC, CC, COC, AD, AS, ATT. L’età si può lasciare vuota (la stimo io). I nomi vengono resi inventati dal gioco, come per gli altri club. Questa rosa vale al posto di quella vecchia e di quella scaricata dall’API.</p>
@@ -3240,7 +3248,7 @@ function vtSay(txt, tk, done){ const fin = () => { if (VTS.tk !== tk) return; cl
 function vtStop(){ VTS.playing = false; VTS.tk++; clearTimeout(VTS.fb); try { speechSynthesis.cancel(); } catch {} }
 function vtPlay(){ VTS.playing = true; const tk = ++VTS.tk, ch = VT[VTS.i]; if (VTS.j >= ch.L.length){ if (VTS.i < VT.length - 1){ VTS.i++; VTS.j = 0; vtPaint(); VTS.fb = setTimeout(() => { if (VTS.tk === tk && VTS.playing) vtPlay(); }, 900); return; } VTS.playing = false; vtPaint(); return; } vtPaint(); vtSay(ch.L[VTS.j], tk, () => { if (VTS.tk !== tk || !VTS.playing) return; VTS.j++; vtPlay(); }); }
 function vtGo(i, j){ const was = VTS.playing; vtStop(); VTS.i = Math.max(0, Math.min(VT.length - 1, i)); VTS.j = j || 0; vtPaint(); if (was) vtPlay(); }
-function vtBuild(){ if ($('#vt')) return; const st = document.createElement('style'); st.textContent = `#vt{position:fixed;z-index:9100;font-family:Inter,system-ui,sans-serif}#vt.full{inset:0;background:rgba(8,14,26,.72);display:flex;align-items:center;justify-content:center;padding:10px}#vt.mini{right:10px;bottom:76px;width:min(94vw,330px)}#vt.pill{right:12px;bottom:80px}
+function vtBuild(){ if ($('#vt')) return; const st = document.createElement('style'); st.textContent = `#vt{position:fixed;z-index:9100;font-family:Inter,system-ui,sans-serif}#vt.full{inset:0;background:rgba(8,14,26,.72);display:flex;align-items:center;justify-content:center;padding:10px}#vt.mini{right:10px;bottom:76px;width:min(94vw,330px)}#vt.pill{display:none}
 #vt .vtc{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;max-height:94vh;width:100%}#vt.full .vtc{max-width:860px}#vt.mini .vtc{border-radius:16px}#vt.pill .vtc,#vt:not(.pill) #vtP{display:none}#vt.pill #vtP{display:flex}
 #vtP{width:56px;height:56px;border-radius:50%;background:#0e1726;color:#fff;border:3px solid #f7c948;font-size:24px;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;animation:vtp 2.4s infinite}@keyframes vtp{50%{transform:scale(1.07)}}
 .vth{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0e1726;color:#fff}.vth b{flex:1;font-size:15px}.vth button{background:#ffffff22;color:#fff;border:0;border-radius:10px;min-width:36px;height:34px;font-size:16px;cursor:pointer}
