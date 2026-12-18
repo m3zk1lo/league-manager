@@ -225,7 +225,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261218y';
+const BUILD = 'b20261218z';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1744,11 +1744,11 @@ function authGate(note = ''){ let reg = false; const d = document.createElement(
 /* l'app sul telefono controlla da sola se c'è una versione nuova del sito e si aggiorna */
 async function lmUpdate(auto){ try { const r = await fetch(location.pathname + '?chk=' + Date.now(), {cache: 'no-store'}); const t = await r.text(), m = t.match(/const BUILD = '([^']+)'/);
   if (m && m[1] !== BUILD){ if (auto && sessionStorage.getItem('lm_upd') === m[1]) return false; sessionStorage.setItem('lm_upd', m[1]); try { await cloudSave(); } catch {} location.replace(location.pathname + '?v=' + m[1]); return true; } } catch {} return false; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) lmUpdate(true); });
 /* controllo ogni minuto: se c'è una versione nuova compare un avviso con il pulsante per aggiornare (senza interrompere la partita) */
-async function lmUpdPoll(){ try { if (document.hidden || document.getElementById('updBar')) return; const r = await fetch(location.pathname + '?chk=' + Date.now(), {cache: 'no-store'}), t = await r.text(), m = t.match(/const BUILD = '([^']+)'/);
-  if (m && m[1] !== BUILD){ const b = document.createElement('div'); b.id = 'updBar'; b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:84px;z-index:9500;background:#0e1726;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0006;font:700 14px Inter,system-ui'; b.innerHTML = '<span style="flex:1">🔄 C’è una versione nuova del gioco</span><button style="background:#00c389;color:#04230f;border:0;border-radius:10px;padding:10px 14px;font:800 14px Inter">Aggiorna</button>'; document.body.appendChild(b); b.querySelector('button').onclick = async () => { sessionStorage.removeItem('lm_upd'); b.querySelector('button').textContent = '…'; try { await cloudSave(); } catch {} location.replace(location.pathname + '?v=' + m[1]); }; } } catch {} }
-setInterval(lmUpdPoll, 60000); setTimeout(lmUpdPoll, 15000);
+async function lmUpdPoll(){ try { if (document.getElementById('updBar')) return; const r = await fetch(location.pathname + '?chk=' + Date.now(), {cache: 'no-store'}), t = await r.text(), m = t.match(/const BUILD = '([^']+)'/);
+  if (m && m[1] !== BUILD){ if (document.getElementById('updBar')) return; const b = document.createElement('div'); b.id = 'updBar'; b.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(6,12,24,.92);display:flex;align-items:center;justify-content:center;padding:24px;font:600 15px Inter,system-ui'; b.innerHTML = '<div style="background:#fff;color:#0e1726;border-radius:20px;padding:26px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🔄</div><div style="font:800 20px Inter,system-ui;margin:8px 0">Nuova versione del gioco</div><div style="color:#4b5a70;margin-bottom:18px">Per continuare devi aggiornare. Ci vuole un secondo e la tua partita resta salvata.</div><button style="width:100%;background:#00c389;color:#04230f;border:0;border-radius:14px;padding:15px;font:800 16px Inter,system-ui">Aggiorna ora</button></div>'; document.body.appendChild(b); const bt = b.querySelector('button'); bt.onclick = async () => { sessionStorage.removeItem('lm_upd'); bt.textContent = 'Aggiorno…'; bt.disabled = true; try { await Promise.race([cloudSave(), new Promise(z => setTimeout(z, 4000))]); } catch {} location.replace(location.pathname + '?v=' + m[1]); }; } } catch {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lmUpdPoll(); });
+setInterval(lmUpdPoll, 30000); setTimeout(lmUpdPoll, 2500);
 async function lmBoot(){
   if (await lmUpdate(true)) return false;
   if (!window.supabase){ authGate('Non riesco a collegarmi al server. Controlla la connessione e ricarica la pagina.'); return false; }
