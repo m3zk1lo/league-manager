@@ -32,3 +32,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261221e: valore di mercato scalato sulla ricchezza del club (`vmf`, `valueB` = formula base).
 - b20261221f→i: struttura "A": Centrale a riquadri (`hubHTML`, wrapper di VIEWS.home), niente barra in basso sul telefono (🏠 e ☰ in alto), sezioni `SECS` con `secTabs`, Mercato a 3 gruppi (`MG`), scelta rapida campionati (`lgQuick`). Banner mercato solo in Centrale e Mercato.
 - b20261221j: menu ☰ a riquadri (`.sgrid`, account in `<details>`), marcatori/manager/valore rose per ogni campionato (`lgStat`, `lgScorers` = gol assegnati in modo deterministico dai risultati di S.lr).
+- b20261221m: regola under Serie D (`isSD`, `underOk`: ≥1 di ≤18 anni, ≥2 ≤19, ≥3 ≤20 in campo; controllo in `hvSim` → 0-3 a tavolino `st.forfeit`; vice e CPU la rispettano; Primavera automatica `sdYouth`).
