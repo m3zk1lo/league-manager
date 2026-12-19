@@ -1,0 +1,31 @@
+# League Manager — note di lavoro per Claude
+
+Sito: https://manager.ivpl.it (GitHub Pages da questo repo, ramo `main`). Admin/commissario: Luca (M3ZK1LO).
+Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
+
+## Come lavorare
+- Il sito è quasi tutto in `index.html` (un file unico, ~1,1 MB). `diretta.html` = motore 3D/offline/Europa.
+- Ogni modifica: aumenta `const BUILD = '...'` in index.html **e** scrivi lo stesso valore in `version.json` (`{"b":"<BUILD>"}`): i telefoni lo leggono ogni 30 s e mostrano "Nuova versione del gioco".
+- Aggiorna sempre la sezione **Regolamento** (array di voci `['🔹 Titolo', 'testo']`, cerca `['🚑 Infortunati e squalificati',`).
+- Controllo sintassi prima di pubblicare: estrai gli `<script>` e `node --check`.
+- Pubblica con commit + push su `main` (dopo ~1 min è online). Poi manda a Luca il link `https://manager.ivpl.it/?v=<BUILD>`.
+- Procedure su Supabase/GitHub: **un passo alla volta**, link diretti, aspetta il suo "fatto".
+  SQL editor: https://supabase.com/dashboard/project/kqltgtdnuklvvlacqbka/sql/new · Tabelle: https://supabase.com/dashboard/project/kqltgtdnuklvvlacqbka/editor
+- La chiave API-Football resta solo nel localStorage dell'admin (`lm_apikey`): mai nel codice o nei docs.
+
+## Dati sul server (Supabase)
+- Tabella generica `docs(col,id,data)`: salvataggi (`gioco_save`), offerte/trattative (`gioco_off`: `pr-*` proposte tra manager, `<stagione>-<wid>` offerte su club CPU, `mv-*` movimenti), risultati (`gioco_res`), calendari (`hvfix`), partite live (`gioco_hvh`/`gioco_hvo`), formazioni (`gioco_prep`).
+- Server ufficiale (fasi 1-2 della migrazione, fatte):
+  - `lm_players`, `lm_transfers` + rpc `lm_transfer` → rose e trasferimenti (lm_players ha l'ultima parola in `ownedUnion`).
+  - `lm_wallet`, `lm_ledger` + rpc `lm_wallet_set` → budget ufficiale e registro soldi (admin: 👥 Giocatori → 📒 Soldi).
+  - `lm_fixtures` + rpc `lm_fixture_post` → calendario bloccato per campionato/stagione.
+  - `lm_results` + rpc `lm_result_post` → risultato ufficiale (vince il primo), realtime.
+- Fase 3 (pubblicazione automatica via push + version.json): fatta.
+
+## Da ricordare
+- Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
+- Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
+
+## Ultime correzioni
+- b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
+- b20261221d: trattativa con club CPU passato a un manager → annullata senza togliere soldi; rimborso automatico a chi li aveva persi.
