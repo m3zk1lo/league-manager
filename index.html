@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261221p';
+const BUILD = 'b20261221q';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1849,7 +1849,7 @@ async function lmBoot(){
   try { const {data: p} = await sb.from('profiles').select('name,is_admin').eq('id', LMUSER.id).maybeSingle(); MYPROF = p; ISADMIN = !!(p && p.is_admin); if (ISADMIN) localStorage.setItem('lm_adm', '1'); else localStorage.removeItem('lm_adm'); } catch {}
   if (await roseSync()) return false; sessionStorage.removeItem('lm_rr2');
   if (!(await realBoot())) return false; realSync(); newsSync(); schedLoad().then(schedEnsure).then(deadlineTick); onlineStart(); setInterval(() => { realSync(); newsSync(); schedLoad().then(schedEnsure).then(deadlineTick); prepPublish(); }, 60000); setTimeout(prepPublish, 3000);
-  setInterval(cloudSave, 20000); document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); }); return true; }
+  setInterval(cloudSave, 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); }); return true; }
 /* salvataggio online: la partita segue l'account su ogni telefono (serve la tabella gioco_saves) */
 async function cloudSave(){ if (!sb || !LMUSER) return; const o = {}; LMKEYS.filter(k => k !== 'lm_game').forEach(k => o[k] = localStorage.getItem(k)); const j = JSON.stringify(o); if (j === LASTCLOUD) return; LASTCLOUD = j;
   try { o.ts = Date.now(); const {error} = await sb.from('docs').upsert({col: 'gioco_save', id: LMUSER.id, data: o}, {onConflict: 'col,id'}); if (!error) LASTCLOUD = j; } catch {} }
@@ -2854,7 +2854,7 @@ async function pressAllLoad(box){ if (!box || !sb || !REAL) return; try { const 
     if (!L.length || !document.body.contains(box)) return;
     box.innerHTML = `<h3 style="margin:0 14px 8px">🎤 Dalla lega</h3>` + L.map(d => d.ann ? `<div style="background:#fff;color:#16233f;border-radius:16px;padding:12px 16px;margin:0 0 8px;border:1px solid var(--line);font:700 15px/1.4 Inter">${esc(d.ann)}<div style="color:#8a95ad;font:500 12px Inter">${d.r + 1}ª giornata</div></div>` : `<div style="background:#fff;color:#16233f;border-radius:16px;padding:12px 16px;margin:0 0 8px;border:1px solid var(--line)"><b>${esc(d.nick)}</b> <span style="color:#8a95ad">${esc(d.club)} · ${d.home ? 'in casa contro' : 'in trasferta contro'} ${esc(d.opp)} · ${d.r + 1}ª giornata</span>${(d.qa || []).map(([q, a]) => `<div style="margin-top:6px"><span style="color:#8a95ad;font-size:13px">${esc(q)}</span><div style="font:600 15px Inter">“${esc(a)}”</div></div>`).join('')}</div>`).join(''); } catch {} }
 
-setTimeout(() => { offSync(); chatPing(); }, 4000); setInterval(offSync, 10000); setTimeout(propSync, 6000); setInterval(propSync, 12000); setInterval(chatPing, 30000);
+setTimeout(() => { offSync(); chatPing(); }, 4000); setInterval(() => { if (!document.hidden) offSync(); }, 20000); setTimeout(propSync, 6000); setInterval(() => { if (!document.hidden) propSync(); }, 25000); setInterval(chatPing, 30000);
 /* ======================= CONTROLLO DEL SITO (admin) ======================= */
 async function siteLoad(){ if (!sb) return; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_cfg').eq('id', 'site').maybeSingle(); const d = (data && data.data) || {}; const ch = JSON.stringify(d) !== JSON.stringify(SITE), refresh = (d.fresh || 0) !== (SITE.fresh || 0) || !!d.seasonOn !== !!SITE.seasonOn; SITE = d; localStorage.setItem('lm_site', JSON.stringify(d)); try { if (d.kick && d.kick > (+localStorage.getItem('lm_kick') || 0)){ localStorage.setItem('lm_kick', String(d.kick)); setTimeout(kickAll, 300); } } catch {} if (refresh){ localStorage.removeItem('lm_sched'); setTimeout(() => location.reload(), 300); return; } siteApply(); if (ch && !MOD) draw(); } catch {} }
 function adminKick(){ try { siteSave({kick: Date.now(), kickQ: 1}); } catch {} }
@@ -3015,9 +3015,9 @@ function evApply(){ if (typeof REAL === 'undefined' || !REAL || !S) return; let 
     d.ev.forEach(e => { const ci = e.side ? d.a : d.h, t = ti(ci); if (e.k === 'g' && e.ty !== 'aut' && t >= 0){ const k = 'ev|' + e.p + '|' + t; S.scorers[k] = S.scorers[k] || {nm: e.p, t, g: 0}; S.scorers[k].g++; }
       if (ci === TEAMS[ME][6]){ const p = S.roster.find(x => x.nm === e.p); if (p){ if (e.k === 'i'){ p.inj = Math.max(p.inj || 0, e.n || 1); news(`🚑 ${p.nm} si è infortunato: fuori ${e.n || 1} ${(e.n || 1) === 1 ? 'giornata' : 'giornate'}.`); } if (e.k === 'r'){ p.sus = Math.max(p.sus || 0, 1); news(`🟥 ${p.nm} è squalificato per la prossima giornata.`); } if (e.k === 'g') { p.g = (p.g || 0) + 1; } } } }); });
   if (ch){ save(); } }
-setInterval(evApply, 15000); setTimeout(evApply, 6000);
+setInterval(() => { if (!document.hidden) evApply(); }, 30000); setTimeout(evApply, 6000);
 
-setTimeout(() => { siteLoad(); giftSync(); }, 2500); setInterval(siteLoad, 3000); setInterval(giftSync, 60000);
+setTimeout(() => { siteLoad(); giftSync(); }, 2500); setInterval(() => { if (!document.hidden) siteLoad(); }, 15000); setInterval(giftSync, 60000);
 /* ======================= CARRIERE PIÙ REALI: ARBITRO ======================= */
 var aiaV = v => Math.round(Math.max(8.0, Math.min(8.8, 8.2 + (v - 5) * .1)) * 100) / 100;
 var REFQ = [
@@ -3837,7 +3837,7 @@ async function fixCheck(){ if (!sb || !LMUSER || !S || SOLO || !S.roster) return
         mail('Admin', '🧩 Giocatore aggiunto', `L’admin ha rimesso ${p.nm} nella tua rosa. Controlla formazione e specialisti.`, null); news(`🧩 ${p.nm} è nella rosa della ${MYN}.`); toast(`🧩 ${p.nm} è tornato in rosa`, 6000); }
       else if (d.t === 'del'){ const p = S.roster.find(q => (d.wid != null && String(q.wid) === String(d.wid)) || (d.pid != null && q.id === d.pid) || (d.nm && q.nm === d.nm)); if (!p) continue; removeP(p.id); if (S.mine) delete S.mine[p.id]; mail('Admin', '🧩 Giocatore tolto', `L’admin ha tolto ${p.nm} dalla tua rosa (era un errore).`, null); news(`🧩 ${p.nm} non è più nella rosa della ${MYN}.`); } }
     if (ch){ save(); try { WORLD = buildWorld(); } catch {} if (!MOD) draw(); } } catch (e) { console.warn('fix', e); } }
-setTimeout(fixCheck, 7000); setInterval(fixCheck, 20000);
+setTimeout(fixCheck, 7000); setInterval(() => { if (!document.hidden) fixCheck(); }, 60000);
 
 
 /* vendite all'asta a club con manager veri: erano offerte finte, si annullano e il giocatore torna */
@@ -4768,6 +4768,8 @@ async function admLic(u){ const b = modal(`🎓 Patentino di ${esc(u.name || 'ma
   const no = b.querySelector('#alNo'); if (no) no.onclick = () => { const why = prompt('Motivo (lo legge il manager):', 'Progetto troppo generico'); if (why === null) return; up({thesis: {...L.thesis, st: 'no', why: why.slice(0, 200)}}, '❌ Tesi respinta'); }; }
 { const ap0 = admPanel; admPanel = function(m){ const r = ap0.apply(this, arguments); (async () => { try { const {data} = await sb.from('lm_licenses').select('uid,thesis').eq('thesis->>st', 'pend'); if (!data || !data.length || !document.body.contains(m)) return; let nm = {}; try { const {data: pr} = await sb.from('profiles').select('id,name').in('id', data.map(x => x.uid)); (pr || []).forEach(x => nm[x.id] = x.name); } catch {}
   const d = document.createElement('div'); d.className = 'pnl'; d.style.cssText = 'margin:0 0 10px;background:#fff7d6;border-color:#f5d76e'; d.innerHTML = `<b>🎓 Tesi da valutare (${data.length})</b>${data.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>${esc(nm[x.uid] || 'Manager')}</span><button class="btn gr" data-th="${x.uid}">Leggi</button></div>`).join('')}`; m.prepend(d); d.querySelectorAll('[data-th]').forEach(b => b.onclick = () => admLic({id: b.dataset.th, name: nm[b.dataset.th]})); } catch {} })(); return r; }; }
+/* meno letture e scritture sul server: il salvataggio online parte anche quando chiudi o metti in background il sito */
+document.addEventListener('visibilitychange', () => { if (document.hidden) try { cloudSave(); } catch {} });
 </script>
 </body>
 </html>
