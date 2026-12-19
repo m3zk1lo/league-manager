@@ -236,7 +236,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261221j';
+const BUILD = 'b20261221k';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1511,7 +1511,7 @@ function dmConvs(){ const me = LMUSER.id, seen = dmSeen(), by = {};
 function dmBadge(){ try { const n = DM.n, el = document.querySelector('#side [data-go="msg"]'); if (el){ el.querySelector('.dmN')?.remove(); if (n) el.insertAdjacentHTML('beforeend', `<b class="dmN" style="margin-left:auto;background:#e5484d;color:#fff;border-radius:12px;padding:1px 8px;font-size:12px">${n}</b>`); }
   const mb = document.querySelector('#rail [data-r="menu"], #tabMenu'); } catch {} }
 async function dmPoll(){ if (!sb || !LMUSER) return; const before = DM.n; await dmLoad(); admPopCheck(); const C = dmConvs(); DM.n = C.reduce((a, c) => a + c.unread, 0);
-  if (DM.n > before && !(ROUTE === 'msg' && SUB.u) && !document.getElementById('admPop')){ const c = C.filter(x => x.unread).sort((a, b) => b.last.ts - a.last.ts)[0]; if (c) toast(`💬 ${c.nm || 'Manager'}: ${c.last.text.slice(0, 60)}`, 5000); }
+  if (DM.n > before && !(ROUTE === 'msg' && SUB.u) && !document.getElementById('admPop')){ const c = C.filter(x => x.unread).sort((a, b) => b.last.ts - a.last.ts)[0]; if (c && (c.last.ts || 0) > +(localStorage.getItem('lm_dmtoast') || 0)){ localStorage.setItem('lm_dmtoast', String(c.last.ts || Date.now())); toast(`💬 ${c.nm || 'Manager'}: ${String(c.last.text || '').slice(0, 60)}`, 5000); } }
   dmBadge(); const sig = DM.rows.length + '|' + ((DM.rows[DM.rows.length - 1] || {}).ts || 0); if (ROUTE === 'msg' && sig !== DM.sig){ DM.sig = sig; const t = document.querySelector('#dmT'), val = t ? t.value : ''; draw(); const t2 = document.querySelector('#dmT'); if (t2 && val){ t2.value = val; t2.focus(); } } }
 function dmStart(){ if (DM.t || !sb || !LMUSER) return; DM.t = setInterval(() => { if (!document.hidden) dmPoll(); }, 8000); dmPoll(); }
 window.dmOpen = (u, n) => { SUB = {u, n: n || ''}; if (ROUTE !== 'msg') go('msg', {u, n: n || ''}); else draw(); };
