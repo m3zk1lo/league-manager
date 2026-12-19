@@ -227,7 +227,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261220zw';
+const BUILD = 'b20261220zx';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -4233,7 +4233,10 @@ async function ownedUnion(all){ const U = new Map(), me = LMUSER && LMUSER.id; t
       if (tu && !fu){ if (!all && tu === me) return; if (!U.has(k) || U.get(k) === 'sold') U.set(k, tu); }
       else if (fu && !tu){ if (/rientro|fine prestito/i.test(m.kind || '') && m.to === home){ if (U.get(k) === fu) U.delete(k); } else if (U.get(k) === fu || !U.has(k)) U.set(k, 'sold'); }
       else if (fu && tu){ if (!all && tu === me){ U.delete(k); return; } U.set(k, tu); } });
+    /* il database ufficiale (lm_players) ha l'ultima parola */
+    try { const {data: LP} = await sb.from('lm_players').select('wid,club_ci,owner,home_ci').limit(10000); (LP || []).forEach(x => { const k = String(x.wid), x0 = PIDX[isNaN(+k) ? k : +k], home = x0 ? x0[5] : x.home_ci; if (x.owner){ if (!all && x.owner === me){ U.delete(k); return; } U.set(k, x.owner); } else if (x.club_ci === home){ U.delete(k); } else U.set(k, 'sold'); }); LPN = (LP || []).length; } catch {}
   } catch {} return U; }
+var LPN = 0;
 async function mvTo(clubName){ try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_off').limit(3000); return (data || []).map(x => x.data).filter(o => o && o.mv && o.w && o.w.club === clubName); } catch { return []; } }
 /* rosa com'è adesso: quella vera meno i giocatori già comprati dai manager, più quelli arrivati dai manager */
 async function clubNowRoster(ci, all){ const U = await ownedUnion(all); try { await crLoad(); CRD.filter(o => !o.viaM).forEach(o => { if (!U.has(String(o.src))) U.set(String(o.src), 'cpu'); }); } catch {} const  name = FCW.clubs[ci][0], L = (CLUBP[ci] || []).filter(x => x[5] === ci && !U.has(String(x[0]))).map(x => ({nm: x[1], role: ROLEMAP(x[2]), age: x[3], ovr: prOf(x[0]) + Math.floor(CG[ci] || 0)})), gone = [...U.keys()].filter(w => U.get(w) !== 'cpu' && U.get(w) !== 'sold').map(w => PIDX[w]).filter(x => x && x[5] === ci).map(x => x[1]);
@@ -4556,6 +4559,10 @@ function lmXq(a){ try { const Q = JSON.parse(localStorage.getItem('lm_xq') || '[
 async function lmXretry(){ try { const Q = JSON.parse(localStorage.getItem('lm_xq') || '[]'); if (!Q.length || !sb || !LMUSER) return; const left = []; for (const a of Q){ if (!(await lmXsend(a, 1))) left.push(a); } localStorage.setItem('lm_xq', JSON.stringify(left)); } catch {} }
 setTimeout(lmXretry, 15000); setInterval(lmXretry, 60000);
 { const ra0 = regAdd; regAdd = function(e){ ra0(e); lmXfer(e); }; }
+/* tempo reale: appena qualcuno compra o cede, tutti i telefoni aggiornano le rose in un secondo */
+var LPCH = null, LPT = null;
+function lpRealtime(){ try { if (LPCH || !sb || !sb.channel || SOLO || !LMUSER) return; LPCH = sb.channel('lm_players_rt').on('postgres_changes', {event: '*', schema: 'public', table: 'lm_players'}, () => { clearTimeout(LPT); LPT = setTimeout(() => { try { ownSync(); } catch {} try { if (typeof rosterReconcile === 'function') rosterReconcile(); } catch {} try { MOVC.t = 0; } catch {} }, 800); }).subscribe(); } catch {} }
+setTimeout(lpRealtime, 6000);
 </script>
 </body>
 </html>
