@@ -26,6 +26,9 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
 - Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
 
+## Lavoro in corso (se lo trovi qui, non è ancora fatto)
+- Pagina Formazione stile FotMob/SofaScore (scelta di Luca): campo a tutta larghezza (niente panchina laterale `.benchV` dentro `.fgrid`), pallini con iniziali o maglia + forza (OVR), barretta fiato/condizione, emoji morale, infortunati 🚑 e squalificati 🟥 ben visibili (bordo rosso); panchina SOTTO il campo in una fila orizzontale scorrevole. Tenere tap/trascina (`tapF`, `data-b`, `#pA`). Il codice è nella vista che contiene `OVR squadra` e `PANCHINA`.
+
 ## Ultime correzioni
 - b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
 - b20261221d: trattativa con club CPU passato a un manager → annullata senza togliere soldi; rimborso automatico a chi li aveva persi.
