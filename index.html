@@ -227,7 +227,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261221a';
+const BUILD = 'b20261221b';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -2115,7 +2115,7 @@ async function newsSync(){ if (!sb) return; try { const {data} = await docs('gio
 /* ======================= AREA ADMIN ======================= */
 let ADM = {users: null, busy: false};
 VIEWS.admin = v => { if (!ISADMIN){ v.innerHTML = '<p class="hint">Sezione riservata all’admin.</p>'; return; } const t = SUB.t || 'home';
-  v.innerHTML = `<div class="tabs">${[['home', '📊 Panoramica'], ['sito', '⚙️ Sito'], ['rep', '📣 Segnalazioni'], ['avv', '📢 Comunicazioni'], ['ute', '👥 Giocatori'], ['ris', '⚽ Risultati'], ['camp', '🏆 Campionati'], ['sq', '👕 Rose dei club'], ['mod', '🧹 Moderazione'], ['merc', '💸 Mercato'], ['lega', '📅 Lega'], ['rose', '🔄 Rose']].map(([k, n]) => `<button data-t="${k}" ${k === t ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div><div id="adm" style="margin-top:10px"></div>`;
+  v.innerHTML = `<div class="tabs">${[['home', '📊 Panoramica'], ['sito', '⚙️ Sito'], ['rep', '📣 Segnalazioni'], ['avv', '📢 Comunicazioni'], ['ute', '👥 Giocatori'], ['ris', '⚽ Risultati'], ['camp', '🏆 Campionati'], ['sq', '👕 Rose dei club'], ['mod', '🧹 Moderazione'], ['merc', '💸 Mercato'], ['lega', '📅 Lega'], ['rose', '🔄 Rose']].map(([k, n]) => `<button data-t="${k}" ${k === t ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div><div class="hint" style="text-align:right;font-size:12px;margin:4px 2px 0">🔧 versione del sito: <b>${BUILD}</b></div><div id="adm" style="margin-top:10px"></div>`;
   v.querySelectorAll('.tabs [data-t]').forEach(b => b.onclick = () => { SUB.t = b.dataset.t; draw(); }); const m = v.querySelector('#adm');
   if (t === 'home') return admPanel(m); if (t === 'sito'){ admSite(m); admClean(m); return; } if (t === 'ris') return admRis(m); if (t === 'camp') return admCamp(m); if (t === 'sq') return admSquadre(m); if (t === 'mod') return admMod(m); if (t === 'merc') return admMerc(m);
   if (t === 'rep'){ if (ALLREP === null){ ALLREP = []; repLoad(true); } const f = SUB.f || 'aperte', L = ALLREP.filter(r => f === 'tutte' || (f === 'aperte' ? ['nuova', 'lavoro'].includes(r.st || 'nuova') : r.type === f));
