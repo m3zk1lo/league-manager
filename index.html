@@ -225,7 +225,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261219h';
+const BUILD = 'b20261219j';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1103,7 +1103,7 @@ function finishDeal(d){ const w = d.w, tot = (d.free ? 0 : d.off) + d.com, nowPa
   wAtt(w); const p = mkP(w.nm, w.role, w.ovr, num, w.age, w.nat, {ruolo: d.ruolo ?? 2, mor: 80, att: {...w.att}, pot: w.pot, wid: w.wid}); { const ln = d.f && d.f.startsWith('Prestito'), y = ln ? 1 : (d.yrs || 3); p.buy = {fee: tot, yrs: y, y0: y, am: ln ? tot : Math.round(tot / y)}; if (d.wsh) p.wsh = d.wsh; }
   if (d.f && d.f.startsWith('Prestito')) p.loan = {k: d.f.startsWith('Prestito secco') ? 's' : d.f.includes('diritto') ? 'd' : 'o', club: w.club, wid: w.wid, rest: Math.round((d.full || d.off) * .65 / 1e5) * 1e5}; S.roster.push(p); goneW(w.wid);
   try { wgFreeze(); } catch {}
-  regAdd({nm: w.nm, age: w.age, from: w.club, to: MYN, price: d.free ? 0 : d.off, ts: Date.now()}); news(`UFFICIALE: ${w.nm} è della ${MYN} (${d.f}${d.free ? '' : ', ' + fmtM(d.off)}${d.nr ? ', a rate' : ''}).`); d.end = 'ok'; d.ph = 4; try { offDone(d); } catch {} d.msg = `✍️ ${w.nm} ha firmato! È già in rosa.`; S.miss.d.buy = 1; }
+  regAdd({nm: w.nm, age: w.age, from: w.club, to: MYN, price: d.free ? 0 : d.off, ts: Date.now()}); news(`UFFICIALE: ${w.nm} è della ${MYN} (${d.f}${d.free ? '' : ', ' + fmtM(d.off)}${d.nr ? ', a rate' : ''}).`); d.end = 'ok'; d.ph = 4; try { offDone(d); LASTPREP = ''; setTimeout(() => { try { prepPublish(); } catch {} }, 300); } catch {} d.msg = `✍️ ${w.nm} ha firmato! È già in rosa.`; S.miss.d.buy = 1; }
 /* motore del mercato (ogni secondo) */
 function tick(){ const now = Date.now(); let ch = false;
   /* mercato chiuso dall'admin: aste e trattative restano ferme (il tempo non scorre) */
@@ -2162,7 +2162,7 @@ const leftDL = t => { const ms = t - Date.now(); if (ms <= 0) return 'scaduta'; 
 /* la mia squadra pubblicata per le partite tra manager (forza della formazione e tattica salvate) */
 let LASTPREP = '';
 async function prepPublish(){ if (!REAL || !sb || !LMUSER || S.sacked) return; const xiP = (S.xi || []).map(P).filter(Boolean), bnP = S.roster.filter(p => !(S.xi || []).includes(p.id) && avail(p)).sort((a, b) => b.ovr - a.ovr).slice(0, 9), pk = p => ({n: p.nm, u: p.real || null, r: p.role, r2: p.role2 || null, o: p.ovr, f: clamp((p.fit ?? 100) > 1 ? (p.fit ?? 100) / 100 : (p.fit ?? 1), .5, 1)}), t0 = S.tac || {};
-    const d = {ovr: teamOvr(), aff: S.aff || 50, form: S.form, tac: t0, ci: TEAMS[ME][6], xi: xiP.map(pk), bench: bnP.map(pk), ment: /contropiede|difes/i.test(t0.att || '') ? 0 : /possesso|attac/i.test(t0.att || '') ? 2 : 1, press: /aggress|alto/i.test((t0.pres || '') + (t0.dif || '')) ? 2 : /basso|attesa/i.test((t0.pres || '') + (t0.dif || '')) ? 0 : 1, ts: Date.now()}, j = JSON.stringify([d.ovr, d.aff, d.form, d.tac, d.xi.map(x => x.n), d.bench.map(x => x.n)]); if (j === LASTPREP) return; try { const {error} = await sb.from('docs').upsert({col: 'gioco_prep', id: LMUSER.id, data: d}, {onConflict: 'col,id'}); if (!error) LASTPREP = j; } catch {} }
+    const d = {ovr: teamOvr(), aff: S.aff || 50, form: S.form, tac: t0, ci: TEAMS[ME][6], xi: xiP.map(pk), bench: bnP.map(pk), ment: /contropiede|difes/i.test(t0.att || '') ? 0 : /possesso|attac/i.test(t0.att || '') ? 2 : 1, press: /aggress|alto/i.test((t0.pres || '') + (t0.dif || '')) ? 2 : /basso|attesa/i.test((t0.pres || '') + (t0.dif || '')) ? 0 : 1, ts: Date.now()}; d.own = S.roster.filter(p => typeof p.wid === 'number' && PIDX[p.wid] && PIDX[p.wid][5] !== TEAMS[ME][6]).map(p => p.wid); const j = JSON.stringify([d.ovr, d.aff, d.form, d.tac, d.xi.map(x => x.n), d.bench.map(x => x.n), d.own]); if (j === LASTPREP) return; try { const {error} = await sb.from('docs').upsert({col: 'gioco_prep', id: LMUSER.id, data: d}, {onConflict: 'col,id'}); if (!error) LASTPREP = j; } catch {} }
 async function prepOf(uid){ try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_prep').eq('id', uid).maybeSingle(); return data && data.data; } catch { return null; } }
 /* risultato uguale per tutti: dipende solo dalla partita e dalla forza delle due squadre */
 function seededScore(id, sh, sa){ const r = seedR('res' + id), g = (a, b, h) => { const lam = Math.max(.25, 1.35 + (a - b) * .06 + (h ? .25 : 0)); let k = 0, p = Math.exp(-lam), s = p; const u = r(); while (u > s && k < 7){ k++; p *= lam / k; s += p; } return k; }; return [g(sh, sa, 1), g(sa, sh, 0)]; }
@@ -3954,6 +3954,22 @@ async function mvSync(){ if (!offOn() || SOLO) return; try { const {data} = awai
     (data || []).map(x => x.data).filter(o => o && o.mv && o.by !== (LMUSER && LMUSER.id) && o.w).forEach(o => { if (gone[o.w.wid] || WORLD.some(w => w.wid === o.w.wid) || S.roster.some(p => String(p.wid) === String(o.w.wid))) return; S.wadd = [...(S.wadd || []), o.w]; WORLD.push(o.w); ch++; });
     if (ch){ save(); try { soldSync(); } catch {} if (ROUTE === 'merc' && !MOD) draw(); } } catch {} }
 setTimeout(mvSync, 7000); setInterval(mvSync, 90000);
+
+/* chi ha in rosa quale giocatore: ogni manager pubblica i giocatori presi da altri club, così spariscono dai club della CPU per tutti */
+async function ownSync(){ if (!sb || SOLO || !LMUSER) return; try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep'); const mine = new Set(S.roster.map(p => String(p.wid))); let ch = 0;
+    (data || []).forEach(x => { if (x.id === LMUSER.id || !x.data || !Array.isArray(x.data.own)) return; x.data.own.forEach(w => { if (mine.has(String(w))) return; if (WORLD.some(y => String(y.wid) === String(w)) || !(S.gone || {})[w]){ goneW(w); ch++; } }); });
+    if (ch){ WORLD = buildWorld(); save(); if (['merc', 'camp'].includes(ROUTE) && !MOD) draw(); } } catch {} }
+setTimeout(() => { try { if (localStorage.getItem('lm_mode') === 'man') prepPublish(); } catch {} ownSync(); }, 6500); setInterval(() => { try { if (localStorage.getItem('lm_mode') === 'man') prepPublish(); } catch {} ownSync(); }, 90000);
+
+/* l'admin recupera dal server gli acquisti già fatti da tutti i manager (anche da chi non entra): basta che l'admin apra il sito */
+async function ownBackfill(force){ if (!sb || !ISADMIN) return; const last = +localStorage.getItem('lm_ownbf') || 0; if (!force && Date.now() - last < 3 * 3600e3) return; localStorage.setItem('lm_ownbf', Date.now());
+  try { const {data: ids} = await sb.from('docs').select('id').eq('col', 'gioco_save'); let n = 0;
+    for (let k = 0; k < (ids || []).length; k += 4){ const part = ids.slice(k, k + 4).map(x => x.id); const {data} = await sb.from('docs').select('id,data->>lm_osm,data->>lm_mode').eq('col', 'gioco_save').in('id', part);
+      for (const x of (data || [])){ try { if (x.lm_mode && x.lm_mode !== 'man') continue; const S0 = JSON.parse(x.lm_osm || 'null'); if (!S0 || !Array.isArray(S0.roster)) continue; const cnt = {}; S0.roster.forEach(p => { const q = typeof p.wid === 'number' && PIDX[p.wid]; if (q) cnt[q[5]] = (cnt[q[5]] || 0) + 1; }); const home = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+        const own = S0.roster.filter(p => typeof p.wid === 'number' && PIDX[p.wid] && PIDX[p.wid][5] !== home).map(p => p.wid); const {data: pr} = await sb.from('docs').select('data').eq('col', 'gioco_prep').eq('id', x.id).maybeSingle(); const d = (pr && pr.data) || {};
+        if (JSON.stringify(d.own || []) === JSON.stringify(own)) continue; d.own = own; d.ownAt = Date.now(); await sb.from('docs').upsert({col: 'gioco_prep', id: x.id, data: d}, {onConflict: 'col,id'}); n++; } catch {} } }
+    await ownSync(); if (force) toast(`🔄 Rose controllate: ${n} manager aggiornati`); } catch (e) { if (force) toast('Controllo non riuscito'); } }
+setTimeout(() => ownBackfill(false), 9000); setInterval(() => ownBackfill(false), 3 * 3600e3);
 </script>
 </body>
 </html>
