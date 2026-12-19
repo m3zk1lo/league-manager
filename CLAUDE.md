@@ -30,4 +30,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
 - b20261221d: trattativa con club CPU passato a un manager → annullata senza togliere soldi; rimborso automatico a chi li aveva persi.
 - b20261221e: valore di mercato scalato sulla ricchezza del club (`vmf`, `valueB` = formula base).
-- b20261221f: menu a 5 sezioni (`SECS`, `secTabs`), barra in basso Home/Squadra/Mercato/Competizioni/Messaggi/Menu. Prossimi: Mercato (3 schede), Messaggi unificati, Home a 4 riquadri.
+- b20261221f→i: struttura "A": Centrale a riquadri (`hubHTML`, wrapper di VIEWS.home), niente barra in basso sul telefono (🏠 e ☰ in alto), sezioni `SECS` con `secTabs`, Mercato a 3 gruppi (`MG`), scelta rapida campionati (`lgQuick`). Banner mercato solo in Centrale e Mercato.
