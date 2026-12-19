@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261221q';
+const BUILD = 'b20261221r';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -4754,7 +4754,7 @@ VIEWS.lic = v => { if (SOLO){ v.innerHTML = '<p class="hint" style="padding:14px
   const eb = v.querySelector('#lcE'); if (eb) eb.onclick = licExam;
   const sb2 = v.querySelector('#lcS'); if (sb2) sb2.onclick = async () => { const t = v.querySelector('#lcT').value.trim(); if (t.length < 120) return toast('La tesi deve essere di almeno qualche riga (120 caratteri)'); LIC.thesis = {txt: t.slice(0, 3000), st: 'pend', at: Date.now()}; if (await licSave()){ try { sackAdmin('🎓 Tesi da valutare', `${NICK} ha consegnato la tesi per Allenatore Master.`); } catch {} toast('📤 Tesi consegnata'); draw(); } }; };
 TTL.lic = '🎓 Patentini';
-try { MENU.push(['lic', '🎓', 'Patentini']); const cs = SECS.find(x => x[0] === 'club'); if (cs) cs[3].push('lic'); SECLBL.lic = 'Patentini'; } catch {}
+try { MENU.push(['lic', '🎓', 'Patentini']); const cs = SECS.find(x => x[0] === 'club'); if (cs){ cs[3].length = 0; cs[3].push('stad', 'lic', 'mgr', 'dir', 'staff', 'kit', 'miss'); } SECLBL.lic = 'Patentini'; } catch {}
 /* nella scelta del club: lucchetto sui club che richiedono un patentino più alto */
 { const su0 = setupScreen; setupScreen = function(solo){ const r = su0.apply(this, arguments); if (solo) return r; const deco = () => { const box = document.getElementById('sCl'), lg = document.getElementById('sLg'); if (!box || !lg) return; const li = FCW.leagues.indexOf(lg.value), cl = FCW.clubs.map((c, i) => [c, i]).filter(([c]) => c[1] === li);
       box.querySelectorAll('[data-k]').forEach(b => { const ci = cl[+b.dataset.k] && cl[+b.dataset.k][1]; if (ci == null || b.dataset.lk) return; b.dataset.lk = 1; const need = licNeed(ci); b.insertAdjacentHTML('beforeend', `<br><small style="font:600 11px Inter;color:${need <= licLv() ? '#067647' : '#b42318'}">${need <= licLv() ? '✅' : '🔒'} forza ${clubForce(ci)} · ${LICN[need][1]} ${LICN[need][0].replace('Allenatore ', '')}</small>`); if (need > licLv()){ b.style.opacity = '.6'; } }); };
@@ -4770,6 +4770,8 @@ async function admLic(u){ const b = modal(`🎓 Patentino di ${esc(u.name || 'ma
   const d = document.createElement('div'); d.className = 'pnl'; d.style.cssText = 'margin:0 0 10px;background:#fff7d6;border-color:#f5d76e'; d.innerHTML = `<b>🎓 Tesi da valutare (${data.length})</b>${data.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>${esc(nm[x.uid] || 'Manager')}</span><button class="btn gr" data-th="${x.uid}">Leggi</button></div>`).join('')}`; m.prepend(d); d.querySelectorAll('[data-th]').forEach(b => b.onclick = () => admLic({id: b.dataset.th, name: nm[b.dataset.th]})); } catch {} })(); return r; }; }
 /* meno letture e scritture sul server: il salvataggio online parte anche quando chiudi o metti in background il sito */
 document.addEventListener('visibilitychange', () => { if (document.hidden) try { cloudSave(); } catch {} });
+/* schede delle sezioni: tutte visibili su più righe, senza scorrere */
+{ const st = document.createElement('style'); st.textContent = '.sectabs{flex-wrap:wrap;overflow:visible;gap:6px}.sectabs button{height:34px;padding:0 11px;font-size:13px}'; document.head.appendChild(st); }
 </script>
 </body>
 </html>
