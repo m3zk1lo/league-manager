@@ -26,9 +26,6 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
 - Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
 
-## Lavoro in corso (se lo trovi qui, non è ancora fatto)
-- Pagina Formazione stile FotMob/SofaScore (scelta di Luca): campo a tutta larghezza (niente panchina laterale `.benchV` dentro `.fgrid`), pallini con iniziali o maglia + forza (OVR), barretta fiato/condizione, emoji morale, infortunati 🚑 e squalificati 🟥 ben visibili (bordo rosso); panchina SOTTO il campo in una fila orizzontale scorrevole. Tenere tap/trascina (`tapF`, `data-b`, `#pA`). Il codice è nella vista che contiene `OVR squadra` e `PANCHINA`.
-
 ## Ultime correzioni
 - b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
 - b20261221d: trattativa con club CPU passato a un manager → annullata senza togliere soldi; rimborso automatico a chi li aveva persi.
@@ -49,3 +46,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261222a: crescita CPU deterministica (CG con seedR invece di rnd) e per età (`cgA`: ≤20 ×1.7 … ≥33 ×0); offerte CPU per i giocatori dei manager solo da club che possono permetterselo (clubWage*0.5 ≥ offerta, forza adatta), 0.75-1.05× valore, probabilità 35%.
 - b20261222b: mercato tra club CPU (`cpuMarket`, lock `_cpumk` ogni 10 min, max `CMK_MAX`=60 per finestra `cmkWin`, 2 acquisti/2 cessioni per club): rinforzo del reparto più debole da club di livello ≤ +3, 80% stesso paese (`countryOf`), prezzo ×1.8 per il migliore, ×1.4 top 3; offerta aperta 2h in gioco_off (superabile dai manager), coda `crq-k<wid>` mode k, chiusura `mv-cr-x<wid>` (cmk:1) applicata da crSync + lmXfer. Admin: il bottone CPU lancia anche cpuMarket(true).
 - b20261222c: cpuMarket punto 3: la CPU chiede giocatori dei manager (coda `crq-km<wid>` mode m, lost `km<wid>`, 24h, gestita da crSync → S.inOff come le richieste di rimpiazzo); club adatto (forza club tra ovr-7 e ovr+1, soldi), 80% stesso paese, 0.85-1.1× valore; 1 richiesta aperta per manager, max 3 per finestra, stesso giocatore non richiesto per 7 giorni.
+- b20261222d: Formazione stile FotMob (wrapper di VIEWS.form, classe `.fm2`, `fmBadge`): pallini con iniziali nel colore del club, forza, barra fiato, faccina morale, 🚑/🟥 con bordo rosso; panchina sotto in fila orizzontale. Classi CSS con prefisso `fm*` (attenzione: `.pc`, `.ov`, `.fb` esistono già).
