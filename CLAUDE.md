@@ -29,3 +29,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 ## Ultime correzioni
 - b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
 - b20261221d: trattativa con club CPU passato a un manager → annullata senza togliere soldi; rimborso automatico a chi li aveva persi.
+- b20261221e: valore di mercato scalato sulla ricchezza del club (`vmf`, `valueB` = formula base).
