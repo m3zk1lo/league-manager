@@ -23,6 +23,7 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Fase 3 (pubblicazione automatica via push + version.json): fatta.
 
 ## Da ricordare
+- PRIMA DEL VIA UFFICIALE (Luca lo ha chiesto il 19/12): fare con lui, un passo alla volta, (1) un controllo completo su una giornata di prova con 2 manager veri (classifiche, calendario, mercato, risultati), (2) il comando SQL unico di azzeramento, (3) l'azzeramento dal pannello admin.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
 - Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
 
@@ -47,3 +48,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261222b: mercato tra club CPU (`cpuMarket`, lock `_cpumk` ogni 10 min, max `CMK_MAX`=60 per finestra `cmkWin`, 2 acquisti/2 cessioni per club): rinforzo del reparto più debole da club di livello ≤ +3, 80% stesso paese (`countryOf`), prezzo ×1.8 per il migliore, ×1.4 top 3; offerta aperta 2h in gioco_off (superabile dai manager), coda `crq-k<wid>` mode k, chiusura `mv-cr-x<wid>` (cmk:1) applicata da crSync + lmXfer. Admin: il bottone CPU lancia anche cpuMarket(true).
 - b20261222c: cpuMarket punto 3: la CPU chiede giocatori dei manager (coda `crq-km<wid>` mode m, lost `km<wid>`, 24h, gestita da crSync → S.inOff come le richieste di rimpiazzo); club adatto (forza club tra ovr-7 e ovr+1, soldi), 80% stesso paese, 0.85-1.1× valore; 1 richiesta aperta per manager, max 3 per finestra, stesso giocatore non richiesto per 7 giorni.
 - b20261222d: Formazione stile FotMob (wrapper di VIEWS.form, classe `.fm2`, `fmBadge`): pallini con iniziali nel colore del club, forza, barra fiato, faccina morale, 🚑/🟥 con bordo rosso; panchina sotto in fila orizzontale. Classi CSS con prefisso `fm*` (attenzione: `.pc`, `.ov`, `.fb` esistono già).
+- b20261222e: cartellini realistici (`cardsApply`, dedupe `S.cardDone['r'+giornata]`): gialli dagli eventi della partita, squalifica alla 5ª/10ª/14ª/17ª e poi a ogni giallo (`ycBan`), diffidati 🟨 (`ycDiff`); rosso per doppio giallo 1 giornata (gialli annullati), rosso diretto 1/2/3 (seedR). Chiamato da evApply (risultati condivisi) e da applyResult (r.ev); tolto il giallo casuale online.
