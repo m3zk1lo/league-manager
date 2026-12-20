@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227a';
+const BUILD = 'b20261227b';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6482,14 +6482,15 @@ window.addEventListener('resize', () => { document.querySelectorAll('#hvw .fpp')
    lm_solo_ts e, se è più recente, copia le chiavi offline (SOLOK) e ricarica se si è in offline o senza partita offline. */
 const SOLOK = ['lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_mgr_solo', 'lm_pl_solo', 'lm_ref_solo', 'lm_solo_ts', 'lm_wlmove_solo'];
 SOLOK.forEach(k => { if (!LMKEYS.includes(k)) LMKEYS.push(k); });
-{ const sv0 = save; save = function(){ const r = sv0.apply(this, arguments); try { if (SOLO) localStorage.setItem('lm_solo_ts', String(Date.now())); } catch {} return r; }; }
+{ const sv0 = save; save = function(){ const r = sv0.apply(this, arguments); try { if (SOLO && localStorage.getItem('lm_solo_clubn') && S && S.roster && S.roster.length) localStorage.setItem('lm_solo_ts', String(Date.now())); } catch {} return r; }; }
 var SOLOP = {at: 0, busy: false};
-async function soloPull(force){ if (!sb || !LMUSER || SOLOP.busy || (!force && Date.now() - SOLOP.at < 5 * 60e3)) return false; SOLOP.busy = true; SOLOP.at = Date.now();
-  try { const {data, error} = await sb.from('docs').select('ts:data->>lm_solo_ts').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); if (error || !data || !data.ts) return false;
-    const loc = +localStorage.getItem('lm_solo_ts') || 0; if (+data.ts <= loc) return false;
-    const {data: full} = await sb.from('docs').select('data').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); const d = full && full.data; if (!d || !d.lm_osm_solo) return false;
-    SOLOK.forEach(k => { if (d[k] != null) localStorage.setItem(k, d[k]); });
-    if (localStorage.getItem('lm_mode') === 'solo'){ try { toast('☁️ Carriera offline aggiornata dall’altro dispositivo', 3000); } catch {} setTimeout(() => location.reload(), 1200); }
+async function soloPull(force){ if (!sb || !LMUSER || SOLOP.busy) return false; const real = !!localStorage.getItem('lm_solo_clubn'); if (!force && Date.now() - SOLOP.at < (SOLO && !real ? 60e3 : 5 * 60e3)) return false; SOLOP.busy = true; SOLOP.at = Date.now();
+  try { const {data, error} = await sb.from('docs').select('ts:data->>lm_solo_ts,cn:data->>lm_solo_clubn').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); if (error || !data || !data.cn) return false;
+    const loc = real ? (+localStorage.getItem('lm_solo_ts') || 0) : 0; if (real && +(data.ts || 0) <= loc) return false;
+    const {data: full} = await sb.from('docs').select('data').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); const d = full && full.data; if (!d || !d.lm_osm_solo || !d.lm_solo_clubn) return false;
+    try { const o = localStorage.getItem('lm_osm_solo'); if (o && real) localStorage.setItem('lm_osm_solo_bak', o); } catch {}
+    SOLOK.forEach(k => { if (d[k] != null) localStorage.setItem(k, d[k]); }); if (!d.lm_solo_ts) localStorage.setItem('lm_solo_ts', String(Date.now() - 1000));
+    if (SOLO){ try { toast('☁️ Carico la carriera offline dall’altro dispositivo…', 3000); } catch {} setTimeout(() => location.reload(), 1000); }
     return true; } catch { return false; } finally { SOLOP.busy = false; } }
 { const cs0 = cloudSave; cloudSave = async function(){ try { if (await soloPull(false)) return; } catch {} return cs0.apply(this, arguments); }; }
 setTimeout(() => soloPull(true), 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) soloPull(false); });
