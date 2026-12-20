@@ -27,6 +27,13 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
 - Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; statistiche stagionali nella scheda giocatore.
 
+## STATO AL 20/12 SERA (via ufficiale in corso)
+- Fatto: azzeramento totale (SQL + «💣 Azzera tutto»), manutenzione tolta, candidature aperte da dom 20/12 ~22:20 a lun 21/12 17:30, comunicato mandato.
+- Admin (Luca) è in modalità 'adm' senza club.
+- DA FARE lun 21/12 dopo le 17:30: controllare le scelte delle società (candClose), poi Admin → Sito «▶️ Avvia la stagione» e verificare il calendario (una giornata al giorno, partite a fasce dal pomeriggio, coppe la sera).
+- Segnalazione aperta di «Chianti Classico»: la regola under della Serie D sarebbe sbagliata («totale minimo di tre quote…»); attendere il testo completo da Luca prima di cambiare `underOk`.
+- Dopo l'avvio valutare se spegnere «🎮 Partite di prova per tutti».
+
 ## Ultime correzioni
 - b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
 - b20261221d: trattativa con club CPU passato a un manager → annullata senza togliere soldi; rimborso automatico a chi li aveva persi.
