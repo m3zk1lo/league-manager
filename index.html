@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261223j';
+const BUILD = 'b20261223k';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5407,9 +5407,9 @@ setTimeout(() => rosterHeal(false), 12000);
     const TK = typeof TAKEN !== 'undefined' ? TAKEN : {}, lgs = [...new Set(Object.keys(TK).map(ci => { const c = +ci; return Object.keys(WCLUBS).find(li => (WCLUBS[li] || []).includes(c)); }).filter(li => li != null && +li !== SA))].map(Number);
     const add = [], res = [], tabs = [];
     lgs.forEach(li => { let R = []; try { R = lgRounds(li) || []; } catch {} let r = -1; R.forEach((x, k) => { if (x.some(m => m[2] != null)) r = k; }); const hum = ci => !!TK[ci];
-      if (r >= 0){ const ms = R[r].filter(m => m[2] != null), mine = ms.filter(m => hum(m[0]) || hum(m[1])); (mine.length ? mine : ms.slice(0, 2)).slice(0, 4).forEach(m => res.push([cN(m[0]), m[2], m[3], cN(m[1]), hum(m[0]) || hum(m[1]), lgN(li)])); }
+      if (r >= 0){ const ms = R[r].filter(m => m[2] != null), mine = ms.filter(m => hum(m[0]) || hum(m[1])); ms.slice().sort((x, y) => (hum(y[0]) || hum(y[1])) - (hum(x[0]) || hum(x[1]))).forEach(m => res.push([cN(m[0]), m[2], m[3], cN(m[1]), hum(m[0]) || hum(m[1]), lgN(li)])); }
       let T = []; try { T = lgTable(li) || []; } catch {} if (T.some(x => x.g)){ const top = T[0], hs = T.map((x, k) => [k + 1, x]).filter(([, x]) => hum(x.ci)); tabs.push(`${lgN(li)}: in testa ${cN(top.ci)} (${top.pt} pt)` + (hs.length ? ' · ' + hs.slice(0, 3).map(([k, x]) => `${cN(x.ci)} ${k}ª`).join(', ') : '')); } });
-    if (res.length){ const byL = {}; res.forEach(x => (byL[x[5]] = byL[x[5]] || []).push(x)); Object.entries(byL).forEach(([ln, rr]) => add.push({k: 'res2', tit: '🌍 DAGLI ALTRI CAMPIONATI', sub: ln, res: rr.map(x => x.slice(0, 5)), lines: [], say: `Dagli altri campionati, ${ln}. ` + rr.map(x => `${x[0]} ${x[1]}, ${x[3]} ${x[2]}`).join('. ')})); }
+    if (res.length){ const byL = {}; res.forEach(x => (byL[x[5]] = byL[x[5]] || []).push(x)); Object.entries(byL).forEach(([ln, rr0]) => { for (let q = 0; q < rr0.length; q += 10){ const rr = rr0.slice(q, q + 10); add.push({k: 'res2', tit: '🌍 DAGLI ALTRI CAMPIONATI', sub: ln + (rr0.length > 10 ? ` (${q / 10 + 1}/${Math.ceil(rr0.length / 10)})` : ''), res: rr.map(x => x.slice(0, 5)), lines: [], say: `Dagli altri campionati, ${ln}. ` + rr.map(x => `${x[0]} ${x[1]}, ${x[3]} ${x[2]}`).join('. ')}); } }); }
     if (tabs.length) add.push({k: 'cl2', tit: '🏆 LE ALTRE CLASSIFICHE', sub: 'Dove sono i manager', lines: tabs.slice(0, 8), say: 'Le altre classifiche. ' + tabs.slice(0, 4).join('. ')});
     const mv = (TG.mv || []).slice(0, 6).map(t => `${t.name}: ${t.from_ci != null && t.from_ci !== t.to_ci && FCW.clubs[t.from_ci] ? cN(t.from_ci) : 'svincolato'} → ${t.to_ci != null && FCW.clubs[t.to_ci] ? cN(t.to_ci) : 'svincolato'}${t.price ? ' per ' + fmtM(t.price) : ''}`);
     if (mv.length){ const mk = S2.findIndex(x => x.k === 'mkt'); if (mk >= 0){ const hot = S2[mk].lines.filter(l => /^Trattativa calda/.test(l)); S2[mk].lines = [...hot.slice(0, 2), ...mv].slice(0, 7); S2[mk].sub = 'Trattative e colpi in tutti i campionati'; S2[mk].say = 'Calciomercato. ' + S2[mk].lines.slice(0, 4).join('. '); } else { const at = S2.findIndex(x => x.k === 'conf' || x.k === 'next' || x.k === 'end'); S2.splice(at < 0 ? S2.length : at, 0, {k: 'mkt', tit: '💸 CALCIOMERCATO', sub: 'Colpi in tutti i campionati', lines: mv, say: 'Calciomercato. ' + mv.slice(0, 4).join('. ')}); } }
