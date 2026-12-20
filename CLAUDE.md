@@ -55,3 +55,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261222i: 🎮 Partita di prova (solo ISADMIN, bottone in Formazione): `hvTest` crea un D locale `test-…` (D.test, hvSettle saltato) contro una CPU del campionato.
 - b20261222j: Incontri della pagina campionato: risultato toccabile → `matchModal` (key 'm'+r con indici TEAMS per il mio campionato, 'w'+li+'_'+r per gli altri); CSS TOTW (`.twpitch` max 440px, righe del campo, nomi in pillola, voto migliore giallo).
 - b20261222k: «In diretta» rifatta: `lvRow`/`lvTime`, classi `.lv*` (orario/LIVE/Finale, stemmi, punteggio, bottone 📺/👁️), campionati in `<details class=lvdet>`.
+- b20261222l: i wrapper di VIEWS.form (under Serie D, fm2, partita di prova) chiamano la vista precedente dentro try/catch: se la vista vecchia lancia un errore con i dati veri, la nuova grafica e il bottone 🎮 si applicano lo stesso (sul PC di Luca si vedeva ancora la Formazione vecchia).

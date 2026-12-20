@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261222k';
+const BUILD = 'b20261222l';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -4733,7 +4733,7 @@ function sdYouth(){ try { if (!S || !S.roster || !isSD(TEAMS[ME][6]) || S.sdy ==
     S.sdy = S.season || 1; if (add.length){ mail('Settore giovanile', '🧒 Arrivano i ragazzi della Primavera', `In Serie D in campo servono sempre almeno un nato 2008, due dal 2007 e tre dal 2006 (un più giovane può prendere il posto di un più vecchio, non il contrario). Per rispettare la regola salgono dalla Primavera: ${add.join(', ')}.`, null); } save(); if (!MOD && ['home', 'rosa', 'form'].includes(ROUTE)) draw(); } catch (e){ console.warn('sdYouth', e); } }
 setTimeout(sdYouth, 4000);
 /* avviso nella pagina Formazione */
-{ const F0 = VIEWS.form; VIEWS.form = v => { F0(v); try { if (!isSD(TEAMS[ME][6])) return; const ok = underOk((S.xi || []).map(P).filter(Boolean).map(p => p.age)), d = document.createElement('div'); d.className = 'pnl'; d.style.cssText = 'margin:0 0 10px;padding:10px 12px;font:700 13.5px/1.35 Inter,system-ui;' + (ok ? 'background:#ecfdf3;border-color:#abefc6' : 'background:#fef3f2;border-color:#fecdca');
+{ const F0 = VIEWS.form; VIEWS.form = v => { try { F0(v); } catch (e){ console.warn('form', e); } try { if (!isSD(TEAMS[ME][6])) return; const ok = underOk((S.xi || []).map(P).filter(Boolean).map(p => p.age)), d = document.createElement('div'); d.className = 'pnl'; d.style.cssText = 'margin:0 0 10px;padding:10px 12px;font:700 13.5px/1.35 Inter,system-ui;' + (ok ? 'background:#ecfdf3;border-color:#abefc6' : 'background:#fef3f2;border-color:#fecdca');
     const xi = (S.xi || []).map(P).filter(Boolean); d.innerHTML = `${ok ? '✅' : '⚠️'} Regola under Serie D: in campo ${xi.filter(p => p.age <= 18).length}/1 nati 2008 · ${xi.filter(p => p.age <= 19).length}/2 dal 2007 · ${xi.filter(p => p.age <= 20).length}/3 dal 2006${ok ? '' : '<div class="hint" style="font-size:12.5px;margin-top:2px">Se non la rispetti (anche con i cambi) perdi 0-3 a tavolino.</div>'}`; v.prepend(d); } catch {} }; }
 /* la prima pagina si ridisegna con le novità caricate in fondo (Centrale a riquadri ecc.) */
 setTimeout(() => { try { if (typeof S !== 'undefined' && S && S.roster && document.querySelector('#view .hm') && !MOD) draw(); } catch {} }, 0);
@@ -5131,7 +5131,7 @@ function fmBadge(p, slotRole, pen, col, col2, cap){ const nm = String(p.nm || ''
     fc = fit >= 75 ? '#3ddc84' : fit >= 55 ? '#f0c020' : '#ff5a4a', me = mor >= 70 ? '😃' : mor >= 45 ? '🙂' : mor >= 25 ? '😐' : '😠', bg = slotRole === 'POR' ? '#1f9d55' : col;
   const dark = c => { try { const h = c.replace('#', ''), f = h.length === 3 ? h.split('').map(x => x + x).join('') : h, r = parseInt(f.slice(0, 2), 16), g = parseInt(f.slice(2, 4), 16), b = parseInt(f.slice(4, 6), 16); return .299 * r + .587 * g + .114 * b < 150; } catch { return true; } };
   return `<div class="fmc" style="background:${bg};color:${dark(bg) ? '#fff' : '#0e1726'}">${ini}<span class="fmo">${p.ovr - (pen || 0) * 2}</span>${p.inj ? '<span class="fms">🚑</span>' : p.sus ? '<span class="fms">🟥</span>' : (typeof ycDiff === 'function' && ycDiff(p.yc || 0)) ? '<span class="fms" title="Diffidato">🟨</span>' : ''}<span class="fmm">${me}</span>${cap ? '<span class="fmk">C</span>' : ''}</div><div class="fmf" title="Fiato ${fit}%"><i style="width:${fit}%;background:${fc}"></i></div>`; }
-{ const f0 = VIEWS.form; VIEWS.form = v => { f0(v); try { const w = v.querySelector('.fwrap'); if (!w || !S || !S.roster) return; w.classList.add('fm2'); const col = TEAMS[ME][1], col2 = TEAMS[ME][2], slots = FORMS[S.form] || [];
+{ const f0 = VIEWS.form; VIEWS.form = v => { try { f0(v); } catch (e){ console.warn('form', e); } try { const w = v.querySelector('.fwrap'); if (!w || !S || !S.roster) return; w.classList.add('fm2'); const col = TEAMS[ME][1], col2 = TEAMS[ME][2], slots = FORMS[S.form] || [];
   const pA = v.querySelector('#pA'); if (pA){ pA.insertAdjacentHTML('afterbegin', '<div class="ln" style="left:22%;right:22%;top:-2px;height:14%;border-top:0"></div><div class="ln" style="left:22%;right:22%;bottom:-2px;height:14%;border-bottom:0"></div><div class="ln" style="left:50%;top:50%;width:80px;height:80px;border-radius:50%;transform:translate(-50%,-50%)"></div>'); }
   v.querySelectorAll('.sh[data-slot]').forEach(el => { const i = +el.dataset.slot, p = P(S.xi[i]), r = (slots[i] || [])[0]; if (!p) return; const pen = fitPen(p.role, r, p.role2);
     el.innerHTML = fmBadge(p, r, pen, col, col2, S.spec && S.spec.cap === p.id) + `<span class="n">${esc((p.nm.split(' ').length > 1 ? p.nm.split(' ')[0][0] + '. ' + p.nm.split(' ').slice(1).join(' ') : p.nm))}</span><span class="r">${LBL[r]}</span>`; if (!avail(p)) el.classList.add('bad'); });
@@ -5161,7 +5161,7 @@ async function hvTest(){ if (!sb || !LMUSER) return toast('Serve l’accesso'); 
   try { LASTPREP = ''; await prepPublish(); } catch {} const ph = await prepOf(LMUSER.id); const opp = TEAMS.map((t, i) => i).filter(i => i !== ME && !MGR[i]), ai = opp[Math.floor(Math.random() * opp.length)]; if (ai == null) return toast('Nessun avversario');
   const now = Date.now(), D = {id: 'test-' + LMUSER.id.slice(0, 8) + '-' + now, r: S.round || 0, hi: ME, ai, ko: now + 15000, sec: HV.SEC, ht: HV.HT, hn: TEAMS[ME].slice(0, 5), an: TEAMS[ai].slice(0, 5), uh: LMUSER.id, ua: null, h: hvPrepSnap(ph, ME), a: hvPrepSnap(null, ai), pu: [], ts: now, test: 1};
   toast(`🎮 Partita di prova: ${MYN} - ${TEAMS[ai][0]}. Inizia tra 15 secondi. Non conta per la classifica.`, 6000); hvOpenDoc(D); }
-{ const fP = VIEWS.form; VIEWS.form = v => { fP(v); try { if (!ISADMIN) return; const bar = v.querySelector('.fbar'); if (!bar || bar.querySelector('#fTest')) return; bar.insertAdjacentHTML('beforeend', '<button class="fpill" id="fTest" style="background:#7c3aed;color:#fff">🎮 Partita di prova</button>'); bar.querySelector('#fTest').onclick = hvTest; } catch {} }; }
+{ const fP = VIEWS.form; VIEWS.form = v => { try { fP(v); } catch (e){ console.warn('form', e); } try { if (!ISADMIN) return; const bar = v.querySelector('.fbar'); if (!bar || bar.querySelector('#fTest')) return; bar.insertAdjacentHTML('beforeend', '<button class="fpill" id="fTest" style="background:#7c3aed;color:#fff">🎮 Partita di prova</button>'); bar.querySelector('#fTest').onclick = hvTest; } catch {} }; }
 
 /* TOTW più bella + risultati toccabili */
 (function(){ const c = document.createElement('style'); c.textContent = `
