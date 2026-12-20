@@ -5,8 +5,10 @@
 <body><div id="ld">⚽<br>Carico League Manager…</div>
 <script>
 /* carica sempre dal server l'ultima versione del gioco (app.html), senza copie vecchie in memoria */
-(async function(){ var html = null, i;
+(async function(){ var html = null, i, SB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  /* la libreria del server si carica prima (Chrome può bloccare gli script esterni scritti con document.write) */
+  var sbP = new Promise(function(ok){ var sc = document.createElement('script'); sc.src = SB; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); setTimeout(ok, 15000); });
   for (i = 0; i < 3 && !html; i++){ try { var r = await fetch('app.html?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) html = await r.text(); } catch (e) {} if (!html) await new Promise(function(z){ setTimeout(z, 1500); }); }
   if (!html){ document.getElementById('ld').innerHTML = '⚽<br>Non riesco a collegarmi.<br><a href="">Riprova</a>'; return; }
-  document.open(); document.write(html); document.close(); })();
+  await sbP; if (window.supabase) html = html.replace('<script src="' + SB + '"><' + '/script>', ''); document.open(); document.write(html); document.close(); })();
 </script></body></html>
