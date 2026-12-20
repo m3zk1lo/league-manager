@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261225b';
+const BUILD = 'b20261225c';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6031,7 +6031,7 @@ setTimeout(() => { try { const pr = JSON.parse(localStorage.getItem('lm_prom') |
       m.innerHTML = bar + `<select id="tLg" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:600 15px Inter">${LG.map(l => `<option ${l === f.lg ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><input id="tQ" placeholder="🔎 Cerca una squadra in tutto il mondo" value="${esc(f.q)}" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 15px Inter;margin:6px 0 10px">
         ${L.map(ci => `<button class="lgc" data-tci="${ci}" style="display:flex;width:100%;text-align:left;gap:10px;align-items:center;margin-bottom:6px"><span style="width:38px;height:38px;border-radius:10px;background:#0e1726;color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px Inter;flex:none">${clubForce(ci)}</span><span style="flex:1;min-width:0"><b>${esc(FCW.clubs[ci][0])}</b>${ci === TEAMS[ME][6] ? ' <span class="hint">(tu)</span>' : ''}<br><small class="hint">${esc(FCW.leagues[FCW.clubs[ci][1]] || '')}${TAKEN[ci] ? ' · 🧑‍💼 ' + esc(nm(ci)) : ' · CPU'}</small></span><span class="hint">›</span></button>`).join('') || '<p class="hint">Nessuna squadra trovata.</p>'}<p class="hint">Tocca una squadra per vedere la rosa e fare un’offerta ai suoi giocatori.</p>`;
       m.querySelector('#tLg').onchange = e => { f.lg = e.target.value; f.q = ''; draw(); }; m.querySelector('#tQ').onchange = e => { f.q = e.target.value.trim(); draw(); };
-      m.querySelectorAll('[data-tci]').forEach(b => b.onclick = () => clubModal(+b.dataset.tci)); }
+      m.querySelectorAll('[data-tci]').forEach(b => b.onclick = () => tmBuy(+b.dataset.tci)); }
     m.querySelectorAll('[data-cmode]').forEach(b => b.onclick = () => { SUB.cMode = b.dataset.cmode; draw(); }); }; }
 
 /* ======================= b20261224s: un solo «chi è online» (pallino in alto = riquadro in Centrale = pagina Online) ======================= */
@@ -6083,6 +6083,15 @@ function lstModal(){ let R = {}; try { R = leagueRules() || {}; } catch {} const
     <p class="hint">Se la lista è piena non puoi firmare un altro giocatore di 22 anni o più: prima vendi o dai in prestito qualcuno. Gli under 22 li puoi sempre prendere. I giocatori che hai già giocano normalmente: nessuna penalità in partita.</p>
     <h4 style="margin:10px 0 6px">In lista (dai 22 anni)</h4>${over.map(p => `<div class="hint" style="padding:3px 0;color:var(--ink,#111)">${esc(p.nm)} · ${p.age} anni · ${esc(LBL[p.role] || p.role || '')} · ${p.ovr}</div>`).join('') || '<p class="hint">Nessuno</p>'}
     <h4 style="margin:10px 0 6px">Under 22 (non contano)</h4>${und.map(p => `<div class="hint" style="padding:3px 0">${esc(p.nm)} · ${p.age} anni · ${esc(LBL[p.role] || p.role || '')} · ${p.ovr}</div>`).join('') || '<p class="hint">Nessuno</p>'}`); }
+
+/* b20261225c: Mercato → Squadre: la rosa si apre per comprare (club CPU → trattativa, club di un manager → proposta) */
+function tmBuy(ci){ if (ci === TEAMS[ME][6]) return go('rosa'); const uid = TAKEN[ci], c = FCW.clubs[ci]; if (!c) return;
+  if (uid && uid !== 'x'){ if (LMUSER && uid === LMUSER.id) return go('rosa'); return propBrowse(uid, c[0]); }
+  const L = WORLD.filter(w => w.ci === ci).sort((a, b) => (GRP[a.role] ?? 2) - (GRP[b.role] ?? 2) || b.ovr - a.ovr);
+  if (!L.length) return clubModal(ci);
+  const b = modal('', `<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${crestOf(c[0], 54)}<div style="min-width:0"><div style="font:800 20px Inter">${esc(c[0])}</div><div class="hint">${esc(FCW.leagues[c[1]] || '')} · 🤖 club della CPU · tocca un giocatore per fare un’offerta</div></div></div>` +
+    [0, 1, 2, 3].map(g => { const P2 = L.filter(p => (GRP[p.role] ?? 2) === g); return P2.length ? `<h4 style="margin:12px 0 4px">${GRPN[g]}</h4>` + P2.map(p => `<button data-tw="${p.wid}" style="display:grid;width:100%;text-align:left;grid-template-columns:44px minmax(0,1fr) 40px 64px 34px;gap:8px;align-items:center;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none"><span style="font:800 11px Inter;background:#eef1f6;border-radius:6px;text-align:center;padding:3px 0">${LBL[p.role] || p.role}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nm)}</b><span class="hint">${p.age}a</span><span class="hint" style="text-align:right">${fmtM(value(p))}</span><b style="text-align:right">${p.ovr}</b></button>`).join('') : ''; }).join(''));
+  b.querySelectorAll('[data-tw]').forEach(x => x.onclick = () => { closeModal(); dealModal(+x.dataset.tw); }); }
 </script>
 </body>
 </html>
