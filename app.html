@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226q';
+const BUILD = 'b20261226r';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6017,7 +6017,7 @@ function candScreen(){ if (document.getElementById('candS')) return; const d = d
   const openForm = ci => { const L = myList(), ex = L.find(x => x.ci === ci); if (!ex && L.length >= 3) return toast('Massimo 3 candidature: togline una'); const p = ex ? {...ex} : {ci, obj: 1, sty: 0, mkt: 0, dur: 1}, P = candProfile(ci);
     let rep = 10, lic = 0; try { rep = wlMyRep(); lic = licLv(); } catch {}
     const seg = (k, A) => `<div class="seg">${A.map((t, i) => `<button data-k="${k}" data-v="${i}" class="${p[k] === i ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-    const b = modal(`🗳️ ${esc(FCW.clubs[ci][0])}`, '<div id="cF"></div>'), F = b.querySelector('#cF');
+    const b = modal(`🗳️ ${esc(FCW.clubs[ci][0])}`, '<div id="cFm"></div>'), F = b.querySelector('#cFm'); { const o9 = b.closest('.ov'); if (o9) o9.style.zIndex = 150; }
     const pf = () => { const s = candScore(ci, {...p, rep, lic}), col = s.cred >= 70 ? '#16a34a' : s.cred >= 45 ? '#f59e0b' : '#ef4444';
       F.innerHTML = `<p class="hint">${P.txt}</p><div class="lb" style="font-weight:700;margin:10px 0 6px">🎯 Obiettivo che prometti</div>${seg('obj', CANDO)}<div style="font-weight:700;margin:10px 0 6px">⚽ Stile</div>${seg('sty', CANDS)}<div style="font-weight:700;margin:10px 0 6px">💶 Mercato</div>${seg('mkt', CANDM)}<div style="font-weight:700;margin:10px 0 6px">📅 Resti almeno</div>${seg('dur', CANDD)}
         <div style="font-weight:700;margin:12px 0 4px">Credibilità: <span style="color:${col}">${s.cred >= 70 ? 'alta' : s.cred >= 45 ? 'media' : 'bassa'}</span></div><div style="height:10px;background:#eef1f6;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${s.cred}%;background:${col}"></i></div>
@@ -6393,6 +6393,9 @@ async function candInfo(ci){ try { await clubPreview(ci); const boxes = [...docu
 
 /* b20261226p: candidature su più giorni (apertura e chiusura con data e ora) */
 function dtl(t){ const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+/* b20261226r: le finestre aperte dalla pagina delle candidature (progetto, rosa) stavano SOTTO la pagina (z-index 100): «Candidati» sembrava non funzionare */
+{ const st = document.createElement('style'); st.textContent = 'body:has(#candS) .ov{z-index:150!important}'; document.head.appendChild(st); }
 </script>
 </body>
 </html>
