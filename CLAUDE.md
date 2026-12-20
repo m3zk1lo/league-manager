@@ -31,7 +31,7 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Fatto: azzeramento totale (SQL + «💣 Azzera tutto»), manutenzione tolta, candidature aperte da dom 20/12 ~22:20 a lun 21/12 17:30, comunicato mandato.
 - Admin (Luca) è in modalità 'adm' senza club.
 - DA FARE lun 21/12 dopo le 17:30: controllare le scelte delle società (candClose), poi Admin → Sito «▶️ Avvia la stagione» e verificare il calendario (una giornata al giorno, partite a fasce dal pomeriggio, coppe la sera).
-- Segnalazione aperta di «Chianti Classico»: la regola under della Serie D sarebbe sbagliata («totale minimo di tre quote…»); attendere il testo completo da Luca prima di cambiare `underOk`.
+- Segnalazione «Chianti Classico» sulla regola under: chiarito il testo in b20261226u (la regola è 3 under in tutto, logica invariata).
 - Dopo l'avvio valutare se spegnere «🎮 Partite di prova per tutti».
 
 ## Ultime correzioni
@@ -170,3 +170,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261226r: «Candidati» non si apriva: la finestra del progetto (modal) restava sotto #candS (z-index 100). Ora z-index 150 (anche CSS body:has(#candS) .ov) e id del contenitore cF → cFm (cF è usato anche in admin).
 - b20261226s: chi è senza club (pagina candidature #candS o manager online senza TAKEN) riceveva offerte CPU da una partita «fantasma» (club predefinito): lmNoClub() blocca cpuPop e npPop co/ntf/fr/hv/inj, svuota S.inOff e toglie le schede co* ogni 3 s.
 - b20261226t: «Chi è online» mostrava tutti «Lazyo · Serie A» (club predefinito di chi non ha club): onlPing manda club/lg vuoti se lmNoClub() o admin, e r 'cand' / lab «🗳️ Candidature» con #candS aperto.
+- b20261226u: regola under Serie D: il testo («almeno un 2008, due dal 2007, tre dal 2006») sembrava chiedere 6 giocatori; riscritto in Regolamento, avviso Centrale e conferma del cambio: 3 under in tutto (un 2008, uno 2007 o dopo, uno 2006 o dopo). La logica underOk era già così (segnalazione di Chianti Classico).
