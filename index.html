@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261224a';
+const BUILD = 'b20261224b';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5396,12 +5396,12 @@ function isTester(){ return canDo('test'); }
    Se il registro ufficiale non risponde, non si recupera niente. Ogni recupero viene segnalato agli admin. */
 async function rosterHeal(manual){ try { if (!sb || !LMUSER || SOLO || !S || !S.roster || !TEAMS[ME] || (MODE === 'adm' && !manual)) return; const me = LMUSER.id, myCi = TEAMS[ME][6], U = await ownedUnion(true), have = new Set(S.roster.map(p => p.wid != null ? String(p.wid) : 'n' + nNorm(p.nm))), haveN = new Set(S.roster.map(p => nNorm(p.nm)));
     const outN = new Set([...(S.reg || []).filter(r => r.from === MYN).map(r => nNorm(r.nm)), ...(S.mout || []).map(m => nNorm(m.nm)), ...(S.loans || []).map(l => nNorm(l.p && l.p.nm)), ...(S.sold || []).map(x => nNorm(x.nm || x))]);
-    const cand = []; (CLUBP[myCi] || []).forEach(x => { const k = String(x[0]); if (x[0] >= 990000000 || have.has(k) || haveN.has(nNorm(x[1])) || outN.has(nNorm(x[1]))) return; const o = U.get(k); if (o && o !== me) return; cand.push({x, orig: 1}); });
-    U.forEach((uid, k) => { if (uid !== me || have.has(k)) return; const x = PIDX[isNaN(+k) ? k : +k]; if (!x || haveN.has(nNorm(x[1])) || outN.has(nNorm(x[1])) || cand.some(c => c.x === x)) return; cand.push({x, orig: 0}); });
+    const cand = []; const inW = k => WORLD.some(w => String(w.wid) === k && w.club !== MYN); (CLUBP[myCi] || []).forEach(x => { const k = String(x[0]); if (x[0] >= 990000000 || have.has(k) || haveN.has(nNorm(x[1])) || outN.has(nNorm(x[1])) || inW(k)) return; const o = U.get(k); if (o && o !== me) return; if (U.size && !o && (S.gone || {})[k]) return; cand.push({x, orig: 1}); });
+    U.forEach((uid, k) => { if (uid !== me || have.has(k) || inW(k)) return; const x = PIDX[isNaN(+k) ? k : +k]; if (!x || haveN.has(nNorm(x[1])) || outN.has(nNorm(x[1])) || cand.some(c => c.x === x)) return; cand.push({x, orig: 0}); });
     if (!cand.length){ if (manual) toast('✅ Nessun giocatore mancante: la rosa è completa'); return; }
     const {data: T, error} = await sb.from('lm_transfers').select('wid,from_ci,to_ci,from_uid,to_uid,created_at').in('wid', cand.map(c => String(c.x[0]))).limit(2000); if (error){ if (manual) toast('Il registro ufficiale non risponde: riprova tra poco'); return; }
     const byW = {}; (T || []).forEach(t => { (byW[t.wid] = byW[t.wid] || []).push(t); }); Object.values(byW).forEach(L => L.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
-    const miss = cand.filter(c => { const L = byW[String(c.x[0])] || [], last = L[L.length - 1]; if (c.orig) return !L.length || (last && (last.to_uid === me || last.to_ci === myCi)); return !!(last && last.to_uid === me); }).map(c => c.x);
+    const miss = cand.filter(c => { const L = byW[String(c.x[0])] || [], last = L[L.length - 1]; if (c.orig) return !L.length || (last && last.to_uid === me); return !!(last && last.to_uid === me); }).map(c => c.x);
     if (!miss.length){ if (manual) toast('✅ Nessun giocatore mancante: la rosa è completa'); return; } const key = 'lm_heal_' + miss.map(x => x[0]).sort().join(','); if (!manual && localStorage.getItem(key)) return;
     const bx = modal('🧩 Giocatori che mancano dalla tua rosa', `<p>Secondo il registro ufficiale questi giocatori sono ancora della <b>${esc(MYN)}</b>, ma non sono nella tua rosa:</p><div class="mb">${miss.map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(x[1])}</b> <span class="g">${esc(LBL[ROLEMAP(x[2])] || x[2])} · ${x[3]} anni</span></div>`).join('')}</div><p class="hint">I giocatori venduti, ceduti o in prestito non compaiono qui: li decide il server, non si possono scegliere. Il recupero viene segnalato all’admin.</p><div style="display:flex;gap:8px"><button class="btn g" id="hxY" style="flex:1">✅ Recupera</button><button class="btn gr" id="hxN" style="flex:1">Non ora</button></div>`);
     bx.querySelector('#hxN').onclick = () => { localStorage.setItem(key, '1'); closeModal(); };
@@ -5818,8 +5818,8 @@ buyHeal = async function(manual){ try { if (!S || !S.roster || (typeof MODE !== 
     const miss = [...cand.entries()].filter(([k, c]) => !outN.has(k) && !inR(c.wid, c.nm)).map(([, c]) => c);
     if (!miss.length){ if (manual) toast('✅ Nessun acquisto mancante'); return 0; }
     let U = null; if (!SOLO && sb && me){ try { U = await ownedUnion(true); } catch {} }
-    const isMgrUid = o => o && o !== me && o !== 'sold' && o !== 'x', ok = miss.filter(c => !(U && c.wid != null && isMgrUid(U.get(String(c.wid)))));
-    if (!ok.length){ if (manual) toast(`Risulta${miss.length > 1 ? 'no' : ''} di un altro manager: ${miss.map(c => c.nm).join(', ')}. Scrivi all’admin.`, 7000); return 0; }
+    const ok = miss.filter(c => { if (c.wid == null) return false; const k = String(c.wid); if (WORLD.some(w => String(w.wid) === k && w.club !== MYN)) return false; return !!(U && U.get(k) === me); });
+    if (!ok.length){ if (manual) toast(`Il server non conferma che ${miss.map(c => c.nm).join(', ')} ${miss.length > 1 ? 'siano tuoi' : 'sia tuo'}: scrivi all’admin.`, 7000); return 0; }
     const used = new Set(S.roster.map(p => p.num)), names = [];
     ok.forEach(c => { const d = c.d || (S.deals || []).find(x => x.end === 'ok' && x.w && nNorm(x.w.nm) === nNorm(c.nm)); let w = d ? d.w : (WORLD.find(x => String(x.wid) === String(c.wid)) || c); try { wAtt(w); } catch {}
       let num = w.role === 'POR' ? 12 : 20; while (used.has(num)) num++; used.add(num); const p = mkP(w.nm || c.nm, w.role || c.role, w.ovr || c.ovr, num, w.age || c.age, w.nat || '', {ruolo: 2, mor: 75, att: w.att ? {...w.att} : undefined, pot: w.pot, wid: w.wid ?? c.wid});
@@ -5845,6 +5845,9 @@ async function forceUpdate(quiet){ try { if (!quiet) toast('🔄 Aggiorno il gio
 setInterval(() => { try { const fa = SITE && SITE.forceAt; if (!fa || document.hidden) return; const last = +localStorage.getItem('lm_forced') || 0; if (fa <= last) return; const live = document.getElementById('hvw'); if (live && live.classList.contains('on')) return; localStorage.setItem('lm_forced', fa); if (Date.now() - fa > 6 * 3600e3) return; forceUpdate(true); } catch {} }, 20e3);
 setTimeout(() => { try { const t = +localStorage.getItem('lm_postupd') || 0; if (!t || Date.now() - t > 120e3) return; localStorage.removeItem('lm_postupd'); toast(`✅ Gioco aggiornato (${BUILD}). Controllo la rosa…`, 4000); setTimeout(() => { try { rosterHeal(true); } catch {} }, 6000); } catch {} }, 5000);
 { const r2 = VIEWS.rosa; VIEWS.rosa = v => { r2(v); try { if (v.querySelector('#rsUpd')) return; const t = v.querySelector('#rsInf'); const h = '<button class="btn gr" id="rsUpd" style="width:100%;margin:6px 0;background:#e0f2fe;color:#075985">🔄 Manca un giocatore? Aggiorna il gioco</button>'; if (t) t.insertAdjacentHTML('afterend', h); else (v.querySelector('.wrap') || v).insertAdjacentHTML('afterbegin', h); v.querySelector('#rsUpd').onclick = () => forceUpdate(); } catch {} }; }
+
+/* b20261224b: admin, togli dalla rosa un giocatore recuperato per sbaglio */
+{ const pm1 = playerModal; playerModal = function(id){ const out = pm1.apply(this, arguments); try { if (!ISADMIN) return out; const p = P(id), b = MOD && MOD.o && MOD.o.querySelector('.mb'); if (!p || !b || b.querySelector('#admRm')) return out; b.insertAdjacentHTML('beforeend', '<button class="btn gr" id="admRm" style="width:100%;margin-top:10px;background:#fdecec;color:#b42318">🛠️ Admin: togli dalla rosa (recuperato per sbaglio)</button>'); b.querySelector('#admRm').onclick = () => { if (!confirm(`Togli ${p.nm} dalla rosa? Nessun soldo entra o esce: serve solo a correggere un recupero sbagliato.`)) return; removeP(p.id); try { if (S.xi) S.xi = S.xi.map(x => x === p.id ? null : x); xiFix(); } catch {} save(); closeModal(); draw(); toast(`🛠️ ${p.nm} tolto dalla rosa`); }; } catch {} return out; }; }
 </script>
 </body>
 </html>
