@@ -236,8 +236,11 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
+/* b20261224f: meno richieste al server (Supabase «Unhealthy»): i controlli periodici da 15 s in su vanno a metà velocità e si fermano con la pagina nascosta */
+(function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
+
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261224e';
+const BUILD = 'b20261224f';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5730,10 +5733,10 @@ function onlState(){ let r = ROUTE, lab = (SECLBL && SECLBL[r]) || (TTL && typeo
   try { const o = document.getElementById('hvw'); if (o && o.classList.contains('on') && HV.cur && HV.cur.D){ const D = HV.cur.D, tn = i => (TEAMS[i] ? TEAMS[i][0] : ''); live = {test: !!D.test, m: `${tn(D.hi)} - ${tn(D.ai)}`}; } } catch {}
   return {r, lab: String(lab).replace(/\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*$/u, ''), live}; }
 async function onlPing(force){ if (SOLO || !sb || !LMUSER || document.hidden) return; const st = onlState(), sig = st.r + '|' + (st.live ? st.live.m + st.live.test : ''), now = Date.now();
-  if (!force && sig === ONL.sig && now - (ONL.last || 0) < 120e3) return; if (now - (ONL.last || 0) < 15e3 && !force) return; ONL.sig = sig; ONL.last = now; localStorage.setItem('lm_seenp', now);
+  if (!force && sig === ONL.sig && now - (ONL.last || 0) < 240e3) return; if (now - (ONL.last || 0) < 60e3 && !force) return; ONL.sig = sig; ONL.last = now; localStorage.setItem('lm_seenp', now);
   try { await sb.from('docs').upsert({col: 'gioco_prep', id: 'seen_' + LMUSER.id, data: {ts: now, club: MYN, nick: NICK || '', r: st.r, lab: st.lab, live: st.live, lg: LEGA}}, {onConflict: 'col,id'}); } catch {} }
 setInterval(() => onlPing(), 20e3); setTimeout(() => onlPing(true), 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) onlPing(true); });
-async function onlLoad(){ if (SOLO || !sb || Date.now() - ONL.at < 25e3) return ONL.rows; ONL.at = Date.now(); try { const since = Date.now() - 4 * 60e3, {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'seen_%').gte('data->>ts', String(since)).limit(300); ONL.rows = (data || []).map(x => ({uid: x.id.slice(5), ...x.data})).filter(x => x.ts > since).sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.ts - a.ts); } catch { try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'seen_%').limit(500); const since = Date.now() - 4 * 60e3; ONL.rows = (data || []).map(x => ({uid: x.id.slice(5), ...x.data})).filter(x => x.ts > since).sort((a, b) => b.ts - a.ts); } catch {} } return ONL.rows; }
+async function onlLoad(){ if (SOLO || !sb || Date.now() - ONL.at < 60e3) return ONL.rows; ONL.at = Date.now(); try { const since = Date.now() - 4 * 60e3, {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'seen_%').gte('data->>ts', String(since)).limit(300); ONL.rows = (data || []).map(x => ({uid: x.id.slice(5), ...x.data})).filter(x => x.ts > since).sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.ts - a.ts); } catch { try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'seen_%').limit(500); const since = Date.now() - 4 * 60e3; ONL.rows = (data || []).map(x => ({uid: x.id.slice(5), ...x.data})).filter(x => x.ts > since).sort((a, b) => b.ts - a.ts); } catch {} } return ONL.rows; }
 const onlDo = x => x.live ? (x.live.test ? `🎮 sta giocando una partita di prova: ${esc(x.live.m)}` : `⚽ in diretta: ${esc(x.live.m)}`) : x.lab ? `📍 ${esc(x.lab)}` : '📍 nel gioco';
 const onlAgo = ts => { const s = Math.round((Date.now() - ts) / 1000); return s < 60 ? 'adesso' : Math.round(s / 60) + ' min fa'; };
 VIEWS.onl = v => { const m = mgHead(v, '🟢 Chi è online', 'I manager nel gioco in questo momento e cosa stanno facendo. Si aggiorna da solo.'); const paint = () => { const R = ONL.rows; m.innerHTML = R.length ? R.map(x => `<div class="lgc" style="display:flex;gap:10px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:${x.live ? '#ef4444' : '#22c55e'};flex:none${x.live ? ';box-shadow:0 0 0 4px #ef444433' : ''}"></span><div style="flex:1;min-width:0"><b>${esc(x.nick || 'Manager')}</b>${LMUSER && x.uid === LMUSER.id ? ' <span class="hint">(tu)</span>' : ''} <span class="hint">· ${esc(x.club || '')}${x.lg ? ' · ' + esc(x.lg) : ''}</span><div style="font-size:13px">${onlDo(x)}</div></div><span class="hint" style="white-space:nowrap">${onlAgo(x.ts)}</span></div>`).join('') : '<p class="hint">Nessuno online in questo momento.</p>'; };
@@ -5854,7 +5857,7 @@ setTimeout(() => { try { const t = +localStorage.getItem('lm_postupd') || 0; if 
 
 /* b20261224d: se il controllo admin all'avvio fallisce (rete lenta), riprova da solo */
 async function admRecheck(){ try { if (!sb || !LMUSER) return; const {data: p, error} = await sb.from('profiles').select('name,is_admin').eq('id', LMUSER.id).maybeSingle(); window.ADMCHK = {at: Date.now(), err: error ? (error.message || String(error)) : (!p ? 'profilo non trovato' : ''), adm: p ? !!p.is_admin : null, name: p ? p.name : ''}; if (error || !p) return; const was = ISADMIN; MYPROF = MYPROF || p; ISADMIN = !!p.is_admin; if (ISADMIN) localStorage.setItem('lm_adm', '1'); else localStorage.removeItem('lm_adm'); if (was !== ISADMIN){ try { if ($('#side').classList.contains('on')) drawSide(); } catch {} try { draw(); } catch {} } } catch {} }
-setTimeout(admRecheck, 6000); setTimeout(admRecheck, 25000); setInterval(() => { if (!ISADMIN && !document.hidden) admRecheck(); }, 120e3);
+setTimeout(admRecheck, 6000); setTimeout(admRecheck, 25000); setInterval(() => { if (!ISADMIN && !document.hidden && localStorage.getItem('lm_adm') === '1') admRecheck(); }, 120e3);
 </script>
 </body>
 </html>
