@@ -118,3 +118,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261224y: permesso 'maint' in PERMS (🛠️ Entra in manutenzione): siteApply non blocca chi ce l'ha (per le prove di Luca con il secondo account).
 - b20261224z: Mercato: tocco sul riquadro «👥 Lista» (stopPropagation) apre `lstModal` con la regola dei 22 anni e l'elenco in lista / under 22; Budget e Ingaggi aprono ancora wbModal.
 - b20261225a: fase procuratore: bottone «✅ Accetta la richiesta» (#wOk → finishDeal con d.wa/d.com) + «🤝 Controproposta» con barra della commissione (#cO, 50-130% a passi di 1K); il taglio della commissione conta come taglio dell'ingaggio (cut = (com − offerta)/anni). Regolamento «🧑‍💼 Il procuratore».
+- b20261225b: tolta la lista dei 22 anni in tutti i campionati (leagueRules().list = 0 → niente blocco firme, testata Mercato mostra «👥 Rosa N»). Resta la regola under della Serie D. Regolamento «👥 Rosa».
