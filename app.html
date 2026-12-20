@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226s';
+const BUILD = 'b20261226t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5775,7 +5775,7 @@ function onlState(){ let r = ROUTE, lab = (SECLBL && SECLBL[r]) || (TTL && typeo
   return {r, lab: String(lab).replace(/\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*$/u, ''), live}; }
 async function onlPing(force){ if (SOLO || !sb || !LMUSER || document.hidden) return; const st = onlState(), sig = st.r + '|' + (st.live ? st.live.m + st.live.test : ''), now = Date.now();
   if (!force && sig === ONL.sig && now - (ONL.last || 0) < 240e3) return; if (now - (ONL.last || 0) < 60e3 && !force) return; ONL.sig = sig; ONL.last = now; localStorage.setItem('lm_seenp', now);
-  const row = {col: 'gioco_prep', id: 'seen_' + LMUSER.id, data: {ts: now, club: MYN, nick: NICK || '', r: st.r, lab: st.lab, live: st.live || null, lg: LEGA}};
+  const row = {col: 'gioco_prep', id: 'seen_' + LMUSER.id, data: (() => { const nc = (typeof lmNoClub === 'function' && lmNoClub()) || localStorage.getItem('lm_mode') === 'adm', cand = !!document.getElementById('candS'); return {ts: now, club: nc ? '' : MYN, nick: NICK || '', r: cand ? 'cand' : st.r, lab: cand ? '🗳️ Candidature' : st.lab, live: st.live || null, lg: nc ? '' : LEGA}; })()};
   try { let {error} = await sb.from('docs').upsert(row, {onConflict: 'col,id'}); if (error){ const u = await sb.from('docs').update({data: row.data}).eq('col', 'gioco_prep').eq('id', row.id); error = u.error; } ONL.werr = error ? (error.message || 'errore') : ''; ONL.wok = error ? ONL.wok : now; } catch (e){ ONL.werr = (e && e.message) || 'errore'; } }
 setInterval(() => onlPing(), 20e3); setTimeout(() => onlPing(true), 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) onlPing(true); });
 async function onlLoad(){ if (SOLO || !sb || Date.now() - ONL.at < 60e3) return ONL.rows; ONL.at = Date.now(); const since = Date.now() - 5 * 60e3, map = rows => (rows || []).map(x => ({uid: x.id.slice(5), ...(x.data || {})})).filter(x => (x.ts || 0) > since).sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.ts - a.ts);
