@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261222r';
+const BUILD = 'b20261222s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5233,16 +5233,16 @@ setTimeout(() => { if (dupFix() && typeof draw === 'function') try { draw(); } c
     bar.querySelector('#goLoans').onclick = () => sec.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e){ console.warn('rosaLoan', e); } }; }
 
 /* ======================= ALLENAMENTI SALVATI SUL SERVER ======================= */
-/* forza, voci (att), potenziale ed esperienza di ogni giocatore della rosa stanno anche nel database (docs gioco_train, una riga per manager):
+/* forza, voci (att), potenziale ed esperienza di ogni giocatore della rosa stanno anche nel database (docs gioco_prep, id train_<uid>, una riga per manager):
    se la partita sul telefono si perde o riparte, all'avvio i giocatori riprendono gli allenamenti fatti */
 const tsKey = p => p.wid != null && p.wid !== '' ? 'w' + p.wid : 'n' + nNorm(p.nm) + '|' + (p.age || '');
 const tsSum = a => a ? Object.values(a).reduce((x, y) => x + (+y || 0), 0) : 0;
 let TRLAST = '';
 async function trainSave(){ try { if (!sb || !LMUSER || SOLO || !S || !S.roster || !S.roster.length) return; const P0 = {}; S.roster.forEach(p => { if (!p.att) return; P0[tsKey(p)] = {a: p.att, o: p.ovr, pt: p.pot, x: p.xp || 0, tr: p.tratti || [], s: tsSum(p.att)}; }); const j = JSON.stringify(P0); if (j === TRLAST) return;
-    let old = {}; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_train').eq('id', LMUSER.id).maybeSingle(); old = (data && data.data && data.data.p) || {}; } catch {}
+    let old = {}; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_prep').eq('id', 'train_' + LMUSER.id).maybeSingle(); old = (data && data.data && data.data.p) || {}; } catch {}
     const M = {...old}; Object.entries(P0).forEach(([k, v]) => { const o = M[k]; if (!o || v.s >= (o.s || 0) || v.o >= (o.o || 0)) M[k] = v; });
-    const {error} = await sb.from('docs').upsert({col: 'gioco_train', id: LMUSER.id, data: {ts: Date.now(), p: M}}, {onConflict: 'col,id'}); if (!error) TRLAST = j; } catch (e){ console.warn('trainSave', e); } }
-async function trainRestore(){ try { if (!sb || !LMUSER || SOLO || !S || !S.roster) return; const {data} = await sb.from('docs').select('data').eq('col', 'gioco_train').eq('id', LMUSER.id).maybeSingle(); const M = data && data.data && data.data.p; if (!M) return; let n = 0;
+    const {error} = await sb.from('docs').upsert({col: 'gioco_prep', id: 'train_' + LMUSER.id, data: {ts: Date.now(), p: M}}, {onConflict: 'col,id'}); if (!error) TRLAST = j; } catch (e){ console.warn('trainSave', e); } }
+async function trainRestore(){ try { if (!sb || !LMUSER || SOLO || !S || !S.roster) return; const {data} = await sb.from('docs').select('data').eq('col', 'gioco_prep').eq('id', 'train_' + LMUSER.id).maybeSingle(); const M = data && data.data && data.data.p; if (!M) return; let n = 0;
     S.roster.forEach(p => { const v = M[tsKey(p)]; if (!v || !v.a) return; if ((v.s || 0) > tsSum(p.att) || (v.o || 0) > (p.ovr || 0)){ p.att = {...p.att, ...v.a}; p.ovr = Math.max(p.ovr || 0, v.o || 0); if (v.pt) p.pot = Math.max(p.pot || 0, v.pt); p.xp = Math.max(p.xp || 0, v.x || 0); if (v.tr && v.tr.length && !(p.tratti || []).length) p.tratti = v.tr; n++; } });
     if (n){ save(); try { news(`💾 Recuperati dal server gli allenamenti di ${n} giocator${n === 1 ? 'e' : 'i'}.`); } catch {} try { draw(); } catch {} } } catch (e){ console.warn('trainRestore', e); } }
 setTimeout(() => trainRestore().then(() => trainSave()), 7000); setInterval(() => { if (!document.hidden) trainSave(); }, 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) trainSave(); });
