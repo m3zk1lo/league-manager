@@ -25,7 +25,7 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 ## Da ricordare
 - PRIMA DEL VIA UFFICIALE (Luca lo ha chiesto il 19/12): fare con lui, un passo alla volta, (1) un controllo completo su una giornata di prova con 2 manager veri (classifiche, calendario, mercato, risultati), (2) il comando SQL unico di azzeramento, (3) l'azzeramento dal pannello admin.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
-- Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
+- Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; statistiche stagionali nella scheda giocatore.
 
 ## Ultime correzioni
 - b20261221c: infortunati/squalificati non schierabili (anche trascinandoli); titolare infortunato esce da solo (`xiFix`).
@@ -87,3 +87,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261223s: interruttore admin «🎮 Partite di prova per tutti» (Admin → Sito, `SITE.testAll`): canDo('test') vero per tutti → bottone 🎮 in Formazione + avviso in Centrale (`#hTA` → hvTest). Il campionato ufficiale non cambia.
 - b20261223t: chi è online (`onlPing` scrive gioco_prep `seen_<uid>` {ts, club, nick, r, lab, live:{test,m}} quando cambia sezione o partita, min 15 s, ogni 2 min, fermo con pagina nascosta; `onlLoad` legge i seen degli ultimi 4 min; vista `onl` in Messaggi + riquadro `#hOnl` in Centrale). Lo stesso doc serve anche a idleSweep.
 - b20261223u: bug segnalato: dopo aver spostato budget agli ingaggi la firma restava bloccata dal limite costo rosa/ricavi (`scrCalc`, R.red), non da S.wcap. Ora il wrapper di scrCalc aggiunge max(0, S.wadj) ai ricavi.
+- b20261223v: prestiti ad altri manager: il manager che ha il giocatore pubblica `mln_<uid>` in gioco_prep (`mlnPub`, ogni 3 min se cambia: nm, wid, o, pot, gio, g, a, vt, inj); `moutView` riscritta legge `mlnLoad` e mostra forza alla partenza (m.o0, da r.pl.ovr) → adesso con 📈. Il ritorno con i miglioramenti c'era già (pl2 nella proposta 'ret'); i prestiti ai club CPU mostravano già 📈 (loanSummary).
