@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261222h';
+const BUILD = 'b20261222i';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5153,6 +5153,15 @@ function cardsApply(evs, side, key){ if (!S || !S.roster || !evs) return; S.card
 
 /* crescita CPU uguale per tutti: ricalcolo all'avvio (dopo il caricamento della partita) */
 try { if (S && S.roster){ const n0 = JSON.stringify(CG); CG = cgCalc(S.doneRound === S.round ? (S.round || 0) + 1 : (S.round || 0)); S.cg = CG; TEAMS.forEach(t => t[3] = strC(t[6])); if (JSON.stringify(CG) !== n0){ loadWorld(); setTimeout(() => { try { draw(); } catch {} }, 50); } } } catch (e){ console.warn('cgCalc boot', e); }
+
+/* ======================= PARTITA DI PROVA (solo admin) ======================= */
+/* apre una diretta finta contro un club della CPU del tuo campionato: stessa grafica e stessi comandi, ma il risultato NON va in classifica */
+try { const s0 = hvSettle; hvSettle = function(D){ if (D && D.test) return; return s0.apply(this, arguments); }; } catch {}
+async function hvTest(){ if (!sb || !LMUSER) return toast('Serve l’accesso'); if (!ISADMIN) return toast('Solo l’admin può avviare la partita di prova');
+  try { LASTPREP = ''; await prepPublish(); } catch {} const ph = await prepOf(LMUSER.id); const opp = TEAMS.map((t, i) => i).filter(i => i !== ME && !MGR[i]), ai = opp[Math.floor(Math.random() * opp.length)]; if (ai == null) return toast('Nessun avversario');
+  const now = Date.now(), D = {id: 'test-' + LMUSER.id.slice(0, 8) + '-' + now, r: S.round || 0, hi: ME, ai, ko: now + 15000, sec: HV.SEC, ht: HV.HT, hn: TEAMS[ME].slice(0, 5), an: TEAMS[ai].slice(0, 5), uh: LMUSER.id, ua: null, h: hvPrepSnap(ph, ME), a: hvPrepSnap(null, ai), pu: [], ts: now, test: 1};
+  toast(`🎮 Partita di prova: ${MYN} - ${TEAMS[ai][0]}. Inizia tra 15 secondi. Non conta per la classifica.`, 6000); hvOpenDoc(D); }
+{ const fP = VIEWS.form; VIEWS.form = v => { fP(v); try { if (!ISADMIN) return; const bar = v.querySelector('.fbar'); if (!bar || bar.querySelector('#fTest')) return; bar.insertAdjacentHTML('beforeend', '<button class="fpill" id="fTest" style="background:#7c3aed;color:#fff">🎮 Partita di prova</button>'); bar.querySelector('#fTest').onclick = hvTest; } catch {} }; }
 </script>
 </body>
 </html>
