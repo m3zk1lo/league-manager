@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226r';
+const BUILD = 'b20261226s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6396,6 +6396,12 @@ function dtl(t){ const d = new Date(t), p = n => String(n).padStart(2, '0'); ret
 
 /* b20261226r: le finestre aperte dalla pagina delle candidature (progetto, rosa) stavano SOTTO la pagina (z-index 100): «Candidati» sembrava non funzionare */
 { const st = document.createElement('style'); st.textContent = 'body:has(#candS) .ov{z-index:150!important}'; document.head.appendChild(st); }
+
+/* b20261226s: manager online senza club (candidature in corso): il telefono teneva una partita «fantasma» (club predefinito) e mostrava offerte CPU vecchie (cpuPop da S.inOff). Ora niente offerte/notifiche di club finché non hai un club */
+function lmNoClub(){ try { if (document.getElementById('candS')) return true; if (typeof SOLO !== 'undefined' && SOLO) return false; if (!REAL || !LMUSER || localStorage.getItem('lm_mode') !== 'man') return false; const ci = TEAMS[ME] && TEAMS[ME][6]; return !(ci != null && TAKEN[ci] === LMUSER.id); } catch { return false; } }
+{ const cp0 = cpuPop; cpuPop = function(){ if (lmNoClub()) return; return cp0.apply(this, arguments); }; }
+{ const np0 = npPop; npPop = function(key){ try { if (lmNoClub() && /^(co|ntf|fr|hv|inj)/.test(String(key || ''))) return; } catch {} return np0.apply(this, arguments); }; }
+setInterval(() => { try { if (!lmNoClub()) return; if (S && (S.inOff || []).length){ S.inOff = []; try { save(); } catch {} } document.querySelectorAll('[data-np^="co"],[id^="np_co"]').forEach(x => x.remove()); } catch {} }, 3000);
 </script>
 </body>
 </html>
