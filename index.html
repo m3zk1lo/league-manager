@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261222w';
+const BUILD = 'b20261222x';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -2777,7 +2777,10 @@ load(); if (SITE.fresh && S.freshv !== SITE.fresh && (localStorage.getItem('lm_m
   /* se cambia solo la numerazione dei club (aggiornamento dei dati) la partita resta quella: si rifà da zero SOLO se il manager ha davvero cambiato squadra */
   if (S.club !== myCi){ let own = S.roster.filter(p => p.wid != null && PIDX[p.wid] && !p.mp), nMine = own.filter(p => FCW.clubs[PIDX[p.wid][5]] && FCW.clubs[PIDX[p.wid][5]][0] === MYN).length, same = S.cn ? S.cn === MYN : (nMine >= 3 || own.length < 8) && S.club !== -1; if (!same && !(S.cn && S.cn !== MYN) && S.roster && S.roster.length >= 11 && ((S.reg || []).length || (S.round || 0) > 0 || (S.deals || []).length || (S.pdone && Object.keys(S.pdone).length))) same = true; /* una partita già iniziata non si azzera mai da sola, nemmeno se cambiano nomi o numeri dei club */
     if (same){ S.club = myCi; S.cn = MYN; save(); } else { const keep = {nick: S.nick}; newGame(); S.club = myCi; S.cn = MYN; S.lmv = 1; save(); news(`Rosa caricata per la ${MYN}.`); } }
-  else if (S.cn !== MYN){ S.cn = MYN; save(); } }
+  else if (S.cn !== MYN){ S.cn = MYN; save(); }
+  /* rosa sbagliata: la partita dice «mio club» ma almeno 11 giocatori vengono tutti da UN altro club e quasi nessuno dal mio → la rosa è di un altro club (es. admin passato dalla Lazio al Monza): si rifà per il club giusto (la vecchia resta in lm_osm_bak) */
+  try { if (S.roster && S.roster.length >= 11){ const cnt = {}; let mineN = 0; S.roster.forEach(p => { if (p.wid == null || !PIDX[p.wid] || p.mp || p.buy || p.loan) return; const c = PIDX[p.wid][5]; if (c === myCi) mineN++; else cnt[c] = (cnt[c] || 0) + 1; }); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+      if (top && top[1] >= 11 && mineN <= 2 && +top[0] !== myCi){ newGame(); S.club = myCi; S.cn = MYN; S.lmv = 1; save(); news(`Rosa caricata per la ${MYN}.`); } } } catch (e){ console.warn('rosaFix', e); } }
 { const scv = (() => { try { return (JSON.parse(localStorage.getItem('lm_sc') || 'null') || {}).d || 0; } catch { return 0; } })(); if ((S.scv || 0) !== scv){ FCW.leagues.forEach((l, li) => { if (l.startsWith('Serie C') && S.lt) delete S.lt[li]; if (l.startsWith('Serie C') && S.lr) delete S.lr[li]; }); S.scv = scv; save(); } }
 { const sdv = (() => { try { return (JSON.parse(localStorage.getItem('lm_sd') || 'null') || {}).d || 0; } catch { return 0; } })(); if ((S.sdv || 0) !== sdv){ FCW.leagues.forEach((l, li) => { if (l.startsWith('Serie D') && S.lt) delete S.lt[li]; if (l.startsWith('Serie D') && S.lr) delete S.lr[li]; }); S.sdv = sdv; save(); } }
 if (S.rolev !== 2){ S.roster.forEach(p => { const x = p.wid != null && PIDX[p.wid]; if (x) p.role = ROLEMAP(x[2]); else if (p.role === 'REG') p.role = 'CC'; if (p.role2 === 'REG') p.role2 = 'CC'; }); S.rolev = 2; try { autoXI(); } catch {} save(); }
@@ -4107,7 +4110,7 @@ const hvEnd = D => D.ko + 45 * (D.sec || HV.SEC) + (D.ht || HV.HT) + 50 * (D.sec
 var HVSCH = {};
 async function hvNotify(r, hi, ai){ const ko = koM(r, hi, ai); if (!ko || Date.now() > ko) return; const id = realId(r, TEAMS[hi][6], TEAMS[ai][6]), uh = TAKEN[TEAMS[hi][6]], ua = TAKEN[TEAMS[ai][6]], to = [uh, ua].filter(Boolean), t = `${TEAMS[hi][0]} - ${TEAMS[ai][0]}`;
   try { await sb.from('docs').upsert([{col: 'pushq', id: 'hv-' + id + '-pre', data: {at: ko - 10 * 60000, to, title: '⏰ Tra 10 minuti giochi in diretta', body: `${t}: entra nello spogliatoio e sistema la squadra. Durante la partita puoi fare cambi, tattica e pause.`, url: './', sent: false}}, {col: 'pushq', id: 'hv-' + id + '-ko', data: {at: ko, to, title: '🔴 Calcio d’inizio!', body: `${t} è iniziata: entra subito per guidare la tua squadra.`, url: './', sent: false}}], {onConflict: 'col,id', ignoreDuplicates: true}); } catch {}
-  if (HVSCH[id]) return; HVSCH[id] = 1;
+  HVSCH = HVSCH || {}; if (HVSCH[id]) return; HVSCH[id] = 1;
   /* i calciatori veri in rosa: annuncio della partita e notifiche; la scheda si apre da sola al calcio d'inizio */
   try { const ann = {id, r, hi, ai, ko, sec: HV.SEC, ht: HV.HT, hn: TEAMS[hi].slice(0, 5), an: TEAMS[ai].slice(0, 5), ts: Date.now()};
     await sb.from('docs').upsert([{col: 'hvnext', id: String(TEAMS[hi][6]), data: ann}, {col: 'hvnext', id: String(TEAMS[ai][6]), data: ann}], {onConflict: 'col,id'});
