@@ -23,7 +23,6 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Fase 3 (pubblicazione automatica via push + version.json): fatta.
 
 ## Da ricordare
-- DA FARE: Luca vuole cambiare del tutto la grafica della partita in diretta (non il campo 2D attuale `hvPitch2`): in attesa di sapere quale stile.
 - PRIMA DEL VIA UFFICIALE (Luca lo ha chiesto il 19/12): fare con lui, un passo alla volta, (1) un controllo completo su una giornata di prova con 2 manager veri (classifiche, calendario, mercato, risultati), (2) il comando SQL unico di azzeramento, (3) l'azzeramento dal pannello admin.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
 - Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
@@ -63,3 +62,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261222p: Rosa: bottone in cima «🔁 Giocatori in prestito (N) ↓» (wrapper di VIEWS.rosa) che scorre a `loanView`/`moutView`; in `moutView` bottone «↩️ Richiama (penale)» → `propRecall` quando il prestito ha `rc`.
 - b20261222q: Trattative calde: una sola scheda per giocatore (proposte `pend` dello stesso venditore per lo stesso giocatore unite come offerte, raggruppate in `tcLoad`); mostrata l'ora della prima proposta. Demo dei 4 stili per la nuova diretta: artifact https://claude.ai/artifact/XtXWb83z5Z2PCTd3e5YjHg (attesa scelta di Luca).
 - b20261222r: proposte tra manager aperte solo 10 minuti (`PROPT`): scadenza + rimborso in propSync, `propIn`/proView/propAgree/propCtrAnswer controllano il tempo, Trattative calde mostrano le `pend` solo per 10 min. Allenamenti sul server: docs `gioco_prep` id `train_<uid>` (le regole RLS non permettono col nuove;  `p[tsKey]` = att/ovr/pot/xp/tratti), `trainSave` ogni 2 min e quando si nasconde la pagina, `trainRestore` all'avvio rimette i valori più alti.
+- b20261222t: diretta «a carte» (scelta di Luca): `hvCardsPaint` (wrapper di hvPaint) nasconde #hvC/#hvMo, mostra in #hvK le carte dei miei 11 (voto HV.rv, fiato, icone), panchina `[data-hb]` per i cambi (tocca chi esce poi chi entra → ordine k:'sub'), sposta #hvCtl (urla, modulo, pausa) sotto le mie carte, poi carte avversarie e classifica live compatta (hvLiveTable). Doppio tocco sulla carta = hvPlayerSheet.
