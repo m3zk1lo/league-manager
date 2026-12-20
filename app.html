@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227b';
+const BUILD = 'b20261227c';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1649,7 +1649,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['💣 Azzeramento per il via', 'Prima del via ufficiale l’admin azzera tutto: tutti i manager restano senza club, ogni club torna con la rosa e il budget originali e si riparte dalla 1ª giornata. Si azzerano anche le partite offline e i vecchi ruoli (calciatore, arbitro, carriera da solo). Se avevi il gioco aperto, il telefono si ricarica da solo. L’admin non allena nessun club: entra direttamente nel pannello di amministrazione.'],
   ['🎬 Video tutorial', 'Il video tutorial è aggiornato con tutte le novità: candidature ai club, Centrale, diretta con le pause tattiche, mercato a quattro schede, menu Manager, amichevoli. Parte da solo al primo accesso e lo riapri dal bottone in basso a destra.'],
   ['🏟️ Campo della diretta', 'In diretta vedi i tuoi giocatori sul campo (o entrambe le squadre con «🆚 Entrambe»). Se su un browser vecchio il campo compariva come una riga sottile, ora ha sempre la sua altezza. Sul PC il campo sta a sinistra e panchina e comandi a destra, così vedi tutto senza scorrere.'],
-['☁️ Carriera offline su più dispositivi', 'La carriera offline si salva anche sul tuo account: se giochi sul PC e poi apri il gioco dal telefono (con lo stesso account), ritrovi la stessa carriera. Vale sempre il salvataggio più recente. Serve essere collegati a internet quando apri il gioco.'],
+['☁️ Carriera offline su più dispositivi', 'La carriera offline si salva anche sul tuo account: se giochi sul PC e poi apri il gioco dal telefono (con lo stesso account), ritrovi la stessa carriera. Vale sempre la carriera più avanti (stagione e giornata): il dispositivo rimasto indietro si aggiorna da solo entro un minuto e la partita che stava giocando non conta. Gioca la carriera offline su un dispositivo alla volta. Serve essere collegati a internet.'],
 ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -6480,16 +6480,17 @@ window.addEventListener('resize', () => { document.querySelectorAll('#hvw .fpp')
    un altro dispositivo restava senza la carriera offline (chiedeva di scegliere la squadra) e con cloudSave poteva sovrascrivere quella buona.
    Ora ogni save() offline scrive lm_solo_ts; `soloPull` (all'avvio, tornando sul gioco e prima di cloudSave, al massimo ogni 5 min) legge dal server
    lm_solo_ts e, se è più recente, copia le chiavi offline (SOLOK) e ricarica se si è in offline o senza partita offline. */
-const SOLOK = ['lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_mgr_solo', 'lm_pl_solo', 'lm_ref_solo', 'lm_solo_ts', 'lm_wlmove_solo'];
+const SOLOK = ['lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_mgr_solo', 'lm_pl_solo', 'lm_ref_solo', 'lm_solo_ts', 'lm_solo_pr', 'lm_wlmove_solo'];
+const solPr = () => { try { return ((S && S.season) || 1) * 1000 + ((S && S.round) || 0); } catch { return 0; } };
 SOLOK.forEach(k => { if (!LMKEYS.includes(k)) LMKEYS.push(k); });
-{ const sv0 = save; save = function(){ const r = sv0.apply(this, arguments); try { if (SOLO && localStorage.getItem('lm_solo_clubn') && S && S.roster && S.roster.length) localStorage.setItem('lm_solo_ts', String(Date.now())); } catch {} return r; }; }
+{ const sv0 = save; save = function(){ const r = sv0.apply(this, arguments); try { if (SOLO && localStorage.getItem('lm_solo_clubn') && S && S.roster && S.roster.length){ localStorage.setItem('lm_solo_ts', String(Date.now())); const pr = solPr(), p0 = +localStorage.getItem('lm_solo_pr') || 0; localStorage.setItem('lm_solo_pr', String(pr)); if (pr !== p0 && p0) setTimeout(() => { try { SOLOP.at = 0; cloudSave(); } catch {} }, 800); } } catch {} return r; }; }
 var SOLOP = {at: 0, busy: false};
-async function soloPull(force){ if (!sb || !LMUSER || SOLOP.busy) return false; const real = !!localStorage.getItem('lm_solo_clubn'); if (!force && Date.now() - SOLOP.at < (SOLO && !real ? 60e3 : 5 * 60e3)) return false; SOLOP.busy = true; SOLOP.at = Date.now();
-  try { const {data, error} = await sb.from('docs').select('ts:data->>lm_solo_ts,cn:data->>lm_solo_clubn').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); if (error || !data || !data.cn) return false;
-    const loc = real ? (+localStorage.getItem('lm_solo_ts') || 0) : 0; if (real && +(data.ts || 0) <= loc) return false;
+async function soloPull(force){ if (!sb || !LMUSER || SOLOP.busy) return false; const real = !!localStorage.getItem('lm_solo_clubn'); if (!force && Date.now() - SOLOP.at < (SOLO ? 60e3 : 5 * 60e3)) return false; SOLOP.busy = true; SOLOP.at = Date.now();
+  try { const {data, error} = await sb.from('docs').select('ts:data->>lm_solo_ts,cn:data->>lm_solo_clubn,pr:data->>lm_solo_pr').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); if (error || !data || !data.cn) return false;
+    if (real){ const lpr = +localStorage.getItem('lm_solo_pr') || 0, cpr = +(data.pr || 0), lts = +localStorage.getItem('lm_solo_ts') || 0, cts = +(data.ts || 0); const newer = cpr > lpr || (cpr === lpr && cts > lts) || (!cpr && cts > lts); if (!newer) return false; }
     const {data: full} = await sb.from('docs').select('data').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); const d = full && full.data; if (!d || !d.lm_osm_solo || !d.lm_solo_clubn) return false;
     try { const o = localStorage.getItem('lm_osm_solo'); if (o && real) localStorage.setItem('lm_osm_solo_bak', o); } catch {}
-    SOLOK.forEach(k => { if (d[k] != null) localStorage.setItem(k, d[k]); }); if (!d.lm_solo_ts) localStorage.setItem('lm_solo_ts', String(Date.now() - 1000));
+    SOLOK.forEach(k => { if (d[k] != null) localStorage.setItem(k, d[k]); }); try { localStorage.removeItem('lm_hvloc'); } catch {} if (!d.lm_solo_ts) localStorage.setItem('lm_solo_ts', String(Date.now() - 1000));
     if (SOLO){ try { toast('☁️ Carico la carriera offline dall’altro dispositivo…', 3000); } catch {} setTimeout(() => location.reload(), 1000); }
     return true; } catch { return false; } finally { SOLOP.busy = false; } }
 { const cs0 = cloudSave; cloudSave = async function(){ try { if (await soloPull(false)) return; } catch {} return cs0.apply(this, arguments); }; }
