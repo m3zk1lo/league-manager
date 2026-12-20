@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226z';
+const BUILD = 'b20261227a';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1648,7 +1648,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🔎 Giocatore «non più in rosa»', 'Quando accetti una proposta, il gioco cerca il giocatore nella tua rosa per codice, nome, nome simile e cognome con età: anche i giocatori comprati prima del registro sul server vengono trovati. Se proprio non lo trova, si apre «🔎 Quale giocatore è?»: scegli tu dalla rosa il giocatore giusto e la proposta va avanti, oppure la annulli se non ce l’hai. L’admin riceve una segnalazione per controllare.'],
   ['💣 Azzeramento per il via', 'Prima del via ufficiale l’admin azzera tutto: tutti i manager restano senza club, ogni club torna con la rosa e il budget originali e si riparte dalla 1ª giornata. Si azzerano anche le partite offline e i vecchi ruoli (calciatore, arbitro, carriera da solo). Se avevi il gioco aperto, il telefono si ricarica da solo. L’admin non allena nessun club: entra direttamente nel pannello di amministrazione.'],
   ['🎬 Video tutorial', 'Il video tutorial è aggiornato con tutte le novità: candidature ai club, Centrale, diretta con le pause tattiche, mercato a quattro schede, menu Manager, amichevoli. Parte da solo al primo accesso e lo riapri dal bottone in basso a destra.'],
-  ['🏟️ Campo della diretta', 'In diretta vedi i tuoi giocatori sul campo (o entrambe le squadre con «🆚 Entrambe»). Se su un browser vecchio il campo compariva come una riga sottile, ora ha sempre la sua altezza.'],
+  ['🏟️ Campo della diretta', 'In diretta vedi i tuoi giocatori sul campo (o entrambe le squadre con «🆚 Entrambe»). Se su un browser vecchio il campo compariva come una riga sottile, ora ha sempre la sua altezza. Sul PC il campo sta a sinistra e panchina e comandi a destra, così vedi tutto senza scorrere.'],
 ['☁️ Carriera offline su più dispositivi', 'La carriera offline si salva anche sul tuo account: se giochi sul PC e poi apri il gioco dal telefono (con lo stesso account), ritrovi la stessa carriera. Vale sempre il salvataggio più recente. Serve essere collegati a internet quando apri il gioco.'],
 ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
@@ -6493,6 +6493,9 @@ async function soloPull(force){ if (!sb || !LMUSER || SOLOP.busy || (!force && D
     return true; } catch { return false; } finally { SOLOP.busy = false; } }
 { const cs0 = cloudSave; cloudSave = async function(){ try { if (await soloPull(false)) return; } catch {} return cs0.apply(this, arguments); }; }
 setTimeout(() => soloPull(true), 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) soloPull(false); });
+
+/* b20261227a: sul PC (schermo ≥ 1000 px) il campo alto spingeva i comandi della diretta sotto lo schermo: campo a sinistra, panchina/schede/comandi a destra; campo alto al massimo 76% dello schermo */
+{ const st = document.createElement('style'); st.textContent = `@media (min-width:1000px){#hvw #hvK{display:grid;grid-template-columns:minmax(360px,480px) minmax(0,1fr);column-gap:18px;align-items:start}#hvw #hvK > *{grid-column:2;min-width:0}#hvw #hvK > .fpw{grid-column:1;grid-row:1 / span 8;position:sticky;top:6px;margin-top:0}#hvw .fpp{height:min(676px,76vh);width:calc(min(676px,76vh) / 1.4706)}#hvw .fpp.both{height:min(798px,76vh);width:calc(min(798px,76vh) / 1.7353)}}`; document.head.appendChild(st); }
 </script>
 </body>
 </html>
