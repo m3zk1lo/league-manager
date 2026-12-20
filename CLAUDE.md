@@ -23,6 +23,7 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Fase 3 (pubblicazione automatica via push + version.json): fatta.
 
 ## Da ricordare
+- DA FARE: Luca vuole cambiare del tutto la grafica della partita in diretta (non il campo 2D attuale `hvPitch2`): in attesa di sapere quale stile.
 - PRIMA DEL VIA UFFICIALE (Luca lo ha chiesto il 19/12): fare con lui, un passo alla volta, (1) un controllo completo su una giornata di prova con 2 manager veri (classifiche, calendario, mercato, risultati), (2) il comando SQL unico di azzeramento, (3) l'azzeramento dal pannello admin.
 - Prima del via ufficiale Luca azzererà le rose: vanno svuotate anche lm_players, lm_transfers, lm_wallet, lm_ledger, lm_fixtures, lm_results (preparagli un unico comando SQL).
 - Idee ancora aperte: offerte più prestigiose dopo le dimissioni in base alla reputazione; richiesta di rientro anticipato dei prestiti tra manager; controllo anti-trucco sul budget; crescita dei giocatori in prestito a un manager; statistiche stagionali nella scheda giocatore.
@@ -57,3 +58,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261222k: «In diretta» rifatta: `lvRow`/`lvTime`, classi `.lv*` (orario/LIVE/Finale, stemmi, punteggio, bottone 📺/👁️), campionati in `<details class=lvdet>`.
 - b20261222l: i wrapper di VIEWS.form (under Serie D, fm2, partita di prova) chiamano la vista precedente dentro try/catch: se la vista vecchia lancia un errore con i dati veri, la nuova grafica e il bottone 🎮 si applicano lo stesso (sul PC di Luca si vedeva ancora la Formazione vecchia).
 - b20261222m: pagina bianca sull'account di Luca: alla riga «if (S.club !== myCi){ … same = true» `same` era dichiarata `const` → «Assignment to constant variable» fermava tutto lo script (e poi `nNorm` non inizializzato in prepPublish). Ora `let`.
+- b20261222n: recupero partita persa: 5 s dopo l'avvio, se `lm_osm_bak` (scritta da newGame) è dello stesso club e più avanti (acquisti, xp, allenamenti, giornata) chiede «🧩 Ripristina»; prima salva l'attuale in `lm_osm_bak2`. Segnalato da un utente il 20/12 01:28 (giocatori comprati e allenamenti spariti), causa non ancora certa.
