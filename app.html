@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226g';
+const BUILD = 'b20261226h';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6333,7 +6333,7 @@ function hvLocResume(eu){ const x = hvLocGet(); if (!x || !!x.D.eu !== !!eu || (
 setTimeout(() => { try { const x = hvLocGet(); if (!x || x.D.done) return; const ck = hvClock(x.D, x.ords || [], Date.now()); if (ck.ph === 'end'){ hvOpenDoc(x.D); setTimeout(() => { try { if (HV.cur && HV.cur.D.id === x.D.id) HV.cur.ords = x.ords || []; } catch {} }, 60); } else npPop('loc' + x.D.id, '⚽ Partita in corso', `${esc(x.D.hn[0])} - ${esc(x.D.an[0])} sta andando avanti anche senza di te.`, [['▶️ Torna in diretta', 'g', () => hvLocResume(!!x.D.eu)]]); } catch {} }, 7000);
 
 /* b20261226d: online le partite di campionato contro la CPU si giocano all'orario come quelle tra manager: «Gioca la partita» apre la diretta condivisa (hvOpen: prepartita con conto alla rovescia, poi diretta al calcio d'inizio); se non entri gioca il vice e il risultato lo calcola deadlineTick con gli stessi ordini. Senza calendario (offline) resta la partita subito */
-{ const hl1 = hvLocal; hvLocal = function(nx){ try { if (nx && REAL && sb && LMUSER && typeof deadline === 'function' && deadline(S.round)){ const hi = nx.home ? ME : nx.opp, ai = nx.home ? nx.opp : ME; hvOpen(S.round, hi, ai); return true; } } catch (e){ console.warn('ko', e); } return hl1.apply(this, arguments); }; }
+{ const hl1 = hvLocal; hvLocal = function(nx){ try { if (nx && REAL && sb && LMUSER && typeof deadline === 'function' && deadline(S.round) && !(typeof tkoT === 'function' && tkoT())){ const hi = nx.home ? ME : nx.opp, ai = nx.home ? nx.opp : ME; hvOpen(S.round, hi, ai); return true; } } catch (e){ console.warn('ko', e); } return hl1.apply(this, arguments); }; }
 
 /* b20261226e: in Centrale il bottone della partita dice cosa succede: «⏳ Prepartita» prima del calcio d'inizio, «🔴 Torna in diretta» durante, «🏁 Vedi il risultato» se è finita ma la giornata non è ancora chiusa; dopo, la Centrale mostra già la giornata successiva */
 { const H2 = VIEWS.home; VIEWS.home = v => { H2(v); try { const b = v.querySelector('#play'); if (!b || b.disabled) return; const x = typeof hvLocGet === 'function' ? hvLocGet() : null;
