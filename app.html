@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226m';
+const BUILD = 'b20261226n';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1646,7 +1646,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['👥 Rosa', 'Non c’è un limite al numero di giocatori dai 22 anni in su: puoi tenere la rosa che vuoi, conta solo stare dentro budget, monte ingaggi e costo della rosa rispetto ai ricavi. L’unica regola sull’età resta quella della Serie D (in campo servono almeno 1 giocatore di 18 anni o meno, 2 di 19 o meno e 3 di 20 o meno).'],
   ['💶 Pagare tutto subito o a rate', 'Nelle proposte agli altri manager scegli come pagare: «💶 Tutto subito» (è già selezionato: paghi la cifra intera adesso e basta) oppure «📆 A rate»: decidi quanto pagare subito e in quante rate, una a giornata, versare il resto.'],
   ['🔎 Giocatore «non più in rosa»', 'Quando accetti una proposta, il gioco cerca il giocatore nella tua rosa per codice, nome, nome simile e cognome con età: anche i giocatori comprati prima del registro sul server vengono trovati. Se proprio non lo trova, si apre «🔎 Quale giocatore è?»: scegli tu dalla rosa il giocatore giusto e la proposta va avanti, oppure la annulli se non ce l’hai. L’admin riceve una segnalazione per controllare.'],
-  ['💣 Azzeramento per il via', 'Prima del via ufficiale l’admin azzera tutto: tutti i manager restano senza club, ogni club torna con la rosa e il budget originali e si riparte dalla 1ª giornata. Se avevi il gioco aperto, il telefono si ricarica da solo.'],
+  ['💣 Azzeramento per il via', 'Prima del via ufficiale l’admin azzera tutto: tutti i manager restano senza club, ogni club torna con la rosa e il budget originali e si riparte dalla 1ª giornata. Se avevi il gioco aperto, il telefono si ricarica da solo. L’admin non allena nessun club: entra direttamente nel pannello di amministrazione.'],
   ['🎬 Video tutorial', 'Il video tutorial è aggiornato con tutte le novità: candidature ai club, Centrale, diretta con le pause tattiche, mercato a quattro schede, menu Manager, amichevoli. Parte da solo al primo accesso e lo riapri dal bottone in basso a destra.'],
   ['🛡️ Stemmi e maglie', 'Gli stemmi dei club hanno sempre i colori della squadra vera e non cambiano. Le maglie invece ognuno se le sceglie come vuole: cambiano in campo e nella diretta, ma lo stemma resta quello.'],
   ['🕗 Orario delle partite', 'In campionato tutte le partite si giocano all’orario del calendario, sia contro la CPU sia contro un manager vero: prima del calcio d’inizio «Gioca la partita» apre il prepartita con il conto alla rovescia, al calcio d’inizio parte la diretta per tutti. Se non entri, gioca il vice con la formazione e la tattica salvate. In Centrale il bottone della partita ti dice a che punto è: «⏳ Entra nel prepartita» prima, «🔴 Torna in diretta» durante (anche se eri uscito dall’app), «🏁 Vedi il risultato» alla fine; chiusa la giornata compare già la successiva. Le coppe europee e la modalità offline restano come prima.'],
@@ -6373,6 +6373,13 @@ setTimeout(wipeCheck, 1500);
 
 /* b20261226l: gli stemmi usano sempre i colori veri del club (COLS), non quelli delle maglie scelte dai manager */
 { const cr0 = crest; crest = function(i, size){ try { if (!Array.isArray(i) && TEAMS[i]){ const t = TEAMS[i], o = COLS[t[0]]; if (o) return cr0([t[0], o[0], o[1], t[3], o[2] || 'tinta'], size); } else if (Array.isArray(i) && COLS[i[0]]){ const o = COLS[i[0]]; return cr0([i[0], o[0], o[1], i[3], o[2] || 'tinta'], size); } } catch {} return cr0.apply(this, arguments); }; }
+
+/* b20261226n: (1) l'admin non sceglie club: invece della scelta del club/candidature entra in modalità admin (lm_mode 'adm', come «Solo admin»). (2) dopo l'azzeramento ogni telefono toglie anche il proprio gioco_club; il client admin cancella ogni minuto (per 3 giorni) i gioco_club più vecchi dell'azzeramento, rimessi da telefoni rimasti aperti */
+function admNoClub(){ try { ['lm_lega', 'lm_club2', 'lm_clubn', 'lm_real', 'lm_osm'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('lm_mode', 'adm'); } catch {} }
+{ const ss9 = setupScreen; setupScreen = function(solo){ try { if (!solo && ISADMIN && localStorage.getItem('lm_mode') !== 'solo'){ admNoClub(); location.reload(); return; } } catch {} return ss9.apply(this, arguments); }; }
+{ const wc0 = wipeCheck; wipeCheck = function(){ try { const w = SITE && SITE.wipe; if (w && localStorage.getItem('lm_wipev') !== String(w)){ if (sb && LMUSER) sb.from('docs').delete().eq('col', 'gioco_club').eq('data->>uid', LMUSER.id).then(() => {}, () => {}); if (ISADMIN){ localStorage.setItem('lm_mode', 'adm'); } } } catch {} return wc0.apply(this, arguments); }; }
+async function wipeSweep(){ try { const w = SITE && +SITE.wipe; if (!ISADMIN || !sb || !w || Date.now() - w > 3 * 864e5) return; const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_club'); const old = (data || []).filter(r => !r.data || !(+r.data.ts > w)).map(r => r.id); if (old.length) await sb.from('docs').delete().eq('col', 'gioco_club').in('id', old); } catch (e){ console.warn('wipeSweep', e); } }
+setTimeout(wipeSweep, 4000); setInterval(wipeSweep, 60000);
 </script>
 </body>
 </html>
