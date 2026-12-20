@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261225s';
+const BUILD = 'b20261225t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6238,7 +6238,7 @@ function fpTicker(){ try { const o = document.getElementById('hvw'), K = o && o.
 { const st = document.createElement('style'); st.textContent = '#hvPan b{color:#fff}#hvPan .k{color:#cbd5e1}'; document.head.appendChild(st); }
 /* b20261225r: Modulo e Cambi si aprono in una finestra sopra la partita (il ridisegno della diretta non la sposta più); cronaca solo in alto */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hvw button'); if (!b || b.closest('#hvPan') || b.closest('.ov')) return; setTimeout(() => { try { const p = document.getElementById('hvPan'); if (!p || !p.firstElementChild) return; const t = (p.querySelector('b') || {}).textContent || 'Diretta'; const box = modal(esc(t), ''); box.classList.add('hvpm'); const inner = p.firstElementChild; const tb = inner.querySelector('b'); if (tb) tb.remove(); while (p.firstChild) box.appendChild(p.firstChild); if (MOD) MOD.onClose = () => { try { if (HV.cur) HV.cur.panel = null; } catch {} }; box.addEventListener('click', ev => { if (ev.target.closest('button')) setTimeout(() => { try { closeModal(); } catch {} }, 150); }); } catch (er){ console.warn('hvpm', er); } }, 30); }, true);
-{ const st = document.createElement('style'); st.textContent = '.hvpm > div{margin-top:0!important}.hvpm .k{color:#cbd5e1}#hvw [data-kt="cr"]{display:none!important}#fpTk{min-height:92px}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = '.hvpm > div{margin-top:0!important}.hvpm .k{color:#cbd5e1}#hvw [data-kt="cr"]{display:none!important}#hvw #hvL{display:none!important}#hvw [data-hvt="cr"]{display:none!important}#fpTk{min-height:92px}'; document.head.appendChild(st); }
 { const cp2 = hvCardsPaint; hvCardsPaint = function(){ try { if (HV.cur && HV.cur.kTab === 'cr'){ HV.cur.kTab = 'cmd'; const K = document.querySelector('#hvK'); if (K) K.dataset.sig = ''; } } catch {} return cp2.apply(this, arguments); }; }
 
 /* b20261225s: cambi e modulo solo in pausa (come su FUT): fuori dalla pausa il gioco chiede di mettere la pausa tattica; ogni squadra ha 3 pause da 60 secondi; nella pausa la partita è ferma per tutti e due (anche contro la CPU) e si fanno cambi e modulo con calma. All'intervallo e prima del calcio d'inizio si può sempre */
