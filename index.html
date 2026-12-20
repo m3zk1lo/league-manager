@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261224b';
+const BUILD = 'b20261224c';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5848,6 +5848,9 @@ setTimeout(() => { try { const t = +localStorage.getItem('lm_postupd') || 0; if 
 
 /* b20261224b: admin, togli dalla rosa un giocatore recuperato per sbaglio */
 { const pm1 = playerModal; playerModal = function(id){ const out = pm1.apply(this, arguments); try { if (!ISADMIN) return out; const p = P(id), b = MOD && MOD.o && MOD.o.querySelector('.mb'); if (!p || !b || b.querySelector('#admRm')) return out; b.insertAdjacentHTML('beforeend', '<button class="btn gr" id="admRm" style="width:100%;margin-top:10px;background:#fdecec;color:#b42318">🛠️ Admin: togli dalla rosa (recuperato per sbaglio)</button>'); b.querySelector('#admRm').onclick = () => { if (!confirm(`Togli ${p.nm} dalla rosa? Nessun soldo entra o esce: serve solo a correggere un recupero sbagliato.`)) return; removeP(p.id); try { if (S.xi) S.xi = S.xi.map(x => x === p.id ? null : x); xiFix(); } catch {} save(); closeModal(); draw(); toast(`🛠️ ${p.nm} tolto dalla rosa`); }; } catch {} return out; }; }
+
+/* b20261224c: partita di prova più robusta per gli utenti normali (rilegge le impostazioni del sito, mostra e segnala gli errori) */
+{ const ht0 = hvTest; hvTest = async function(){ try { if (!LMUSER){ return toast('Per la partita di prova serve l’accesso online (non funziona nella modalità offline)', 6000); } if (!(ISADMIN || isTester())){ try { await siteLoad(); } catch {} } if (!(ISADMIN || isTester())) return toast('Le partite di prova non sono aperte in questo momento', 5000); if (!S || !S.roster || S.roster.length < 11) return toast('Ti servono almeno 11 giocatori in rosa', 5000); try { xiFix(); } catch {} toast('🎮 Preparo la partita di prova…', 2500); await ht0.apply(this, arguments); setTimeout(() => { const o = document.getElementById('hvw'); if (!o || !o.classList.contains('on')) { toast('La partita non si è aperta: tocca «🔄 Aggiorna il gioco» nel menu ☰ e riprova', 6000); try { sackAdmin('🎮 Partita di prova non aperta', `${NICK || 'Un manager'} (${MYN}) ha toccato la partita di prova ma non si è aperta. Versione ${BUILD}.`); } catch {} } }, 4000); } catch (e){ console.warn('hvTest', e); toast('Errore nella partita di prova: ' + ((e && e.message) || e), 7000); try { sackAdmin('🎮 Errore partita di prova', `${NICK || 'Un manager'} (${MYN}), versione ${BUILD}: ${(e && e.message) || e}`); } catch {} } }; }
 </script>
 </body>
 </html>
