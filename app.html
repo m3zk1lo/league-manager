@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261226i';
+const BUILD = 'b20261226j';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -6345,7 +6345,7 @@ setTimeout(() => { try { const x = hvLocGet(); if (!x || x.D.done) return; const
 setInterval(() => { try { if (ROUTE === 'home' && !document.querySelector('#hvw.on') && !MOD){ const b = document.querySelector('#play'); if (b && /Prepartita|diretta|risultato/.test(b.textContent)){ const t0 = b.dataset.t || ''; const t1 = Math.floor(Date.now() / 30000); if (t0 !== String(t1)){ b.dataset.t = t1; draw(); } } } } catch {} }, 30000);
 
 /* b20261226f: 🧪 prova orario (solo admin e account con permesso manutenzione): SITE.tko = {t} → la prossima partita di campionato contro la CPU ha il calcio d'inizio a t (prepartita con conto alla rovescia, poi diretta; uscendo e rientrando «Torna in diretta»). Partita locale (non tocca il calendario né i risultati ufficiali) */
-function tkoT(){ try { const t = SITE && SITE.tko && +SITE.tko.t; if (!t || !(ISADMIN || (typeof canDo === 'function' && canDo('maint')))) return 0; if (Date.now() > t + 30 * 60000) return 0; return t; } catch { return 0; } }
+function tkoT(){ try { const t = SITE && SITE.tko && +SITE.tko.t; if (!t || (typeof oppHuman === 'function' && oppHuman()) || !(ISADMIN || (typeof canDo === 'function' && canDo('maint')))) return 0; if (Date.now() > t + 30 * 60000) return 0; return t; } catch { return 0; } }
 { const hl2 = hvLocal; hvLocal = function(nx){ const T = tkoT(); const ok = hl2.apply(this, arguments); try { const D = HV.cur && HV.cur.D; if (T && ok && D && D.local && !D.eu && !D.done){ D.ko = T; setTimeout(() => { try { if (HV.cur && HV.cur.D === D){ D.ko = T; hvPaint(true); } } catch {} }, 30); const hm = new Date(T).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}); toast(Date.now() < T ? `🧪 Prova orario: calcio d’inizio alle ${hm}` : '🧪 Prova orario: la partita è già iniziata, entri in corsa', 5000); } } catch (e){ console.warn('tko', e); } return ok; }; }
 { const H3 = VIEWS.home; VIEWS.home = v => { H3(v); try { const T = tkoT(); if (!T) return; const b = v.querySelector('#play'); if (!b || b.disabled) return; const x = typeof hvLocGet === 'function' ? hvLocGet() : null, hm = new Date(T).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
   if (x && !x.D.done && !x.D.eu){ const ck = hvClock(x.D, x.ords || [], Date.now()); if (ck.ph === 'pre'){ b.textContent = `⏳ Entra nel prepartita · calcio d’inizio ${hm}`; b.style.background = ''; } return; }

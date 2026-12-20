@@ -152,3 +152,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261226g: prepartita con calcio d'inizio lontano mostrava «inizio tra 4146:59» (minuti:secondi): sopra 1 ora ora mostra «calcio d’inizio mer 23/12 alle 17:45 (tra 2 g e 21 h)».
 - b20261226h: con la prova orario attiva (tkoT) il wrapper di b20261226d non apre hvOpen (calendario vecchio scaduto) ma la partita locale con ko = SITE.tko.t.
 - b20261226i: cambi in diretta non partivano: il bottone Conferma (#hvOk) leggeva #hvO/#hvI con pan.querySelector ma dal b20261225r i nodi sono spostati nella finestra .hvpm → errore null; ora ripiego su document. In pausa (ph 'pz') wrapper di hvSend mette o.m = minuto attuale per sub/form → il campo mostra subito cambio e modulo (prima solo alla ripresa).
+- b20261226j: la prova orario (tkoT) non vale se la prossima partita è contro un manager vero (oppHuman): prima Napoli-Monza del 23/12 risultava «Partita in corso».
