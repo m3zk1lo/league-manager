@@ -237,7 +237,7 @@ body.m-adm #rail [data-r]{display:none !important}
 <script src="mondo.js"></script><script src="rose27.js"></script><script src="arena.js"></script>
 <script>
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261224c';
+const BUILD = 'b20261224d';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1885,7 +1885,7 @@ async function lmBoot(){
   if (sessionStorage.getItem('lm_fresh')){ sessionStorage.removeItem('lm_fresh');
     try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_save').eq('id', LMUSER.id).maybeSingle(); if (data && data.data && data.data.lm_mode){ Object.entries(data.data).forEach(([k, v]) => v != null && localStorage.setItem(k, v)); toast('☁️ Partita recuperata dal tuo account'); location.reload(); return false; } } catch {} }
   const nm = LMUSER.user_metadata && LMUSER.user_metadata.name; if (nm && !localStorage.getItem('lm_nick')) localStorage.setItem('lm_nick', nm);
-  try { const {data: p} = await sb.from('profiles').select('name,is_admin').eq('id', LMUSER.id).maybeSingle(); MYPROF = p; ISADMIN = !!(p && p.is_admin); if (ISADMIN) localStorage.setItem('lm_adm', '1'); else localStorage.removeItem('lm_adm'); } catch {}
+  try { const {data: p, error: pe} = await sb.from('profiles').select('name,is_admin').eq('id', LMUSER.id).maybeSingle(); if (pe || !p){ ISADMIN = localStorage.getItem('lm_adm') === '1'; } else { MYPROF = p; ISADMIN = !!p.is_admin; if (ISADMIN) localStorage.setItem('lm_adm', '1'); else localStorage.removeItem('lm_adm'); } } catch { ISADMIN = localStorage.getItem('lm_adm') === '1'; }
   if (await roseSync()) return false; sessionStorage.removeItem('lm_rr2');
   if (!(await realBoot())) return false; realSync(); newsSync(); schedLoad().then(schedEnsure).then(deadlineTick); onlineStart(); setInterval(() => { realSync(); newsSync(); schedLoad().then(schedEnsure).then(deadlineTick); prepPublish(); }, 60000); setTimeout(prepPublish, 3000);
   setInterval(cloudSave, 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); }); return true; }
@@ -5851,6 +5851,10 @@ setTimeout(() => { try { const t = +localStorage.getItem('lm_postupd') || 0; if 
 
 /* b20261224c: partita di prova più robusta per gli utenti normali (rilegge le impostazioni del sito, mostra e segnala gli errori) */
 { const ht0 = hvTest; hvTest = async function(){ try { if (!LMUSER){ return toast('Per la partita di prova serve l’accesso online (non funziona nella modalità offline)', 6000); } if (!(ISADMIN || isTester())){ try { await siteLoad(); } catch {} } if (!(ISADMIN || isTester())) return toast('Le partite di prova non sono aperte in questo momento', 5000); if (!S || !S.roster || S.roster.length < 11) return toast('Ti servono almeno 11 giocatori in rosa', 5000); try { xiFix(); } catch {} toast('🎮 Preparo la partita di prova…', 2500); await ht0.apply(this, arguments); setTimeout(() => { const o = document.getElementById('hvw'); if (!o || !o.classList.contains('on')) { toast('La partita non si è aperta: tocca «🔄 Aggiorna il gioco» nel menu ☰ e riprova', 6000); try { sackAdmin('🎮 Partita di prova non aperta', `${NICK || 'Un manager'} (${MYN}) ha toccato la partita di prova ma non si è aperta. Versione ${BUILD}.`); } catch {} } }, 4000); } catch (e){ console.warn('hvTest', e); toast('Errore nella partita di prova: ' + ((e && e.message) || e), 7000); try { sackAdmin('🎮 Errore partita di prova', `${NICK || 'Un manager'} (${MYN}), versione ${BUILD}: ${(e && e.message) || e}`); } catch {} } }; }
+
+/* b20261224d: se il controllo admin all'avvio fallisce (rete lenta), riprova da solo */
+async function admRecheck(){ try { if (!sb || !LMUSER) return; const {data: p, error} = await sb.from('profiles').select('name,is_admin').eq('id', LMUSER.id).maybeSingle(); if (error || !p) return; const was = ISADMIN; MYPROF = MYPROF || p; ISADMIN = !!p.is_admin; if (ISADMIN) localStorage.setItem('lm_adm', '1'); else localStorage.removeItem('lm_adm'); if (was !== ISADMIN){ try { if ($('#side').classList.contains('on')) drawSide(); } catch {} try { draw(); } catch {} } } catch {} }
+setTimeout(admRecheck, 6000); setTimeout(admRecheck, 25000); setInterval(() => { if (!ISADMIN && !document.hidden) admRecheck(); }, 120e3);
 </script>
 </body>
 </html>
