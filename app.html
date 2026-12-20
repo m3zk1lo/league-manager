@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261224s';
+const BUILD = 'b20261224t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -5072,7 +5072,7 @@ function lgPage(v, li){ const t = SUB.lt || 'cl', [cty, tier] = (() => { try { r
 const MKT4 = [['cerca', '🔎 Cerca'], ['tratt', '🤝 Trattative'], ['vendi', '🏷️ Vendi'], ['mov', '🌍 Movimenti']];
 function mktHead(){ let wsum = 0, lim = 0, used = (S.roster || []).length, w = {msg: ''}; try { wsum = S.roster.reduce((a, p) => a + wage(p), 0); } catch {} try { lim = leagueRules().list || 0; } catch {} try { w = mktWin(); } catch {}
   const pc = S.wcap ? Math.round(wsum / S.wcap * 100) : 0, box = (k, v, sub, col) => `<div class="mkh"><small>${k}</small><b style="color:${col || 'inherit'}">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
-  return `<div class="mkhead">${box('💶 Budget', fmtM(S.money || 0))}${box('💰 Ingaggi', `${pc}%`, `${fmtM(wsum)} / ${fmtM(S.wcap || 0)}`, pc > 95 ? '#b42318' : pc > 85 ? '#b54708' : '')}${box('👥 Rosa', `${used}${lim ? ' / ' + lim : ''}`, lim ? 'over 22 in lista' : 'giocatori')}</div>`; }
+  return `<div class="mkhead">${box('💶 Budget', fmtM(S.money || 0))}${box('💰 Ingaggi', `${pc}%`, `${fmtM(wsum)} / ${fmtM(S.wcap || 0)}`, pc > 95 ? '#b42318' : pc > 85 ? '#b54708' : '')}${lim ? (() => { const o = (S.roster || []).filter(x => (x.age || 0) >= 22).length; return box('👥 Lista', `${o} / ${lim}`, `dai 22 anni · ${used} in rosa`, o > lim ? '#b42318' : o === lim ? '#b54708' : ''); })() : box('👥 Rosa', `${used}`, 'giocatori')}</div>`; }
 function mktCerca(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all', age: 40, val: 0, st: 'all', so: 'ovr', n: 30}, G = {all: 'Tutti', POR: 'Portieri', DIF: 'Difensori', CEN: 'Centrocampisti', ATT: 'Attaccanti'}, RG = {POR: ['POR'], DIF: ['DC', 'TS', 'TD'], CEN: ['CDC', 'CC', 'COC', 'REG', 'ES', 'ED'], ATT: ['ATT', 'AS', 'AD']};
   const lgs = [...new Set(WORLD.map(w => w.lg).filter(Boolean))].sort((a, b) => (a === LEGA ? -1 : b === LEGA ? 1 : a.localeCompare(b)));
   m.innerHTML = `<div class="mkf"><input id="cfQ" placeholder="🔎 Cerca un giocatore per nome" value="${esc(f.q)}"><div class="mkchips">${Object.entries(G).map(([k, n]) => `<button data-cr="${k}" ${f.r === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div><div class="mkchips">${[['all', 'Tutti'], ['v', '📋 In vendita'], ['p', '🔁 In prestito'], ['m', '🧑‍💼 Dei manager'], ['y', '🌱 Giovani ≤21']].map(([k, n]) => `<button data-cs="${k}" ${f.st === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div>
