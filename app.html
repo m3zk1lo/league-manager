@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228u';
+const BUILD = 'b20261228v';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1703,6 +1703,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🧑‍💼 Sezione Manager nella barra', 'Nella barra delle sezioni ora c’è anche 🧑‍💼 Manager: il tuo profilo, patentino e corsi, storico, contratto e stipendio, obiettivi e fiducia, offerte di lavoro, mercato degli allenatori. Le icone sono 7: Home, Avvisi, Rosa, Osserva, Mercato, Manager, Leghe (tutti i campionati). La partita di prova e le amichevoli tra manager sono state tolte.'],
   ['🔎 Cerca giocatori', 'In Osservazione → Cerca giocatori ci sono 3 schede. «🔎 Cerca»: scrivi il nome di un giocatore, di una squadra o di un campionato e cerco in tutto il mondo. «🏟️ Campionati e squadre»: scegli il campionato (divisi per paese), poi la squadra, poi vedi la rosa; tocca un giocatore per iniziare la trattativa con il presidente (al telefono). Se la squadra ha un manager vero gli fai una proposta. «🃏 Con i filtri»: le carte con ruolo, età, valore e gli altri filtri.'],
   ['🆕 Regole decise dall’admin', 'Online l’admin può cambiare per tutti: quante controproposte si possono fare in una trattativa (normale 3), dopo quanti minuti arrivano le prime chiamate quando metti un giocatore sul mercato (normale 4) e quanti PA costa il cambio di ruolo (normale 10, 15 o 20 in base alla forza). Le altre regole della carriera (eventi, rinnovi, svincolati, bonus, arbitro…) sono nelle Impostazioni della carriera.'],
+  ['😶 Messaggi senza risposta', 'Se non rispondi a un giocatore entro 2 giornate, si sente ignorato: morale −5 (−8 se voleva giocare di più o andare via). Se aveva la febbre si allena lo stesso: perde 15 di fiato e c’è il rischio (35%) che si fermi per 2 giornate. Ti arriva una mail e il giocatore potrà scriverti di nuovo più avanti.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8432,6 +8433,19 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
     if (rare.length){ let d = a.querySelector('.admRare'); if (!d){ d = document.createElement('details'); d.className = 'admRare'; d.innerHTML = '<summary>🧰 Strumenti rari ▾<small>Di solito non servono: azzeramenti, pulizie e sistemazioni delle rose. Aprili solo se ti servono davvero.</small></summary>'; a.appendChild(d); } rare.forEach(p => d.appendChild(p)); }
     a.dataset.tidy = String(SUB.t) + a.childElementCount; };
   new MutationObserver(() => { clearTimeout(window.__tidy); window.__tidy = setTimeout(tidy, 80); }).observe(document.body, {childList: true, subtree: true});
+}
+
+/* ===== b20261228v: chat giocatori senza risposta per 2 giornate → il giocatore si sente ignorato ===== */
+{
+  const RP = {feb: 'Mister, nessuno mi ha risposto: mi sono allenato lo stesso, ma non sto bene.', poco: 'Mister, ti ho scritto e non mi hai neanche risposto. Ci sono rimasto male.', out: 'Mister, non mi rispondi nemmeno: allora è chiaro cosa pensi di me.', mor: 'Mister, ti avevo scritto ma non mi hai risposto.', ren: 'Mister, non mi hai risposto sul rinnovo: ne parleremo più avanti, immagino.', top: 'Mister, ti avevo scritto ma non mi hai risposto.'};
+  const tick = () => { try { if (!S || !S.pch || !S.roster || typeof isMgr === 'function' && !isMgr()) return; let n = 0;
+      Object.entries(S.pch).forEach(([pid, L]) => { const p = P(+pid); if (!p || !Array.isArray(L)) return; const m = L.slice().reverse().find(x => x.open); if (!m || m.r == null || (S.round || 0) - m.r < 2) return;
+        m.open = 0; const k = m.k; let mo = k === 'poco' || k === 'out' ? -8 : -5, extra = '';
+        if (k === 'feb'){ if (seedR('ig' + p.id + m.ts)() < .35){ p.inj = Math.max(p.inj || 0, 2); extra = ' Si è fermato: 2 giornate fuori.'; } else { p.fit = Math.max(30, (p.fit ?? 100) - 15); extra = ' Ha giocato stanco (−15 di fiato).'; } }
+        p.mor = clamp((p.mor ?? 70) + mo, 0, 100); L.push({w: 'm', t: '(nessuna risposta)', ts: Date.now()}); L.push({w: 'p', t: RP[k] || RP.mor, ts: Date.now()}); n++;
+        try { mail(p.nm, '😶 Si è sentito ignorato', `Non hai risposto al messaggio di ${p.nm} per 2 giornate. Morale ${mo}.${extra}`, null); } catch {} });
+      if (n){ save(); try { draw(); } catch {} } } catch (e){ console.warn('pchIgn', e); } };
+  window.pchIgn = tick; setInterval(tick, 20000); setTimeout(tick, 6000);
 }
 </script>
 <style id="fcTheme">
