@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228c';
+const BUILD = 'b20261228d';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1691,6 +1691,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['👆 Tocco sul giocatore in diretta', 'Tocca un tuo giocatore sul campo: in basso si apre una finestra a metà schermo e sopra continui a vedere la partita. Ha 3 schede: 🔁 Cambio (scegli chi entra dalla panchina lì dentro e confermi; il cambio vale in pausa, se non sei in pausa te la chiede), 📋 Ordine (i 7 ordini al giocatore, valgono subito) e ℹ️ Info (voto, fiato, cartellini, gol). Sul campo, sotto il nome, l’ordine è scritto (per esempio «⬆️ Avanti», «↔️ Largo»). Toccando un avversario vedi solo le sue Info. Mentre la partita si aggiorna la pagina resta ferma dove sei. Il trascinamento dei giocatori resta come prima.'],
   ['🤫 Niente disturbi durante la partita', 'Mentre guardi una partita in diretta non arrivano messaggi dei giocatori, eventi da decidere, offerte, chat o notifiche delle trattative: restano in attesa e compaiono tutti appena chiudi la diretta. Arrivano solo gli avvisi della partita (per esempio la barella in campo).'],
   ['⏳ Giocatore messo in vendita', 'Quando metti un giocatore in lista (vendita o prestito) le offerte non arrivano subito: deve restare sul mercato almeno 4 minuti perché i club lo notino. Dopo, se qualcuno lo vuole, ti chiama.'],
+  ['📞 Mercato: solo la chiamata', 'Per il mercato non arrivano più schede di notifica: quando un club (o un manager) vuole un tuo giocatore, o risponde con una controproposta, ti arriva solo la chiamata. Rispondi = apri la trattativa e tratti. Rifiuta = l’offerta è rifiutata e finisce lì. Se la chiamata la perdi, l’offerta resta in Trasferimenti → Trattative attive. Gli esiti (accordo fatto, proposta rifiutata o scaduta, giocatore che dice no…) li trovi nei Messaggi con il mittente «📞 Mercato».'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7340,7 +7341,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
     document.body.appendChild(d); ringSound(true);
     const end = () => { ringSound(false); d.remove(); RG.on = null; clearTimeout(to); setTimeout(ring, 1500); };
     const to = setTimeout(() => { end(); toast(`📵 Chiamata persa: ${c.who}. La trovi in Trattative attive.`, 5000); }, 30000);
-    d.querySelector('.no').onclick = () => { end(); toast('📵 Chiamata rifiutata: l’offerta resta in Trattative attive', 4000); };
+    d.querySelector('.no').onclick = () => { end(); try { if (c.no) c.no(); } catch (e){ console.warn('ring no', e); } toast('📵 Chiamata rifiutata: offerta rifiutata', 3000); };
     d.querySelector('.si').onclick = () => { end(); try { c.go(); } catch (e){ console.warn('ring go', e); } }; };
   /* telefonata con un manager vero */
   window.mgrCall = (id, mode) => { const r = (PROP.rows || []).find(x => x.id === id); if (!r) return toast('Proposta non più valida'); let p = null; try { p = propP(r); } catch {}
@@ -7369,16 +7370,16 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   /* chi chiama: offerte CPU nuove, proposte dei manager nuove, controproposte alle mie proposte */
   const scan = () => { try { if (!S || !S.roster || !isMgr()) return; const s = seenL(), add = [];
       (S.inOff || []).forEach(o => { const k = 'o' + o.id; if (s[k] || RG.q.some(c => c.k === k) || (RG.on && RG.on.k === k)) return; const p = P(o.pid); if (!p) return;
-        add.push({k, who: 'Presidente ' + o.club, sub: o.type === 'v' ? 'Vuole comprare un tuo giocatore' : 'Vuole un tuo giocatore in prestito', crest: (() => { try { return crestOf(o.club, 80); } catch { return ''; } })(), ofr: `${esc(p.nm)} · ${fmtM(o.amt)}`, ok: () => (S.inOff || []).some(x => x === o) && P(o.pid), go: () => callModal(o.id)}); });
+        add.push({k, who: 'Presidente ' + o.club, sub: o.type === 'v' ? 'Vuole comprare un tuo giocatore' : 'Vuole un tuo giocatore in prestito', crest: (() => { try { return crestOf(o.club, 80); } catch { return ''; } })(), ofr: `${esc(p.nm)} · ${fmtM(o.amt)}`, ok: () => (S.inOff || []).some(x => x === o) && P(o.pid), go: () => callModal(o.id), no: () => { S.inOff = (S.inOff || []).filter(x => x !== o); save(); try { draw(); } catch {} }}); });
       if (!SOLO && typeof pOn === 'function' && pOn() && LMUSER){ (typeof propIn === 'function' ? propIn() : []).forEach(r => { const k = 'p' + r.id + (r.ts || ''); if (s[k] || RG.q.some(c => c.k === k)) return;
-          add.push({k, who: r.fn || 'Manager', sub: `${r.fc || ''} · manager vero`, crest: (() => { try { return crestOf(r.fc, 80); } catch { return ''; } })(), ofr: `${esc(r.pn)} · ${fmtM(r.price)}${r.kind === 'loan' ? ' (prestito)' : ''}`, ok: () => propIn().some(x => x.id === r.id), go: () => mgrCall(r.id, 'in')}); });
+          add.push({k, who: r.fn || 'Manager', sub: `${r.fc || ''} · manager vero`, crest: (() => { try { return crestOf(r.fc, 80); } catch { return ''; } })(), ofr: `${esc(r.pn)} · ${fmtM(r.price)}${r.kind === 'loan' ? ' (prestito)' : ''}`, ok: () => propIn().some(x => x.id === r.id), go: () => mgrCall(r.id, 'in'), no: () => propReject(r.id)}); });
         (PROP.rows || []).filter(r => r.from === LMUSER.id && r.st === 'ctr' && Date.now() - (r.cts || r.ts || 0) < PROPT).forEach(r => { const k = 'c' + r.id + (r.cts || ''); if (s[k] || RG.q.some(c => c.k === k)) return;
-          add.push({k, who: r.tn || 'Manager', sub: `${r.tc || ''} · risponde alla tua proposta`, crest: (() => { try { return crestOf(r.tc, 80); } catch { return ''; } })(), ofr: `${esc(r.pn)} · chiede ${fmtM(r.cp)}`, ok: () => (PROP.rows || []).some(x => x.id === r.id && x.st === 'ctr'), go: () => mgrCall(r.id, 'ctr')}); }); }
+          add.push({k, who: r.tn || 'Manager', sub: `${r.tc || ''} · risponde alla tua proposta`, crest: (() => { try { return crestOf(r.tc, 80); } catch { return ''; } })(), ofr: `${esc(r.pn)} · chiede ${fmtM(r.cp)}`, ok: () => (PROP.rows || []).some(x => x.id === r.id && x.st === 'ctr'), go: () => mgrCall(r.id, 'ctr'), no: () => propCtrAnswer(r.id, false)}); }); }
       if (RG.first){ RG.first = false; if (!localStorage.getItem('lm_ring')){ add.forEach(c => seenAdd(c.k)); return; } }
       RG.q.push(...add); ring(); } catch (e){ console.warn('ringScan', e); } };
   setInterval(scan, 3000); setTimeout(scan, 4000);
   /* le schede «offerta ricevuta» non servono più: arriva la chiamata */
-  const cp0 = cpuPop; cpuPop = function(o, p){ try { if (o && !busy()) return; } catch {} return cp0.apply(this, arguments); };
+  const cp0 = cpuPop; cpuPop = function(o, p){ try { if (o) return; } catch {} return cp0.apply(this, arguments); };
 }
 
 
@@ -7812,6 +7813,19 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   /* anche le finestre (eventi, chat giocatori) non si aprono a partita in corso */
   { const eo = evOpen; evOpen = function(){ if (hvIsLive()) return toast('Finisci prima la partita'); return eo.apply(this, arguments); }; }
   { const po = pchOpen; pchOpen = function(){ if (hvIsLive()) return toast('Finisci prima la partita'); return po.apply(this, arguments); }; }
+}
+
+
+/* ===== b20261228d: mercato = solo la chiamata. Niente schede di notifica per offerte, risposte e trattative: gli esiti vanno nei messaggi ===== */
+{
+  const MK = /^(co|pa|pc|rc|pr|tc|ch|agk|dday)/, MKT = /propost|trattativ|accordo|procurator|offert|clausol|prestit|scambio|riscatt|cession|acquist/i;
+  const strip = h => String(h || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&quot;/g, "'");
+  const np = npPop; npPop = function(key, title, body, btns){ try { const k = String(key || ''); if (MK.test(k) || (/^ntf/.test(k) && MKT.test(strip(title) + ' ' + strip(body)))){
+        /* le proposte e le controproposte in arrivo squillano: niente messaggio doppio */
+        if (/^(co|pc)/.test(k) || (/^pr/.test(k) && /Proposta da/.test(strip(title)))) return;
+        S.mktMK = S.mktMK || {}; if (S.mktMK[k]) return; S.mktMK[k] = Date.now(); const ks = Object.keys(S.mktMK); if (ks.length > 300) ks.sort((a, b) => S.mktMK[a] - S.mktMK[b]).slice(0, 100).forEach(x => delete S.mktMK[x]);
+        try { mail('📞 Mercato', strip(title).replace(/^🔔\s*/, ''), strip(body)); save(); } catch {} return; } } catch (e){ console.warn('mktNp', e); } return np.apply(this, arguments); };
+  const ts = toast; toast = function(m){ try { if (/^📥|^🔔.*(propost|trattativ|offert)/i.test(String(m || ''))) return; } catch {} return ts.apply(this, arguments); };
 }
 
 </script>
