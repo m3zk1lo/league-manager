@@ -252,3 +252,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261229w: Aste in corso: nome del giocatore in cima a ogni riquadro (plLine non lo mostra).
 - b20261229x: Mercato → Regole (SUB.t 'rul'): tolti «Costo della rosa» (scrCalc) e «Lista della rosa»; nuovo riquadro «📋 Regole del mercato» (acquisti buysWin/MKLIM, rosa 18-30, budget, stipendi/tetto).
 - b20261229y: Trattative attive, lato venditore: in Cessione/Prestiti in uscita ora restano le proposte dei manager dopo la mia controproposta (st ctr) e dopo l'accordo tra club (agr, finché c'è AGWAIT): stato da r.ag (parla con giocatore/procuratore, firmato, saltata). Lato compratore lo stato agr legge r.ag.
+- b20261229z: avviso «⏳ Nuova stagione» in Home leggibile (sfondo blu scuro, testo bianco). Il 21/12 sera la 1ª giornata era stata giocata alle 16 per errore: SQL (lm_results, gioco_res/hvh/hvo/hvfix, sched) + «Riparti da zero» + nuovo avvio → 1ª giornata il 22/12.
