@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229s';
+const BUILD = 'b20261229t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -8905,7 +8905,7 @@ commit;`;
   const poPick = () => { const P = PO(); if (!P) return; if (P.k.length >= 3) return go('fmer');
     const late = (S.round || 0) > Math.floor(GT() / 3), sel = new Set(P.k);
     modal('🎯 I tuoi obiettivi della stagione', `<p>Scegli <b>3 obiettivi personali</b>. Ognuno raggiunto vale un premio sui tuoi soldi da manager e merito; ognuno mancato toglie un po' di reputazione. Si scelgono una volta a stagione${late ? ' (stagione già avanti: scegli adesso)' : ''}.</p>
-      <div id="poL">${P.c.map(o => `<button class="btn" data-po="${o.k}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:2px solid ${sel.has(o.k) ? '#22c55e' : '#334155'}"><b>${POK[o.k][0]} ${E(POK[o.k][1])}</b><br><span class="hint">${E(POK[o.k][2](o.t))} · premio ${fmtM(o.pr)}</span></button>`).join('')}</div>
+      <div id="poL">${P.c.map(o => `<button class="btn" data-po="${o.k}" style="display:block;width:100%;height:auto;min-height:0;white-space:normal;line-height:1.35;text-align:left;margin:8px 0;padding:12px;border:2px solid ${sel.has(o.k) ? '#22c55e' : '#334155'}"><b>${POK[o.k][0]} ${E(POK[o.k][1])}</b><br><span class="hint">${E(POK[o.k][2](o.t))} · <span style="white-space:nowrap">premio ${fmtM(o.pr)}</span></span></button>`).join('')}</div>
       <button class="btn g" id="poOk" style="width:100%;margin-top:8px">✅ Conferma i 3 obiettivi</button>`);
     const box = document.querySelector('.ov .mb'); if (!box) return;
     box.querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const k = b.dataset.po; if (sel.has(k)) sel.delete(k); else { if (sel.size >= 3) return toast('Ne puoi scegliere 3'); sel.add(k); } b.style.borderColor = sel.has(k) ? '#22c55e' : '#334155'; });
