@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229l';
+const BUILD = 'b20261229m';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -259,7 +259,7 @@ const isMgr = () => ['man', 'solo'].includes(localStorage.getItem('lm_mode') || 
 <script>
 'use strict';
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const fmtM = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace('.', ',') + 'M' : Math.round(a / 1e3) + 'K'); };
+const fmtM = v => { v = +v || 0; const a = Math.abs(v), r = a >= 1e7 ? Math.round(a / 1e5) * 1e5 : a >= 1e5 ? Math.round(a / 1e3) * 1e3 : Math.round(a); return (v < 0 ? '-' : '') + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; };
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DEMO = 0; /* prova: i tempi del mercato sono accorciati */
 /* ======================= DATI ======================= */
@@ -1713,12 +1713,13 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🔒 Club appena scelti', 'Dopo le candidature, i club che hanno scelto un manager non vendono giocatori finché il manager non firma (anche se per qualche minuto sembrano della CPU). Se una trattativa con uno di questi club è già aperta, viene annullata senza spendere niente.'],
   ['🔄 Rose riportate all’inizio', 'L’admin può annullare tutto il mercato: ogni club torna com’era appena entrato (rosa, budget, allenamenti, tattiche). Il manager resta nel suo club con il suo contratto e i suoi soldi personali. Arriva un messaggio in Posta.'],
   ['💶 Prezzi del mercato', 'Il club CPU chiede: valore ×0,9 se il giocatore è in lista trasferimenti, +10% per una riserva, +30% per un titolare, +60% per uno dei 3 migliori. Il prezzo si vede subito nella telefonata e durante la trattativa può solo scendere: accettano se offri almeno il 95%, altrimenti propongono una cifra a metà strada. Le offerte della CPU per i tuoi giocatori vanno dall’80% al 110% del valore e trattando si arriva al massimo al 120%. Per comprare servono solo budget e posto nel monte ingaggi (tolta la regola «costo rosa / ricavi»).'],
-  ['🎚️ Cifre libere nelle trattative', 'Accanto a ogni cifra ci sono − e + per alzare o abbassare di poco, e toccando la cifra puoi scriverla (es. 12,5M oppure 800K).'],
+  ['🎚️ Cifre libere nelle trattative', 'Accanto a ogni cifra ci sono − e + per alzare o abbassare di poco, e toccando la cifra puoi scriverla (es. 12500000 oppure 12,5M oppure 800K).'],
   ['🚫 Cifre fuori mercato', 'Se chiedi a un club CPU più del 160% del valore del giocatore, il club chiude subito la trattativa. Tra manager non si possono proporre cifre oltre 3 volte il valore del giocatore.'],
   ['✅ Trattative concluse e movimenti dei club', 'In Trasferimenti → Trattative attive c’è la scheda «✅ Concluse» con acquisti, cessioni e prestiti firmati (e le trattative saltate). I movimenti di qualsiasi club si vedono dalla scheda del club («🔁 Movimenti di mercato del club») e da Osserva → Cerca giocatori → Campionati e squadre → squadra.'],
   ['🪪 Scheda del giocatore nelle trattative', 'Quando arriva una chiamata o apri una trattativa (con la CPU o con un manager) vedi subito ruolo, età, forza, potenziale, valore e stipendio del giocatore; per i tuoi giocatori anche contratto, presenze, gol e morale.'],
   ['🏷️ Vendere: giocatori in lista', 'In Trasferimenti → Vendi vedi i tuoi giocatori in vendita o in prestito con ruolo, età, forza e valore, e puoi aggiungerne altri. Anche negli slot dell’asta compaiono ruolo, età e forza.'],
-  ['💎 Valore = forza', 'Il valore di un giocatore parte dalla sua forza (60 = 300K, 65 = 1M, 70 = 3M, 75 = 8M, 80 = 20M, 85 = 50M, 90 = 120M) e cambia solo per: età (dai 28 anni scende), potenziale per gli under 23, anni di contratto (ultimo anno ×0,6, due anni ×0,85), campionato (da ×0,7 a ×1,2) e ruolo (portieri ×0,8). Se fai crescere un giovane, il suo valore sale con la forza: puoi rivenderlo e guadagnarci. Le offerte della CPU sono pari al valore, senza cifre a caso.'],
+  ['💎 Valore = forza', 'Il valore di un giocatore parte dalla sua forza (60 = 300.000 €, 65 = 1.000.000 €, 70 = 3.000.000 €, 75 = 8.000.000 €, 80 = 20.000.000 €, 85 = 50.000.000 €, 90 = 120.000.000 €) e cambia solo per: età (dai 28 anni scende), potenziale per gli under 23, anni di contratto (ultimo anno ×0,6, due anni ×0,85), campionato (da ×0,7 a ×1,2) e ruolo (portieri ×0,8). Se fai crescere un giovane, il suo valore sale con la forza: puoi rivenderlo e guadagnarci. Le offerte della CPU sono pari al valore, senza cifre a caso.'],
+  ['💶 Cifre scritte per intero', 'Tutte le cifre sono scritte per intero, con i punti e il simbolo dell’euro (es. 8.500.000 €), senza abbreviazioni come K o M.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -3621,7 +3622,7 @@ function avSvg(av, o){ o = o || {}; av = av || {}; const id = 'av' + (++AVN), hx
     ${heart}</g>${sparks}</svg>`; }
 
 /* ---------- guadagni, guardaroba e store ---------- */
-const plE = v => { v = Math.round(v || 0); return v < 1e5 ? '€' + String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : v < 1e6 ? '€' + Math.round(v / 1e3) + 'K' : '€' + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2).replace('.', ',') + 'M'; };
+const plE = v => fmtM(v);
 const AVCAT = [
   {k: 'skin', t: '🧑 Pelle', items: [[0, 'Chiara', 0], [1, 'Olivastra chiara', 0], [2, 'Dorata', 0], [3, 'Ambrata', 0], [4, 'Scura', 0], [5, 'Ebano', 0]]},
   {k: 'hair', t: '💇 Capelli', items: [['corto', 'Corto', 0], ['fade', 'Fade', 0], ['rasato', 'Rasato', 0], ['calvo', 'Calvo', 0], ['ricci', 'Ricci', 4e3], ['afro', 'Afro', 6e3], ['manbun', 'Man bun', 1e4], ['lungo', 'Lunghi', 12e3], ['cresta', 'Cresta', 15e3]]},
@@ -8738,6 +8739,9 @@ commit;`;
     try { const ci = pCi(p); if (ci != null && FCW.clubs[ci]){ const ln = FCW.leagues[FCW.clubs[ci][1]] || '', lv = LV[ln] ?? (ln.startsWith('Serie C') ? 60 : ln.startsWith('Serie D') ? 53 : 62); v *= Math.max(.7, Math.min(1.2, .7 + (lv - 53) / 23 * .5)); } } catch {}
     if (p.role === 'POR') v *= .8; return Math.max(1e4, v); };
 }
+
+/* b20261229m: cifre per intero — testata del mercato più compatta */
+{ const c = document.createElement('style'); c.textContent = `.mkhead{grid-template-columns:1.25fr 1.35fr .8fr!important}.mkhead .mkh b{font-size:clamp(14px,4.2vw,20px)!important;white-space:nowrap}.mkhead .mkh small{font-size:10.5px!important;display:block;line-height:1.25}`; document.head.appendChild(c); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
