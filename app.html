@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228t';
+const BUILD = 'b20261228u';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -8412,6 +8412,26 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
   const noClub = () => { try { return localStorage.getItem('lm_mode') === 'adm' || (typeof lmNoClub === 'function' && lmNoClub()); } catch { return false; } };
   const hideTop = () => { const n = noClub(); document.querySelectorAll('#top > .pill.m, #top > #posB').forEach(e => { if (n) e.style.display = 'none'; else if (e.id !== 'posB') e.style.display = ''; }); };
   setInterval(hideTop, 3000); setTimeout(hideTop, 800); const r1 = res; res = function(){ const x = r1.apply(this, arguments); try { hideTop(); } catch {} return x; };
+}
+
+/* ===== b20261228u: pulizia dell'area admin (dopo il via ufficiale) ===== */
+{
+  /* da togliere del tutto */
+  const DEL = [/PROVA ORARIO/, /CLASSIFICHE DEI CAMPIONATI/i, /Richieste cambio ruolo/];
+  /* strumenti rari: chiusi in fondo, in una tendina */
+  const RARE = [/AZZERAMENTO TOTALE/, /PULIZIA MOVIMENTI/, /NAZIONALIT/, /RUOLI VERI DALLE FORMAZIONI/, /STATO SERIE C E D/, /ROSA A MANO/, /ROSE MESSE A MANO/];
+  const st = document.createElement('style'); st.textContent = `.admRare{margin-top:14px;border:1px dashed #b45309;border-radius:14px;padding:4px 10px 10px}.admRare>summary{cursor:pointer;font:800 14px Inter;color:#fbbf24;padding:8px 0}.admRare>summary small{display:block;font:600 12px Inter;color:#9fb0d0}`; document.head.appendChild(st);
+  const tidy = () => { const a = document.getElementById('adm'); if (!a || a.dataset.tidy === String(SUB.t) + (a.childElementCount)) return;
+    a.querySelectorAll('.pnl h4').forEach(h => { const t = h.textContent; const p = h.closest('.pnl'); if (!p) return; if (DEL.some(r => r.test(t))) p.remove(); });
+    /* «Riparti da zero» dentro il pannello Stagione */
+    const fr = a.querySelector('#sFresh'); if (fr && !fr.closest('.admRare')){ const box = fr.closest('div') || fr; fr.dataset.rare = 1; }
+    a.querySelectorAll('button, a, .box, div').forEach(b => { if (b.children.length > 3) return; const t = (b.innerText || '').trim(); if (/^🏆\s*📊?\s*Classifiche dei campionati$/.test(t.replace(/\n/g, ' ')) || /Richieste cambio ruolo/.test(t) && t.length < 40) b.remove(); });
+    const rare = []; a.querySelectorAll('.pnl h4').forEach(h => { if (RARE.some(r => r.test(h.textContent))){ const p = h.closest('.pnl'); if (p && !p.closest('.admRare')) rare.push(p); } });
+    if (fr && !fr.closest('.admRare')){ const w = document.createElement('div'); w.className = 'pnl'; w.innerHTML = '<h4>🔄 RIPARTI DA ZERO (SOLO CALENDARIO)</h4><p class="hint">Rifà il calendario e riporta tutti alla 1ª giornata. Le rose restano.</p>'; w.appendChild(fr); rare.unshift(w); }
+    a.querySelectorAll('.pnl h4').forEach(h => { if (/^🏁 STAGIONE/.test(h.textContent.trim())){ const p = h.closest('.pnl'); if (p && !p.closest('.admRare') && !p.querySelector('button, input, select')) p.remove(); } });
+    if (rare.length){ let d = a.querySelector('.admRare'); if (!d){ d = document.createElement('details'); d.className = 'admRare'; d.innerHTML = '<summary>🧰 Strumenti rari ▾<small>Di solito non servono: azzeramenti, pulizie e sistemazioni delle rose. Aprili solo se ti servono davvero.</small></summary>'; a.appendChild(d); } rare.forEach(p => d.appendChild(p)); }
+    a.dataset.tidy = String(SUB.t) + a.childElementCount; };
+  new MutationObserver(() => { clearTimeout(window.__tidy); window.__tidy = setTimeout(tidy, 80); }).observe(document.body, {childList: true, subtree: true});
 }
 </script>
 <style id="fcTheme">
