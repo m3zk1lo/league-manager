@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227o';
+const BUILD = 'b20261227p';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1672,6 +1672,8 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['⏰ Ultimo giorno di mercato', 'Nell’ultima giornata con il mercato aperto i club CPU fanno 1-3 offerte in più (un po’ più alte) per i tuoi giocatori e ti arriva un avviso. Dopo, fino alla prossima finestra, si possono prendere solo gli svincolati.'],
   ['🧑‍💼 Sezione Manager', 'Come in FC c’è una sezione tutta per te, Manager: in alto il tuo profilo (reputazione a stelle, contratto, soldi personali, partite, % di vittorie, trofei, promozioni, sicurezza del posto e strada verso il prossimo patentino). Sotto trovi Profilo, Patentino e corsi, Storico carriera, Contratto e stipendio, Obiettivi e fiducia, Offerte di lavoro, Mercato tecnici (online), Stampa, Store del manager e il tasto per dimetterti.'],
   ['⚡ Patentino con i Punti Allenamento', 'Online, per iscriverti al corso del patentino successivo servono giornate allenate e punti carriera. Se te ne mancano puoi coprirli con i Punti Allenamento: 2 PA per ogni giornata e 1 PA per ogni punto carriera (servono comunque almeno 5 giornate allenate con il patentino attuale). Durante il corso puoi anche finirlo subito con 3 PA per ogni giornata che manca. L’esame va sempre superato. Offline i patentini non servono.'],
+  ['📞 Telefonata per le offerte', 'Quando un club CPU vuole un tuo giocatore e scegli di trattare, parte una telefonata con il suo presidente. Con ‹ › scegli la cifra: se è quella offerta tocchi Accetta, se è più alta tocchi Proponi. Se chiedi troppo il club può alzare un po’ l’offerta, ma la tensione sale: al terzo no si ritira. Il tasto arancione chiude la chiamata e l’offerta resta aperta. Con l’accordo raggiunto tocchi Avanti e il giocatore parte. C’è anche la trattativa con scambio di giocatori.'],
+  ['📰 Annuncio ufficiale', 'Ogni volta che un giocatore arriva o parte compare l’annuncio a tutto schermo, come in FC: CEDUTO, PRESTATO, ACQUISTATO, FIRMATO (svincolato) o RIPRESO (recompra), con i due club, la cifra e i commenti di tifosi e giornalisti.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7226,6 +7228,71 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
       const b = v.querySelector('#lcCS'); if (b) b.onclick = async () => { const left = LICCOURSE - ((LIC.gm | 0) - (c.g0 | 0)), cost = left * LICPA.c; if (S.pa < cost) return toast('PA insufficienti'); if (!confirm(`Spendere ${cost} PA per finire subito il corso?`)) return;
         const old = c.g0; LIC.course = {...c, g0: (c.g0 | 0) - left, pac: (c.pac || 0) + cost}; if (await licSave()){ S.pa -= cost; save(); try { res(); } catch {} toast('📚 Corso finito: puoi fare l’esame'); draw(); } else { LIC.course = {...c, g0: old}; toast('Server non raggiungibile, riprova'); } };
     } catch (e){ console.warn('licPA', e); } };
+}
+
+/* ===== b20261227p: TELEFONATA come FC (tensione, ‹ ›, accordo) + ANNUNCIO CEDUTO/PRESTATO/ACQUISTATO ===== */
+{
+  const css = document.createElement('style'); css.textContent = `
+  .fph{font-family:Inter,sans-serif;color:#fff;display:flex;flex-direction:column;gap:10px}
+  .fph .cl{background:linear-gradient(160deg,#2c5a8a,#183a66);border:1px solid #5b8bc4;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px}
+  .fph .cl .ti{width:48px;height:48px;border-radius:10px;background:#0b1530;border:2px solid #fff;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+  .fph .tn{align-self:center;border:1px solid;border-radius:999px;padding:6px 16px;font:800 12px Inter}
+  .fph .say{text-align:center;font:600 14px/1.45 Inter;min-height:40px}
+  .fph .pc2{background:#23406c;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+  .fph .tm{display:flex;align-items:center;border-radius:12px;padding:4px 6px 4px 12px;gap:6px;background:#2c4a7a}
+  .fph .tm button{width:38px;height:38px;border-radius:10px;border:0;background:#0b1530;color:#fff;font:900 20px Inter;cursor:pointer}
+  .fph .hg{width:52px;height:52px;border-radius:50%;border:0;background:#f97316;color:#fff;font-size:22px;cursor:pointer;transform:rotate(135deg);flex:0 0 auto}
+  .fph .ok{font:900 26px/1.1 Inter;color:#4ade80;text-align:center;text-shadow:0 0 18px #4ade8088}
+  .fph .live{font-size:18px;letter-spacing:-2px;animation:fphb 1s infinite}@keyframes fphb{50%{opacity:.3}}
+  .fann{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(3,8,20,.85);font-family:Inter,sans-serif;color:#fff}
+  .fann .in{width:min(420px,94vw);max-height:94vh;overflow:auto;border-radius:20px;padding:16px;background:radial-gradient(circle at 50% 30%,#1ec8b0 0,#127a8a 45%,#0b2a4a 100%);display:flex;flex-direction:column;gap:10px;animation:fanin .45s ease-out}
+  @keyframes fanin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+  .fann .q{max-width:78%;background:#0b153080;border-radius:10px;padding:8px 10px;font:600 12px/1.4 Inter}.fann .q b{font-size:11px;display:block}
+  .fann .av{width:104px;height:104px;border-radius:50%;background:#0b1530;border:4px solid #fff;display:grid;place-items:center;font:900 32px Inter;margin:6px auto 0}
+  .fann .cr{display:flex;align-items:center;justify-content:center;gap:12px}.fann .lb{font:900 14px Inter;letter-spacing:3px;text-align:center}
+  .fann .nm{text-align:center}.fann .nm b{font:900 24px Inter;text-transform:uppercase}.fann .big{font:900 30px Inter;text-align:center}`;
+  document.head.appendChild(css);
+  const ini = s => String(s || '').replace(/[^A-Za-zÀ-ÿ ]/g, '').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  const cr = (n, z) => { try { return crestOf(n, z); } catch { return ''; } };
+  const TN = [['bassa', '#7ee2b8'], ['media', '#facc15'], ['alta', '#f87171']];
+  window.inOffTalkOld = inOffTalk;
+  window.callModal = oid => { const o = (S.inOff || []).find(x => String(x.id) === String(oid)); if (!o) return; const p = P(o.pid); if (!p) return;
+    if (!(o.amt > 0)) o.amt = rndAmt(value(p) * (o.type === 'v' ? .9 : .12)); if (o.max == null){ const r = seedR('neg' + o.id + p.id); o.max = rndAmt(o.amt * (1.08 + r() * .3)); o.rd = 0; }
+    const st = amtStep(o.amt), steps = []; for (let k = 0; k <= 10; k++) steps.push(rndAmt(o.amt * (1 + k * .06))); const ST = {i: 0, tries: o.rd || 0, say: o.type === 'v' ? `Buongiorno, sono il presidente del ${o.club}. Vorremmo ${p.nm}: offriamo ${fmtM(o.amt)}.` : `Salve, al ${o.club} serve ${p.nm} in prestito fino a fine stagione: vi diamo ${fmtM(o.amt)}.`, ok: false};
+    const nmP = String(p.nm).split(' '), first = nmP.length > 1 ? nmP.slice(0, -1).join(' ') : '', last = nmP[nmP.length - 1];
+    const b = modal('📞 In chiamata', ''); const paint = () => { const t = TN[Math.min(2, ST.tries)], v = steps[ST.i], ch = ST.i > 0;
+      b.innerHTML = `<div class="fph"><div class="cl"><span class="ti">${cr(o.club, 40) || esc(ini(o.club))}</span><div style="flex:1"><div style="font:700 11px Inter;color:#7ee2b8">${ST.ok ? 'CHIAMATA CONCLUSA' : 'IN CHIAMATA'}</div><b style="font-size:16px">Presidente ${esc(o.club)}</b><div style="font:600 11px Inter;color:#cdd7ee">${o.type === 'v' ? 'Offerta di acquisto' : 'Offerta di prestito'}</div></div>${ST.ok ? '' : '<span class="live">ıllı</span>'}</div>
+        <div class="tn" style="color:${t[1]};border-color:${t[1]}">Tensione ${t[0]}</div><div class="say">«${esc(ST.say)}»</div>
+        <div class="pc2"><div style="font:600 11px Inter;color:#cdd7ee">${esc(first)}</div><b style="font-size:17px;text-transform:uppercase">${esc(last)}</b><div style="display:flex;gap:12px;font:700 12px Inter"><span>Età ${p.age}</span><span>POS ${esc(p.role)}</span><span>TOT ${p.ovr}</span></div><div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #3a5a8e;padding-top:4px"><span>Valore</span><b>${fmtM(value(p))}</b></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Stipendio</span><b>${fmtM(wage(p))}/anno</b></div></div>
+        <div style="font:900 12px Inter;letter-spacing:1px">${o.type === 'v' ? 'TRASFERIMENTO DEFINITIVO' : 'PRESTITO FINO A FINE STAGIONE'}</div>
+        <div class="tm"><span style="flex:1;font:700 13px Inter">${o.type === 'v' ? 'Prezzo del cartellino' : 'Costo del prestito'}</span>${ST.ok ? '' : '<button data-d aria-label="Meno">‹</button>'}<b style="min-width:92px;text-align:center;font-size:14px">${fmtM(v)}</b>${ST.ok ? '' : '<button data-u aria-label="Più">›</button>'}</div>
+        ${ST.ok ? `<div class="ok">ACCORDO<br>RAGGIUNTO</div><button class="btn g" id="phNx">Avanti</button>` : `<div style="display:flex;align-items:center;gap:10px"><button class="hg" id="phH" aria-label="Termina la chiamata">✆</button><button class="btn g" id="phP" style="flex:1">${ch ? 'Proponi' : 'Accetta'}</button></div><div class="hint" style="text-align:center">Il tasto arancione chiude la chiamata: l’offerta resta com’è. Se chiedi troppo per 3 volte, il club si ritira.</div><button class="btn" id="phOld" style="background:transparent;border:1px solid #3a5a8e">💬 Trattativa con scambio di giocatori</button>`}</div>`;
+      const d = b.querySelector('[data-d]'), u = b.querySelector('[data-u]'); if (d) d.onclick = () => { ST.i = Math.max(0, ST.i - 1); paint(); }; if (u) u.onclick = () => { ST.i = Math.min(steps.length - 1, ST.i + 1); paint(); };
+      const h = b.querySelector('#phH'); if (h) h.onclick = () => { closeModal(); toast('📞 Chiamata chiusa: l’offerta resta aperta'); };
+      const ol = b.querySelector('#phOld'); if (ol) ol.onclick = () => { closeModal(); inOffTalkOld(oid); };
+      const pp = b.querySelector('#phP'); if (pp) pp.onclick = () => { const ask = steps[ST.i]; if (ask <= o.amt || ask <= o.max){ o.amt = Math.max(o.amt, ask); ST.ok = true; ST.say = ask > steps[0] ? `D’accordo, ${fmtM(ask)}. Chiudiamo.` : 'Perfetto, allora abbiamo un accordo.'; save(); paint(); return; }
+        ST.tries++; o.rd = ST.tries; if (ST.tries >= 3){ S.inOff = (S.inOff || []).filter(x => x !== o); news(`📞 ${o.club} si ritira dalla trattativa per ${p.nm}.`); save(); ST.say = 'Così non ci siamo. Lasciamo perdere, buona giornata.'; paint(); setTimeout(() => { closeModal(); draw(); toast(`❌ ${o.club} si è ritirato`); }, 1600); return; }
+        const up = rndAmt(o.amt + (Math.min(ask, o.max) - o.amt) * (ST.tries === 1 ? .5 : .8)); o.amt = Math.max(o.amt, up); const k = steps.findIndex(x => x >= o.amt); steps[0] = o.amt; ST.i = 0; for (let j = 1; j < steps.length; j++) steps[j] = rndAmt(o.amt * (1 + j * .05));
+        ST.say = ST.tries === 1 ? `È troppo. Possiamo salire a ${fmtM(o.amt)}.` : `Ultimo sforzo: ${fmtM(o.amt)}. Di più non possiamo.`; save(); paint(); };
+      const nx = b.querySelector('#phNx'); if (nx) nx.onclick = () => { closeModal(); window.ANNF = {pid: p.id, t: Date.now()}; cpuOfferAccept(o); draw(); }; };
+    paint(); };
+  inOffTalk = function(oid){ try { return callModal(oid); } catch (e){ console.warn('call', e); return inOffTalkOld(oid); } };
+  /* annuncio a schermo intero dopo ogni trasferimento */
+  const Q = []; let on = false;
+  const QT = {out: [['Tifoso', 'C’è dietro un piano preciso, fidiamoci.'], ['Tifoso', 'Mi dispiace vederlo partire.'], ['Giornalista', 'Cessione che fa discutere.'], ['LM Sport', 'Ora bisogna sostituirlo bene.']], loan: [['Tifoso', 'Dipende da quanto ci metterà ad ambientarsi.'], ['LM Sport', 'Trattativa chiusa. Ora aspettiamo i fatti.'], ['Giornalista', 'Un prestito che può far crescere tutti.']], in: [['Tifoso', 'Finalmente un colpo vero!'], ['LM Sport', 'Speriamo si riveli all’altezza del prezzo.'], ['Giornalista', 'Il club sembra fare sul serio.'], ['Tifoso', 'Vediamolo in campo prima di giudicare.']]};
+  const show = () => { if (on || !Q.length) return; on = true; const a = Q.shift(), sd = seedR('ann' + a.nm + a.ts), qs = QT[a.k].slice().sort(() => sd() - .5).slice(0, 3);
+    const lb = a.k === 'out' ? 'CEDUTO' : a.k === 'loan' ? (a.out ? 'PRESTATO' : 'IN PRESTITO') : a.lbl || 'ACQUISTATO', big = a.k === 'loan' ? 'FINO A FINE STAGIONE' + (a.price ? '<div style="font-size:18px">' + fmtM(a.price) + '</div>' : '') : a.price ? fmtM(a.price) : 'A PARAMETRO ZERO';
+    const nm = String(a.nm).split(' '), first = nm.length > 1 ? nm.slice(0, -1).join(' ') : '', last = nm[nm.length - 1];
+    const d = document.createElement('div'); d.className = 'fann'; d.innerHTML = `<div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:800 12px Inter;opacity:.85">UFFICIALE</b><div style="text-align:right"><div style="font:600 11px Inter;color:#e0f2fe">Budget</div><b>${fmtM(S.money)}</b></div></div>
+      ${qs.map((q, i) => `<div class="q" style="align-self:${i === 2 ? 'flex-end' : 'flex-start'}"><b>${q[0]}</b>${esc(q[1])}</div>`).join('')}
+      <div class="av">${esc(ini(a.nm))}</div><div class="cr">${cr(a.from, 40) || '<b>' + esc(ini(a.from)) + '</b>'}<b style="font-size:22px">▶</b>${cr(a.to, 40) || '<b>' + esc(ini(a.to)) + '</b>'}</div>
+      <div class="lb">${lb}</div><div class="nm"><span style="font-size:17px">${esc(first)}</span> <b>${esc(last)}</b></div><div class="big">${big}</div><div style="text-align:center;font:600 12px Inter;opacity:.85">${esc(a.from)} → ${esc(a.to)}</div><button class="btn g" id="fanOk" style="width:100%">Avanti</button></div>`;
+    document.body.appendChild(d); d.querySelector('#fanOk').onclick = () => { d.remove(); on = false; setTimeout(show, 200); }; };
+  const SKIP = /rientr|fine contratto|contropartita|assegnato|fine prestito/i;
+  const ra = regAdd; regAdd = function(e){ const r = ra.apply(this, arguments); try { if (e && !SKIP.test(e.kind || '') && document.visibilityState === 'visible' && (!e.ts || Date.now() - e.ts < 15000)){ const loan = /prestito/i.test(e.kind || ''), price = e.price || 0;
+        if (e.from === MYN && e.to && e.to !== 'Svincolato') Q.push({k: loan ? 'loan' : 'out', out: 1, nm: e.nm, from: MYN, to: e.to, price, ts: Date.now()});
+        else if (e.to === MYN && e.from !== MYN) Q.push({k: loan ? 'loan' : 'in', nm: e.nm, from: e.from || 'Svincolato', to: MYN, price, lbl: /svincol/i.test(e.kind || e.from || '') ? 'FIRMATO' : /recompra/i.test(e.kind || '') ? 'RIPRESO' : 'ACQUISTATO', ts: Date.now()});
+        setTimeout(show, 400); } } catch (x){ console.warn('ann', x); } return r; };
 }
 
 </script>
