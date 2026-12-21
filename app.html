@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227g';
+const BUILD = 'b20261227h';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1656,6 +1656,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
 ['🃏 Mercato: carte dei giocatori', 'In Mercato → Cerca ogni giocatore è una carta: a sinistra forza, ruolo e potenziale (il colore cambia con il livello), al centro club, età, valore e stipendio, a destra «€» per fare l’offerta e ⚖︎ per confrontare. I filtri (in vendita, in prestito, campionato, ordine, età, valore) sono nel bottone «Filtri»; «Togli i filtri» li azzera.'],
 ['🧭 Come è organizzato il gioco', 'In alto ci sono 7 sezioni, come nella Carriera di FC: Principale, Notifiche, Rosa, Osservazione, Trasferimenti, Ufficio e Personalizza. Tocca una sezione: vedi i suoi riquadri con i numeri più importanti. Tocca un riquadro per aprire la pagina. Dentro la pagina, sotto la barra, trovi «‹ Sezione» per tornare indietro e le altre pagine della stessa sezione. I manager veri e dove allenano sono in Ufficio › Mercato tecnici; tutti i campionati in Ufficio › Tutti i campionati. Offline la struttura è la stessa: mancano solo le cose con gli altri manager (messaggi, chat, chi è online).'],
   ['🏠 Principale', 'La prima pagina è come nella Carriera di FC: in alto la data e il prossimo evento (giornata, avversario e orario). Sotto c’è l’elenco degli incarichi: offerte ricevute per i tuoi giocatori (se è una sola vedi direttamente «Offerta ricevuta per …», se sono di più tocca «Offerte ricevute» per vederle), trattative in corso, messaggi nuovi e le cose da preparare prima della partita. Tocca un incarico per andare dove serve. In fondo c’è l’ultima notizia di LM Sport.'],
+  ['🤝 Trattative attive', 'In Trasferimenti › Trattative attive trovi tutte le trattative divise in schede, come in FC: Acquisto, Cessione, Prestiti in arrivo, Prestiti in uscita e Rinnovi contratto. Il pallino giallo indica dove c’è qualcosa da decidere (❗). Tocca una riga: sotto vedi club, stato e cifre. «⚙️ Mostra azioni» apre le scelte: accettare, trattare con il club, rifiutare, riaprire la trattativa o rinnovare il contratto. Per le offerte dei club vedi anche il consiglio sull’offerta equa. Le regole sono le stesse di prima. «📋 Vista completa» apre la pagina di prima con trattative calde e proposte tra manager.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -6677,7 +6678,7 @@ mktCerca = function(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all'
     /* offerte ricevute: club CPU (S.inOff) + manager (propIn) */
     const offs = [];
     try { (S.inOff || []).forEach(o => { const p = P(o.pid); if (p) offs.push({ini: ini(p.nm), t: p.nm, k: (o.type === 'v' ? 'Trasfer.' : 'In prestito') + ' · ' + o.club, go: () => inOffTalk(o.id)}); }); } catch {}
-    try { if (typeof propIn === 'function') propIn().forEach(r => offs.push({ini: ini(r.pn), t: r.pn || 'Giocatore', k: (r.kind === 'loan' ? 'In prestito' : 'Trasfer.') + ' · ' + (r.fn || r.fc || 'manager'), go: () => go('merc', {m4: 'tratt'})})); } catch {}
+    try { if (typeof propIn === 'function') propIn().forEach(r => offs.push({ini: ini(r.pn), t: r.pn || 'Giocatore', k: (r.kind === 'loan' ? 'In prestito' : 'Trasfer.') + ' · ' + (r.fn || r.fc || 'manager'), go: () => go('merc', {m4: 'tratt', tt: r.kind === 'loan' ? 'pout' : 'ces'})})); } catch {}
     if (offs.length === 1) L.push({hi: 1, ic: offs[0].ini, t: 'Offerta ricevuta per ' + offs[0].t, s: offs[0].k, go: offs[0].go});
     else if (offs.length > 1) L.push({hi: 1, e: '⇄', t: 'Offerte ricevute: ' + offs.length, s: PRI.open ? 'Tocca per chiudere' : 'Tocca per vederle', go: () => { PRI.open = !PRI.open; draw(); }, sub: PRI.open ? offs : null});
     /* trattative mie in corso con club CPU */
@@ -6707,11 +6708,84 @@ mktCerca = function(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all'
         (L.length > 5 ? `<button class="more" data-pi="all">${PRI.all ? '▴ Mostra meno' : '▾ Vedi tutti e ' + L.length + ' gli incarichi'}</button>` : '') +
         (nwT ? `<button class="nw" data-pi="tg"><span class="tg">LM SPORT</span><b>${esc(nwT.slice(0, 120))}</b></button>` : '');
       (hm.closest('.wrap') || hm).before(box);
-      box.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { const k = b.dataset.pi; if (k === 'all'){ PRI.all = !PRI.all; return draw(); } if (k === 'tg') return go('tg'); if (k === 'hub') return go('merc', {m4: 'tratt'});
+      box.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { const k = b.dataset.pi; if (k === 'all'){ PRI.all = !PRI.all; return draw(); } if (k === 'tg') return go('tg'); if (k === 'hub') return go('merc', {m4: 'tratt', tt: 'ces'});
         const sub = (shown.find(x => x.sub) || {}).sub; if (k[0] === 's' && sub) return sub[+k.slice(1)].go(); const x = shown[+k.slice(1)]; if (x) x.go(); });
     } catch (e){ console.warn('principale', e); } }; }
 
 try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, configurable: true}); } catch {}
+
+/* ===== b20261227h: TRATTATIVE ATTIVE come FC — schede Acquisto / Cessione / Prestiti in arrivo / Prestiti in uscita / Rinnovi, Mostra azioni ===== */
+{ const css = document.createElement('style'); css.textContent = `
+  .fta{padding:0 12px 24px;font-family:Inter,sans-serif}
+  .fta .tabs2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 10px}.fta .tabs2::-webkit-scrollbar{display:none}
+  .fta .tabs2 button{flex:0 0 auto;width:auto;border-radius:999px;border:1px solid #c9d4ea;background:#fff;color:#1b2a4a;font:700 13px Inter;padding:8px 12px;cursor:pointer;position:relative}
+  .fta .tabs2 button[aria-current]{background:#0b1530;color:#fff;border-color:#0b1530}
+  .fta .tabs2 .dt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#facc15;margin-left:5px;vertical-align:2px}
+  .fta .hd,.fta .rw{display:flex;gap:6px;align-items:center;padding:0 10px}
+  .fta .hd{font:800 10px Inter;color:#6b778c;margin-bottom:4px}
+  .fta .rw{width:100%;background:#13224a;color:#fff;border:0;border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer;text-align:left;font-family:Inter}
+  .fta .rw[aria-current]{background:#2c4a7a;box-shadow:inset 0 0 0 2px #7ee2b8}
+  .fta .c1{width:26px;flex:0 0 26px}.fta .nm{flex:1;min-width:0;font:700 13px Inter}.fta .nm small{display:block;font:600 11px Inter;color:#9fb0d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fta .n{width:34px;text-align:center;font:900 13px Inter}.fta .v{width:54px;text-align:right;font:700 12px Inter;color:#7ee2b8}.fta .s{width:26px;text-align:right;font-size:15px}
+  .fta .hd .n,.fta .hd .v,.fta .hd .s{color:#6b778c;font-weight:800;font-size:10px}
+  .fta .det{margin-top:10px;background:linear-gradient(160deg,#23406c,#13224a);border:1px solid #3a5a8e;border-radius:16px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:10px}
+  .fta .det .top{display:flex;align-items:center;gap:10px}.fta .det .st{font:900 16px Inter;text-transform:uppercase}
+  .fta .det .two{display:flex;border-top:1px solid #3a5a8e;padding-top:10px}.fta .det .two>div{flex:1}.fta .det .two>div+div{border-left:1px solid #3a5a8e;padding-left:12px}
+  .fta .det .l{font:600 12px Inter;color:#cdd7ee}.fta .det .big{font:900 20px Inter}
+  .fta .det .msg{font:600 13px Inter;line-height:1.45;color:#e6ecf8}
+  .fta .det .bts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fta .det .bts button{height:46px;border-radius:12px;border:0;font:800 14px Inter;cursor:pointer}
+  .fta .empty{background:#fff;border:1px dashed #c9d4ea;border-radius:12px;padding:16px;color:#6b778c;font:600 13px Inter}
+  .fta .old{margin-top:14px;background:none;border:0;color:#0a8f68;font:800 13px Inter;cursor:pointer;width:auto}
+  .fax{background:radial-gradient(circle at 50% 25%,#2a2f45,#0f1118 70%);color:#fff;border-radius:16px;padding:16px;font-family:Inter;display:flex;flex-direction:column;gap:12px}
+  .fax .fn{font:700 12px Inter;color:#cdd7ee;text-transform:uppercase}.fax .ln{font:900 26px Inter;text-transform:uppercase;line-height:1}
+  .fax .inf{text-align:center;font:600 12px Inter;color:#cdd7ee;line-height:1.45}.fax .inf b{color:#7ee2b8}
+  .fax .fxsh{align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 22px;border-radius:18px 18px 40px 40px;background:linear-gradient(180deg,#3a3f55,#1d2030);border:1px solid #5b6178}
+  .fax .fxsh .fxol{font:600 12px Inter;color:#cdd7ee}.fax .fxsh .fxov{font:900 24px Inter}
+  .fax .tb{display:flex;flex-direction:column;gap:4px;font:600 12px Inter}.fax .tb div{display:flex;justify-content:space-between;border-top:1px solid #333a50;padding-top:5px}.fax .tb b{font-weight:900;text-transform:uppercase}
+  .fax .tc{text-align:center;font:900 14px Inter;color:#22d3ee;letter-spacing:1px}
+  .fax .act{display:flex;flex-direction:column;gap:6px}.fax .act button{width:100%;text-align:left;border:0;border-radius:12px;padding:13px 14px;font:800 14px Inter;background:#1d2232;color:#fff;cursor:pointer}
+  .fax .act button.p{background:linear-gradient(90deg,#4b8a9a,#5d6b8a);}
+  .fax .bud{font:600 12px Inter;color:#cdd7ee}.fax .bud b{color:#4ade80}`; document.head.appendChild(css);
+  const TT = [['acq', 'Acquisto'], ['ces', 'Cessione'], ['pin', 'Prestiti in arrivo'], ['pout', 'Prestiti in uscita'], ['rin', 'Rinnovi contratto']];
+  const me = () => (LMUSER && LMUSER.id) || '';
+  const isLoanF = f => /^Prestito/.test(f || '');
+  function rowsOf(k){ const R = [];
+    try { if (k === 'acq' || k === 'pin') S.deals.filter(d => !d.end && (k === 'pin') === isLoanF(d.f)).forEach(d => { const w = d.w || {}; R.push({id: 'd' + d.id, nm: w.nm, sub: (w.role || '') + ' · ' + (w.club || ''), club: w.club, o: w.ovr, a: w.age, v: d.off, st: '⏳', stato: 'Trattativa in corso', msg: d.msg || '', l1: isLoanF(d.f) ? 'Prestito' : 'La tua offerta', v1: fmtM(d.off), l2: 'Formula', v2: d.f || '—',
+        acts: [['Riapri la trattativa', () => dealView(d.id), 1]]}); }); } catch {}
+    try { if (pOn && pOn()) PROP.rows.filter(r => r.from === me() && ['pend', 'agr', 'ctr'].includes(r.st) && (k === 'pin') === (r.kind === 'loan') && (k === 'acq' || k === 'pin')).forEach(r => R.push({id: 'p' + r.id, nm: r.pn, sub: (r.pr || '') + ' · ' + (r.tc || r.tn || 'manager'), club: r.tc, o: r.po || r.ovr, a: r.pa || r.age, v: r.price, st: r.st === 'agr' ? '❗' : '⏳', stato: r.st === 'agr' ? 'Accordo tra club: tocca al giocatore' : r.st === 'ctr' ? 'Controproposta da leggere' : 'In attesa di risposta', msg: 'Trattativa con un altro manager.', l1: r.kind === 'loan' ? 'Prestito' : 'La tua offerta', v1: fmtM(r.price || 0), l2: 'Manager', v2: r.tn || r.tc || '—',
+        acts: [['Apri la trattativa', () => propOpenAll(), 1]]})); } catch {}
+    try { if (k === 'ces' || k === 'pout') (S.inOff || []).filter(o => (k === 'ces') === (o.type === 'v')).forEach(o => { const p = P(o.pid); if (!p) return; R.push({id: 'o' + o.id, nm: p.nm, sub: (p.role || '') + ' · ' + o.club, club: o.club, o: p.ovr, a: p.age, v: o.amt, st: '❗', stato: 'Richiesta del ' + o.club, msg: `Il ${o.club} è interessato a ${p.nm}. Valore stimato ${fmtM(value(p))}.`, l1: o.type === 'v' ? 'Offerta trasferimento' : 'Offerta per il prestito', v1: fmtM(o.amt), l2: 'Club', v2: o.club, val: value(p),
+        acts: [[o.type === 'v' ? 'Accetta offerta' : 'Accetta richiesta di prestito', () => { closeModal(); cpuOfferAccept(o); }, 1], ['Tratta con il club', () => { closeModal(); inOffTalk(o.id); }], ['Rifiuta offerta', () => { S.inOff = (S.inOff || []).filter(x => x !== o); save(); closeModal(); toast('❌ Offerta rifiutata'); draw(); }]]}); }); } catch {}
+    try { if ((k === 'ces' || k === 'pout') && typeof propIn === 'function') propIn().filter(r => (k === 'pout') === (r.kind === 'loan')).forEach(r => R.push({id: 'q' + r.id, nm: r.pn, sub: (r.pr || '') + ' · ' + (r.fc || r.fn || 'manager'), club: r.fc, o: r.po || r.ovr, a: r.pa || r.age, v: r.price, st: '❗', stato: 'Proposta da ' + (r.fn || 'un manager'), msg: 'Hai 10 minuti per rispondere, poi scade.', l1: r.kind === 'loan' ? 'Offerta per il prestito' : 'Offerta trasferimento', v1: fmtM(r.price || 0), l2: 'Manager', v2: r.fn || '—',
+        acts: [['Rispondi alla proposta', () => propOpenAll(), 1]]})); } catch {}
+    try { if (k === 'rin') S.roster.filter(p => !p.loan && !p.mloan && ceOf(p) <= 1).forEach(p => R.push({id: 'r' + p.id, nm: p.nm, sub: (p.role || '') + ' · ' + p.age + ' anni', club: MYN, o: p.ovr, a: p.age, v: value(p), st: '✍️', stato: 'Contratto in scadenza', msg: `Il contratto di ${p.nm} scade a fine stagione. Se non rinnovi, va via a parametro zero.`, l1: 'Stagioni rimaste', v1: String(ceOf(p)), l2: 'Ingaggio', v2: fmtM(wage(p)) + '/anno',
+        acts: [['Rinnova il contratto', () => { closeModal(); rnModal(p.id); }, 1], ['Lascia scadere', () => { closeModal(); toast('Ok: ' + p.nm + ' andrà via a fine stagione'); }]]})); } catch {}
+    return R; }
+  window.propOpenAll = () => { const b = modal('🤝 Proposte tra manager', '<div id="pvx"></div>'); try { proView(b.querySelector('#pvx')); } catch (e){ b.innerHTML = '<p class="hint">Proposte non disponibili.</p>'; } };
+  function actionsModal(x){ const parts = String(x.nm || '').split(' '), ln = parts.pop(), fn = parts.join(' ');
+    const b = modal('', `<div class="fax"><div><div class="fn">${esc(fn)}</div><div class="ln">${esc(ln)}</div></div>
+      <div class="inf">ⓘ ${esc(x.msg || '')}${x.val ? `<br>Un’offerta equa è compresa tra <b>${fmtM(rndAmt(x.val * .8))}</b> e <b>${fmtM(rndAmt(x.val * 1.15))}</b>.` : ''}</div>
+      <div class="fxsh">${x.club ? crestOf(x.club, 54) : ''}<span class="fxol">${esc(x.l1)}</span><span class="fxov">${esc(x.v1)}</span></div>
+      <div class="tb"><div><span>${esc(x.l2)}</span><b>${esc(String(x.v2))}</b></div><div><span>Stato</span><b>${esc(x.stato)}</b></div></div>
+      <div class="tc">TRATTATIVA IN CORSO</div>
+      <div class="act">${x.acts.map((a, i) => `<button class="${a[2] ? 'p' : ''}" data-fa="${i}">${esc(a[0])}</button>`).join('')}</div>
+      <div class="bud">Budget adesso <b>${fmtM(S.money)}</b></div></div>`);
+    b.querySelectorAll('[data-fa]').forEach(bt => bt.onclick = () => x.acts[+bt.dataset.fa][1]()); }
+  const M0 = VIEWS.merc; VIEWS.merc = v => { if (SUB.m4 !== 'tratt' || SUB.old || !isMgr()) return M0(v);
+    const tab = SUB.tt || (TT.find(t => rowsOf(t[0]).some(r => r.st === '❗')) || TT[0])[0], L = rowsOf(tab), sel = L.find(r => r.id === SUB.ts) || L[0];
+    let head = ''; try { head = mktHead(); } catch {}
+    v.innerHTML = head + `<div class="fta"><div class="tabs2">${TT.map(([k, n]) => { const has = rowsOf(k).some(r => r.st === '❗'); return `<button data-tt="${k}" ${k === tab ? 'aria-current="page"' : ''}>${n}${has ? '<span class="dt"></span>' : ''}</button>`; }).join('')}</div>` +
+      (L.length ? `<div class="hd"><span class="c1">DA</span><span class="nm">NOME</span><span class="n">TOT</span><span class="n">ETÀ</span><span class="v">VALORE</span><span class="s">STATO</span></div>` + L.map(r => `<button class="rw" data-tr="${esc(r.id)}" ${sel && r.id === sel.id ? 'aria-current="true"' : ''}><span class="c1">${r.club ? crestOf(r.club, 22) : ''}</span><span class="nm">${esc(r.nm || '—')}<small>${esc(r.sub || '')}</small></span><span class="n">${r.o || '—'}</span><span class="n">${r.a || '—'}</span><span class="v">${r.v ? fmtM(r.v) : '—'}</span><span class="s">${r.st}</span></button>`).join('') +
+        (sel ? `<div class="det"><div class="top">${sel.club ? crestOf(sel.club, 34) : ''}<div style="flex:1"><div class="l">${esc(sel.club || '')}</div><div class="st">${esc(sel.stato)}</div></div><span class="l" style="text-align:right">${mktOpen() ? 'Mercato<br><b style="color:#facc15">aperto</b>' : 'Mercato<br><b style="color:#f87171">chiuso</b>'}</span></div><div class="two"><div><div class="l">${esc(sel.l1)}</div><div class="big">${esc(sel.v1)}</div></div><div><div class="l">${esc(sel.l2)}</div><div class="big" style="font-size:15px">${esc(String(sel.v2))}</div></div></div>${sel.msg ? `<div class="msg">${esc(sel.msg)}</div>` : ''}<div class="bts"><button data-sa="1" style="background:#00c389;color:#0b1530">⚙️ Mostra azioni</button><button data-sp="1" style="background:#fff;color:#0b1530">👤 Profilo</button></div></div>` : '')
+        : `<div class="empty">${{acq: 'Nessun acquisto in corso. Cerca giocatori in Osservazione › Cerca giocatori.', ces: 'Nessuna offerta per i tuoi giocatori.', pin: 'Nessun prestito in arrivo in corso.', pout: 'Nessuna richiesta di prestito per i tuoi giocatori.', rin: 'Nessun contratto in scadenza.'}[tab]}</div>`) +
+      `<button class="old" data-old="1">📋 Vista completa (trattative calde, storico, proposte)</button></div>`;
+    v.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { SUB.tt = b.dataset.tt; SUB.ts = null; draw(); });
+    v.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { SUB.ts = b.dataset.tr; draw(); });
+    const sa = v.querySelector('[data-sa]'); if (sa) sa.onclick = () => actionsModal(sel);
+    const sp = v.querySelector('[data-sp]'); if (sp) sp.onclick = () => { try { const p = S.roster.find(q => q.nm === sel.nm); if (p) return playerModal(p.id); const w = WORLD.find(q => q.nm === sel.nm); if (w) return dealModal(w.wid); toast('Profilo non disponibile'); } catch {} };
+    v.querySelector('[data-old]').onclick = () => go('merc', {m4: 'tratt', old: 1}); };
+}
 </script>
 </body>
 </html>
