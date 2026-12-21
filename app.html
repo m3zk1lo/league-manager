@@ -220,7 +220,7 @@ body.m-adm #rail [data-r]{display:none !important}
     <div id="top">
       <button class="back" id="back" aria-label="Indietro">←</button><button class="back hubb" id="bHome" aria-label="Centrale" style="font-size:17px">🏠</button><button class="back hubb" id="bMenu2" aria-label="Menu" style="font-size:18px">☰</button><div id="ttl">Home</div><button class="back" id="tutB" aria-label="Guida di questa sezione" style="font:800 16px Inter;width:34px;min-width:34px;padding:0">?</button>
       <div class="pill m"><i>€</i><span id="money"></span></div>
-      <div class="pill p" title="Punti Allenamento"><i>⚡</i><span id="pa"></span><span class="hidep" style="color:var(--sub);font-weight:600">PA</span></div>
+      <span id="pa" hidden></span>
       <button class="ib hidep" id="bRules" aria-label="Regolamento">?</button>
       <button class="ib" id="bMail" aria-label="Posta">✉<b id="nMail" hidden></b></button>
       <button class="ib" id="bTodo" aria-label="Cose da fare">🔔<b id="nTodo" hidden></b></button>
@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228m';
+const BUILD = 'b20261228n';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -942,10 +942,9 @@ VIEWS.spec = v => { const K = [['cap', 'Capitano', '🎗️'], ['rig', 'Rigori',
     m.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { S.spec[k] = +x.dataset.p; save(); closeModal(); draw(); }); }); };
 /* ---------- ROSA ---------- */
 VIEWS.rosa = v => { const wsum = S.roster.reduce((a, p) => a + wage(p), 0);
-  v.innerHTML = `<div class="tabs"><button aria-current="page">Rosa (${S.roster.length})</button><button data-go="form">Formazione</button><button data-go="all">Allenamento</button></div>
-    <div style="padding:8px 14px;display:flex;flex-wrap:wrap;gap:16px;font-size:14px"><span>💶 Budget <b>${fmtM(S.money)}</b></span><span>📑 Monte ingaggi <b>${fmtM(wsum)}</b> / ${fmtM(S.wcap)}</span><span>👥 ${(() => { const R = leagueRules(); return R.list ? `Lista <b>${S.roster.filter(x => x.age >= 22).length}</b>/${R.list} (dai 22 anni)` : 'Nessun limite di giocatori'; })()}</span></div>
-    <div class="thead" style="grid-template-columns:minmax(0,2.2fr) .6fr .7fr .7fr 1fr 1fr" ><span>Giocatore</span><span>Età</span><span>Pos</span><span>OVR</span><span class="hidep">Morale</span><span>Valore</span></div>
-    ${[0, 1, 2, 3].map(g => `<div class="sec">${GRPN[g]}</div>` + S.roster.filter(p => (GRP[p.role] ?? 2) === g).sort((a, b) => b.ovr - a.ovr).map(p => `<div class="tr click" data-p="${p.id}" style="grid-template-columns:minmax(0,2.2fr) .6fr .7fr .7fr 1fr 1fr"><span><b>${esc(p.nm)}</b> ${S.xi.includes(p.id) ? '<span class="chip ok">tit.</span>' : ''}${p.inj ? ' 🚑' : ''}${p.sus ? ' 🟥' : ''}${S.auc.some(a => a.pid === p.id && !a.done) ? ' <span class="chip wait">asta</span>' : ''}<br><small class="g">${RUOLI[p.ruolo]} · stip. ${fmtM(wage(p))}</small></span><span>${p.age}</span><span class="g">${LBL[p.role]}</span><b>${p.ovr}</b><span class="hidep"><span class="bar" style="background:#dde3ef;height:12px"><i style="width:${p.mor}%;background:${p.mor > 60 ? '#45b82a' : p.mor > 35 ? '#f0a020' : '#d8402a'}"></i></span></span><span>${fmtM(value(p))}</span></div>`).join('')).join('')}${loanView()}${moutView()}`;
+  if (window.fhrBody) fhrBody(v, {title: `Rosa (${S.roster.length})`, top: `<div class="fhrK"><span>💶 Budget <b>${fmtM(S.money)}</b></span><span>📑 Ingaggi <b>${fmtM(wsum)}</b> / ${fmtM(S.wcap)}</span></div>`,
+    ext: p => `${S.xi.includes(p.id) ? ' · <i class="fhT">titolare</i>' : ''}${S.auc.some(a => a.pid === p.id && !a.done) ? ' · <i class="fhT a">all’asta</i>' : ''}`, bottom: loanView() + moutView()});
+  else v.innerHTML = loanView() + moutView();
   v.querySelectorAll('[data-lo]').forEach(r => r.onclick = () => loanModal(+r.dataset.lo)); v.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { const m = S.mout[+b.dataset.mq]; dmQuick(m.to, m.tn, `Ciao, ti scrivo per ${m.nm} che ti ho dato in prestito: vedo che ${(() => { const pr = PREPS[m.to]; return pr && (pr.xi || []).some(x => nNorm(x.n) === nNorm(m.nm)) ? 'gioca, grazie' : 'gioca poco'; })()}. Possiamo trovare un accordo per farlo giocare di più?`); }); if (!PREPS._t || Date.now() - PREPS._t > 60e3) mlLoad();
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); v.querySelectorAll('[data-p]').forEach(r => r.onclick = () => playerModal(+r.dataset.p)); try { wgRaiseUI(v); } catch {} };
 const talentLbl = p => (p.gio || 0) >= 5 || p.star ? '★'.repeat(clamp(Math.round(((p.pot || 60) - 50) / 9), 1, 5)) : '?';
@@ -1076,7 +1075,7 @@ VIEWS.merc = v => { const t = SUB.t || 'lista'; const TB = [['lista', 'Lista dei
       ${S.auc.filter(a => a.done).length ? `<div class="card"><h3>Aste concluse</h3><div class="mb">${S.auc.filter(a => a.done).slice(-6).reverse().map(a => `<div>${esc(a.nm)}: ${a.by ? (a.off ? `offerta finale di <b>${esc(a.by)}</b>: <b>${fmtM(a.bid)}</b>. Nessuna vendita automatica: decidi tu in Offerte ricevute` : `venduto a <b>${esc(a.by)}</b> per <b>${fmtM(a.bid)}</b>`) : 'nessuna offerta, resta in rosa'}</div>`).join('')}</div></div>` : ''}
       <p class="hint">Un’offerta negli ultimi 30 secondi riporta il tempo a 30 secondi. ${SOLO ? 'Offline i club rispondono subito.' : 'L’asta dura 3 minuti. Alla fine l’offerta più alta ti arriva come proposta: non si vende niente senza il tuo OK.'}</p></div>`;
     m.querySelectorAll('[data-aw]').forEach(b => b.onclick = () => aucWd(+b.dataset.aw));
-    m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (!mktOpen()) return toast('🔒 Mercato chiuso'); const L = S.roster.filter(p => !p.loan && !S.auc.some(a => a.pid === p.id && !a.done)).sort((a, b) => b.ovr - a.ovr); const x = modal('Chi vuoi vendere?', L.map(p => `<div class="tr click" data-p="${p.id}" style="grid-template-columns:50px 1fr 60px 80px"><b>${LBL[p.role]}</b><span>${esc(p.nm)}</span><b>${p.ovr}</b><span>${fmtM(value(p))}</span></div>`).join(''));
+    m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (!mktOpen()) return toast('🔒 Mercato chiuso'); const L = S.roster.filter(p => !p.loan && !S.auc.some(a => a.pid === p.id && !a.done)).sort((a, b) => b.ovr - a.ovr); const x = modal('Chi vuoi vendere?', window.fhrRowsHTML ? `<div class="fhr" style="padding:0">${fhrRowsHTML(L, 0, p => ' · ' + fmtM(value(p)))}</div>` : L.map(p => `<div class="tr click" data-p="${p.id}"><b>${LBL[p.role]}</b> ${esc(p.nm)} <b>${p.ovr}</b> ${fmtM(value(p))}</div>`).join(''));
       x.querySelectorAll('[data-p]').forEach(r => r.onclick = () => { closeModal(); playerModal(+r.dataset.p); }); }); }
   if (t === 'ric'){ S.inOff = (S.inOff || []).filter(o => P(o.pid)); const mine = Object.keys(S.mine || {}).map(k => P(+k)).filter(Boolean);
     m.innerHTML = `<div class="wrap"><div class="card"><h3>Offerte per i tuoi giocatori</h3><div class="mb">${S.inOff.length ? S.inOff.map(o => { const p = P(o.pid); return `<div class="tr" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:8px;align-items:center"><span><b>${esc(p.nm)}</b> <small class="g">${LBL[p.role]} · ${p.ovr}</small>${pcChip(`data-pci="${p.id}"`)}</span><span>${esc(o.club)}<br><small class="g">${o.type === 'v' ? 'Acquisto' : 'Prestito'}: ${fmtM(o.amt)}</small></span>${o.tc ? '<span class="chip" style="grid-column:1/-1">🔥 In trattativa pubblica (3 minuti)</span>' : `<button class="btn g" data-oa="${o.id}" style="height:38px">Accetta</button><button class="btn gr" data-orf="${o.id}" style="height:38px">Rifiuta</button><button class="btn o" data-ong="${o.id}" style="height:38px;grid-column:1/-1">💬 Tratta${o.ctr ? ' (hanno risposto)' : ''}</button>`}</div>`; }).join('') : '<p class="hint">Nessuna offerta per ora. Metti un tuo giocatore in lista trasferimenti o in lista prestiti dalla sua scheda: i club CPU si faranno avanti.</p>'}</div></div>
@@ -1700,6 +1699,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🌍 Campionati', 'Dalla sesta icona in alto vedi tutti i campionati del mondo, divisi per paese: chi è primo, a che giornata sono e quanti manager veri ci giocano. Tocchi un campionato e si apre la sua pagina con Classifica, Incontri (risultati toccabili), Notizie, statistiche dei giocatori e delle squadre, Trasferimenti, Squadra della settimana e Manager. Nelle schede ⭐ Giocatori trovi i migliori e i peggiori per voto medio, i capocannonieri e gli assist; in 🔥 Squadre chi è in forma e chi è in crisi nelle ultime 5 partite.'],
   ['🪑 Mercato degli allenatori', 'Tutti i club CPU del mondo hanno un allenatore (nome, età, stile di gioco e reputazione da 1 a 5 ★, più alta nei club forti). Dalla 6ª giornata chi va male può essere esonerato: finisce tra gli svincolati e il club prende un sostituto tra gli svincolati di livello simile (a volte prima ad interim). Lo vedi in Manager → Mercato allenatori (Movimenti, Svincolati, Panchine di ogni campionato), nelle notizie e nella scheda di ogni club.'],
   ['📈 I PA solo nel Piano di crescita', 'I Punti Allenamento dei giocatori si usano solo da Rosa → Piani di crescita. Tocchi un giocatore e puoi: avviare il piano automatico (cosa allenare, intensità, un secondo ruolo da imparare in 8 giornate); con «⚡ Usa subito i PA» allenare subito una voce o un tratto speciale; fare il 🔁 cambio ruolo immediato (10 PA, 15 sopra 72 di forza, 20 sopra 80): il giocatore passa al nuovo ruolo, il vecchio resta come secondo ruolo e la forza si ricalcola. Il cambio ruolo si fa SOLO qui, con i PA (dalla scheda del giocatore non si può più). Non c’è un limite di punti a stagione: ognuno spende i PA come vuole e fa crescere un giocatore quanto crede (senza superare il suo potenziale). La pagina «Settimana di lavoro» resta per le 5 sedute di squadra.'],
+  ['👕 Rose con la stessa grafica', 'La Rosa, l’Hub rosa e l’elenco «Chi vuoi vendere?» hanno la stessa grafica: forza colorata col ruolo, nome, età e le schede Stato / Statistiche / Attributi / Contratti con i filtri per reparto. Tocca un giocatore per aprire la sua scheda. I Punti Allenamento (⚡ PA) non sono più nella barra in alto: li vedi nel Piano di crescita, l’unico posto dove si spendono.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7448,15 +7448,17 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
     return [[fmtM(wage(p)), ''], [ceS(p), ceS(p) === 'ultimo' ? '#fb923c' : ''], [p.cl ? fmtM(p.cl) : '—', '']]; };
   const FIL = [['Tutti', null], ['Portieri', 0], ['Difensori', 1], ['Centrocampisti', 2], ['Attaccanti', 3]];
   TTL.fhr = '👕 Hub rosa';
-  VIEWS.fhr = v => { const t = SUB.ht || 0, f = SUB.hf ?? null, L = S.roster.filter(p => f == null || (GRP[p.role] ?? 2) === f).sort((a, b) => (GRP[a.role] ?? 2) - (GRP[b.role] ?? 2) || b.ovr - a.ovr);
-    v.innerHTML = `<div class="fhr"><h1>Hub rosa</h1><div class="tb2">${TABS.map((x, i) => `<button data-ht="${i}" class="${i === t ? 'on' : ''}">${x[0]}</button>`).join('')}</div>
+  window.fhrRowsHTML = (L, t, ext) => L.map(p => `<div class="rw" data-p="${p.id}"><div class="ov2" style="background:${tier(p.ovr)}">${p.ovr}<small>${esc(LBL[p.role] || p.role)}</small></div><div class="nm"><b>${esc(p.nm)}${p.inj ? ' 🚑' : p.sus ? ' 🟥' : ''}${p.loan ? ' 🔁' : ''}</b><span>${p.age} anni · ${esc(RUOLI[p.ruolo ?? 2] || '')}${ext ? ext(p) : ''}</span></div>${cols(p, t).map(([x, c]) => `<span class="c" style="${c ? 'color:' + c : ''}">${esc(String(x))}</span>`).join('')}</div>`).join('');
+  window.fhrBody = (v, o) => { o = o || {}; const t = SUB.ht || 0, f = SUB.hf ?? null, L = S.roster.filter(p => f == null || (GRP[p.role] ?? 2) === f).sort((a, b) => (GRP[a.role] ?? 2) - (GRP[b.role] ?? 2) || b.ovr - a.ovr);
+    v.innerHTML = `<div class="fhr wrap"><h1>${o.title || 'Hub rosa'}</h1>${o.top || ''}<div class="tb2">${TABS.map((x, i) => `<button data-ht="${i}" class="${i === t ? 'on' : ''}">${x[0]}</button>`).join('')}</div>
       <div class="tb2">${FIL.map((x, i) => `<button data-hf="${i}" class="${x[1] === f ? 'on' : ''}">${x[0]}</button>`).join('')}</div>
       <div class="hd"><span>GIOCATORE · ${L.length}</span>${TABS[t][1].map(c => `<span>${c}</span>`).join('')}</div>
-      ${L.map(p => `<div class="rw" data-hp="${p.id}"><div class="ov2" style="background:${tier(p.ovr)}">${p.ovr}<small>${esc(LBL[p.role] || p.role)}</small></div><div class="nm"><b>${esc(p.nm)}${p.inj ? ' 🚑' : p.sus ? ' 🟥' : ''}${p.loan ? ' 🔁' : ''}</b><span>${p.age} anni · ${esc(RUOLI[p.ruolo ?? 2] || '')}</span></div>${cols(p, t).map(([x, c]) => `<span class="c" style="${c ? 'color:' + c : ''}">${esc(String(x))}</span>`).join('')}</div>`).join('')}
-      <button class="btn" id="fhrOld" style="margin-top:12px;background:transparent;border:1px solid #2c4a9a">📋 Rosa completa (vista di prima)</button></div>`;
+      ${fhrRowsHTML(L, t, o.ext)}${o.bottom || ''}</div>`;
     v.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { SUB.ht = +b.dataset.ht; draw(); });
     v.querySelectorAll('[data-hf]').forEach(b => b.onclick = () => { SUB.hf = FIL[+b.dataset.hf][1]; draw(); });
-    v.querySelectorAll('[data-hp]').forEach(r => r.onclick = () => fhrCard(+r.dataset.hp)); v.querySelector('#fhrOld').onclick = () => go('rosa'); };
+    v.querySelectorAll('.fhr .rw[data-p]').forEach(r => r.onclick = () => fhrCard(+r.dataset.p)); };
+  TTL.fhr = '👕 Hub rosa';
+  VIEWS.fhr = v => fhrBody(v);
   const pm0 = playerModal; window.playerModalOld = pm0;
   window.fhrCard = (id, tab) => { const p = P(id); if (!p) return; const t = tab || 0, a = p.att || {}, f = Math.round(p.fit ?? 100), m = Math.round(p.mor ?? 70);
     let body = '';
@@ -8275,6 +8277,12 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
   soloRoleSet = () => toast('Il ruolo si cambia dal Piano di crescita, con i PA');
 }
 
+
+/* ===== b20261228n: tutte le rose con la grafica dell'Hub rosa; ⚡ PA tolto dalla barra in alto ===== */
+{
+  const st = document.createElement('style'); st.textContent = `.fhrK{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.fhrK span{background:#13224a;border:1px solid #2c4a9a;border-radius:999px;padding:6px 12px;font:600 13px Inter;color:#cdd7ee}.fhrK b{color:#fff}
+  .fhT{font-style:normal;font-weight:800;color:#4ade80}.fhT.a{color:#fbbf24}.fhr #loanView,.fhr #moutView{margin-top:14px}`; document.head.appendChild(st);
+}
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
