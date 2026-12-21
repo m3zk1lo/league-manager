@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229b';
+const BUILD = 'b20261229c';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1708,7 +1708,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['😶 Messaggi senza risposta', 'Se non rispondi a un giocatore entro 2 giornate, si sente ignorato: morale −5 (−8 se voleva giocare di più o andare via). Se aveva la febbre si allena lo stesso: perde 15 di fiato e c’è il rischio (35%) che si fermi per 2 giornate. Ti arriva una mail e il giocatore potrà scriverti di nuovo più avanti.'],
   ['🤒 Giocatori malati', 'Se un giocatore ha la febbre e lo mandi a casa (o si ferma perché ha giocato con la febbre) diventa «Malato 🤒»: non è un infortunio, ma salta la partita e non si può schierare finché non guarisce. Lo vedi con 🤒 in Formazione, in Rosa e in Infermeria (sezione Malati).'],
   ['🖤 Richieste personali dei giocatori', 'A volte un giocatore ti scrive per qualcosa della sua vita: un lutto in famiglia 🖤, la nascita di un figlio 👶, il matrimonio 💍, un familiare in ospedale 🏥, problemi personali 🏠, un fastidio fisico 🩹 o un esame 📚. Se dici sì salta la prossima partita (tranne l’esame) con l’icona del motivo in Formazione, Rosa e Infermeria, e il morale sale. Se dici no gioca, ma il morale scende (con il fastidio c’è anche il rischio che si faccia male). Se non rispondi entro 2 giornate, va lo stesso e il morale scende.'],
-  ['✍️ Contratto trattabile', 'Quando una società ti sceglie, prima di firmare puoi trattare il contratto: stipendio, durata, bonus obiettivo (se a fine stagione la società è soddisfatta), bonus per ogni trofeo o promozione, buonuscita se vieni esonerato, budget mercato extra e premio alla firma. La barra ti dice quanto stai chiedendo: verde la società accetta, rosso dice di no. Hai 3 proposte: poi arriva l’ultima offerta, prendere o lasciare. Se rifiuti, la società passa al secondo manager in graduatoria e tu puoi prendere un club rimasto libero.'],
+  ['✍️ Contratto trattabile', 'Quando una società ti sceglie, prima di firmare puoi trattare il contratto: stipendio, durata, bonus obiettivo (se a fine stagione la società è soddisfatta), bonus per ogni trofeo o promozione, buonuscita se vieni esonerato, budget mercato extra e premio alla firma. La barra ti dice quanto stai chiedendo: verde la società accetta, rosso dice di no. Hai 3 proposte: poi arriva l’ultima offerta, prendere o lasciare. Se rifiuti, la società passa al secondo manager in graduatoria e tu puoi prendere un club rimasto libero. Se sei secondo in graduatoria per un altro club e il primo rifiuta, ricevi anche quell’offerta (anche se non hai ancora firmato la tua): scegli quale firmare, l’altra passa al manager successivo.'],
   ['💼 Soldi del manager in alto', 'Nella barra in alto ora vedi 💼 i tuoi soldi da manager (stipendi, premi, bonus del contratto), non il budget del club. Toccali per aprire la sezione Manager. Il budget del club lo trovi in Mercato e in Rosa.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
@@ -8537,17 +8537,21 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
   { const me0 = mgEnd; mgEnd = function(why){ try { const M = mg(), st = M && M.hist[0], k = st && st.ctr; if (why === 'esonerato' && k && k.ex && !st.end){ const left = Math.max(0, (st.s0 + (st.yrs || 1)) - (S.season || 1)), v = Math.round(st.wage * left * k.ex / 100); if (v > 0){ mgPay(v, 'Buonuscita'); mail('Società', '💼 Buonuscita', `Per l’esonero ricevi la buonuscita prevista dal contratto: ${fmtM(v)}.`, null); } } } catch {} return me0.apply(this, arguments); }; }
   /* rifiuto: il club passa al secondo in graduatoria (calcolato uguale su tutti i telefoni) */
   const REJ = {L: []};
-  window.candReject = async ci => { try { const c = candWin(); await sb.from('docs').upsert({col: 'gioco_off', id: 'crej-' + LMUSER.id, data: {uid: LMUSER.id, ci, to: c ? c.to : 0, ts: Date.now()}}, {onConflict: 'col,id'}); } catch { return toast('Server lento: riprova'); }
+  window.candReject = async ci => { try { const c = candWin(); await sb.from('docs').upsert({col: 'gioco_off', id: 'crej-' + LMUSER.id + '-' + ci, data: {uid: LMUSER.id, ci, to: c ? c.to : 0, ts: Date.now()}}, {onConflict: 'col,id'}); } catch { return toast('Server lento: riprova'); }
     CAND.at = 0; await candLoad(true); const nu = Object.keys((CAND.res || {}).asg || {}).find(u => CAND.res.asg[u] === ci); if (nu){ try { pushTo([nu], '🗳️ Sei stato scelto!', `La ${FCW.clubs[ci][0]} ha scelto il tuo progetto: entra nel gioco per firmare.`); } catch {} }
     try { sackNews(`🗳️ ${NICK} rifiuta il contratto della ${FCW.clubs[ci][0]}${nu ? ': la società passa al secondo in graduatoria' : ''}.`); } catch {} try { document.getElementById('candS')?.remove(); } catch {} location.reload(); };
   const cl0 = candLoad; candLoad = async function(force){ const out = await cl0.apply(this, arguments); try { if (!sb || !CAND.res || !CAND.res.asg) return out; const c = candWin();
       if (force || !REJ.at || Date.now() - REJ.at > 30e3){ REJ.at = Date.now(); const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_off').like('id', 'crej-%').limit(300); REJ.L = (data || []).map(r => r.data).filter(d => d && (!c || d.to === c.to)).sort((a, b) => a.ts - b.ts); }
-      if (!REJ.L.length) return out; const base = CAND.res.asg0 || CAND.res.asg, asg = {...base}, bad = {}; REJ.L.forEach(r => { bad[r.uid + ':' + r.ci] = 1; });
-      REJ.L.forEach(r => { if (asg[r.uid] !== r.ci) return; delete asg[r.uid]; const taken = new Set(Object.values(asg)); if (taken.has(r.ci)) return;
-        const L = CAND.rows.filter(x => x.uid && x.uid !== r.uid && asg[x.uid] == null && !bad[x.uid + ':' + r.ci] && Array.isArray(x.list) && x.list.some(q => q.ci === r.ci) && !(CAND.gc[r.ci] && CAND.gc[r.ci] !== x.uid))
-          .map(x => ({x, s: candScore(r.ci, {...x.list.find(q => q.ci === r.ci), rep: x.rep, lic: x.lic}).tot})).sort((a, b) => b.s - a.s || (a.x.ts || 0) - (b.x.ts || 0) || (a.x.uid < b.x.uid ? -1 : 1));
-        if (L.length) asg[L[0].x.uid] = r.ci; });
-      CAND.res = {...CAND.res, asg0: base, asg}; } catch (e){ console.warn('crej', e); } return out; };
+      const base = CAND.res.asg0 || CAND.res.asg, bad = {}, signed = {}; REJ.L.forEach(r => { bad[r.uid + ':' + r.ci] = 1; }); Object.entries(CAND.gc || {}).forEach(([ci, u]) => { signed[u] = +ci; });
+      const offers = {}; Object.entries(base).forEach(([u, ci]) => { offers[u] = [ci]; }); const holder = ci => Object.keys(offers).find(u => offers[u].includes(ci));
+      const pass = ci => { if (holder(ci) || (CAND.gc[ci] && !Object.values(base).includes(ci))) return; const L = CAND.rows.filter(x => x.uid && !bad[x.uid + ':' + ci] && (signed[x.uid] == null || signed[x.uid] === ci) && Array.isArray(x.list) && x.list.some(q => q.ci === ci) && !(CAND.gc[ci] && CAND.gc[ci] !== x.uid))
+          .map(x => ({x, s: candScore(ci, {...x.list.find(q => q.ci === ci), rep: x.rep, lic: x.lic}).tot})).sort((a, b) => b.s - a.s || (a.x.ts || 0) - (b.x.ts || 0) || (a.x.uid < b.x.uid ? -1 : 1));
+        if (L.length) (offers[L[0].x.uid] = offers[L[0].x.uid] || []).push(ci); };
+      REJ.L.forEach(r => { const h = offers[r.uid]; if (!h || !h.includes(r.ci)) return; offers[r.uid] = h.filter(c => c !== r.ci); if (!offers[r.uid].length) delete offers[r.uid]; pass(r.ci); });
+      /* chi ha già firmato altrove non tiene le altre offerte: passano avanti */
+      Object.keys(offers).forEach(u => { if (signed[u] == null) return; const drop = offers[u].filter(c => c !== signed[u]); offers[u] = offers[u].filter(c => c === signed[u]); if (!offers[u].length) delete offers[u]; drop.forEach(pass); });
+      const asg = {}; Object.entries(offers).forEach(([u, L]) => { asg[u] = L[0]; });
+      CAND.res = {...CAND.res, asg0: base, asg, offers}; } catch (e){ console.warn('crej', e); } return out; };
 }
 
 /* ===== b20261229a: in alto i soldi del MANAGER (stipendi, premi) al posto del budget del club ===== */
@@ -8567,6 +8571,19 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
         const none = CAND.rows.filter(r => r.uid && res.asg[r.uid] == null);
         modal('🗳️ Assegnazioni', `<p class="hint">${CAND.rows.length} candidati · ${A.length} club assegnati. Ogni manager scelto vede «Firma ed entra» e tratta il contratto.</p>` + A.map(([u, ci]) => `<div class="lgc" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(FCW.clubs[ci][0])}</b><span>🧑‍💼 ${esc(nick(u))}</span></div>`).join('')
           + (none.length ? `<h4 style="margin:12px 0 6px">Senza club (${none.length})</h4><p class="hint">Possono prendere un club rimasto libero.</p>` + none.map(r => `<div class="lgc">${esc(r.nick || 'manager')}</div>`).join('') : '')); }; } catch (e){ console.warn('cAsg', e); } return out; }; }
+
+/* ===== b20261229c: più offerte dopo le candidature (ripescaggi): il manager sceglie quale firmare, le altre passano avanti ===== */
+{
+  const paintOff = () => { try { const d = document.getElementById('candS'); if (!d || !LMUSER || !CAND.res || !CAND.res.offers) return; const L = CAND.res.offers[LMUSER.id] || []; const e = d.querySelector('#cEnt'); if (!e || L.length < 2 || d.querySelector('#cOffX')) return;
+      const box = e.closest('.cl'); box.insertAdjacentHTML('afterend', `<div class="cl" id="cOffX" style="margin-top:10px;border:2px solid #f59e0b"><b>📨 Hai anche ${L.length - 1 === 1 ? 'un’altra offerta' : (L.length - 1) + ' altre offerte'}</b><p class="hint" style="margin:6px 0">Sei arrivato secondo in graduatoria e il primo ha rifiutato. Puoi firmare una sola squadra: quelle che non scegli passano al manager successivo.</p>${L.slice(1).map(ci => `<button class="btn o" data-cof="${ci}" style="width:100%;margin-top:6px">🔁 Preferisco ${esc(FCW.clubs[ci][0])}</button>`).join('')}</div>`);
+      d.querySelectorAll('[data-cof]').forEach(b => b.onclick = async () => { const ci = +b.dataset.cof, cur = L[0]; if (!confirm(`Scegli ${FCW.clubs[ci][0]} e rinunci a ${FCW.clubs[cur][0]}? ${FCW.clubs[cur][0]} passerà al manager successivo.`)) return; b.disabled = true; await candReject(cur); }); } catch (x){ console.warn('cOff', x); } };
+  new MutationObserver(() => { clearTimeout(window.__cOff); window.__cOff = setTimeout(paintOff, 120); }).observe(document.body, {childList: true, subtree: true});
+  /* dopo la firma: le altre offerte non scelte vengono rifiutate da sole, così passano avanti */
+  setInterval(async () => { try { if (!sb || !LMUSER || !CAND.res || !CAND.res.offers || !TAKEN) return; const L = CAND.res.offers[LMUSER.id] || [], mineC = Object.keys(TAKEN).find(ci => TAKEN[ci] === LMUSER.id); if (mineC == null || L.length < 2) return;
+      for (const ci of L) if (ci !== +mineC) await sb.from('docs').upsert({col: 'gioco_off', id: 'crej-' + LMUSER.id + '-' + ci, data: {uid: LMUSER.id, ci, to: (candWin() || {}).to || 0, ts: Date.now(), auto: 1}}, {onConflict: 'col,id'}); CAND.at = 0; } catch {} }, 60000);
+  /* i club offerti a qualcuno non si possono prendere al volo */
+  const cc = clubClaimSafe; clubClaimSafe = async function(ci){ try { if (!SOLO && LMUSER && typeof candClosedRecent === 'function' && candClosedRecent() && CAND.res && CAND.res.offers){ const h = Object.keys(CAND.res.offers).find(u => CAND.res.offers[u].includes(ci)); if (h && h !== LMUSER.id){ toast('🗳️ Questo club è stato offerto a un altro manager', 5000); return false; } } } catch {} return cc.apply(this, arguments); };
+}
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
