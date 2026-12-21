@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228a';
+const BUILD = 'b20261228b';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1688,6 +1688,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📋 Ordini in partita', 'In diretta, toccando un tuo giocatore puoi dargli un ordine solo per lui: Spingi in avanti, Torna in difesa, Passa di più, Tira di più, Pressa alto, Marca a uomo, Resta largo. Nei comandi ci sono anche le istruzioni per tutta la squadra: Possesso palla, Palla lunga, Contropiede, Ripiegate tutti, Pressing alto per tutti. Valgono subito, anche senza pausa, e restano finché non le cambi (toccale di nuovo per toglierle). Attaccare di più lascia più spazio dietro; pressing e marcatura stancano di più e portano qualche fallo in più.'],
   ['🗣️ Richiamo verbale', 'Al primo fallo da cartellino l’arbitro richiama il giocatore a voce (lo vedi nella cronaca). Il giallo arriva solo se ci ricasca. La severità dell’arbitro nelle Impostazioni carriera resta.'],
   ['⏩ Velocità della partita', 'Nelle partite contro la CPU offline e nelle partite di prova, sopra la cronaca puoi scegliere la velocità: ×1, ×2 o ×4. Le pause tattiche e l’intervallo restano uguali. Online, nelle partite con l’orario, la velocità resta normale perché il tempo è uguale per tutti.'],
+  ['👆 Tocco sul giocatore in diretta', 'Tocca un tuo giocatore sul campo: in basso si apre una finestra a metà schermo e sopra continui a vedere la partita. Ha 3 schede: 🔁 Cambio (scegli chi entra dalla panchina lì dentro e confermi; il cambio vale in pausa, se non sei in pausa te la chiede), 📋 Ordine (i 7 ordini al giocatore, valgono subito) e ℹ️ Info (voto, fiato, cartellini, gol). Sul campo, sotto il nome, l’ordine è scritto (per esempio «⬆️ Avanti», «↔️ Largo»). Toccando un avversario vedi solo le sue Info. Mentre la partita si aggiorna la pagina resta ferma dove sei. Il trascinamento dei giocatori resta come prima.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7738,6 +7739,64 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   const st = document.createElement('style'); st.textContent = `@keyframes fpjg{0%{translate:0 0}25%{translate:3px -5px}50%{translate:-3px 2px}75%{translate:4px 4px}100%{translate:-2px -3px}}
   #hvw .fpl{animation:fpjg 2.6s ease-in-out infinite alternate}#hvw .fpl:nth-child(3n){animation-duration:2.1s;animation-delay:-.7s}#hvw .fpl:nth-child(3n+1){animation-duration:3s;animation-delay:-1.3s}#hvw .fpl:nth-child(4n){animation-direction:alternate-reverse}
   @media (prefers-reduced-motion:reduce){#hvw .fpl{animation:none}}`; document.head.appendChild(st);
+}
+
+/* ===== b20261228b: tocco sul giocatore in diretta = finestra a metà schermo (Cambio / Ordine / Info), pagina ferma, ordini scritti ===== */
+{
+  const PO2 = [['av', '⬆️', 'Spingi in avanti', 'Avanti'], ['di', '⬇️', 'Torna in difesa', 'Difesa'], ['pa', '🎯', 'Passa di più', 'Passa'], ['ti', '💥', 'Tira di più', 'Tira'], ['pr', '🏃', 'Pressa alto', 'Pressa'], ['ma', '🔒', 'Marca a uomo', 'Marca'], ['la', '↔️', 'Resta largo', 'Largo']];
+  const st = document.createElement('style'); st.textContent = `#hvPs.ps2{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;z-index:131;background:#101c3d;color:#e2e8f0;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #000a;max-height:48vh;display:flex;flex-direction:column;animation:ps2in .2s}
+  @keyframes ps2in{from{transform:translateY(100%)}to{transform:none}}
+  #hvPs.ps2 .p2h{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}#hvPs.ps2 .p2h b{font:800 16px Inter;color:#fff}#hvPs.ps2 .p2k{font-size:12px;color:#9fb0d0}
+  #hvPs.ps2 .p2x{margin-left:auto;border:0;background:#1e2d5a;color:#fff;width:34px;height:34px;border-radius:17px;font-size:15px;flex:0 0 34px}
+  #hvPs.ps2 .p2t{display:flex;gap:6px;padding:4px 14px 8px}#hvPs.ps2 .p2t button{flex:1;height:36px;border-radius:999px;border:1px solid #2c4a9a;background:#13224a;color:#e2e8f0;font:700 13px Inter}
+  #hvPs.ps2 .p2t button.on{background:#fff;color:#0b1530;border-color:#fff}
+  #hvPs.ps2 .p2b{overflow:auto;padding:0 14px 16px}
+  #hvPs.ps2 .p2bn{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+  #hvPs.ps2 .p2c{flex:0 0 96px;background:#13224a;border:2px solid #2c4a9a;border-radius:12px;padding:8px 6px;text-align:center;color:#fff;font:600 12px Inter}
+  #hvPs.ps2 .p2c b{display:block;font:800 20px Inter}#hvPs.ps2 .p2c small{color:#9fb0d0}#hvPs.ps2 .p2c.on{border-color:#ffd24a;background:#2a2a10}
+  #hvPs.ps2 .p2g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#hvPs.ps2 .p2g button{min-height:42px;border-radius:12px;border:1px solid #2c4a9a;background:#13224a;color:#e2e8f0;font:700 13px Inter;text-align:left;padding:6px 10px}
+  #hvPs.ps2 .p2g button.on{background:#00c08b;color:#06281c;border-color:#00c08b}
+  #hvPs.ps2 .p2go{width:100%;height:44px;margin-top:10px;border:0;border-radius:12px;background:#00c08b;color:#06281c;font:800 15px Inter}#hvPs.ps2 .p2go:disabled{background:#2c3a5f;color:#8796b8}
+  #hvPs.ps2 .p2s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}#hvPs.ps2 .p2s div{background:#13224a;border-radius:10px;padding:8px}#hvPs.ps2 .p2s b{display:block;font-size:18px;color:#fff}
+  #hvPs.ps2 .p2n{font-size:12px;color:#9fb0d0;margin:8px 0 0}
+  #hvw.ps2on{padding-bottom:48vh}
+  #hvw .poB{position:static!important;display:block;font:800 10px Inter!important;background:#2563eb;color:#fff;padding:1px 6px;border-radius:999px;margin-top:2px;white-space:nowrap;filter:none!important}`; document.head.appendChild(st);
+  const curPo = (C, n) => { const L = (C.ords || []).filter(o => o.k === 'po' && o.s === C.me && o.pn === n); return L.length ? L[L.length - 1].v : null; };
+  const close = () => { const o = document.getElementById('hvw'), sh = o && o.querySelector('#hvPs'); if (sh) sh.remove(); if (o) o.classList.remove('ps2on'); if (HV.cur) HV.cur.ps2 = null; };
+  window.hvSheetClose = close;
+  hvPlayerSheet = function(s, i, tab){ const C = HV.cur; if (!C) return; const D = C.D, ck = hvClock(D, C.ords, Date.now()), dm = Math.max(0, Math.floor(hvDispMin(ck))), RF = hvSimC(D, C.ords, dm), T = RF.S2[s], p = T && T.xi[i]; if (!p) return;
+    const live = ['pre', '1t', '2t', 'ht', 'pz'].includes(ck.ph), mine = C.me === s && live;
+    const PO = (C.ords || []).filter(x => x.k === 'sub' && x.s === s && x.m > dm), pIn = new Set(PO.map(x => x.in)), pOut = new Set(PO.map(x => x.out)), BF = (T.bench || []).filter(b => !pIn.has(b.n)), left = 5 - (T.subs || 0) - PO.length;
+    let rt = null; try { rt = hvRatings(RF.st, RF.S2, Math.min(90, ck.min))[s].find(q => q.n === p.n); } catch {}
+    const prev = C.ps2 && C.ps2.n === p.n ? C.ps2 : null; C.ps2 = {n: p.n, s, i, tab: tab || (prev && prev.tab) || (mine && !p.out ? 'cam' : 'inf'), inn: prev ? prev.inn : null}; const P2 = C.ps2;
+    const o = document.getElementById('hvw'); let sh = o.querySelector('#hvPs'); if (!sh){ sh = document.createElement('div'); sh.id = 'hvPs'; o.appendChild(sh); } sh.className = 'ps2'; o.classList.add('ps2on');
+    const cur = curPo(C, p.n), tabs = mine && !p.out ? [['cam', '🔁 Cambio'], ['ord', '📋 Ordine'], ['inf', 'ℹ️ Info']] : [['inf', 'ℹ️ Info']]; if (!tabs.some(t => t[0] === P2.tab)) P2.tab = 'inf';
+    let body = '';
+    if (P2.tab === 'cam'){ if (pOut.has(p.n)) body = '<p class="p2n" style="font-size:14px">🔁 Sta già per uscire: il cambio è in arrivo.</p>'; else if (left <= 0 || !BF.length) body = '<p class="p2n" style="font-size:14px">Cambi finiti o panchina vuota.</p>';
+      else { if (P2.inn && !BF.some(b => b.n === P2.inn)) P2.inn = null; body = `<div class="p2k" style="margin-bottom:6px">Chi entra al posto di <b style="color:#ffd24a">${esc(p.n)}</b>? (cambi rimasti: ${left})</div><div class="p2bn">${BF.map(b => `<button class="p2c ${P2.inn === b.n ? 'on' : ''}" data-p2b="${esc(b.n)}"><b>${b.o}</b>${esc(b.n)}<br><small>${esc(b.r)}${b.a ? ' · ' + b.a + ' anni' : ''}</small></button>`).join('')}</div><button class="p2go" id="p2ok" ${P2.inn ? '' : 'disabled'}>${P2.inn ? '✅ Conferma: entra ' + esc(P2.inn) : 'Scegli chi entra'}</button><p class="p2n">${hvPzOk(ck) ? 'Siamo in pausa: il cambio vale subito.' : 'I cambi si fanno in pausa: quando confermi ti chiedo se vuoi metterla.'}</p>`; } }
+    else if (P2.tab === 'ord') body = `<div class="p2g">${PO2.map(x => `<button data-p2o="${x[0]}" class="${cur === x[0] ? 'on' : ''}">${x[1]} ${x[2]}</button>`).join('')}</div><p class="p2n">Vale subito, anche senza pausa, e resta finché non lo cambi. Toccalo di nuovo per toglierlo. Sul campo, sotto il nome, vedi l’ordine scritto.</p>`;
+    else body = `<div class="p2s"><div><small>Voto</small><b>${rt ? rt.v.toFixed(1) : '—'}</b></div><div><small>Fiato</small><b>${Math.round((p.f ?? 1) * 100)}%</b></div><div><small>Cartellini</small><b>${p.out ? '🟥' : p.y ? '🟨' : p.vw ? '🗣️' : '—'}</b></div></div><p class="p2n" style="font-size:13px">${rt ? `${rt.g ? `⚽ ${rt.g} gol · ` : ''}${rt.a ? `🅰️ ${rt.a} assist · ` : ''}${rt.sh ? `🎯 ${rt.sh} tiri · ` : ''}${rt.sv ? `🧤 ${rt.sv} parate · ` : ''}` : ''}${esc(LBL[p.sl || p.r] || p.r || '')}${p.pen ? ' · fuori ruolo' : ''}${C.me === s ? ` · Ordine: ${cur ? PO2.find(z => z[0] === cur)[2] : 'nessuno'}` : ''}</p>`;
+    sh.innerHTML = `<div class="p2h"><div><b>${esc(p.n)}</b><div class="p2k">${esc(LBL[p.sl || p.r] || p.r || '')} · fiato ${Math.round((p.f ?? 1) * 100)}%${rt ? ' · voto ' + rt.v.toFixed(1) : ''}</div></div><button class="p2x" id="p2x">✕</button></div>${tabs.length > 1 ? `<div class="p2t">${tabs.map(([k, n]) => `<button data-p2t="${k}" class="${P2.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}<div class="p2b">${body}</div>`;
+    const keepX = (sel) => { const e = sh.querySelector(sel); return e ? e.scrollLeft : 0; };
+    sh.querySelector('#p2x').onclick = close;
+    sh.querySelectorAll('[data-p2t]').forEach(b => b.onclick = () => hvPlayerSheet(s, i, b.dataset.p2t));
+    sh.querySelectorAll('[data-p2b]').forEach(b => b.onclick = () => { const x = keepX('.p2bn'); P2.inn = b.dataset.p2b; hvPlayerSheet(s, i, 'cam'); const bn = sh.querySelector('.p2bn'); if (bn) bn.scrollLeft = x; });
+    const ok = sh.querySelector('#p2ok'); if (ok) ok.onclick = async () => { const inn = P2.inn; if (!inn) return; if (T.sd){ const aft = T.xi.filter(q => !q.out).map(q => q.n === p.n ? ((T.bench || []).find(z => z.n === inn) || {}).a : q.a); if (!underOk(aft) && !confirm('⚠️ Regola under della Serie D: con questo cambio non la rispetti più e perderai 0-3 a tavolino. Confermi?')) return; }
+      const ck2 = hvClock(D, C.ords, Date.now()), ord = {k: 'sub', out: p.n, in: inn, s: C.me, m: ck2.ph === 'ht' ? 46 : ck2.ph === 'pz' ? Math.max(1, Math.floor(hvDispMin(ck2))) : Math.floor(ck2.min) + 1};
+      if (await hvSend(D.id, ord)){ C.ords.push({...ord, ts: Date.now()}); C.kSel = null; toast(ck2.ph === 'ht' ? `🔁 ${inn} entra alla ripresa al posto di ${p.n}` : `🔁 Entra ${inn}, esce ${p.n}`); close(); try { const K = o.querySelector('#hvK'); if (K) K.dataset.sig = ''; hvPaint(); } catch {} } };
+    sh.querySelectorAll('[data-p2o]').forEach(b => b.onclick = async () => { const k = b.dataset.p2o, v = cur === k ? null : k, ck2 = hvClock(D, C.ords, Date.now()), ord = {k: 'po', pn: p.n, v, s: C.me, m: ck2.ph === 'ht' ? 46 : ck2.ph === 'pz' ? Math.max(1, Math.floor(hvDispMin(ck2))) : Math.floor(ck2.min) + 1};
+      if (await hvSend(D.id, ord)){ C.ords.push({...ord, ts: Date.now()}); const x = PO2.find(z => z[0] === k); toast(v ? `${x[1]} ${p.n}: «${x[2]}»` : `Ordine tolto a ${p.n}`); try { const K = o.querySelector('#hvK'); if (K) K.dataset.sig = ''; hvPaint(); } catch {} hvPlayerSheet(s, i, 'ord'); } });
+  };
+  /* tocco su un mio giocatore: apre subito la finestra (niente più «tocca in panchina») */
+  { const ca = hvCardsAct; hvCardsAct = async function(a, K){ try { const C = HV.cur; if (C && a && a.hk){ const [s, i] = a.hk.split('|').map(Number); C.kSel = null; hvPlayerSheet(s, i); K.dataset.sig = ''; hvCardsPaint(); return; } } catch (e){ console.warn('ps2', e); } return ca.apply(this, arguments); }; }
+  /* la pagina resta ferma mentre la partita si aggiorna */
+  { const hp = hvPaint; hvPaint = function(){ const o = document.getElementById('hvw'), y = o ? o.scrollTop : 0, bn = o && o.querySelector('[data-hb]'), bp = bn && bn.parentElement, bx = bp ? bp.scrollLeft : 0, ps = o && o.querySelector('#hvPs .p2bn'), px = ps ? ps.scrollLeft : 0;
+    const r = hp.apply(this, arguments);
+    const fix = () => { try { if (!o) return; if (Math.abs(o.scrollTop - y) > 2) o.scrollTop = y; const bn2 = o.querySelector('[data-hb]'), bp2 = bn2 && bn2.parentElement; if (bp2 && bx && bp2.scrollLeft !== bx) bp2.scrollLeft = bx; const ps2 = o.querySelector('#hvPs .p2bn'); if (ps2 && px && ps2.scrollLeft !== px) ps2.scrollLeft = px; } catch {} };
+    fix(); requestAnimationFrame(fix); setTimeout(fix, 60); return r; }; }
+  /* la scheda vecchia del giocatore toccato si aggiorna (voto, fiato) solo se cambia scheda: niente ridisegni mentre scegli */
+  /* ordine scritto sotto il nome invece della sola freccia */
+  new MutationObserver(() => { try { document.querySelectorAll('#hvw .poB').forEach(t => { const e = t.textContent.trim(), x = PO2.find(z => z[1] === e); if (x) t.textContent = x[1] + ' ' + x[3]; }); } catch {} }).observe(document.body, {childList: true, subtree: true, characterData: true});
 }
 
 </script>
