@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227n';
+const BUILD = 'b20261227o';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1670,6 +1670,8 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📈 Percentuale sulla rivendita', 'Quando accetti un’offerta di un club CPU per un tuo giocatore puoi tenerti una percentuale sulla sua prossima cessione (10% o 20%, fino al 50% se lo permettono le Impostazioni carriera). Il prezzo che incassi subito scende della metà della percentuale. Se poi quel club lo rivende, ti arriva la tua parte in automatico. Le clausole sono in Trasferimenti → Clausole di cessione.'],
   ['↩️ Diritto di recompra', 'Se vendi a un club CPU un giocatore fino a 21 anni puoi scegliere il diritto di recompra (prezzo −10%). Per 2 stagioni puoi riprenderlo pagando 1,5 volte quello che hai incassato, solo a mercato aperto. Se nel frattempo il club lo rivende, il diritto si perde.'],
   ['⏰ Ultimo giorno di mercato', 'Nell’ultima giornata con il mercato aperto i club CPU fanno 1-3 offerte in più (un po’ più alte) per i tuoi giocatori e ti arriva un avviso. Dopo, fino alla prossima finestra, si possono prendere solo gli svincolati.'],
+  ['🧑‍💼 Sezione Manager', 'Come in FC c’è una sezione tutta per te, Manager: in alto il tuo profilo (reputazione a stelle, contratto, soldi personali, partite, % di vittorie, trofei, promozioni, sicurezza del posto e strada verso il prossimo patentino). Sotto trovi Profilo, Patentino e corsi, Storico carriera, Contratto e stipendio, Obiettivi e fiducia, Offerte di lavoro, Mercato tecnici (online), Stampa, Store del manager e il tasto per dimetterti.'],
+  ['⚡ Patentino con i Punti Allenamento', 'Online, per iscriverti al corso del patentino successivo servono giornate allenate e punti carriera. Se te ne mancano puoi coprirli con i Punti Allenamento: 2 PA per ogni giornata e 1 PA per ogni punto carriera (servono comunque almeno 5 giornate allenate con il patentino attuale). Durante il corso puoi anche finirlo subito con 3 PA per ogni giornata che manca. L’esame va sempre superato. Offline i patentini non servono.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7164,6 +7166,66 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
       for (let k = 0; k < n && top.length; k++){ const p = top.splice(Math.floor(rr() * top.length), 1)[0]; const o = genInOffer(p, 'v'); o.amt = rndAmt(o.amt * 1.1); o.dd = 1; }
       news('⏰ Ultimo giorno di mercato: i club corrono a chiudere le trattative.'); npPop('dday' + key, '⏰ Ultimo giorno di mercato', `È l’ultima giornata con il mercato aperto: sono arrivate ${n} ${n === 1 ? 'offerta' : 'offerte'} in più per i tuoi giocatori. Dopo questa giornata non si compra e non si vende fino alla prossima finestra (gli svincolati sì).`, [['🤝 Vai alle trattative', 'g', () => go('merc', {m4: 'tratt'})]]); save(); } catch (e){ console.warn('ddTick', e); } };
   setInterval(ddTick, 30000); setTimeout(ddTick, 8000);
+}
+
+/* ===== b20261227o: SEZIONE MANAGER come FC (profilo, carriera, patentino con PA, lavoro) ===== */
+{
+  const N = (f, d) => { try { const x = f(); return x == null ? d : x; } catch { return d; } };
+  const MOVE = ['La mia carriera', 'Patentini', 'Mercato tecnici', 'Offerte di lavoro'];
+  try { const uff = FCS.find(s => s[0] === 'uff'); if (uff) uff[3] = uff[3].filter(c => !MOVE.includes(c[0]));
+    const tot = () => { const M = mg(); return M ? M.hist.reduce((a, h) => ({v: a.v + h.v, n: a.n + h.n, p: a.p + h.p, t: a.t + h.titles}), {v: 0, n: 0, p: 0, t: 0}) : {v: 0, n: 0, p: 0, t: 0}; };
+    const licS = () => SOLO ? 'Offline non servono' : LIC ? licName(LIC.lv) : 'Carico…';
+    const MAN = ['man', 'Manager', '🧑‍💼', [
+      ['Profilo manager', () => mgRepName(N(() => mg().rep, 0)) + ' · ' + Math.round(N(() => mg().rep, 0)) + '/100', () => { const t = tot(); return [['Partite', t.v + t.n + t.p], ['Trofei', t.t]]; }, 'mgr', {t: 'pro'}],
+      ['Patentino e corsi', licS, () => SOLO || !LIC || LIC.lv >= 3 ? [] : [['Giornate', Math.min(LIC.gl | 0, LICGL) + '/' + LICGL], ['Punti carriera', (LIC.pts | 0) + '/' + LICPTS[LIC.lv]]], 'lic'],
+      ['Storico carriera', () => N(() => mg().hist.length, 0) + ' panchine', null, 'mgr', {t: 'sto'}],
+      ['Contratto e stipendio', () => fmtM(N(() => mg().hist[0].wage, 0)) + ' all’anno', null, 'mgr', {t: 'pan'}],
+      ['Obiettivi e fiducia', () => 'Posto sicuro al ' + N(() => fiducia(), 0) + '%', null, 'dir'],
+      ['Offerte di lavoro', () => 'Altri club ti cercano', null, 'mwl'],
+      ['Mercato tecnici', () => 'Manager veri e dove allenano', null, 'mrose', null, 1],
+      ['Stampa', () => 'Articoli e interviste', null, 'stampa'],
+      ['Store del manager', () => fmtM(N(() => mg().cash, 0)) + ' da spendere', null, 'mgr', {t: 'shop'}]]];
+    if (!FCS.some(s => s[0] === 'man')){ const i = FCS.findIndex(s => s[0] === 'uff'); FCS.splice(i + 1, 0, MAN); } } catch (e){ console.warn('fcMan', e); }
+  const css = document.createElement('style'); css.textContent = `
+  .fman{margin:0 0 14px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#1d3a8a,#0d1b45 70%);border:1px solid #2c4a9a;color:#fff;font-family:Inter,sans-serif}
+  .fman .top{display:flex;gap:14px;align-items:center}.fman .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:900 24px Inter;flex:0 0 auto;border:3px solid rgba(255,255,255,.85)}
+  .fman .nm{font:900 22px Inter;line-height:1.1}.fman .cl{display:flex;align-items:center;gap:6px;font:600 13px Inter;opacity:.85;margin-top:4px}
+  .fman .st{color:#fbbf24;font-size:16px;letter-spacing:1px;margin-top:4px}.fman .bdg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .fman .bdg span{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 10px;font:700 12px Inter}
+  .fman .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.fman .g4 div{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 4px;text-align:center;font:700 10px Inter;opacity:.95;text-transform:uppercase}
+  .fman .g4 b{display:block;font:900 20px Inter;margin-top:2px;text-transform:none}
+  .fman .fmsec{margin-top:12px}.fman .fmsec .k{display:flex;justify-content:space-between;font:700 12px Inter;opacity:.85}.fman .fmbr{height:8px;border-radius:8px;background:rgba(255,255,255,.15);margin-top:4px;overflow:hidden}.fman .fmbr i{display:block;height:8px;border-radius:8px}`;
+  document.head.appendChild(css);
+  TTL.fs_man = 'Manager';
+  VIEWS.fs_man = v => { const s = FCS.find(x => x[0] === 'man'), cs = (s[3] || []).filter(c => !c[5] || !SOLO), M = mg();
+    if (!SOLO && !LIC && typeof licLoad === 'function') licLoad().then(() => { if (ROUTE === 'fs_man') draw(); });
+    let head = '';
+    if (M){ const t = M.hist.reduce((a, h) => ({v: a.v + h.v, n: a.n + h.n, p: a.p + h.p, t: a.t + h.titles, pr: a.pr + h.prom, s: a.s + (h.end === 'esonerato' ? 1 : 0)}), {v: 0, n: 0, p: 0, t: 0, pr: 0, s: 0}), G = t.v + t.n + t.p, st = M.hist[0] || {}, col = (COLS[MYN] || ['#2563eb', '#fff']), fid = N(() => fiducia(), 50), rep = Math.round(M.rep), stars = Math.max(1, Math.min(5, Math.round(rep / 20)));
+      const ini = String(NICK || 'M').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+      const lic = SOLO ? '' : LIC ? (() => { const lv = LIC.lv; if (lv >= 3) return `<div class="fmsec"><div class="k"><span>🎓 ${esc(licName(lv))}</span><span>massimo</span></div></div>`; const a = Math.min(1, (LIC.gl | 0) / LICGL), b = Math.min(1, (LIC.pts | 0) / LICPTS[lv]); return `<div class="fmsec"><div class="k"><span>🎓 ${esc(licName(lv))} → ${esc(LICN[lv + 1][0])}</span><span>${Math.round((a + b) * 50)}%</span></div><div class="fmbr"><i style="width:${Math.round((a + b) * 50)}%;background:#a78bfa"></i></div></div>`; })() : '';
+      head = `<div class="fman"><div class="top"><div class="av" style="background:${col[0]};color:${col[1] || '#fff'}">${esc(ini)}</div><div style="flex:1;min-width:0"><div class="nm">${esc(NICK || 'Manager')}</div><div class="cl">${N(() => crest(ME, 18), '')}<span>${esc(MYN)} · ${esc(LEGA || '')}</span></div><div class="st">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)} <span style="font:700 12px Inter;color:#fff;opacity:.85;letter-spacing:0">${mgRepName(rep)}</span></div></div></div>
+        <div class="bdg"><span>📅 Stagione ${S.season || 1}</span><span>📝 Contratto ${st.yrs || 2} ${st.yrs === 1 ? 'anno' : 'anni'} · ${fmtM(st.wage || 0)}/anno</span><span>💰 ${fmtM(M.cash || 0)}</span>${SOLO ? '<span>🎮 Offline</span>' : ''}</div>
+        <div class="g4"><div>Partite<b>${G}</b></div><div>Vittorie<b>${G ? Math.round(t.v / G * 100) : 0}%</b></div><div>Trofei<b>${t.t}</b></div><div>Promozioni<b>${t.pr}</b></div></div>
+        <div class="fmsec"><div class="k"><span>⭐ Reputazione</span><span>${rep}/100</span></div><div class="fmbr"><i style="width:${rep}%;background:#f59e0b"></i></div></div>
+        <div class="fmsec"><div class="k"><span>🛡️ Sicurezza del posto</span><span>${fid}%</span></div><div class="fmbr"><i style="width:${fid}%;background:${fid >= 60 ? '#22c55e' : fid >= 45 ? '#eab308' : '#ef4444'}"></i></div></div>${lic}</div>`; }
+    v.innerHTML = `<div class="fchub"><h1>Manager</h1><div class="fs">La tua carriera da allenatore</div>${head}<div class="fcg">${cs.map((c, i) => { const rows = N(() => c[2] ? c[2]() : [], []);
+      return `<button class="fcc" data-fcc="${i}"><b>${esc(c[0])}</b><span class="s">${esc(String(N(c[1], '')))}</span>${rows.map(r => `<span class="r">${esc(String(r[0]))}<i>${esc(String(r[1]))}</i></span>`).join('')}<span class="g">Apri ›</span></button>`; }).join('')}</div>
+      ${M ? '<button class="btn" id="mnQ" style="margin-top:12px;background:transparent;border:1px solid #ef4444;color:#fca5a5">🏳️ Dimettiti</button>' : ''}</div>`;
+    v.querySelectorAll('[data-fcc]').forEach(b => b.onclick = () => { FCCUR = 'man'; const c = cs[+b.dataset.fcc]; go(c[3], c[4] ? {...c[4]} : {}); });
+    const q = v.querySelector('#mnQ'); if (q) q.onclick = () => { try { resignAsk(); } catch (e){ toast('Non disponibile ora'); } }; };
+  /* patentino: usa i Punti Allenamento (PA) per i requisiti mancanti e per accorciare il corso */
+  window.LICPA = {g: 2, p: 1, c: 3, min: 5};
+  const lv0 = VIEWS.lic; VIEWS.lic = v => { lv0(v); try { if (SOLO || !LIC || LIC.lv >= 3) return; const lv = LIC.lv, nx = lv + 1, c = LIC.course; let h = '';
+      if (!c && !licReady()){ const mg0 = Math.max(0, LICGL - (LIC.gl | 0)), mp = Math.max(0, LICPTS[lv] - (LIC.pts | 0)), cost = mg0 * LICPA.g + mp * LICPA.p, early = (LIC.gl | 0) < LICPA.min;
+        h = `<div class="card" style="margin:10px 12px;padding:12px;border:1px solid #a78bfa"><b>⚡ Usa i Punti Allenamento</b><p class="hint" style="margin:6px 0">Puoi coprire i requisiti che mancano con i tuoi PA: ${LICPA.g} PA per ogni giornata e ${LICPA.p} PA per ogni punto carriera. Servono comunque almeno ${LICPA.min} giornate allenate con il patentino attuale. L’esame resta da superare.</p><p style="margin:0 0 8px">Mancano ${mg0} giornate e ${mp} punti → <b>${cost} PA</b> (ne hai ${S.pa})</p>${early ? `<p class="hint">⏳ Ancora ${LICPA.min - (LIC.gl | 0)} giornate allenate prima di poter usare i PA.</p>` : `<button class="btn g" id="lcPA" ${S.pa < cost ? 'disabled' : ''}>🎓 Iscriviti al corso ${esc(LICN[nx][0])} con ${cost} PA</button>`}</div>`; }
+      else if (c && !c.ok && (LIC.gm | 0) - (c.g0 | 0) < LICCOURSE && !(c.next)){ const left = LICCOURSE - ((LIC.gm | 0) - (c.g0 | 0)), cost = left * LICPA.c;
+        h = `<div class="card" style="margin:10px 12px;padding:12px;border:1px solid #a78bfa"><b>⚡ Accorcia il corso</b><p class="hint" style="margin:6px 0">Mancano ${left} giornate di corso. Con ${LICPA.c} PA a giornata puoi fare subito l’esame.</p><button class="btn g" id="lcCS" ${S.pa < cost ? 'disabled' : ''}>📚 Finisci il corso adesso: ${cost} PA (ne hai ${S.pa})</button></div>`; }
+      if (!h) return; const box = v.querySelector('.card') || v.firstElementChild; (box ? box : v).insertAdjacentHTML(box ? 'afterend' : 'beforeend', h);
+      const a = v.querySelector('#lcPA'); if (a) a.onclick = async () => { const mg0 = Math.max(0, LICGL - (LIC.gl | 0)), mp = Math.max(0, LICPTS[lv] - (LIC.pts | 0)), cost = mg0 * LICPA.g + mp * LICPA.p; if (S.pa < cost) return toast('PA insufficienti'); if (!confirm(`Spendere ${cost} PA per iscriverti al corso ${LICN[nx][0]}?`)) return;
+        LIC.course = {to: nx, g0: LIC.gm | 0, pa: cost}; if (await licSave()){ S.pa -= cost; save(); try { res(); } catch {} toast(`🎓 Iscritto al corso ${licName(nx)}`); draw(); } else { LIC.course = null; toast('Server non raggiungibile, riprova'); } };
+      const b = v.querySelector('#lcCS'); if (b) b.onclick = async () => { const left = LICCOURSE - ((LIC.gm | 0) - (c.g0 | 0)), cost = left * LICPA.c; if (S.pa < cost) return toast('PA insufficienti'); if (!confirm(`Spendere ${cost} PA per finire subito il corso?`)) return;
+        const old = c.g0; LIC.course = {...c, g0: (c.g0 | 0) - left, pac: (c.pac || 0) + cost}; if (await licSave()){ S.pa -= cost; save(); try { res(); } catch {} toast('📚 Corso finito: puoi fare l’esame'); draw(); } else { LIC.course = {...c, g0: old}; toast('Server non raggiungibile, riprova'); } };
+    } catch (e){ console.warn('licPA', e); } };
 }
 
 </script>
