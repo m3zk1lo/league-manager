@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229u';
+const BUILD = 'b20261229v';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -968,7 +968,7 @@ function playerModal(id){ const p = P(id); if (!p) return; const inA = S.auc.fin
       <div class="pnl"><h4>CONTRATTO E RUOLO</h4><div>Ruolo promesso: <b>${RUOLI[p.ruolo]}</b> · Ingaggio <b>${fmtM(wage(p))}</b>/anno · Morale <b>${p.mor}</b>/100</div>${p.loan ? `<div class="hint" style="margin-top:6px">🔁 In prestito dal ${esc(p.loan.club)}: ${p.loan.k === 's' ? 'a fine stagione torna al suo club' : p.loan.k === 'd' ? 'a fine stagione puoi riscattarlo per ' + fmtM(p.loan.rest) : 'a fine stagione lo riscatti in automatico per ' + fmtM(p.loan.rest)}.</div>` : ''}</div>
       ${p.real ? '' : soloRoleHTML(p)}
       ${p.real ? '' : `<div class="pnl"><h4>📋 LISTA TRASFERIMENTI / PRESTITI</h4>${(S.mine || {})[p.id] ? `<p>È in <b>${S.mine[p.id] === 'p' ? 'lista prestiti' : 'lista trasferimenti'}</b>: i club CPU ti mandano le offerte (le trovi in Mercato → Offerte ricevute).</p><button class="btn gr" id="pLRm" style="width:100%">Togli dalla lista</button>` : mktOpen() ? `<p class="hint">Metti ${esc(p.nm)} in una lista e i club faranno le loro offerte. Con il prestito incassi una cifra più bassa e a fine stagione torna da te.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="pLV">📋 In vendita</button><button class="btn o" id="pLP">🔁 In prestito</button></div>` : '<p class="hint">Mercato chiuso.</p>'}</div>`}
-      <div class="pnl"><h4>METTI ALL’ASTA</h4>${inA ? `<p>È già all’asta: base ${fmtM(inA.base)}, offerta più alta ${inA.bid ? fmtM(inA.bid) + ' (' + inA.by + ')' : 'nessuna'}.</p><button class="btn gr" id="aWd" style="width:100%">❌ Ritira dall’asta (è stato un errore)</button>` : mktOpen() ? `<p class="hint">Imposta la base d’asta per ${esc(p.nm)}. Offrono i club della CPU.</p><div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center"><input type="range" id="aBase" data-u="${amtStep(value(p))}" min="${Math.max(1, Math.round(value(p) * .5 / amtStep(value(p))))}" max="${Math.max(2, Math.round(value(p) * 1.6 / amtStep(value(p))))}" value="${Math.max(1, Math.round(value(p) / amtStep(value(p))))}"><b id="aBv" style="background:var(--soft);border-radius:20px;padding:4px 14px;font-size:16px">${fmtM(value(p))}</b></div><button class="btn" id="aGo" style="width:100%;margin-top:8px">Metti all’asta</button>` : '<p>Mercato chiuso.</p>'}</div></div></div>`);
+      <div class="pnl"><h4>METTI ALL’ASTA</h4>${inA ? `<p>È già all’asta: base ${fmtM(inA.base)}, offerta più alta ${inA.bid ? fmtM(inA.bid) + ' (' + inA.by + ')' : 'nessuna'}.</p><button class="btn gr" id="aWd" style="width:100%">❌ Ritira dall’asta (è stato un errore)</button>` : mktOpen() ? `<p class="hint">Imposta la base d’asta per ${esc(p.nm)}. ${SOLO ? 'Offrono i club della CPU.' : 'Offrono i club della CPU e gli altri manager (Mercato → 🔨 Aste in corso).'}</p><div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center"><input type="range" id="aBase" data-u="${amtStep(value(p))}" min="${Math.max(1, Math.round(value(p) * .5 / amtStep(value(p))))}" max="${Math.max(2, Math.round(value(p) * 1.6 / amtStep(value(p))))}" value="${Math.max(1, Math.round(value(p) / amtStep(value(p))))}"><b id="aBv" style="background:var(--soft);border-radius:20px;padding:4px 14px;font-size:16px">${fmtM(value(p))}</b></div><button class="btn" id="aGo" style="width:100%;margin-top:8px">Metti all’asta</button>` : '<p>Mercato chiuso.</p>'}</div></div></div>`);
   b.querySelector('#pTr').onclick = () => { closeModal(); trainModal(id); };
   { const aw = b.querySelector('#aWd'); if (aw) aw.onclick = () => aucWd(id); }
   const ss = b.querySelector('#pSoloSel'); if (ss){ const inf = () => { const i = soloRoleInfo(p, ss.value); b.querySelector('#pSoloInfo').textContent = ss.value === p.role ? '' : i.msg; }; ss.onchange = inf; b.querySelector('#pSoloOk').onclick = () => { const i = soloRoleInfo(p, ss.value); if (!i.ok) return toast(i.msg); if (i.pen && !confirm(`${p.nm} diventa ${ROLEN[ss.value]}: perde ${i.pen} di valore per un po’. Confermi?`)) return; soloRoleSet(p, ss.value, i.pen); closeModal(); draw(); toast(`🔁 ${p.nm}: ora è ${ss.value}`); }; }
@@ -1732,6 +1732,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏆 Classifica, medaglie, premi e record', 'In Manager → Classifica manager trovi tutti i manager del sito ordinati per merito, di tutti i campionati: tocca un nome per la sua scheda (carriera, medaglie, giocatori cresciuti, plusvalenze, record, staff e i vostri scontri diretti; 🔥 = rivalità dopo 3 sfide). Medaglie: Valorizzatore, Re delle plusvalenze, Lanciatore di talenti, Vincente, Promosso, Miracolo, Conti in ordine, Inarrestabile, Uomo di parola. A fine stagione l’admin assegna i premi Miglior allenatore, Miglior mercato e Rivelazione, che entrano nell’Albo d’oro. Ci sono anche i record di tutto il sito.'],
   ['🧩 Giocatori recuperati dopo il reset', 'Se dopo il reset delle rose ti mancavano giocatori della tua rosa di partenza (quelli che avevi venduto prima del reset), il gioco li rimette da solo in rosa entro pochi secondi dall’apertura e ti manda un messaggio con i nomi. Controlla poi la formazione.'],
   ['🔨 Base d’asta', 'La base d’asta si sceglie con la barra, da metà a 1,6 volte il valore del giocatore. Per i giocatori economici la barra va a passi di 1.000 €, per quelli più costosi a passi più grandi.'],
+  ['🔨 Aste tra manager', 'Online, quando metti all’asta un giocatore (scheda del giocatore → Metti all’asta) la vedono tutti in Mercato → 🔨 Aste in corso. Possono rilanciare gli altri manager e i club della CPU. Quando rilanci, la cifra viene messa da parte subito e ti torna se qualcuno offre di più; un rilancio negli ultimi 30 secondi allunga l’asta di 30 secondi. Alla fine: se l’offerta più alta è di un manager, paga e il giocatore passa da solo (anche se il venditore è fuori dal gioco, appena rientra); se è di un club CPU, il venditore riceve l’offerta e decide. Valgono le regole del mercato: 5 acquisti per finestra, rosa da 18 a 30, cifre oltre 3 volte il valore bloccate. Chi ritira il giocatore dall’asta annulla anche i rilanci (i soldi tornano).'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9074,6 +9075,121 @@ commit;`;
     box.innerHTML = `<p class="hint">Qui arrivano i manager a cui il gioco ha rimesso i giocatori dopo il reset (e quelli per cui non c’era niente da rimettere, con il motivo).</p><h3 style="text-align:left">✅ Recuperati (${ok.length})</h3>${ok.map(row).join('') || '<p class="hint">Ancora nessuno.</p>'}<h3 style="text-align:left">ℹ️ Niente da recuperare / errori (${no.length})</h3>${no.map(row).join('') || '<p class="hint">Nessuno.</p>'}<button class="btn" id="rrlR" style="width:100%;margin-top:8px">🔄 Aggiorna</button>`;
     const b = box.querySelector('#rrlR'); if (b) b.onclick = () => rrLog(); };
   const va0 = VIEWS.admin; VIEWS.admin = function(v){ const r = va0.apply(this, arguments); try { if (ISADMIN && !v.querySelector('#rrlB')){ const d = document.createElement('div'); d.innerHTML = `<button class="btn g" id="rrlB" style="width:100%;margin:0 0 10px">🧩 Recuperi dopo il reset: chi è stato sistemato</button>`; v.prepend(d.firstChild); v.querySelector('#rrlB').onclick = () => rrLog(); } } catch {} return r; }; }
+
+
+/* b20261229v: ASTE PUBBLICHE. Online l'asta di un manager è un doc gioco_off `auc-<uid>-<wid>` {v, seller, sn, club, ci, pid, wid, nm, role, age, ovr, pot, val, base, ends, cpu:{bid,by}, mb:{bid,uid,nick,club}, st open|won|cpu|wd|closed, ts}.
+   Gli altri manager rilanciano (soldi messi da parte in S.aucHold, restituiti se superati), rilancio negli ultimi 30 s = +30 s. Alla fine: se vince un manager, il compratore manda una proposta pr-* con cl:1 + auc (stesso protocollo della clausola),
+   il venditore la esegue da solo (aucExec); se vince la CPU resta il flusso di prima (offerta in S.inOff da accettare). */
+{ const TRY = (f, d) => { try { const r = f(); return r === undefined ? d : r; } catch { return d; } };
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const ON = () => !SOLO && typeof sb !== 'undefined' && sb && LMUSER && !TRY(() => lmNoClub(), false);
+  const aGet = async id => { const {data, error} = await sb.from('docs').select('data').eq('col', 'gioco_off').eq('id', id).maybeSingle(); if (error) throw error; return data && data.data; };
+  /* scrittura con controllo di versione (due rilanci nello stesso istante: vince il primo, l'altro riprova) */
+  const aPatch = async (id, fn) => { for (let i = 0; i < 5; i++){ const d = await aGet(id); if (!d) return null; const nd = fn(JSON.parse(JSON.stringify(d))); if (!nd) return null; nd.v = (d.v || 0) + 1;
+      const {data, error} = await sb.from('docs').update({data: nd}).eq('col', 'gioco_off').eq('id', id).eq('data->>v', String(d.v || 0)).select('id'); if (!error && data && data.length) return nd; await new Promise(r => setTimeout(r, 250 + Math.random() * 400)); } return null; };
+  const top = d => Math.max(d.base || 0, (d.cpu && d.cpu.bid) || 0, (d.mb && d.mb.bid) || 0);
+  const stepOf = v => Math.max(TRY(() => amtStep(v), 1e3), TRY(() => rndAmt(v * .03), 1e3));
+  window.AUC = {rows: [], at: 0};
+  const H = () => (S.aucHold = S.aucHold || {});
+
+  /* ---- venditore: pubblica le aste nuove ---- */
+  const pubNew = async () => { if (!ON() || !S || !S.auc) return; for (const a of S.auc.filter(x => !x.done && !x.pub && !x.pubTry)){ const p = TRY(() => P(a.pid), null); if (!p || p.wid == null) continue; a.pubTry = 1;
+      const id = `auc-${LMUSER.id}-${p.wid}`, ends = a.ends || Date.now() + 3 * 60e3;
+      const d = {v: 1, seller: LMUSER.id, sn: NICK || 'Manager', club: MYN, ci: TRY(() => TEAMS[ME][6], -1), pid: p.id, wid: p.wid, nm: p.nm, role: p.role, age: p.age, ovr: p.ovr, pot: p.pot, val: Math.round(TRY(() => value(p), 0)), base: a.base, ends, cpu: null, mb: null, st: 'open', ts: Date.now()};
+      try { const {error} = await sb.from('docs').upsert({col: 'gioco_off', id, data: d}, {onConflict: 'col,id'}); if (error) throw error; a.pub = id; a.pe = ends; a.ends = ends + 10 * 60e3; save();
+        toast(`🔨 ${p.nm} è all’asta: lo vedono anche gli altri manager`, 5000); try { sackNews(`🔨 ${MYN} mette all’asta ${p.nm} (base ${fmtM(a.base)})`); } catch {} } catch { a.pubTry = 0; } } };
+  /* ---- venditore: segue le sue aste ---- */
+  const SL = {at: 0};
+  const sellerTick = async () => { if (!ON() || !S || !S.auc) return; const L = S.auc.filter(a => a.pub && !a.done); if (!L.length || Date.now() - SL.at < 5e3) return; SL.at = Date.now();
+    for (const a of L){ let d; try { d = await aGet(a.pub); } catch { continue; } if (!d) continue; const now = Date.now();
+      if (d.st !== 'open'){ continue; }
+      if (a.bid && (!d.cpu || a.bid > d.cpu.bid)) try { const nd = await aPatch(a.pub, x => x.st === 'open' ? {...x, cpu: {bid: a.bid, by: a.by}} : null); if (nd) d = nd; } catch {}
+      a.pe = d.ends;
+      if (now >= d.ends){ const mb = d.mb, cb = (d.cpu && d.cpu.bid) || 0;
+        if (mb && mb.bid >= cb){ a.done = 1; a.mgr = mb; save(); try { await aPatch(a.pub, x => ({...x, st: 'won'})); } catch {}
+          toast(`🔨 Asta chiusa: ${a.nm} va a ${mb.nick} (${mb.club}) per ${fmtM(mb.bid)}. Il passaggio si chiude appena arriva il pagamento.`, 7000); try { mail('Direttore sportivo', `🔨 Asta vinta da ${mb.club}`, `${a.nm} è stato aggiudicato a ${mb.nick} (${mb.club}) per ${fmtM(mb.bid)}. Il giocatore passa appena arriva il pagamento (di solito subito).`, null); } catch {} }
+        else { try { await aPatch(a.pub, x => ({...x, st: 'cpu'})); } catch {} a.ends = now; save(); } } } };
+  /* ritiro dall'asta: chiude anche il doc */
+  { const w0 = aucWd; aucWd = function(pid){ const a = (S.auc || []).find(x => x.pid === pid && !x.done), id = a && a.pub; const r = w0.apply(this, arguments);
+      if (id && !(S.auc || []).some(x => x.pub === id)) aPatch(id, x => x.st === 'open' ? {...x, st: 'wd'} : null).then(nd => { try { if (nd && nd.mb) pushTo([nd.mb.uid], `🔨 Asta annullata: ${nd.nm}`, `${nd.sn} ha ritirato ${nd.nm} dall’asta. Ti tornano ${fmtM(nd.mb.bid)}.`); } catch {} }).catch(() => {}); return r; }; }
+
+  /* ---- compratore: rilancio ---- */
+  window.aucBid = async (id) => { if (!ON()) return toast('Le aste tra manager sono solo online'); if (!TRY(() => mktOpen(), true)) return toast('🔒 Mercato chiuso');
+    const bb = TRY(() => buyBlock(), ''); if (bb) return toast(bb, 6000);
+    let d; try { d = await aGet(id); } catch { return toast('Server lento, riprova'); } if (!d || d.st !== 'open' || Date.now() >= d.ends) return toast('Asta chiusa');
+    if (d.seller === LMUSER.id) return toast('È la tua asta'); if (d.mb && d.mb.uid === LMUSER.id) return toast('Sei già il migliore offerente');
+    const cur = top(d), st = stepOf(cur), min = (d.mb || d.cpu) ? cur + st : d.base;
+    modal(`🔨 Rilancia per ${E(d.nm)}`, `${TRY(() => plInfo({nm: d.nm, role: d.role, age: d.age, ovr: d.ovr, pot: d.pot, wid: d.wid}), '')}
+      <p>Venditore: <b>${E(d.sn)}</b> (${E(d.club)}) · valore ${fmtM(d.val)}<br>Offerta più alta: <b>${(d.mb || d.cpu) ? fmtM(cur) + ' · ' + E(d.mb && d.mb.bid >= ((d.cpu && d.cpu.bid) || 0) ? d.mb.club : d.cpu.by) : 'nessuna (base ' + fmtM(d.base) + ')'}</b></p>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="abM" style="width:52px">−</button><input id="abV" inputmode="numeric" style="flex:1;text-align:center;font:800 18px Inter" value="${fmtM(min)}"><button class="btn" id="abP" style="width:52px">+</button></div>
+      <p class="hint">Minimo ${fmtM(min)}. Hai ${fmtM(S.money || 0)} di budget: la cifra viene messa da parte subito e ti torna se qualcuno offre di più. Un rilancio negli ultimi 30 secondi allunga l’asta di 30 secondi.</p>
+      <button class="btn g" id="abGo" style="width:100%">🔨 Rilancia</button>`);
+    const box = document.querySelector('.ov .mb'); if (!box) return; const inp = box.querySelector('#abV'), get = () => TRY(() => parseAmt(inp.value), 0) || +String(inp.value).replace(/[^\d]/g, '') || 0;
+    box.querySelector('#abM').onclick = () => { inp.value = fmtM(Math.max(min, get() - st)); }; box.querySelector('#abP').onclick = () => { inp.value = fmtM(get() + st); };
+    box.querySelector('#abGo').onclick = async () => { const amt = Math.round(get()); if (amt < min) return toast(`Minimo ${fmtM(min)}`); if (amt > (S.money || 0)) return toast('Budget insufficiente'); if (d.val && amt > d.val * 3) return toast('🛑 Cifra fuori mercato (più di 3 volte il valore)');
+      const btn = box.querySelector('#abGo'); btn.disabled = true; let prev = null;
+      let nd = null; try { nd = await aPatch(id, x => { if (x.st !== 'open' || Date.now() >= x.ends) return null; const c = top(x), m = (x.mb || x.cpu) ? c + stepOf(c) : x.base; if (amt < m) return null; prev = x.mb; const now = Date.now();
+          return {...x, mb: {bid: amt, uid: LMUSER.id, nick: NICK || 'Manager', club: MYN, ts: now}, ends: x.ends - now < 30e3 ? now + 30e3 : x.ends}; }); } catch {}
+      if (!nd){ btn.disabled = false; return toast('Qualcuno ha rilanciato prima di te: riapri e riprova'); }
+      S.money -= amt; H()[id] = amt; save(); closeModal(); toast(`🔨 Sei il migliore offerente per ${d.nm}: ${fmtM(amt)}`, 5000);
+      try { pushTo([d.seller], `🔨 Rilancio su ${d.nm}`, `${NICK} (${MYN}) offre ${fmtM(amt)} all’asta.`); if (prev && prev.uid !== LMUSER.id) pushTo([prev.uid], `🔨 Superato all’asta: ${d.nm}`, `${MYN} ha offerto ${fmtM(amt)}. Ti tornano ${fmtM(prev.bid)}: puoi rilanciare in Mercato → Aste in corso.`); } catch {}
+      AUC.at = 0; if (ROUTE === 'fauc') draw(); }; };
+
+  /* ---- compratore: rimborsi e vittoria ---- */
+  const BL = {at: 0};
+  const buyerTick = async () => { if (!ON() || !S) return; const ids = Object.keys(H()); if (!ids.length || Date.now() - BL.at < 8e3) return; BL.at = Date.now();
+    for (const id of ids){ let d; try { d = await aGet(id); } catch { continue; } const amt = H()[id];
+      const lost = !d || d.st === 'wd' || d.st === 'cpu' || d.st === 'closed' && !(d.mb && d.mb.uid === LMUSER.id) || (d.mb && d.mb.uid !== LMUSER.id);
+      if (lost){ S.money += amt; delete H()[id]; save(); toast(`🔨 ${d ? d.nm : 'Asta'}: ${d && d.st === 'wd' ? 'asta annullata' : 'offerta superata'}, ti tornano ${fmtM(amt)}`, 6000); continue; }
+      if (Date.now() >= d.ends && d.mb && d.mb.uid === LMUSER.id && d.mb.bid >= ((d.cpu && d.cpu.bid) || 0) && !(S.aucWon || {})[id]){
+        const bb = TRY(() => buyBlock(), ''); if (bb){ S.money += amt; delete H()[id]; save(); try { await aPatch(id, x => ({...x, st: 'cpu'})); } catch {} toast('🔨 Asta vinta ma ' + bb.replace('🛑 ', '').toLowerCase() + ' Ti tornano i soldi.', 8000); continue; }
+        const pid = 'pr-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), r = {ts: Date.now(), from: LMUSER.id, fn: NICK || 'Manager', fc: MYN, to: d.seller, tn: d.sn, tc: d.club, pid: d.pid, pwid: d.wid, pn: d.nm, role: d.role, ovr: d.ovr, age: d.age, kind: 'buy', lk: 'buy', yrs: 2, price: d.mb.bid, up: d.mb.bid, n: 0, each: 0, rest: 0, wsh: 1, obb: 0, cond: 0, st: 'pend', cl: 1, auc: id};
+        const {error} = await sb.from('docs').upsert({col: 'gioco_off', id: pid, data: r}, {onConflict: 'col,id'}); if (error) continue;
+        (S.aucWon = S.aucWon || {})[id] = pid; delete H()[id]; save(); try { PROP.rows.unshift({...r, id: pid}); } catch {}
+        try { await aPatch(id, x => ({...x, st: x.st === 'open' ? 'won' : x.st, pr: pid})); } catch {}
+        try { pushTo([d.seller], `🔨 Asta: pagamento per ${d.nm}`, `${NICK} (${MYN}) ha vinto l’asta con ${fmtM(d.mb.bid)}: il passaggio si chiude da solo.`); sackNews(`🔨 ${MYN} vince l’asta per ${d.nm}: ${fmtM(d.mb.bid)}`); } catch {}
+        toast(`🏆 Hai vinto l’asta: ${d.nm} per ${fmtM(d.mb.bid)}! Arriva appena il venditore entra nel gioco.`, 8000); } } };
+
+  /* ---- venditore: esegue le proposte delle aste vinte (come la clausola) ---- */
+  const aucExec = async () => { try { if (!ON() || !PROP.rows) return; const me = LMUSER.id; S.pdone = S.pdone || {};
+      for (const r of PROP.rows.filter(x => x.to === me && x.auc && x.st === 'pend' && !S.pdone['au' + x.id])){ S.pdone['au' + r.id] = 1; let d = null; try { d = await aGet(r.auc); } catch { S.pdone['au' + r.id] = 0; continue; }
+        const ok = d && d.seller === me && d.mb && d.mb.uid === r.from && d.mb.bid === r.price && Date.now() >= d.ends && d.st !== 'wd' && d.st !== 'cpu';
+        const p = TRY(() => propP(r), null);
+        if (!ok || !p){ try { await propSet(r.id, {st: 'rej', why: !p ? 'Il giocatore non è più in rosa.' : 'Asta non valida.'}); } catch {} continue; }
+        if (!TRY(() => mktOpenP(), true)){ S.pdone['au' + r.id] = 0; continue; }
+        const sb0 = TRY(() => sellBlock(), ''); if (sb0){ try { await propSet(r.id, {st: 'rej', why: 'La rosa del venditore è al minimo (18 giocatori).'}); await aPatch(r.auc, x => ({...x, st: 'closed'})); } catch {} continue; }
+        const snap = JSON.parse(JSON.stringify(p)), now = Date.now(); try { await propSet(r.id, {st: 'agr', agrAt: now, ends: now, val: TRY(() => value(p), 0), pl: snap}); } catch { S.pdone['au' + r.id] = 0; continue; }
+        r.st = 'agr'; r.pl = snap; await propAccept(r.id, true); try { await aPatch(r.auc, x => ({...x, st: 'closed'})); } catch {}
+        S.auc = (S.auc || []).filter(a => a.pub !== r.auc); mail('Direttore sportivo', `🔨 Venduto all’asta: ${r.pn}`, `${r.fn} (${r.fc}) ha vinto l’asta con ${fmtM(r.price)}. I soldi sono già in cassa.`, null); save(); } } catch (e){ console.warn('aucExec', e); } };
+  /* la clausola non deve toccare le proposte d'asta */
+  { const ce0 = clExec; clExec = async function(){ try { (PROP.rows || []).forEach(x => { if (x.auc) (S.pdone = S.pdone || {})['cl' + x.id] = 1; }); } catch {} const r = await ce0.apply(this, arguments); await aucExec(); return r; }; }
+  setInterval(() => { pubNew(); sellerTick(); buyerTick(); }, 3e3);
+
+  /* ---- pagina «🔨 Aste in corso» ---- */
+  const load = async () => { if (!ON()) return AUC.rows; if (Date.now() - AUC.at < 5e3) return AUC.rows; AUC.at = Date.now();
+    try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_off').like('id', 'auc-%').order('id', {ascending: false}).limit(200); const now = Date.now();
+      AUC.rows = (data || []).map(x => ({id: x.id, ...(x.data || {})})).filter(d => d.st === 'open' && now < d.ends + 60e3 || now - (d.ends || 0) < 36e5).sort((a, b) => (a.st === 'open' ? 0 : 1) - (b.st === 'open' ? 0 : 1) || a.ends - b.ends); } catch {} return AUC.rows; };
+  const cd = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1e3); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  TTL.fauc = 'Aste in corso';
+  VIEWS.fauc = v => { if (SOLO){ v.innerHTML = '<div class="fchub"><h1>Aste in corso</h1><div class="card" style="padding:14px">Le aste tra manager sono solo online. Offline all’asta offrono solo i club della CPU.</div></div>'; return; }
+    const L = AUC.rows, now = Date.now(); if (now - AUC.at > 5e3) load().then(() => { if (ROUTE === 'fauc') draw(); });
+    const row = d => { const open = d.st === 'open' && now < d.ends, cur = top(d), lead = d.mb && d.mb.bid >= ((d.cpu && d.cpu.bid) || 0) ? `${E(d.mb.club)} (${E(d.mb.nick)})` : d.cpu ? E(d.cpu.by) : '', mine = d.seller === LMUSER.id, me1 = d.mb && d.mb.uid === LMUSER.id;
+      const res = d.st === 'wd' ? 'Annullata' : d.st === 'cpu' ? `Chiusa · offerta di ${E((d.cpu && d.cpu.by) || 'un club CPU')}` : d.st === 'won' || d.st === 'closed' ? `Vinta da ${E(d.mb ? d.mb.club : '')} per ${fmtM((d.mb || {}).bid || 0)}` : 'Chiusa';
+      return `<div class="card" style="padding:12px;margin:8px 0;border:1px solid ${me1 ? '#22c55e' : open ? '#f59e0b' : '#334155'}">${TRY(() => plLine({nm: d.nm, role: d.role, age: d.age, ovr: d.ovr, pot: d.pot, wid: d.wid}), `<b>${E(d.nm)}</b>`)}
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span>Da <b>${E(d.club)}</b> <span class="hint">(${E(d.sn)})</span> · valore ${fmtM(d.val)}</span>${open ? `<b style="color:#f59e0b">⏱️ <span data-ae="${d.ends}">${cd(d.ends - now)}</span></b>` : `<span class="hint">${res}</span>`}</div>
+        <div style="margin-top:6px">${(d.mb || d.cpu) ? `Offerta più alta: <b>${fmtM(cur)}</b> · ${lead}${me1 ? ' <b style="color:#22c55e">(sei tu)</b>' : ''}` : `Base d’asta: <b>${fmtM(d.base)}</b> · nessuna offerta`}</div>
+        ${open && !mine && !me1 ? `<button class="btn g" data-ab="${E(d.id)}" style="width:100%;margin-top:8px">🔨 Rilancia</button>` : open && mine ? '<p class="hint" style="margin:6px 0 0">È la tua asta.</p>' : ''}</div>`; };
+    const op = L.filter(d => d.st === 'open' && now < d.ends), cl = L.filter(d => !(d.st === 'open' && now < d.ends));
+    v.innerHTML = `<div class="fchub"><h1>Aste in corso</h1><div class="fs">Le aste di tutti i manager: rilancia contro gli altri manager e contro la CPU</div>
+      <p class="hint">Per mettere all’asta un tuo giocatore: apri la sua scheda → «Metti all’asta». Quando rilanci, la cifra viene messa da parte e ti torna se qualcuno offre di più. Chi vince paga e il giocatore passa da solo.</p>
+      <h3 style="text-align:left">🔨 Aperte (${op.length})</h3>${op.map(row).join('') || '<p class="hint">Nessuna asta aperta adesso.</p>'}
+      ${cl.length ? `<h3 style="text-align:left">🏁 Chiuse nell’ultima ora</h3>${cl.slice(0, 15).map(row).join('')}` : ''}</div>`;
+    v.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => aucBid(b.dataset.ab)); };
+  setInterval(() => { document.querySelectorAll('[data-ae]').forEach(el => { el.textContent = cd(+el.dataset.ae - Date.now()); }); if (typeof ROUTE !== 'undefined' && ROUTE === 'fauc' && !document.hidden && Date.now() - AUC.at > 8e3) load().then(() => { if (ROUTE === 'fauc' && !document.querySelector('.ov')) draw(); }); }, 1e3);
+  /* riquadro in Mercato (Trasferimenti) */
+  try { const s = FCS.find(x => x[0] === 'tra'); if (s && !s[3].some(c => c[3] === 'fauc')) s[3].splice(2, 0, ['Aste in corso', () => SOLO ? 'Solo online' : `${AUC.rows.filter(d => d.st === 'open' && Date.now() < d.ends).length} aperte · rilancia`, null, 'fauc', null, 1]); } catch {}
+  setTimeout(() => load(), 8e3);
+}
 
 </script>
 <style id="fcTheme">
