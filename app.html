@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227j';
+const BUILD = 'b20261227k';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1661,6 +1661,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📄 Richiamo formale', 'Prima di arrivare all’esonero la società manda un richiamo formale se gli ingaggi superano il tetto o se lo spogliatoio è scontento (morale medio sotto 38). Ogni richiamo toglie fiducia; dal terzo in poi ne toglie molta di più. La fiducia (sicurezza del posto) la vedi in Ufficio: sotto 45% c’è la fiducia a tempo, sotto 28% l’ultimatum di 2 partite.'],
   ['🎯 Difficoltà delle trattative', 'Online la difficoltà è sempre Realistica: quando compri da un club CPU la richiesta del club è più alta del 18%. Offline la scegli tu in Impostazioni carriera: Facile −10%, Normale come prima, Difficile +10%, Realistica +18%.'],
   ['🛡️ Stemma personalizzato', 'In Personalizza › Maglie e stemma puoi disegnare lo stemma del tuo club: due colori, il disegno (tinta unita, strisce, metà e metà, banda, fascia, croce) e un simbolo (stella, pallone, corona, àncora, croce, giglio, sole, fulmine o l’iniziale). Si presenta una volta a stagione, come le divise, e online lo vedono tutti gli altri manager. Puoi sempre tornare allo stemma originale.'],
+  ['🎨 Grafica', 'Tutto il gioco ha una sola grafica scura, nello stile della Carriera di FC: sfondo blu notte, riquadri blu, scritte chiare, verde per le cose da fare e per i bottoni principali. È uguale online e offline, su telefono e su PC.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -6983,5 +6984,188 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   TTL.kit = '👕 Maglie e stemma';
 }
 </script>
+<style id="fcTheme">
+/* sfondi chiari delle classi del gioco → scuri (generato) */
+#candS .cl,
+#candS .mine,
+#candS .mt,
+#candS .seg button,
+#candS .want,
+#hvw .pmops #hvSub,#hvw .pmops #hvForm,
+#side,
+#side .sgrid button,
+#top .back,
+.av,
+.bar,
+.benchA div,
+.box,
+.btn.gr,
+.btn.r,
+.card,
+.chip,
+.fb .c,
+.fb span,
+.fcA .cmpI,
+.fcC,
+.fcback button,
+.fm2 .fmc .fmo,
+.fpill,
+.fset .tb2 button,
+.fta .empty,
+.fta .tabs2 button,
+.hkb .hkc,
+.hkc,
+.hkc .od,
+.hkc .od.c,
+.hkc .od.s,
+.hkc.op,
+.hub button,
+.ib,
+.lgc,
+.lgmore,
+.lgq button,
+.lgres,
+.lgseg,
+.lgsel button,
+.lgtb,
+.live,
+.lvbt,
+.lvdet,
+.lvsum span,
+.lvt,
+.lvt.end,
+.md,
+.mgrp button,
+.mkcard,
+.mkchips button,
+.mkt.m,
+.mkt.p,
+.mkt.v,
+.npc .bubble,
+.pc,
+.pill,
+.pmbox,
+.prep,
+.sectabs button,
+.slot,
+.tabs,
+.tag,
+.thead,
+.tr{background:#13224a!important;border-color:#2c4580!important;color:#eef2fb!important}
+#candS .want,
+#side .sgrid button,
+#side button,
+#top .back,
+.btn.gr,
+.btn.r,
+.chip,
+.dsb,
+.fb span,
+.fcA .e,
+.fcback button,
+.fm2 .fmc .fmk,
+.fm2 .fmc .fmo,
+.fset .tb2 button,
+.fta .tabs2 button,
+.hkc,
+.hkc .od,
+.hkc .od.c,
+.hkc .od.s,
+.hub button,
+.lgb small,
+.lgmore,
+.lgmt b,
+.lgq button,
+.lgseg button,
+.lvs.end,
+.md,
+.mgrp button,
+.mkchips button,
+.npc .bubble,
+.pc,
+.pc .ro b,
+.pc .three b,
+.pk .row b,
+.pmbox,
+.sectabs button,
+.stats4 b,
+.tag,
+.tr,
+.twr.twb{color:#eef2fb!important}
+.chip.ok{background:#0f3d2f!important;color:#6ee7b7!important}.chip.wait{background:#3d2f0f!important;color:#fcd34d!important}.chip.bad{background:#4a1d24!important;color:#fecaca!important}
+.lvm.me,.lgrow.me,.tr.me{background:#1d3a4a!important;color:#fff!important}
+.md>h2{background:#13224a!important;color:#fff!important;border-color:#22356a!important}
+.md .x{background:#22356a!important;color:#fff!important}
+/* ===== b20261227k: GRAFICA UNICA stile Carriera FC (scuro) ===== */
+:root{--bg:#0a1430;--ink:#eef2fb;--sub:#9fb0d0;--line:#22356a;--card:#13224a;--soft:#0f1c3e;--acc:#00c389}
+html,body{background:#0a1430!important;color:#eef2fb}
+body{background:radial-gradient(120% 60% at 80% 0%,#12306b 0%,#0a1430 55%) fixed!important}
+.card,.box,.pill,.tabs,.tag,.md{background:#13224a!important;color:#eef2fb!important;border-color:#22356a!important;box-shadow:0 1px 0 #ffffff0a inset,0 8px 24px #0006!important}
+.md h2,.md h3,.card h3,.card h2{color:#fff}
+.ov{background:#03081acc!important}
+.btn{background:#22356a;color:#fff}
+.btn.o{background:#22356a;color:#fff}
+.btn.g{background:#00c389;color:#062018}
+.btn.gr{background:#1b2d5c!important;color:#eef2fb!important;border:1px solid #2c4580}
+.btn.r{background:#4a1d24;color:#fecaca}
+.cta{background:#00c389!important;color:#062018!important}
+.chip{background:#22356a;color:#eef2fb}.chip.ok{background:#0f3d2f;color:#6ee7b7}.chip.wait{background:#3d2f0f;color:#fcd34d}.chip.bad{background:#4a1d24;color:#fecaca}
+.k,.hint{color:#9fb0d0}
+input,select,textarea{background:#0f1c3e!important;color:#eef2fb!important;border:1px solid #2c4580!important}
+option{background:#0f1c3e;color:#eef2fb}
+table,th,td{border-color:#22356a!important}
+th{color:#9fb0d0}
+hr{border-color:#22356a}
+#top{background:transparent!important}
+#top button,#top .ib,#top a{background:#13224a!important;color:#eef2fb!important;border-color:#22356a!important}
+#top h1,#top b,#top .t{color:#fff}
+#side,#side .sgrid button{background:#0f1c3e!important;color:#eef2fb!important}
+#rail{background:#070e22!important}
+/* colori chiari scritti direttamente negli elementi → versione scura */
+[style*="background:#fff;"],[style*="background:#fff\""],[style*="background: #fff;"],[style*="background:#ffffff;"],[style*="background:#fff}"],[style*="background:#fff "],
+[style*="background:#eef1f6"],[style*="background:#eef4ff"],[style*="background:#eef6ff"],[style*="background:#f3f5f9"],[style*="background:#f4f6fb"],[style*="background:#e8f0ff"],[style*="background:#e7ebf2"],[style*="background:#f6f8fb"],[style*="background:#f2f5fa"],[style*="background:#eaf2ff"],[style*="background:#e2e8f0"],[style*="background:#f1f5f9"],[style*="background:var(--soft)"],[style*="background:#e0f2fe"]{background:#13224a!important;color:#eef2fb}
+[style*="background:#fdecec"],[style*="background:#fee2e2"]{background:#3a1820!important;color:#fecaca}
+[style*="background:#e8fbf4"],[style*="background:#d9fbe8"],[style*="background:#e8fbf3"],[style*="background:#dcfce7"],[style*="background:#d9f7ec"]{background:#0f3d2f!important;color:#bbf7d0}
+[style*="background:#fff4e0"],[style*="background:#fff7e6"],[style*="background:#fff7d6"],[style*="background:#fff3d6"],[style*="background:#fff4e5"]{background:#3d2f0f!important;color:#fde68a}
+[style*="color:#0e1726"],[style*="color:#111"],[style*="color:#1b2a4a"],[style*="color:#334155"],[style*="color:#475569"]{color:#eef2fb!important}
+[style*="border:1px solid #e6eaf1"],[style*="border-color:#e6eaf1"]{border-color:#22356a!important}
+/* le mie pagine nuove: schede e bottoni scuri */
+.fcback button,.fta .tabs2 button,.fset .tb2 button{background:#13224a!important;color:#cdd7ee!important;border-color:#2c4580!important}
+.fcback button[aria-current],.fta .tabs2 button[aria-current],.fset .tb2 button[aria-current]{background:#fff!important;color:#0b1530!important;border-color:#fff!important}
+.fcback button.bk{background:none!important;border:0!important;color:#7ee2b8!important}
+.fta .hd,.fta .hd .n,.fta .hd .v,.fta .hd .s{color:#9fb0d0}
+.fta .empty{background:#13224a;border-color:#2c4580;color:#9fb0d0}
+.fta .old{color:#7ee2b8}
+.fpri{background:linear-gradient(150deg,#123a7a,#0b1530 70%)}
+.fchub h1,.fset h1{color:#fff}
+.fcnav{background:#070e22cc!important;backdrop-filter:blur(6px)}
+#mktBar{background:#0f3d2f!important;color:#bbf7d0!important;border-color:#1f6b52!important}
+#toast>div{background:#13224a!important;color:#eef2fb!important;border:1px solid #2c4580!important}
+.thead{background:#0f1c3e!important;color:#9fb0d0!important;border-color:#22356a!important}
+.tr{background:#13224a!important;color:#eef2fb!important;border-color:#22356a!important}
+.fpill{background:#13224a!important;color:#eef2fb!important;border-color:#2c4580!important}
+.fpill.dark{background:#00c389!important;color:#062018!important}
+.slot,.lgc,.lgseg,.bubble,.prep{background:#13224a!important;color:#eef2fb!important;border-color:#22356a!important}
+.lgrow.me{background:#1d3a4a!important}
+.fcC{background:#13224a!important;color:#eef2fb!important;border-color:#2c4580!important}
+.fcC *{color:inherit}
+.cmpI,span.mkt.v{background:#22356a!important;color:#eef2fb!important}
+[style*="background:#e6eaf2"],[style*="background:#e9edf5"],[style*="background:#eef0f4"],[style*="background:#e5e7eb"]{background:#22356a!important}
+#view button:not([class]):not([style*="background"]){background:#13224a;color:#eef2fb;border-color:#2c4580}
+.fcC b{color:#fff!important}.fcC span{color:#cdd7ee!important}.fcC .fcO,.fcC .fcO *{color:#fff!important}
+.fmc{background:#13224a!important;color:#eef2fb!important;border-color:#2c4580!important}
+[style*="color:#b45309"],[style*="color:#92400e"],[style*="color:#9a3412"]{color:#fbbf24!important}
+[style*="color:#b91c1c"],[style*="color:#991b1b"]{color:#fca5a5!important}
+[style*="color:#047857"],[style*="color:#065f46"],[style*="color:#15803d"]{color:#6ee7b7!important}
+.pk{background:#13224a!important;border-color:#2c4580!important;color:#eef2fb!important}.pk .row{color:#9fb0d0!important}.pk .row b,.pk b{color:#fff!important}
+[style*="color:#c8102e"][style*="background:#fff"]{background:#fff!important}
+[style*="background:#fff"] :is(b,div,span,p):not([class]):not([style*="color"]){color:#eef2fb}
+.ov button:not([class]):not([style*="background"]){background:#22356a;color:#fff}
+[style*="color:#b45309"],[style*="color:#c2410c"],[style*="color:#d97706"]{color:#fbbf24!important}
+a{color:#7ee2b8}
+[style*="background:#e5e9f2"],[style*="background: #e5e9f2"]{background:#22356a!important}
+/* scritte scure rimaste su sfondi diventati scuri */
+.card b,.box b,.md b{color:inherit}
+</style>
 </body>
 </html>
