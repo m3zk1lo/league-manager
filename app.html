@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228s';
+const BUILD = 'b20261228t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -8391,6 +8391,27 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
   const st = document.createElement('style'); st.textContent = '.admHide{display:none!important}'; document.head.appendChild(st);
   const clean = () => { const a = document.getElementById('adm'); if (!a) return; a.querySelectorAll('button, .box, [data-t], [data-uf], a').forEach(b => { const t = (b.innerText || '').trim(); if (/Richieste cambio ruolo|Con ruolo online|Con ruolo offline/.test(t) && t.length < 60) b.classList.add('admHide'); }); };
   new MutationObserver(() => { clearTimeout(window.__admC); window.__admC = setTimeout(clean, 60); }).observe(document.body, {childList: true, subtree: true});
+}
+
+/* ===== b20261228t: area admin con 5 menu (invece di 12) + barra in alto senza soldi/classifica per l'admin senza club ===== */
+{
+  const G = [['p', '📊 Panoramica', [['home', 'Numeri'], ['rep', '📣 Segnalazioni']]], ['s', '⚙️ Sito e stagione', [['sito', 'Sito'], ['lega', '📅 Giornate']]],
+    ['u', '👥 Manager', [['ute', 'Giocatori'], ['avv', '📢 Comunicazioni'], ['mod', '🧹 Moderazione']]], ['c', '🏆 Campionati', [['camp', 'Classifiche'], ['ris', '⚽ Risultati'], ['sq', '👕 Rose dei club']]],
+    ['m', '💸 Mercato', [['merc', 'Movimenti'], ['rose', '🔄 Rose vere (API)']]]];
+  const grpOf = t => G.find(g => g[2].some(x => x[0] === t)) || G[0];
+  const st = document.createElement('style'); st.textContent = `.admNav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px}.admNav button{border:1px solid #2c4a9a;background:#13224a;color:#cdd7ee;border-radius:12px;padding:8px 2px;font:800 11px Inter;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}.admNav button i{font-style:normal;font-size:20px}.admNav button.on{background:#fff;color:#0b1530;border-color:#fff}
+    .admSub{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px}.admSub button{flex:0 0 auto;border-radius:999px;border:1px solid #2c4a9a;background:transparent;color:#cdd7ee;font:700 13px Inter;padding:7px 12px;cursor:pointer}.admSub button.on{background:#4ade80;color:#0b1530;border-color:#4ade80}`; document.head.appendChild(st);
+  const A0 = VIEWS.admin; VIEWS.admin = v => { A0(v); try { if (!ISADMIN) return; const t = SUB.t || 'home', g = grpOf(t), tb = v.querySelector('.tabs'); if (!tb || tb.closest('#adm')) return;
+      const nav = document.createElement('div'); nav.innerHTML = `<div class="admNav">${G.map(x => { const [ic, ...nm] = x[1].split(' '); return `<button data-ag="${x[0]}" class="${x === g ? 'on' : ''}"><i>${ic}</i>${nm.join(' ')}</button>`; }).join('')}</div>${g[2].length > 1 ? `<div class="admSub">${g[2].map(([k, n]) => `<button data-as="${k}" class="${k === t ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}`;
+      tb.replaceWith(nav);
+      nav.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => { SUB.t = G.find(x => x[0] === b.dataset.ag)[2][0][0]; draw(); });
+      nav.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { SUB.t = b.dataset.as; draw(); }); } catch (e){ console.warn('admNav', e); } };
+  /* il riquadro «Acquisti dei manager» va in fondo alla Panoramica, non in cima */
+  new MutationObserver(() => { const b = document.querySelector('#view > .pnl #ownBf'); const a = document.getElementById('adm'); if (b && a){ a.appendChild(b.closest('.pnl')); } }).observe(document.body, {childList: true, subtree: true});
+  /* admin senza club: niente soldi e classifica finti in alto */
+  const noClub = () => { try { return localStorage.getItem('lm_mode') === 'adm' || (typeof lmNoClub === 'function' && lmNoClub()); } catch { return false; } };
+  const hideTop = () => { const n = noClub(); document.querySelectorAll('#top > .pill.m, #top > #posB').forEach(e => { if (n) e.style.display = 'none'; else if (e.id !== 'posB') e.style.display = ''; }); };
+  setInterval(hideTop, 3000); setTimeout(hideTop, 800); const r1 = res; res = function(){ const x = r1.apply(this, arguments); try { hideTop(); } catch {} return x; };
 }
 </script>
 <style id="fcTheme">
