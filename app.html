@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227r';
+const BUILD = 'b20261227s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1676,6 +1676,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📰 Annuncio ufficiale', 'Ogni volta che un giocatore arriva o parte compare l’annuncio a tutto schermo, come in FC: CEDUTO, PRESTATO, ACQUISTATO, FIRMATO (svincolato) o RIPRESO (recompra), con i due club, la cifra e i commenti di tifosi e giornalisti.'],
   ['📲 Chiamata in arrivo', 'Quando un club CPU fa un’offerta per un tuo giocatore, o un manager vero ti manda una proposta (o risponde alla tua con una controproposta), ti arriva una vera chiamata: lo schermo squilla con suoneria e vibrazione (la vibrazione funziona sui telefoni Android, l’iPhone non la permette ai siti). Tocchi Rispondi e si tratta al telefono: con un club CPU la risposta arriva subito; con un manager vero puoi accettare, rifiutare o proporre un’altra cifra e decide lui. Se rifiuti la chiamata o non rispondi entro 30 secondi, l’offerta resta in Trattative attive. Durante una partita in diretta non squilla. Se il gioco è chiuso, ti arriva la notifica sul telefono come prima.'],
   ['✋ Trascina i giocatori in partita', 'Come in FC, anche durante la diretta puoi trascinare i giocatori con il dito. Se trascini uno della panchina su un titolare (o il contrario) fai il cambio. Se trascini un titolare su un altro titolare, si scambiano la posizione in campo: chi gioca fuori ruolo rende meno. Come i cambi e il modulo, si fa solo durante una pausa tattica o all’intervallo. Prima della partita, in Gestione squadra, il trascinamento funziona come prima.'],
+  ['👕 Hub rosa e scheda giocatore', 'In Rosa → Hub rosa vedi tutta la squadra come in FC: quattro schede (Stato: forza, fiato, morale; Statistiche: presenze, gol, voto; Attributi: velocità, tiro, passaggio; Contratti: ingaggio, scadenza, clausola) e i filtri per reparto. Tocca un giocatore per la sua scheda completa (Panoramica, Attributi, Statistiche, Contratto) con i tasti Rinnova, Piano di crescita, Vendi o presta, Confronta, Parla e Altre opzioni (la scheda di prima, con tutte le funzioni). C’è anche il tasto per tornare alla Rosa completa di prima.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7392,6 +7393,61 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   ['click', 'pointerup'].forEach(t => document.addEventListener(t, e => { if (Date.now() < DG.block && e.target.closest && e.target.closest('#hvw')){ e.stopPropagation(); e.preventDefault(); } }, true));
   /* il campo non deve scorrere la pagina mentre trascini */
   const st2 = document.createElement('style'); st2.textContent = '#hvw [data-hk]{touch-action:none}'; document.head.appendChild(st2);
+}
+
+/* ===== b20261227s: HUB ROSA come FC (elenco a schede + scheda giocatore completa) ===== */
+{
+  const css = document.createElement('style'); css.textContent = `
+  .fhr{padding:0 12px 24px;font-family:Inter,sans-serif}.fhr h1{font:900 24px Inter;margin:4px 0 8px}
+  .fhr .tb2,.fpc .tb2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.fhr .tb2 button,.fpc .tb2 button{flex:0 0 auto;width:auto;border-radius:999px;border:1px solid #2c4a9a;background:#13224a;color:#cdd7ee;font:700 13px Inter;padding:8px 12px;cursor:pointer}
+  .fhr .tb2 button.on,.fpc .tb2 button.on{background:#fff;color:#0b1530;border-color:#fff}
+  .fhr .hd{display:flex;gap:6px;padding:0 10px;font:800 11px Inter;color:#9fb0d0}.fhr .hd span:first-child{flex:1}.fhr .hd span{width:52px;text-align:right}
+  .fhr .rw{display:flex;align-items:center;gap:8px;background:#13224a;border-radius:12px;padding:8px 10px;margin-top:6px;cursor:pointer;border:1px solid transparent}.fhr .rw:hover{border-color:#2c4a9a}
+  .fhr .ov2{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font:900 15px Inter;color:#fff;flex:0 0 auto;line-height:1}.fhr .ov2 small{display:block;font:800 9px Inter;opacity:.85}
+  .fhr .nm{flex:1;min-width:0}.fhr .nm b{display:block;font:800 14px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fhr .nm span{font:600 11px Inter;color:#9fb0d0}
+  .fhr .c{width:52px;text-align:right;font:800 13px Inter}
+  .fpc{font-family:Inter,sans-serif;color:#fff}.fpc .top{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#1d3a8a,#0d1b45);border-radius:16px;padding:12px;margin-bottom:10px}
+  .fpc .big{width:72px;height:84px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 30px Inter;line-height:1;flex:0 0 auto;border:2px solid #ffffff55}.fpc .big small{font:800 12px Inter;margin-top:3px}
+  .fpc .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fpc .kv div{background:#13224a;border-radius:10px;padding:8px 10px;font:600 11px Inter;color:#9fb0d0}.fpc .kv b{display:block;font:800 15px Inter;color:#fff;margin-top:2px}
+  .fpc .at{display:flex;align-items:center;gap:8px;margin:6px 0;font:700 13px Inter}.fpc .at span{width:88px}.fpc .at i{flex:1;height:8px;border-radius:8px;background:#22356a;overflow:hidden;display:block}.fpc .at i u{display:block;height:8px;border-radius:8px}.fpc .at b{width:30px;text-align:right}
+  .fpc .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.fpc .acts button{background:#2c4a7a;border:0;border-radius:12px;color:#fff;font:700 13px Inter;padding:11px 8px;cursor:pointer;text-align:left}`;
+  document.head.appendChild(css);
+  const tier = o => o >= 80 ? '#a16207' : o >= 72 ? '#b45309' : o >= 65 ? '#475569' : '#7c2d12';
+  const colA = v => v >= 80 ? '#00c389' : v >= 70 ? '#84cc16' : v >= 60 ? '#facc15' : '#fb923c';
+  const vtOf = p => p.vt ? (+p.vt).toFixed(1) : '—';
+  const ceS = p => { try { const c = ceOf(p); return c <= 1 ? 'ultimo' : c + ' st.'; } catch { return '—'; } };
+  const morS = m => m >= 75 ? '😀' : m >= 55 ? '🙂' : m >= 40 ? '😐' : '😠';
+  const TABS = [['Stato', ['Forza', 'Fiato', 'Morale']], ['Statistiche', ['Pres.', 'Gol', 'Voto']], ['Attributi', ['VEL', 'TIR', 'PAS']], ['Contratti', ['Ingaggio', 'Scade', 'Clausola']]];
+  const cols = (p, t) => { const f = Math.round(p.fit ?? 100), m = Math.round(p.mor ?? 70);
+    if (t === 0) return [[p.ovr, ''], [f + '%', f < 60 ? '#fb923c' : f < 80 ? '#facc15' : ''], [morS(m) + m, m < 45 ? '#fb923c' : '']];
+    if (t === 1) return [[p.gio || 0, ''], [p.g || 0, ''], [vtOf(p), '']];
+    if (t === 2) return ['VEL', 'TIR', 'PAS'].map(k => [(p.att || {})[k] ?? '—', colA((p.att || {})[k] || 0)]);
+    return [[fmtM(wage(p)), ''], [ceS(p), ceS(p) === 'ultimo' ? '#fb923c' : ''], [p.cl ? fmtM(p.cl) : '—', '']]; };
+  const FIL = [['Tutti', null], ['Portieri', 0], ['Difensori', 1], ['Centrocampisti', 2], ['Attaccanti', 3]];
+  TTL.fhr = '👕 Hub rosa';
+  VIEWS.fhr = v => { const t = SUB.ht || 0, f = SUB.hf ?? null, L = S.roster.filter(p => f == null || (GRP[p.role] ?? 2) === f).sort((a, b) => (GRP[a.role] ?? 2) - (GRP[b.role] ?? 2) || b.ovr - a.ovr);
+    v.innerHTML = `<div class="fhr"><h1>Hub rosa</h1><div class="tb2">${TABS.map((x, i) => `<button data-ht="${i}" class="${i === t ? 'on' : ''}">${x[0]}</button>`).join('')}</div>
+      <div class="tb2">${FIL.map((x, i) => `<button data-hf="${i}" class="${x[1] === f ? 'on' : ''}">${x[0]}</button>`).join('')}</div>
+      <div class="hd"><span>GIOCATORE · ${L.length}</span>${TABS[t][1].map(c => `<span>${c}</span>`).join('')}</div>
+      ${L.map(p => `<div class="rw" data-hp="${p.id}"><div class="ov2" style="background:${tier(p.ovr)}">${p.ovr}<small>${esc(LBL[p.role] || p.role)}</small></div><div class="nm"><b>${esc(p.nm)}${p.inj ? ' 🚑' : p.sus ? ' 🟥' : ''}${p.loan ? ' 🔁' : ''}</b><span>${p.age} anni · ${esc(RUOLI[p.ruolo ?? 2] || '')}</span></div>${cols(p, t).map(([x, c]) => `<span class="c" style="${c ? 'color:' + c : ''}">${esc(String(x))}</span>`).join('')}</div>`).join('')}
+      <button class="btn" id="fhrOld" style="margin-top:12px;background:transparent;border:1px solid #2c4a9a">📋 Rosa completa (vista di prima)</button></div>`;
+    v.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { SUB.ht = +b.dataset.ht; draw(); });
+    v.querySelectorAll('[data-hf]').forEach(b => b.onclick = () => { SUB.hf = FIL[+b.dataset.hf][1]; draw(); });
+    v.querySelectorAll('[data-hp]').forEach(r => r.onclick = () => fhrCard(+r.dataset.hp)); v.querySelector('#fhrOld').onclick = () => go('rosa'); };
+  const pm0 = playerModal; window.playerModalOld = pm0;
+  window.fhrCard = (id, tab) => { const p = P(id); if (!p) return; const t = tab || 0, a = p.att || {}, f = Math.round(p.fit ?? 100), m = Math.round(p.mor ?? 70);
+    let body = '';
+    if (t === 0) body = `<div class="kv"><div>Valore<b>${fmtM(value(p))}</b></div><div>Potenziale<b>${p.pot || p.ovr}</b></div><div>Ruolo in squadra<b>${esc(RUOLI[p.ruolo ?? 2] || '—')}</b></div><div>Morale<b>${morS(m)} ${m}</b></div><div>Fiato<b>${f}%</b></div><div>Stato<b>${p.inj ? '🚑 Infortunato (' + p.inj + ')' : p.sus ? '🟥 Squalificato (' + p.sus + ')' : p.wantOut ? '😤 Vuole andare via' : '✅ Disponibile'}</b></div></div>`;
+    else if (t === 1) body = ATT.filter(k => p.role === 'POR' || k !== 'POR').map(k => `<div class="at"><span>${ATTN[k]}</span><i><u style="width:${Math.min(100, a[k] || 0)}%;background:${colA(a[k] || 0)}"></u></i><b>${a[k] ?? '—'}</b></div>`).join('') + (p.tratti && p.tratti.length ? `<p class="hint">Tratti: ${p.tratti.map(esc).join(', ')}</p>` : '');
+    else if (t === 2) body = `<div class="kv"><div>Presenze<b>${p.gio || 0}</b></div><div>Gol<b>${p.g || 0}</b></div><div>Assist<b>${p.a || 0}</b></div><div>Voto medio<b>${vtOf(p)}</b></div><div>Gialli<b>${p.yc || 0}</b></div><div>Allenamenti stagione<b>${p.tr || 0}/10</b></div></div>`;
+    else body = `<div class="kv"><div>Ingaggio<b>${fmtM(wage(p))}/anno</b></div><div>Scadenza<b>${(() => { try { return ceTxt(ceOf(p)); } catch { return '—'; } })()}</b></div><div>Clausola<b>${p.cl ? fmtM(p.cl) : 'Nessuna'}</b></div><div>Bonus<b>${p.bon ? esc(BON[p.bon.k][0]) : 'Nessuno'}</b></div>${p.pre ? `<div style="grid-column:1/-1">⏳ Accordo per l’anno prossimo<b>${esc(p.pre.c)}</b></div>` : ''}${p.loan ? `<div style="grid-column:1/-1">In prestito<b>${esc(p.loan.club || p.loan.from || 'sì')}</b></div>` : ''}</div>`;
+    const b = modal(' ', `<div class="fpc"><div class="top"><div class="big" style="background:${tier(p.ovr)}">${p.ovr}<small>${esc(LBL[p.role] || p.role)}</small></div><div style="min-width:0"><div style="font:600 12px Inter;opacity:.8">${esc(p.nm.split(' ').slice(0, -1).join(' '))}</div><b style="font:900 22px Inter;text-transform:uppercase;display:block">${esc(p.nm.split(' ').slice(-1)[0])}</b><div style="font:600 12px Inter;opacity:.85;margin-top:4px">${p.age} anni · n° ${p.num ?? '—'}${p.nat ? ' · ' + esc(p.nat) : ''} · POT ${p.pot || p.ovr}</div></div></div>
+      <div class="tb2">${['Panoramica', 'Attributi', 'Statistiche', 'Contratto'].map((x, i) => `<button data-ct="${i}" class="${i === t ? 'on' : ''}">${x}</button>`).join('')}</div>${body}
+      <div class="acts"><button data-ac="rn">✍️ Rinnova</button><button data-ac="tr">📈 Piano di crescita</button><button data-ac="sl">💶 Vendi o presta</button><button data-ac="cm">⚖️ Confronta</button><button data-ac="tk">💬 Parla</button><button data-ac="old">📋 Altre opzioni</button></div></div>`);
+    b.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { closeModal(); fhrCard(id, +x.dataset.ct); });
+    b.querySelectorAll('[data-ac]').forEach(x => x.onclick = () => { const k = x.dataset.ac; closeModal(); try { if (k === 'rn') rnModal(id); else if (k === 'tr') trainModal(id); else if (k === 'cm') cmpPick(p); else if (k === 'tk') spTalk(id); else pm0(id); } catch (e){ console.warn('fhr', e); pm0(id); } }); };
+  playerModal = function(id){ try { if (P(id)) return fhrCard(id); } catch (e){ console.warn('fhrCard', e); } return pm0.apply(this, arguments); };
+  try { const ros = FCS.find(s => s[0] === 'ros'), c = ros && ros[3].find(x => x[0] === 'Hub rosa'); if (c) c[3] = 'fhr'; } catch {}
 }
 
 </script>
