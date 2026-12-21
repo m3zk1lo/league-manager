@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229p';
+const BUILD = 'b20261229q';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1730,6 +1730,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🎨 Stile del manager', 'Dal modo in cui giochi e lavori nasce il tuo stile: Valorizzatore di giovani, Offensivo, Difensivista, Mago del mercato o Equilibrato (servono almeno 5 partite). Nelle candidature, se proponi un progetto con lo stesso stile che hai davvero, la società ti crede di più.'],
   ['🧰 Staff personale', 'Lo staff lo paghi con i tuoi soldi da manager e ti segue in ogni club. Oltre ad agente, vice e addetto stampa ora ci sono il Collaboratore tecnico (merito per crescita e giovani +25%) e il Consulente di mercato (premio plusvalenze dal 5% al 6%).'],
   ['🏆 Classifica, medaglie, premi e record', 'In Manager → Classifica manager trovi tutti i manager del sito ordinati per merito, di tutti i campionati: tocca un nome per la sua scheda (carriera, medaglie, giocatori cresciuti, plusvalenze, record, staff e i vostri scontri diretti; 🔥 = rivalità dopo 3 sfide). Medaglie: Valorizzatore, Re delle plusvalenze, Lanciatore di talenti, Vincente, Promosso, Miracolo, Conti in ordine, Inarrestabile, Uomo di parola. A fine stagione l’admin assegna i premi Miglior allenatore, Miglior mercato e Rivelazione, che entrano nell’Albo d’oro. Ci sono anche i record di tutto il sito.'],
+  ['🧩 Giocatori recuperati dopo il reset', 'Se dopo il reset delle rose ti mancavano giocatori della tua rosa di partenza (quelli che avevi venduto prima del reset), il gioco li rimette da solo in rosa entro pochi secondi dall’apertura e ti manda un messaggio con i nomi. Controlla poi la formazione.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9039,6 +9040,23 @@ commit;`;
 }
 { const mh0 = mktHead; mktHead = function(){ let h = mh0.apply(this, arguments); try { const b = buysWin(), n = (S.roster || []).length, c1 = b >= MKLIM.buy ? '#ef4444' : b >= MKLIM.buy - 1 ? '#f59e0b' : '#22c55e', c2 = n >= MKLIM.max || n <= MKLIM.min ? '#ef4444' : '#22c55e';
     h += `<div class="mklim" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;font:700 12px Inter"><span style="border:1px solid ${c1};border-radius:999px;padding:5px 10px;color:${c1}">🛒 Acquisti in questa finestra ${b}/${MKLIM.buy}</span><span style="border:1px solid ${c2};border-radius:999px;padding:5px 10px;color:${c2}">👥 Rosa ${n} (da ${MKLIM.min} a ${MKLIM.max})</span></div>`; } catch {} return h; }; }
+
+/* b20261229q: recupero dopo il reset delle rose. Chi ha fatto il reset prima del comando SQL ha perso i giocatori della rosa di partenza che aveva venduto prima del reset
+   (rosterReconcile li vedeva ancora «ceduti» sul server). Una volta per reset: rimette chi è nella rosa di partenza, manca in rosa, non è stato venduto dopo il reset e il server non dà a nessun altro. */
+{ const RUN = async () => { try { const rv = localStorage.getItem('lm_rrv'); if (!rv || SOLO || !sb || !LMUSER || !S || !S.roster || !TEAMS[ME] || localStorage.getItem('lm_mode') !== 'man') return;
+      if (localStorage.getItem('lm_rrrep') === rv) return; const myCi = TEAMS[ME][6]; if (TAKEN[myCi] !== LMUSER.id) return;
+      let U; try { U = await ownedUnion(true); } catch { return; } if (!U) return;
+      const have = new Set(S.roster.map(p => String(p.wid))), soldNow = new Set((S.reg || []).filter(e => e.from === MYN && e.wid != null).map(e => String(e.wid))), lent = new Set([...(S.loans || []).map(l => String((l.p || l).wid)), ...(S.mout || []).map(m => String(m.wid))]);
+      const start = myRoster(), add = [];
+      start.forEach(p => { const k = String(p.wid); if (have.has(k) || soldNow.has(k) || lent.has(k)) return; const o = U.get(k); if (o && o !== LMUSER.id) return;
+        const used = new Set(S.roster.map(q => q.num)); let n = 2; while (used.has(n)) n++; p.num = n; p.ruolo = 2; S.roster.push(p); have.add(k); add.push(p.nm);
+        if (S.gone) delete S.gone[p.wid]; if (S.ownGone) delete S.ownGone[p.wid]; if (Array.isArray(S.sold)) S.sold = S.sold.filter(x => String(x.wid != null ? x.wid : x) !== k); });
+      localStorage.setItem('lm_rrrep', rv);
+      if (add.length){ try { autoXI(); } catch {} save(); try { cloudSave(); } catch {}
+        mail('Admin', `🧩 Recuperati ${add.length} giocatori`, `Con il reset delle rose questi giocatori della tua rosa di partenza erano spariti per errore: ${add.join(', ')}. Sono di nuovo tuoi. Controlla la formazione.`, null);
+        try { toast(`🧩 Recuperati ${add.length} giocatori della rosa di partenza`, 7000); } catch {} try { sackAdmin('🧩 Recupero dopo il reset', `${NICK} (${MYN}): rimessi ${add.length} giocatori: ${add.join(', ')}`); } catch {} try { draw(); } catch {} } } catch (e){ console.warn('rrrep', e); } };
+  setTimeout(RUN, 20e3); window.rrRepair = () => { localStorage.removeItem('lm_rrrep'); return RUN(); }; }
+{ const rc0 = rosterReconcile; rosterReconcile = async function(){ try { const t = +(SITE && SITE.rreset) || 0; if (t && Date.now() - t < 3 * 3600e3) return; } catch {} return rc0.apply(this, arguments); }; }
 
 </script>
 <style id="fcTheme">
