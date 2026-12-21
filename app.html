@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229z';
+const BUILD = 'b20261230a';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1735,6 +1735,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🔨 Base d’asta', 'La base d’asta si sceglie con la barra, da metà a 1,6 volte il valore del giocatore. Per i giocatori economici la barra va a passi di 1.000 €, per quelli più costosi a passi più grandi.'],
   ['🔨 Aste tra manager', 'Online, quando metti all’asta un giocatore (scheda del giocatore → Metti all’asta) la vedono tutti in Mercato → 🔨 Aste in corso. Possono rilanciare gli altri manager e i club della CPU. Quando rilanci, la cifra viene messa da parte subito e ti torna se qualcuno offre di più; un rilancio negli ultimi 30 secondi allunga l’asta di 30 secondi. Alla fine: se l’offerta più alta è di un manager, paga e il giocatore passa da solo (anche se il venditore è fuori dal gioco, appena rientra); se è di un club CPU, il venditore riceve l’offerta e decide. Valgono le regole del mercato: 5 acquisti per finestra, rosa da 18 a 30, cifre oltre 3 volte il valore bloccate. Chi ritira il giocatore dall’asta annulla anche i rilanci (i soldi tornano).'],
   ['🤝 Dove vedo una trattativa tra manager', 'Mercato → Trattative attive. Se compri: scheda Acquisto. Se vendi: scheda Cessione (o Prestiti in uscita). Dopo l’accordo tra club la trattativa resta lì con lo stato: il compratore parla con giocatore e procuratore (massimo 15 minuti), poi «firmato» o «saltata». Le trattative chiuse sono nella scheda Concluse.'],
+  ['🔄 Ripartenza da zero', 'Quando l’admin fa ripartire il campionato da zero, tornano a zero anche squalifiche, cartellini, infortuni e malattie: tutti i giocatori sono di nuovo a disposizione.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9199,6 +9200,11 @@ commit;`;
   setTimeout(() => load(), 8e3);
 }
 
+
+/* b20261230a: dopo «Riparti da zero» pulisce anche cartellini già contati, malati e controlli «una volta per giornata» */
+{ const rfx = () => { try { if (!S || !S.roster || !SITE.fresh || S.rfx === SITE.fresh || S.freshv !== SITE.fresh || (S.round || 0) !== 0) return; S.rfx = SITE.fresh; S.cardDone = {}; ['coK','coMK','ctK','ddK','gpK','pchK','csK','evK','rclK','lvK'].forEach(k => { if (k in S) S[k] = null; }); (S.roster || []).forEach(p => { p.sus = 0; p.yc = 0; p.inj = 0; delete p.sick; delete p.sickL; p.vw = 0; }); save(); try { draw(); } catch {} } catch {} };
+  setTimeout(rfx, 2500); setInterval(rfx, 20000);
+  const LR0 = leagueRestart; leagueRestart = function(){ const r = LR0.apply(this, arguments); try { S.rfx = null; } catch {} return r; }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
