@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229r';
+const BUILD = 'b20261229s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -9064,6 +9064,15 @@ commit;`;
   setTimeout(() => RUN(false), 20e3); setTimeout(() => RUN(false), 90e3); window.rrRepair = () => RUN(true);
   { const rh0 = rosterHeal; rosterHeal = async function(manual){ let n = 0; try { if (manual) n = await RUN(true); } catch {} const r = await rh0.apply(this, arguments); if (manual && n) try { toast(`🧩 Recuperati ${n} giocatori della rosa di partenza`, 6000); } catch {} return r; }; } }
 { const rc0 = rosterReconcile; rosterReconcile = async function(){ try { const t = +(SITE && SITE.rreset) || 0; if (t && Date.now() - t < 3 * 3600e3) return; } catch {} return rc0.apply(this, arguments); }; }
+
+/* b20261229s: Admin → riquadro «🧩 Recuperi dopo il reset»: elenca le segnalazioni (pushq) con «Recupero dopo il reset» */
+{ const RL = {at: 0, rows: []};
+  const load = async () => { if (!sb) return []; try { const {data} = await sb.from('docs').select('id,data').eq('col', 'pushq').like('data->>title', '%Recupero dopo il reset%').order('id', {ascending: false}).limit(300); RL.rows = (data || []).map(x => x.data || {}).filter(x => x.title); RL.at = Date.now(); } catch {} return RL.rows; };
+  window.rrLog = async () => { modal('🧩 Recuperi dopo il reset', '<p class="hint">Carico…</p>'); const L = await load(); const box = document.querySelector('.ov .mb'); if (!box) return;
+    const ok = L.filter(x => !/niente|errore/i.test(x.title)), no = L.filter(x => /niente|errore/i.test(x.title)), row = x => `<div class="tr" style="display:block;padding:8px 4px"><b>${esc(x.body || '')}</b><br><span class="hint">${new Date(x.at || 0).toLocaleString('it-IT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</span></div>`;
+    box.innerHTML = `<p class="hint">Qui arrivano i manager a cui il gioco ha rimesso i giocatori dopo il reset (e quelli per cui non c’era niente da rimettere, con il motivo).</p><h3 style="text-align:left">✅ Recuperati (${ok.length})</h3>${ok.map(row).join('') || '<p class="hint">Ancora nessuno.</p>'}<h3 style="text-align:left">ℹ️ Niente da recuperare / errori (${no.length})</h3>${no.map(row).join('') || '<p class="hint">Nessuno.</p>'}<button class="btn" id="rrlR" style="width:100%;margin-top:8px">🔄 Aggiorna</button>`;
+    const b = box.querySelector('#rrlR'); if (b) b.onclick = () => rrLog(); };
+  const va0 = VIEWS.admin; VIEWS.admin = function(v){ const r = va0.apply(this, arguments); try { if (ISADMIN && !v.querySelector('#rrlB')){ const d = document.createElement('div'); d.innerHTML = `<button class="btn g" id="rrlB" style="width:100%;margin:0 0 10px">🧩 Recuperi dopo il reset: chi è stato sistemato</button>`; v.prepend(d.firstChild); v.querySelector('#rrlB').onclick = () => rrLog(); } } catch {} return r; }; }
 
 </script>
 <style id="fcTheme">
