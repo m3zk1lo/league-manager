@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228v';
+const BUILD = 'b20261228w';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -2019,7 +2019,7 @@ function tutShow(key, force){ const T = TUT[key]; if (!T || document.querySelect
     const below = r && r.bottom + 230 < H, bw = Math.min(360, W - 24), left = r ? Math.max(12, Math.min(W - bw - 12, r.left + r.width / 2 - bw / 2)) : (W - bw) / 2;
     const top = r ? (below ? r.bottom + 14 : Math.max(12, r.top - 14 - 210)) : H / 2 - 120;
     o.innerHTML = hole + `<div style="position:fixed;left:${left}px;top:${top}px;width:${bw}px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 60px #0008">
-      <div style="font:800 17px Inter">${t}</div><p style="font:500 14px/1.45 Inter;color:#334;margin:8px 0 12px">${txt}</p>
+      <div style="font:800 17px Inter">${t}</div><p style="font:500 15px/1.45 Inter;color:#e8eefc;margin:8px 0 12px">${txt}</p>
       <div style="display:flex;align-items:center;gap:8px"><span style="font:700 12px Inter;color:#8a94a6;flex:1">${k + 1} di ${T.length}</span><button class="btn gr" id="tSk" style="height:38px;background:#eef1f6;color:#0e1726">Salta</button><button class="btn g" id="tNx" style="height:38px">${k === T.length - 1 ? 'Ho capito ✓' : 'Avanti →'}</button></div></div>`;
     o.querySelector('#tSk').onclick = end; o.querySelector('#tNx').onclick = () => { k++; k >= T.length ? end() : paint(); }; };
   paint(); }
@@ -7633,7 +7633,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
     const b = modal(`📈 Piano di crescita · ${esc(p.nm)}`, `<p class="hint">Ogni giornata il piano usa i tuoi PA e fa crescere il giocatore da solo, senza limiti a stagione: decidi tu quanti PA spendere su ogni giocatore. I giovani crescono più in fretta, chi ha più di 30 anni più piano.</p>
       <label>Cosa allenare <select id="gpK" style="width:100%;height:44px">${PL.filter(x => p.role === 'POR' || x[0] !== 'Portiere').map(x => { const k = PL.indexOf(x); return `<option value="${k}" ${g.k === k ? 'selected' : ''}>${x[0]} (${ks(k)})</option>`; }).join('')}</select></label>
       <label style="display:block;margin-top:8px">Intensità <select id="gpI" style="width:100%;height:44px">${IN.map((x, i) => `<option value="${i}" ${g.i === i ? 'selected' : ''}>${x[0]} · ${x[1]} PA a giornata${x[3] ? ' · fiato −' + x[3] : ''}${i === 2 ? ' · piccolo rischio infortunio' : ''}</option>`).join('')}</select></label>
-      <label style="display:block;margin-top:8px">Nuovo ruolo da imparare (8 giornate) <select id="gpR" style="width:100%;height:44px"><option value="">Nessuno</option>${Object.keys(LBL).filter(r => r !== p.role && (p.role === 'POR') === (r === 'POR')).map(r => `<option value="${r}" ${g.rc === r ? 'selected' : ''}>${LBL[r]}</option>`).join('')}</select></label>
+      <label style="display:block;margin-top:8px">Nuovo ruolo da imparare (8 giornate) <select id="gpR" style="width:100%;height:44px"><option value="">Nessuno</option>${Object.keys(LBL).filter(r => r !== 'REG' && r !== p.role && (p.role === 'POR') === (r === 'POR')).map(r => `<option value="${r}" ${g.rc === r ? 'selected' : ''}>${LBL[r]}</option>`).join('')}</select></label>
       ${GP()[id] ? `<p class="hint">In corso da ${g.n || 0} giornate · punti allenati ${p.tr || 0}${g.rc ? ` · ruolo ${LBL[g.rc]} ${Math.min(8, g.rcn || 0)}/8` : ''}${g.skip ? ` · ${g.skip} giornate saltate per PA insufficienti` : ''}</p>` : ''}
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn g" id="gpOk" style="flex:1">✅ ${GP()[id] ? 'Aggiorna' : 'Avvia'} il piano</button>${GP()[id] ? '<button class="btn" id="gpX" style="flex:0 0 auto;width:auto;background:transparent;border:1px solid #ef4444;color:#fca5a5">Ferma</button>' : ''}</div>
       <button class="btn" id="gpM" style="margin-top:8px;background:transparent;border:1px solid #2c4a9a">🔺 Allenamento manuale (spendi i PA subito)</button>`);
@@ -8258,7 +8258,7 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
   const rcCost = p => { const C = (typeof SITE !== 'undefined' && SITE && !SOLO && Array.isArray(SITE.rcPA) && SITE.rcPA.length === 3) ? SITE.rcPA : [10, 15, 20]; return (p.ovr || 60) >= 80 ? C[2] : (p.ovr || 60) >= 72 ? C[1] : C[0]; };
   const ovrAs = (p, r) => { const o = p.role; try { p.role = r; return calcOvr(p); } catch { return p.ovr; } finally { p.role = o; } };
   const g0 = gpModal; gpModal = function(id){ window.__gpTr = null; const out = g0.apply(this, arguments); try { const p = P(id), b = MOD && MOD.o; if (!p || !b) return out; const m = b.querySelector('#gpM'); if (m) m.remove();
-      const roles = Object.keys(LBL).filter(r => r !== p.role && (p.role === 'POR') === (r === 'POR')), c = rcCost(p);
+      const roles = Object.keys(LBL).filter(r => r !== 'REG' && r !== p.role && (p.role === 'POR') === (r === 'POR')), c = rcCost(p);
       const box = document.createElement('div'); box.style.cssText = 'margin-top:14px;border-top:1px solid #2c4a9a;padding-top:10px';
       box.innerHTML = `<b style="font-size:15px">⚡ Usa subito i PA <span class="hint" style="font-weight:600">(hai ${S.pa} PA)</span></b>
         <button class="btn" id="gpT" style="margin-top:8px;width:100%;background:#2563eb;color:#fff;border:0">🎯 Allena una voce o un tratto adesso</button>
@@ -8446,6 +8446,24 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
         try { mail(p.nm, '😶 Si è sentito ignorato', `Non hai risposto al messaggio di ${p.nm} per 2 giornate. Morale ${mo}.${extra}`, null); } catch {} });
       if (n){ save(); try { draw(); } catch {} } } catch (e){ console.warn('pchIgn', e); } };
   window.pchIgn = tick; setInterval(tick, 20000); setTimeout(tick, 6000);
+}
+
+/* ===== b20261228w: leggibilità (scelte evidenziate, tutorial, candidature) + la pagina non torna più in alto ===== */
+{
+  const st = document.createElement('style'); st.textContent = `
+  .btn.o{background:#2563eb!important;color:#fff!important;border:2px solid #93c5fd!important;box-shadow:0 0 0 2px #2563eb55}
+  .seg button{background:#13224a!important;color:#e8eefc!important;border:2px solid #2c4a9a!important}
+  .seg button.on{background:#16a34a!important;color:#fff!important;border-color:#4ade80!important;box-shadow:0 0 0 2px #16a34a55}
+  .seg button.on::before{content:'✓ '}
+  #tut [style*="background:#fff"]{background:#16244d!important;border:2px solid #00d68f}
+  #tut [style*="font:800 17px"]{color:#fff!important}
+  .fm2 .sh.pen .n{color:#1a1200!important}.lgb small{color:#0e1726!important}`;
+  document.head.appendChild(st);
+  /* scorrimento: se si ridisegna la stessa pagina (non un cambio pagina) resta dove eri */
+  let SCT = 0; { const sc0 = window.scrollTo.bind(window); window.scrollTo = function(){ SCT = performance.now(); return sc0.apply(window, arguments); }; }
+  let NAV = 0; const g0 = go; go = function(){ NAV = 1; try { return g0.apply(this, arguments); } finally { NAV = 0; try { window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.scrollTop = 0; } catch {} } };
+  const d0 = draw; draw = function(){ if (NAV) return d0.apply(this, arguments); const se = document.scrollingElement || document.documentElement, m = document.getElementById('main'), vw = document.getElementById('view'), y = se.scrollTop, my = m ? m.scrollTop : 0, vy = vw ? vw.scrollTop : 0, r0 = ROUTE;
+    const t0 = performance.now(), out = d0.apply(this, arguments); if (ROUTE === r0){ const fix = () => { if (SCT >= t0) return; if (Math.abs(se.scrollTop - y) > 2) se.scrollTop = y; if (m && Math.abs(m.scrollTop - my) > 2) m.scrollTop = my; const v2 = document.getElementById('view'); if (v2 && Math.abs(v2.scrollTop - vy) > 2) v2.scrollTop = vy; }; fix(); requestAnimationFrame(fix); setTimeout(fix, 60); setTimeout(fix, 250); } return out; };
 }
 </script>
 <style id="fcTheme">
