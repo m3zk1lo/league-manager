@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230n';
+const BUILD = 'b20261230o';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1745,6 +1745,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['💼 Soldi del manager su più dispositivi', 'Soldi, carriera e merito del manager sono gli stessi sul telefono e sul computer: ogni dispositivo prende dal server la copia più aggiornata.'],
   ['💰 Spostare budget sugli ingaggi', 'Se sposti soldi dal budget agli ingaggi (tocca Budget o Ingaggi in cima al Mercato), il tetto ingaggi più alto resta anche dopo aver chiuso e riaperto il gioco, fino a fine stagione.'],
   ['🏟️ Soldi del club in alto', 'In alto vedi due cifre: 💼 i tuoi soldi da manager (stipendio a ogni giornata giocata) e 🏟️ il budget del club per il mercato. Tocca 🏟️ per andare ai Trasferimenti.'],
+  ['🛒 Acquisti dei manager (admin)', 'L’admin vede in Admin → Mercato → Movimenti quanti acquisti ha già fatto ogni manager nella finestra di mercato (es. 3/10) e quanti giocatori ha in rosa.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8980,7 +8981,7 @@ commit;`;
   const docOf = () => { const M = M0(); if (!M) return null; const T = tot(M), g = Object.values(M.grw).map(x => ({nm: x.nm, a: x.a, b: x.b, club: x.club})).filter(x => x.b > x.a).sort((a, b) => (b.b - b.a) - (a.b - a.a)).slice(0, 5);
     return {nick: NICK || '', club: MYN, lg: LEGA, ci: TRY(() => TEAMS[ME][6], -1), mer: M.mer.pts, rep: Math.round(M.rep), sty: mgStyleI(), med: Object.keys(M.med), T, rec: M.rec, staff: Object.keys(M.staff || {}),
       gr: g, pl: M.plv.slice().sort((a, b) => b.d - a.d).slice(0, 5), yo: M.yoL.slice(0, 5).map(x => x.nm), sea: {s: M.sea.s, pts: M.sea.pts, pl: M.sea.pl, over: TRY(() => rankF() - myPos(), 0)}, hist: M.hist.slice(0, 8).map(h => ({club: h.club, lg: h.lg, s0: h.s0, s1: h.s1, v: h.v, n: h.n, p: h.p, t: h.titles, pr: h.prom, end: h.end})),
-      h2h: Object.fromEntries(Object.entries(M.h2h).slice(0, 30)), ts: Date.now()}; };
+      h2h: Object.fromEntries(Object.entries(M.h2h).slice(0, 30)), bw: TRY(() => buysWin(), 0), bwk: TRY(() => cmkWin(), ''), rs: TRY(() => S.roster.length, 0), ts: Date.now()}; };
   const PUB = {sig: '', at: 0};
   const pub = async force => { if (SOLO || !sb || !LMUSER || document.hidden || TRY(() => lmNoClub(), false)) return; const d = docOf(); if (!d) return; const sig = JSON.stringify({...d, ts: 0}); if (!force && (sig === PUB.sig || Date.now() - PUB.at < 5 * 60e3)) return; PUB.sig = sig; PUB.at = Date.now();
     try { await sb.from('docs').upsert({col: 'gioco_prep', id: 'mgm_' + LMUSER.id, data: d}, {onConflict: 'col,id'}); } catch {} };
@@ -9260,6 +9261,22 @@ commit;`;
       if (!el){ el = document.createElement('button'); el.id = 'clubMB'; el.className = 'pill'; el.title = 'Budget del club per il mercato'; el.style.cssText = 'order:8;cursor:pointer;border:0;font:800 14px Inter;margin-left:4px'; el.innerHTML = '<i>🏟️</i><span id="clubMV"></span>'; el.addEventListener('click', () => { try { go('fs_tra'); } catch {} }); const m = top.querySelector('.pill.m'); if (m && m.nextSibling) top.insertBefore(el, m.nextSibling); else top.appendChild(el); }
       el.hidden = no; if (no) return; const v = document.getElementById('clubMV'); const t = fmtM(S.money || 0); if (v && v.textContent !== t) v.textContent = t; } catch {} };
   const r0 = res; res = function(){ const x = r0.apply(this, arguments); updC(); return x; }; setTimeout(updC, 1600); setInterval(updC, 3000); }
+
+/* b20261230o: Admin → Mercato → Movimenti: riquadro «🛒 Acquisti dei manager in questa finestra» (da gioco_prep mgm_<uid>: bw = buysWin, bwk = finestra, rs = rosa) */
+{ const AB = {at: 0, rows: [], busy: 0};
+  const wkv = k => { const m = String(k || '').match(/^(\d+)-([ei])$/); return m ? +m[1] * 2 + (m[2] === 'i' ? 1 : 0) : -1; };
+  const abLoad = async () => { if (!sb || AB.busy) return; AB.busy = 1; try { const {data, error} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'mgm_%').limit(400); if (!error) { AB.rows = (data || []).map(x => ({uid: x.id.slice(4), ...(x.data || {})})).filter(x => x.nick && x.club); AB.at = Date.now(); } } catch {} AB.busy = 0; if (ROUTE === 'admin' && SUB.t === 'merc') draw(); };
+  const esc2 = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const A1 = VIEWS.admin; VIEWS.admin = v => { A1(v); try { if (!ISADMIN || SUB.t !== 'merc') return; if (Date.now() - AB.at > 60e3) abLoad();
+      const cur = Math.max(-1, ...AB.rows.map(r => wkv(r.bwk))), L = MKLIM.buy, X = MKLIM.max;
+      const rows = AB.rows.map(r => ({...r, n: wkv(r.bwk) === cur ? (r.bw || 0) : 0})).sort((a, b) => b.n - a.n || String(a.club).localeCompare(String(b.club)));
+      const ago = t => { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 1 ? 'ora' : m < 60 ? m + ' min fa' : Math.round(m / 60) + ' h fa'; };
+      const b = document.createElement('div'); b.className = 'pnl'; b.style.cssText = 'margin-bottom:10px';
+      b.innerHTML = `<b>🛒 Acquisti dei manager in questa finestra</b><p class="hint" style="margin:4px 0 8px">Limite attuale: ${L} acquisti · rosa massimo ${X}. I numeri arrivano dal telefono di ogni manager (si aggiornano quando gioca, al massimo ogni 5 minuti).</p>` +
+        (AB.at ? (rows.length ? `<div style="display:grid;gap:4px">${rows.map(r => { const full = r.n >= L, c = full ? '#f87171' : r.n >= L - 1 ? '#fbbf24' : '#4ade80'; return `<div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#0f1b3d;border:1px solid #2c4580;border-radius:10px;padding:7px 10px"><div style="min-width:0"><b style="color:#fff">${esc2(r.club)}</b><div style="font-size:12px;color:#9fb0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc2(r.nick)} · ${esc2(r.lg || '')} · ${ago(r.ts)}</div></div><span style="font:800 13px Inter;color:#cdd7ee">👥 ${r.rs || '–'}/${X}</span><span style="font:900 15px Inter;color:${c}">🛒 ${r.n}/${L}</span></div>`; }).join('')}</div>` : '<p class="hint">Nessun manager ha ancora mandato i dati.</p>') : '<p class="hint">Carico…</p>') +
+        `<button class="btn" id="abRf" style="margin-top:8px">🔄 Aggiorna</button>`;
+      const anchor = v.querySelector('.admSub') || v.querySelector('.admNav'); if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else v.prepend(b);
+      b.querySelector('#abRf').onclick = () => { AB.at = 0; toast('Aggiorno…'); abLoad(); }; } catch (e){ console.warn('abv', e); } }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
