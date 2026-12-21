@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227f';
+const BUILD = 'b20261227g';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1654,7 +1654,8 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
 ['☁️ Carriera offline su più dispositivi', 'La carriera offline si salva anche sul tuo account: se giochi sul PC e poi apri il gioco dal telefono (con lo stesso account), ritrovi la stessa carriera. Vale sempre la carriera più avanti (stagione e giornata): il dispositivo rimasto indietro si aggiorna da solo entro un minuto e la partita che stava giocando non conta. Gioca la carriera offline su un dispositivo alla volta. Serve essere collegati a internet.'],
 ['💶 Offerte per giocatori economici', 'Le offerte dei club per i tuoi giocatori di poco valore (Serie C e D) ora sono in migliaia: niente più offerte a 0K. Nella trattativa la barra «Chiedi» si muove a passi di 1K sotto i 2M, di 10K sotto i 20M e di 100K sopra.'],
 ['🃏 Mercato: carte dei giocatori', 'In Mercato → Cerca ogni giocatore è una carta: a sinistra forza, ruolo e potenziale (il colore cambia con il livello), al centro club, età, valore e stipendio, a destra «€» per fare l’offerta e ⚖︎ per confrontare. I filtri (in vendita, in prestito, campionato, ordine, età, valore) sono nel bottone «Filtri»; «Togli i filtri» li azzera.'],
-['🧭 Come è organizzato il gioco', 'In alto ci sono 8 sezioni, come nella Carriera di FC: Principale, Notifiche, Rosa, Osservazione, Trasferimenti, Vivaio, Ufficio e Personalizza. Tocca una sezione: vedi i suoi riquadri con i numeri più importanti. Tocca un riquadro per aprire la pagina. Dentro la pagina, sotto la barra, trovi «‹ Sezione» per tornare indietro e le altre pagine della stessa sezione. I manager veri e dove allenano sono in Ufficio › Mercato tecnici; tutti i campionati in Ufficio › Tutti i campionati. Offline la struttura è la stessa: mancano solo le cose con gli altri manager (messaggi, chat, chi è online).'],
+['🧭 Come è organizzato il gioco', 'In alto ci sono 7 sezioni, come nella Carriera di FC: Principale, Notifiche, Rosa, Osservazione, Trasferimenti, Ufficio e Personalizza. Tocca una sezione: vedi i suoi riquadri con i numeri più importanti. Tocca un riquadro per aprire la pagina. Dentro la pagina, sotto la barra, trovi «‹ Sezione» per tornare indietro e le altre pagine della stessa sezione. I manager veri e dove allenano sono in Ufficio › Mercato tecnici; tutti i campionati in Ufficio › Tutti i campionati. Offline la struttura è la stessa: mancano solo le cose con gli altri manager (messaggi, chat, chi è online).'],
+  ['🏠 Principale', 'La prima pagina è come nella Carriera di FC: in alto la data e il prossimo evento (giornata, avversario e orario). Sotto c’è l’elenco degli incarichi: offerte ricevute per i tuoi giocatori (se è una sola vedi direttamente «Offerta ricevuta per …», se sono di più tocca «Offerte ricevute» per vederle), trattative in corso, messaggi nuovi e le cose da preparare prima della partita. Tocca un incarico per andare dove serve. In fondo c’è l’ultima notizia di LM Sport.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -6540,7 +6541,6 @@ mktCerca = function(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all'
   const unread = () => fcN(() => (S.mail || []).filter(m => !m.read).length, 0);
   const nTratt = () => fcN(() => S.deals.filter(d => !d.end).length + (typeof propIn === 'function' ? propIn().length : 0) + (S.inOff || []).length, 0);
   const pos = () => fcN(() => { const st = standings(); const i = st.findIndex(r => (r.i ?? r[0]) === ME || r.t === ME); return i >= 0 ? (i + 1) + '°' : '—'; }, '—');
-  const young = () => fcN(() => S.roster.filter(p => p.age <= 21), []);
   /* [id, etichetta, icona, riquadri: [titolo, sottotitolo(), righe(), route, sub, soloOnline]] */
   window.FCS = [
    ['pri', 'Principale', '🏠', null],
@@ -6568,9 +6568,7 @@ mktCerca = function(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all'
      ['Trattative attive', () => nTratt() + ' in corso', () => [['Offerte ricevute', fcN(() => (S.inOff || []).length + (typeof propIn === 'function' ? propIn().length : 0), 0)]], 'merc', {m4: 'tratt'}],
      ['Vendi', () => 'Metti in vendita o in prestito', null, 'merc', {m4: 'vendi'}],
      ['Storico trasferimenti', () => 'Tutti i movimenti', null, 'merc', {m4: 'mov'}],
-     ['Contratti e clausole', () => 'Rinnovi e clausole', null, 'mctr']]],
-   ['viv', 'Vivaio', '🌱', [
-     ['Giovani', () => young().length + ' under 21 in rosa', () => young().sort((a, b) => (b.pot || 0) - (a.pot || 0)).slice(0, 3).map(p => [p.name, (p.ovr || '') + ' → ' + (p.pot || '')]), 'fviv'],
+     ['Contratti e clausole', () => 'Rinnovi e clausole', null, 'mctr'],
      ['Prestiti', () => 'In prestito e in arrivo', null, 'rosa', {loans: 1}]]],
    ['uff', 'Ufficio', '💼', [
      ['Obiettivi e fiducia', () => 'Cosa chiede la società', null, 'dir'],
@@ -6629,11 +6627,6 @@ mktCerca = function(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all'
     v.innerHTML = `<div class="fchub"><h1>${s[1]}</h1><div class="fs">${s[0] === 'not' && SOLO ? 'Offline: niente messaggi e chat con gli altri manager' : ''}</div><div class="fcg">${cs.map((c, i) => { const rows = fcN(() => c[2] ? c[2]() : [], []);
       return `<button class="fcc ${i === 0 ? 'big' : ''}" data-fcc="${i}"><b>${esc(c[0])}</b><span class="s">${esc(String(fcN(c[1], '')))}</span>${rows.map(r => `<span class="r">${esc(String(r[0]))}<i>${esc(String(r[1]))}</i></span>`).join('')}<span class="g">${i === 0 ? 'Vai a ' + esc(c[0]) : 'Apri'} ›</span></button>`; }).join('')}</div></div>`;
     v.querySelectorAll('[data-fcc]').forEach(b => b.onclick = () => { FCCUR = s[0]; goCard(cs[+b.dataset.fcc]); }); }; TTL['fs_' + s[0]] = s[1]; });
-  /* Vivaio: giovani della rosa */
-  VIEWS.fviv = v => { const ys = young().sort((a, b) => (b.pot || 0) - (a.pot || 0));
-    v.innerHTML = `<div class="fchub"><h1>Giovani</h1><div class="fs">Tutti gli under 21 della rosa, dal potenziale più alto. Tocca un ragazzo per la sua scheda.</div><div style="display:flex;flex-direction:column;gap:8px">${ys.length ? ys.map(p => `<button class="fcc" style="min-height:0;flex-direction:row;align-items:center" data-fy="${p.id}"><span style="width:40px;height:40px;border-radius:9px;background:#2c3f6e;display:flex;align-items:center;justify-content:center;font-weight:900">${p.ovr || ''}</span><span style="flex:1"><b>${esc(p.name)}</b><span class="s" style="display:block">${esc(p.pos || p.role || '')} · ${p.age} anni</span></span><span class="s">POT ${p.pot || '—'}</span></button>`).join('') : '<div class="fs">Nessun giovane under 21 in rosa.</div>'}</div></div>`;
-    v.querySelectorAll('[data-fy]').forEach(b => b.onclick = () => { try { playerModal(isNaN(+b.dataset.fy) ? b.dataset.fy : +b.dataset.fy); } catch {} }); };
-  TTL.fviv = 'Giovani';
   /* barra delle sezioni + scorciatoie della sezione al posto delle vecchie schede */
   const st0 = secTabs; secTabs = function(v){ try { if (!isMgr() || localStorage.getItem('lm_mode') === 'adm'){ return st0(v); } const sec = fcSecOf(ROUTE, SUB);
       let h = navHTML(sec || '');
@@ -6659,6 +6652,66 @@ mktCerca = function(m){ const f = SUB.cf = SUB.cf || {q: '', r: 'all', lg: 'all'
       rl.querySelectorAll('[data-fcr]').forEach(b => b.onclick = () => goSec(b.dataset.fcr)); } } catch {}
   try { if (isMgr()) draw(); } catch {}
 }
+
+/* ===== b20261227g: PRINCIPALE come FC — data, prossimo evento, incarichi, offerte ricevute, notizia ===== */
+{ const css = document.createElement('style'); css.textContent = `
+  .fpri{margin:0 12px 12px;border-radius:18px;background:linear-gradient(150deg,#0e2a66,#0b1530 70%);color:#fff;padding:16px 14px;font-family:Inter,sans-serif}
+  .fpri h1{font:900 26px Inter,sans-serif;margin:0;letter-spacing:-.3px;text-transform:uppercase}
+  .fpri .ev{font:600 13px Inter;color:#9fb0d0;margin:2px 0 12px;padding-bottom:10px;border-bottom:1px solid #2c3f6e}
+  .fpri .inc{font:800 12px Inter;color:#9fb0d0;letter-spacing:.5px;margin:4px 0 6px}
+  .fpri .it{display:flex;align-items:center;gap:10px;width:100%;background:#13224a;border:1px solid #13224a;border-radius:12px;padding:10px;color:#fff;font:700 14px Inter;text-align:left;cursor:pointer;margin-bottom:6px}
+  .fpri .it.hi{background:#2c4a7a;border-color:#7ee2b8}
+  .fpri .it .ic{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#2c3f6e;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+  .fpri .it .ic.e{border:0;background:none;font-size:20px}
+  .fpri .it .tx{flex:1;min-width:0}.fpri .it .tx small{display:block;font:600 11px Inter;color:#cdd7ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fpri .it .k{font:700 12px Inter;color:#cdd7ee}
+  .fpri .sub{margin:-2px 0 8px 12px;border-left:2px solid #7ee2b8;padding-left:8px}
+  .fpri .sub .it{background:#23406c}
+  .fpri .more{background:none;border:0;color:#7ee2b8;font:800 13px Inter;padding:4px 0;cursor:pointer;width:auto}
+  .fpri .nw{display:flex;gap:10px;align-items:flex-start;background:#13224a;border-radius:14px;padding:12px;margin-top:10px;cursor:pointer;border:0;color:#fff;text-align:left;width:100%;font-family:Inter}
+  .fpri .nw .tg{background:#facc15;color:#111;border-radius:6px;padding:3px 7px;font:900 11px Inter;flex:0 0 auto}
+  .fpri .nw b{font-size:14px;line-height:1.35}`; document.head.appendChild(css);
+  const ini = n => String(n || '?').replace(/[^A-Za-zÀ-ÿ .'-]/g, '').split(/\s+/).filter(Boolean).map(x => x[0]).slice(0, 2).join('').toUpperCase() || '?';
+  const PRI = window.PRI = {open: false, all: false};
+  function priItems(){ const L = [];
+    /* offerte ricevute: club CPU (S.inOff) + manager (propIn) */
+    const offs = [];
+    try { (S.inOff || []).forEach(o => { const p = P(o.pid); if (p) offs.push({ini: ini(p.nm), t: p.nm, k: (o.type === 'v' ? 'Trasfer.' : 'In prestito') + ' · ' + o.club, go: () => inOffTalk(o.id)}); }); } catch {}
+    try { if (typeof propIn === 'function') propIn().forEach(r => offs.push({ini: ini(r.pn), t: r.pn || 'Giocatore', k: (r.kind === 'loan' ? 'In prestito' : 'Trasfer.') + ' · ' + (r.fn || r.fc || 'manager'), go: () => go('merc', {m4: 'tratt'})})); } catch {}
+    if (offs.length === 1) L.push({hi: 1, ic: offs[0].ini, t: 'Offerta ricevuta per ' + offs[0].t, s: offs[0].k, go: offs[0].go});
+    else if (offs.length > 1) L.push({hi: 1, e: '⇄', t: 'Offerte ricevute: ' + offs.length, s: PRI.open ? 'Tocca per chiudere' : 'Tocca per vederle', go: () => { PRI.open = !PRI.open; draw(); }, sub: PRI.open ? offs : null});
+    /* trattative mie in corso con club CPU */
+    try { S.deals.filter(d => !d.end).slice(0, 3).forEach(d => { const nm = (d.w && (d.w.nm || d.w.name)) || d.nm || 'Giocatore'; L.push({ic: ini(nm), t: 'Trattativa per ' + nm, s: 'Trasferimenti › Trattative attive', go: () => go('merc', {m4: 'tratt'})}); }); } catch {}
+    /* posta non letta (messaggi dei giocatori, società, procuratori) */
+    try { (S.mail || []).filter(m => !m.read).slice(0, 3).forEach(m => L.push({ic: ini(m.from), t: 'Nuovo messaggio da ' + (m.from || 'società'), s: m.subj || '', go: () => go('posta')})); } catch {}
+    /* cose da fare (todos) */
+    try { todos().forEach(([ic, t, d, r]) => L.push({e: ic, t, s: d, go: () => go(r)})); } catch {}
+    return L; }
+  function evText(){ try { const nm = nextMatch(); if (!nm) return 'Nessuna partita in programma'; const a = nm.home ? ME : nm.opp, b = nm.home ? nm.opp : ME; let t = null; try { t = (typeof koM === 'function' && koM(S.round, a, b)) || deadline(S.round); } catch {}
+      const g = (S.round || 0) + 1, opp = TEAMS[nm.opp] ? TEAMS[nm.opp][0] : '';
+      if (!t) return `Prossimo evento: ${g}ª giornata · ${nm.home ? 'in casa con' : 'fuori con'} ${opp}`;
+      const ms = t - Date.now(), dd = new Date(t), hh = dd.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+      const when = ms <= 0 ? 'adesso' : ms < 36e5 ? 'tra ' + Math.max(1, Math.round(ms / 6e4)) + ' minuti' : ms < 864e5 ? 'tra ' + Math.round(ms / 36e5) + ' ore' : 'tra ' + Math.round(ms / 864e5) + ' giorni';
+      return `Prossimo evento ${when} · ${g}ª giornata con ${opp} alle ${hh}`; } catch { return ''; } }
+  const H0 = VIEWS.home; VIEWS.home = v => { H0(v); try { if (!isMgr() || !S || !S.fix || S.sacked) return; const hm = v.querySelector('.hm'); if (!hm) return;
+      /* i vecchi riquadri (Squadra, Mercato…) sono ora le sezioni in alto */
+      v.querySelectorAll('.hub').forEach(h => { const w = h.closest('.wrap'); (w || h).remove(); });
+      /* la vecchia lista «cose da fare» entra negli incarichi */
+      v.querySelectorAll('.wrap').forEach(w => { if (/Cose da fare|Da fare/i.test((w.querySelector('h3,h4,b') || {}).textContent || '') && !w.contains(hm)) w.remove(); });
+      const L = priItems(), shown = PRI.all ? L : L.slice(0, 5), nw = (S.news || [])[0], nwT = nw ? String(typeof nw === 'string' ? nw : nw.t || nw.title || '') : '';
+      const d = new Date(), dt = d.toLocaleDateString('it-IT', {weekday: 'long'}) + ' ' + String(d.getDate()).padStart(2, '0') + ' ' + d.toLocaleDateString('it-IT', {month: 'short'}).replace('.', '');
+      const row = (x, i, pre) => `<button class="it ${x.hi ? 'hi' : ''}" data-pi="${pre}${i}">${x.e ? `<span class="ic e">${esc(x.e)}</span>` : `<span class="ic">${esc(x.ic || '•')}</span>`}<span class="tx">${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</span>${x.k ? `<span class="k">${esc(x.k)}</span>` : ''}</button>`;
+      const box = document.createElement('div'); box.className = 'fpri';
+      box.innerHTML = `<h1>${esc(dt)}</h1><div class="ev">${esc(evText())}</div><div class="inc">${L.length} ${L.length === 1 ? 'INCARICO' : 'INCARICHI'}</div>` +
+        (L.length ? shown.map((x, i) => row(x, i, 'm') + (x.sub ? `<div class="sub">${x.sub.map((y, j) => row({ic: y.ini, t: y.t, k: y.k}, j, 's')).join('')}<button class="it" data-pi="hub">🔁 Vedi hub mercato</button></div>` : '')).join('') : '<div class="ev" style="border:0">Niente da fare: tutto in ordine 👍</div>') +
+        (L.length > 5 ? `<button class="more" data-pi="all">${PRI.all ? '▴ Mostra meno' : '▾ Vedi tutti e ' + L.length + ' gli incarichi'}</button>` : '') +
+        (nwT ? `<button class="nw" data-pi="tg"><span class="tg">LM SPORT</span><b>${esc(nwT.slice(0, 120))}</b></button>` : '');
+      (hm.closest('.wrap') || hm).before(box);
+      box.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { const k = b.dataset.pi; if (k === 'all'){ PRI.all = !PRI.all; return draw(); } if (k === 'tg') return go('tg'); if (k === 'hub') return go('merc', {m4: 'tratt'});
+        const sub = (shown.find(x => x.sub) || {}).sub; if (k[0] === 's' && sub) return sub[+k.slice(1)].go(); const x = shown[+k.slice(1)]; if (x) x.go(); });
+    } catch (e){ console.warn('principale', e); } }; }
+
+try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, configurable: true}); } catch {}
 </script>
 </body>
 </html>
