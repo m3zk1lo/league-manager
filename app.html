@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230g';
+const BUILD = 'b20261230h';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1267,7 +1267,7 @@ VIEWS.dir = v => { const f = S.fid, g = S.table[ME].g, ob = S.obj || objOf(), st
     <div class="who">${face('pres')}<div class="tag"><b>Presidente</b><span>${NPC.pres.who}</span></div></div></div></div>`;
   const q = v.querySelector('#dQuit'); if (q) q.onclick = () => { if (!SOLO) return resignAsk(); if (!confirm(`Vuoi dimetterti dalla ${MYN}? Il club passa a un allenatore ad interim e ricevi offerte da altri club.`)) return; if (!confirm('Sicuro? Non si torna indietro.')) return; sackDo(true); draw(); }; };
 /* ---------- CAMPIONATO ---------- */
-const KCOL = ['#c8102e', '#8e1b2f', '#f47b20', '#f5d400', '#0b8a3e', '#1aa7e8', '#7cc7f2', '#1d4f91', '#0d2350', '#5b2a86', '#111111', '#ffffff', '#9aa3b5', '#f5b301'];
+const KCOL = ['#c8102e', '#8e1b2f', '#f47b20', '#f5d400', '#0b8a3e', '#1aa7e8', '#7cc7f2', '#1d4f91', '#0d2350', '#5b2a86', '#111111', '#ffffff', '#9aa3b5', '#f5b301', '#f472b6', '#ec4899'];
 const KPAT = [['tinta', 'Tinta unita'], ['strisce', 'Strisce'], ['righe', 'Righe orizzontali'], ['meta', 'Metà e metà'], ['fascia', 'Fascia diagonale'], ['centro', 'Banda centrale'], ['croce', 'Croce'], ['lettera', 'Banda sul petto']];
 VIEWS.kit = v => { const K = S.kitDraft = S.kitDraft || {c1: TEAMS[ME][1], c2: TEAMS[ME][2], pat: TEAMS[ME][4] || 'tinta', a1: (S.kit && S.kit.a1) || '#ffffff', a2: (S.kit && S.kit.a2) || TEAMS[ME][1], apat: (S.kit && S.kit.apat) || 'tinta'}, locked = S.kitDone, sc = SCUD();
   const sw = (k, sel) => `<div style="display:flex;flex-wrap:wrap;gap:6px">${KCOL.map(c => `<button data-k="${k}" data-c="${c}" style="width:34px;height:34px;border-radius:10px;background:${c};border:3px solid ${K[k] === c ? '#00c389' : '#e6eaf1'}"></button>`).join('')}</div>`;
@@ -1741,6 +1741,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🔄 Ripartenza da zero', 'Quando l’admin fa ripartire il campionato da zero, tornano a zero anche squalifiche, cartellini, infortuni e malattie: tutti i giocatori sono di nuovo a disposizione.'],
   ['📞 Rilanci quando la CPU vuole un tuo giocatore', 'Quando un club della CPU ti fa un’offerta puoi chiedere di più con «Controproposta». Fino a circa il 15% in più il club di solito accetta; oltre, ti fa una sua controproposta. Chiude subito la trattativa solo se chiedi una cifra fuori mercato: più di 1,6 volte il valore del giocatore (e molto più della sua offerta).'],
   ['📋 Ordine dei giocatori', 'In Rosa, Hub rosa, liste di vendita, rose degli altri club e panchina i giocatori sono in ordine di ruolo: portieri, terzini destri, terzini sinistri, difensori centrali, mediani, centrocampisti, trequartisti, esterni destri e sinistri, ali destre e sinistre, attaccanti. Nello stesso ruolo, dal più forte.'],
+  ['🩷 Colori delle maglie', 'Per maglie e stemma ci sono anche due tonalità di rosa (chiaro e acceso).'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9221,6 +9222,10 @@ commit;`;
 
 /* b20261230g: giocatori in ordine di ruolo (POR, TD, TS, DC, CDC, CC, COC, ED, ES, AD, AS, ATT) in tutte le liste della rosa */
 { const fr0 = window.fhrRowsHTML; if (fr0) window.fhrRowsHTML = (L, t, ext) => fr0((L || []).map((p, i) => [p, i]).sort((a, b) => rOrd(a[0].role) - rOrd(b[0].role) || a[1] - b[1]).map(x => x[0]), t, ext); }
+
+/* b20261230h: rosa di un club con manager: se il salvataggio del manager è di un altro club (es. Lazio predefinita) non lo usa → rosa di partenza del club giusto */
+{ const pr0 = propRoster; propRoster = async function(uid){ try { const ci = Object.keys(TAKEN).find(k => TAKEN[k] === uid), club = ci != null && FCW.clubs[ci] ? FCW.clubs[ci][0] : null;
+      if (club){ const {data} = await sb.from('docs').select('cn:data->>lm_osm').eq('col', 'gioco_save').eq('id', uid).maybeSingle(); const raw = data && data.cn; if (raw){ const o = JSON.parse(raw); const bad = (o.cn && o.cn !== club) || (o.club != null && String(o.club) !== String(ci)); if (bad) return null; } } } catch {} return pr0.apply(this, arguments); }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
