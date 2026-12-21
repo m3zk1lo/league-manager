@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227p';
+const BUILD = 'b20261227q';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1674,6 +1674,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['⚡ Patentino con i Punti Allenamento', 'Online, per iscriverti al corso del patentino successivo servono giornate allenate e punti carriera. Se te ne mancano puoi coprirli con i Punti Allenamento: 2 PA per ogni giornata e 1 PA per ogni punto carriera (servono comunque almeno 5 giornate allenate con il patentino attuale). Durante il corso puoi anche finirlo subito con 3 PA per ogni giornata che manca. L’esame va sempre superato. Offline i patentini non servono.'],
   ['📞 Telefonata per le offerte', 'Quando un club CPU vuole un tuo giocatore e scegli di trattare, parte una telefonata con il suo presidente. Con ‹ › scegli la cifra: se è quella offerta tocchi Accetta, se è più alta tocchi Proponi. Se chiedi troppo il club può alzare un po’ l’offerta, ma la tensione sale: al terzo no si ritira. Il tasto arancione chiude la chiamata e l’offerta resta aperta. Con l’accordo raggiunto tocchi Avanti e il giocatore parte. C’è anche la trattativa con scambio di giocatori.'],
   ['📰 Annuncio ufficiale', 'Ogni volta che un giocatore arriva o parte compare l’annuncio a tutto schermo, come in FC: CEDUTO, PRESTATO, ACQUISTATO, FIRMATO (svincolato) o RIPRESO (recompra), con i due club, la cifra e i commenti di tifosi e giornalisti.'],
+  ['📲 Chiamata in arrivo', 'Quando un club CPU fa un’offerta per un tuo giocatore, o un manager vero ti manda una proposta (o risponde alla tua con una controproposta), ti arriva una vera chiamata: lo schermo squilla con suoneria e vibrazione (la vibrazione funziona sui telefoni Android, l’iPhone non la permette ai siti). Tocchi Rispondi e si tratta al telefono: con un club CPU la risposta arriva subito; con un manager vero puoi accettare, rifiutare o proporre un’altra cifra e decide lui. Se rifiuti la chiamata o non rispondi entro 30 secondi, l’offerta resta in Trattative attive. Durante una partita in diretta non squilla. Se il gioco è chiuso, ti arriva la notifica sul telefono come prima.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7293,6 +7294,75 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
         if (e.from === MYN && e.to && e.to !== 'Svincolato') Q.push({k: loan ? 'loan' : 'out', out: 1, nm: e.nm, from: MYN, to: e.to, price, ts: Date.now()});
         else if (e.to === MYN && e.from !== MYN) Q.push({k: loan ? 'loan' : 'in', nm: e.nm, from: e.from || 'Svincolato', to: MYN, price, lbl: /svincol/i.test(e.kind || e.from || '') ? 'FIRMATO' : /recompra/i.test(e.kind || '') ? 'RIPRESO' : 'ACQUISTATO', ts: Date.now()});
         setTimeout(show, 400); } } catch (x){ console.warn('ann', x); } return r; };
+}
+
+/* ===== b20261227q: CHIAMATA IN ARRIVO (squilla e vibra) per offerte CPU e proposte dei manager veri ===== */
+{
+  const css = document.createElement('style'); css.textContent = `
+  .frg{position:fixed;inset:0;z-index:450;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px 50px;background:linear-gradient(180deg,#0b2a4a,#050b1a);color:#fff;font-family:Inter,sans-serif;text-align:center}
+  .frg .k{font:700 14px Inter;letter-spacing:2px;color:#7ee2b8}.frg .who{font:900 28px Inter;margin-top:10px}.frg .sub{font:600 15px Inter;opacity:.8;margin-top:6px}
+  .frg .av{width:130px;height:130px;border-radius:50%;background:#13224a;border:4px solid #fff;display:grid;place-items:center;margin:30px auto 0;font:900 40px Inter;position:relative}
+  .frg .av:before,.frg .av:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid #7ee2b8;animation:frgp 1.6s infinite}.frg .av:after{animation-delay:.8s}
+  @keyframes frgp{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+  .frg .bt{display:flex;gap:60px}.frg .bt button{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:0;font-size:30px;color:#fff;cursor:pointer}
+  .frg .bt span{display:block;font:700 13px Inter;margin-top:8px}.frg .no{background:#ef4444}.frg .no svg{transform:rotate(135deg)}.frg .si{background:#22c55e;animation:frgs 1s infinite}
+  @keyframes frgs{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}}
+  .frg .ofr{background:#13224a;border:1px solid #2c4a9a;border-radius:14px;padding:10px 14px;font:600 14px Inter;margin-top:18px}`;
+  document.head.appendChild(css);
+  const ini = s => String(s || '').replace(/[^A-Za-zÀ-ÿ ]/g, '').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  const RG = {q: [], on: null, seen: null, first: true};
+  const seenL = () => { if (!RG.seen){ try { RG.seen = JSON.parse(localStorage.getItem('lm_ring') || '{}'); } catch { RG.seen = {}; } } return RG.seen; };
+  const seenAdd = k => { const s = seenL(); s[k] = Date.now(); const ks = Object.keys(s); if (ks.length > 300) ks.sort((a, b) => s[a] - s[b]).slice(0, ks.length - 300).forEach(x => delete s[x]); try { localStorage.setItem('lm_ring', JSON.stringify(s)); } catch {} };
+  let AC = null, tone = null;
+  const ringSound = on => { try { if (!on){ if (tone) clearInterval(tone); tone = null; try { navigator.vibrate && navigator.vibrate(0); } catch {} return; }
+      const beep = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); [0, .5].forEach(t0 => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 440; const o2 = AC.createOscillator(); o2.frequency.value = 480; o.connect(g); o2.connect(g); g.connect(AC.destination); const t = AC.currentTime + t0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .03); g.gain.setValueAtTime(.08, t + .38); g.gain.linearRampToValueAtTime(0, t + .42); o.start(t); o2.start(t); o.stop(t + .45); o2.stop(t + .45); }); } catch {} try { navigator.vibrate && navigator.vibrate([700, 300, 700]); } catch {} };
+      beep(); tone = setInterval(beep, 2600); } catch {} };
+  const busy = () => !!document.querySelector('#hvw, .frg, .fann, #candS') || (typeof MOD !== 'undefined' && MOD && MOD.o && document.body.contains(MOD.o)) || document.visibilityState !== 'visible' || (typeof lmNoClub === 'function' && lmNoClub());
+  const ring = () => { if (RG.on || !RG.q.length || busy()) return; const c = RG.q.shift(); if (!c.ok()) return ring(); RG.on = c; seenAdd(c.k);
+    const d = document.createElement('div'); d.className = 'frg'; d.innerHTML = `<div><div class="k">📞 CHIAMATA IN ARRIVO</div><div class="av">${c.crest || esc(ini(c.who))}</div><div class="who">${esc(c.who)}</div><div class="sub">${esc(c.sub)}</div><div class="ofr">${c.ofr}</div></div>
+      <div class="bt"><div><button class="no" aria-label="Rifiuta"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><span>Rifiuta</span></div><div><button class="si" aria-label="Rispondi"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><span>Rispondi</span></div></div>`;
+    document.body.appendChild(d); ringSound(true);
+    const end = () => { ringSound(false); d.remove(); RG.on = null; clearTimeout(to); setTimeout(ring, 1500); };
+    const to = setTimeout(() => { end(); toast(`📵 Chiamata persa: ${c.who}. La trovi in Trattative attive.`, 5000); }, 30000);
+    d.querySelector('.no').onclick = () => { end(); toast('📵 Chiamata rifiutata: l’offerta resta in Trattative attive', 4000); };
+    d.querySelector('.si').onclick = () => { end(); try { c.go(); } catch (e){ console.warn('ring go', e); } }; };
+  /* telefonata con un manager vero */
+  window.mgrCall = (id, mode) => { const r = (PROP.rows || []).find(x => x.id === id); if (!r) return toast('Proposta non più valida'); let p = null; try { p = propP(r); } catch {}
+    const ctr = mode === 'ctr', base = ctr ? r.cp : r.price, steps = []; for (let k = 0; k <= 10; k++) steps.push(rndAmt(Math.max(base, 1e3) * (1 + k * .06))); const ST = {i: 0, say: ctr ? `Ciao, sono ${r.tn || 'il venditore'}. Per ${r.pn} ti chiedo ${fmtM(r.cp)}.${r.cmsg ? ' ' + r.cmsg : ''}` : `Ciao, sono ${r.fn} della ${r.fc}. Per ${r.pn} ti offro ${fmtM(r.price)}${r.kind === 'loan' ? ' per il prestito' : ''}.${r.msg ? ' ' + r.msg : ''}`};
+    const nm = String(r.pn || '').split(' '), first = nm.length > 1 ? nm.slice(0, -1).join(' ') : '', last = nm[nm.length - 1], who = ctr ? (r.tn || 'Manager') : r.fn, club = ctr ? (r.tc || '') : r.fc;
+    const b = modal('📞 In chiamata', ''); const paint = () => { const v = steps[ST.i], ch = ST.i > 0;
+      b.innerHTML = `<div class="fph"><div class="cl"><span class="ti">${(() => { try { return crestOf(club, 40); } catch { return ''; } })() || esc(ini(who))}</span><div style="flex:1"><div style="font:700 11px Inter;color:#7ee2b8">IN CHIAMATA · MANAGER VERO</div><b style="font-size:16px">${esc(who)}</b><div style="font:600 11px Inter;color:#cdd7ee">${esc(club)}</div></div><span class="live">ıllı</span></div>
+        <div class="say">«${esc(ST.say)}»</div>
+        <div class="pc2"><div style="font:600 11px Inter;color:#cdd7ee">${esc(first)}</div><b style="font-size:17px;text-transform:uppercase">${esc(last)}</b>${p ? `<div style="display:flex;gap:12px;font:700 12px Inter"><span>Età ${p.age}</span><span>POS ${esc(p.role)}</span><span>TOT ${p.ovr}</span></div><div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #3a5a8e;padding-top:4px"><span>Valore</span><b>${fmtM(value(p))}</b></div>` : ''}</div>
+        <div style="font:900 12px Inter;letter-spacing:1px">${r.kind === 'loan' ? 'PRESTITO' : 'TRASFERIMENTO DEFINITIVO'}${r.n ? ' · A RATE' : ''}</div>
+        ${ctr ? `<div class="tm"><span style="flex:1;font:700 13px Inter">Ti chiede</span><b style="min-width:92px;text-align:center;font-size:14px">${fmtM(r.cp)}</b></div>${r.cSw ? `<div class="hint">➕ Vuole anche ${esc(r.cSw.nm)}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:10px"><button class="hg" id="mcN" aria-label="Rifiuta">✆</button><button class="btn g" id="mcY" style="flex:1">Accetta</button></div><div class="hint" style="text-align:center">Il tasto arancione rifiuta la controproposta.</div>`
+        : `<div class="tm"><span style="flex:1;font:700 13px Inter">${ch ? 'Chiedi' : 'Offre'}</span>${'<button data-d aria-label="Meno">‹</button>'}<b style="min-width:92px;text-align:center;font-size:14px">${fmtM(v)}</b><button data-u aria-label="Più">›</button></div>
+          <div style="display:flex;align-items:center;gap:10px"><button class="hg" id="mcH" aria-label="Chiudi la chiamata">✆</button><button class="btn g" id="mcP" style="flex:1">${ch ? 'Proponi' : 'Accetta'}</button></div>
+          <div style="display:flex;gap:8px"><button class="btn" id="mcR" style="flex:1;background:transparent;border:1px solid #ef4444;color:#fca5a5">❌ Rifiuta</button><button class="btn" id="mcA" style="flex:1;background:transparent;border:1px solid #3a5a8e">🔁 Scambio / chat</button></div>
+          <div class="hint" style="text-align:center">Il tasto arancione chiude la chiamata: la proposta resta aperta (10 minuti in tutto). Se proponi un’altra cifra, decide ${esc(r.fn)}.</div>`}</div>`;
+      const d = b.querySelector('[data-d]'), u = b.querySelector('[data-u]'); if (d) d.onclick = () => { ST.i = Math.max(0, ST.i - 1); paint(); }; if (u) u.onclick = () => { ST.i = Math.min(steps.length - 1, ST.i + 1); paint(); };
+      const q = s => b.querySelector(s); if (q('#mcH')) q('#mcH').onclick = () => { closeModal(); toast('📞 Chiamata chiusa: la proposta resta aperta'); };
+      if (q('#mcR')) q('#mcR').onclick = () => { closeModal(); propReject(id); }; if (q('#mcA')) q('#mcA').onclick = () => { closeModal(); propCounter(id); };
+      if (q('#mcP')) q('#mcP').onclick = async () => { const v = steps[ST.i]; if (ST.i === 0){ closeModal(); window.ANNF = {t: Date.now()}; return propAgree(id); }
+        try { await propSet(id, {st: 'ctr', cp: v, cmsg: 'Controproposta al telefono', cts: Date.now(), cKind: null, cSw: null}); } catch { return toast('Non riuscito, riprova'); }
+        try { pushTo([r.from], `📞 Controproposta da ${MYN}`, `Per ${r.pn} chiedono ${fmtM(v)}. Rispondi alla chiamata.`, './'); } catch {} ST.say = `Ok, ti propongo ${fmtM(v)}. Ci penso io a richiamarti quando decidi.`; closeModal(); toast(`📞 Proposta inviata a ${r.fn}: ${fmtM(v)}. Ora decide lui.`, 5000); try { propSync(); } catch {} };
+      if (q('#mcY')) q('#mcY').onclick = () => { closeModal(); propCtrAnswer(id, true); };
+      if (q('#mcN')) q('#mcN').onclick = () => { closeModal(); propCtrAnswer(id, false); toast('Controproposta rifiutata'); }; };
+    paint(); };
+  /* chi chiama: offerte CPU nuove, proposte dei manager nuove, controproposte alle mie proposte */
+  const scan = () => { try { if (!S || !S.roster || !isMgr()) return; const s = seenL(), add = [];
+      (S.inOff || []).forEach(o => { const k = 'o' + o.id; if (s[k] || RG.q.some(c => c.k === k) || (RG.on && RG.on.k === k)) return; const p = P(o.pid); if (!p) return;
+        add.push({k, who: 'Presidente ' + o.club, sub: o.type === 'v' ? 'Vuole comprare un tuo giocatore' : 'Vuole un tuo giocatore in prestito', crest: (() => { try { return crestOf(o.club, 80); } catch { return ''; } })(), ofr: `${esc(p.nm)} · ${fmtM(o.amt)}`, ok: () => (S.inOff || []).some(x => x === o) && P(o.pid), go: () => callModal(o.id)}); });
+      if (!SOLO && typeof pOn === 'function' && pOn() && LMUSER){ (typeof propIn === 'function' ? propIn() : []).forEach(r => { const k = 'p' + r.id + (r.ts || ''); if (s[k] || RG.q.some(c => c.k === k)) return;
+          add.push({k, who: r.fn || 'Manager', sub: `${r.fc || ''} · manager vero`, crest: (() => { try { return crestOf(r.fc, 80); } catch { return ''; } })(), ofr: `${esc(r.pn)} · ${fmtM(r.price)}${r.kind === 'loan' ? ' (prestito)' : ''}`, ok: () => propIn().some(x => x.id === r.id), go: () => mgrCall(r.id, 'in')}); });
+        (PROP.rows || []).filter(r => r.from === LMUSER.id && r.st === 'ctr' && Date.now() - (r.cts || r.ts || 0) < PROPT).forEach(r => { const k = 'c' + r.id + (r.cts || ''); if (s[k] || RG.q.some(c => c.k === k)) return;
+          add.push({k, who: r.tn || 'Manager', sub: `${r.tc || ''} · risponde alla tua proposta`, crest: (() => { try { return crestOf(r.tc, 80); } catch { return ''; } })(), ofr: `${esc(r.pn)} · chiede ${fmtM(r.cp)}`, ok: () => (PROP.rows || []).some(x => x.id === r.id && x.st === 'ctr'), go: () => mgrCall(r.id, 'ctr')}); }); }
+      if (RG.first){ RG.first = false; if (!localStorage.getItem('lm_ring')){ add.forEach(c => seenAdd(c.k)); return; } }
+      RG.q.push(...add); ring(); } catch (e){ console.warn('ringScan', e); } };
+  setInterval(scan, 3000); setTimeout(scan, 4000);
+  /* le schede «offerta ricevuta» non servono più: arriva la chiamata */
+  const cp0 = cpuPop; cpuPop = function(o, p){ try { if (o && !busy()) return; } catch {} return cp0.apply(this, arguments); };
 }
 
 </script>
