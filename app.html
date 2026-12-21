@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230p';
+const BUILD = 'b20261230q';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1747,6 +1747,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏟️ Soldi del club in alto', 'In alto vedi due cifre: 💼 i tuoi soldi da manager (stipendio a ogni giornata giocata) e 🏟️ il budget del club per il mercato. Tocca 🏟️ per andare ai Trasferimenti.'],
   ['🛒 Acquisti dei manager (admin)', 'L’admin vede in Admin → Mercato → Movimenti quanti acquisti ha già fatto ogni manager nella finestra di mercato (es. 3/10) e quanti giocatori ha in rosa.'],
   ['🆓 Svincolati per ruolo', 'La lista degli svincolati è divisa per ruolo (portieri, difensori, centrocampisti, esterni, attaccanti) e dentro ogni ruolo va dal più forte. Toccando «Tratta» si apre sempre il giocatore che vedi nella lista.'],
+  ['⭐ Giocatori seguiti', 'Nella scheda di un giocatore di un altro club tocca «☆ Segui questo giocatore». Li trovi in Osserva → Giocatori seguiti, con la forza di adesso e quanto è migliorato da quando lo segui. A ogni giornata, se uno migliora, peggiora, cambia valore o squadra, ti arriva un messaggio; ogni tanto anche una relazione dell’osservatore.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9289,6 +9290,42 @@ commit;`;
       if (x && !pool0().some(q => q.wid === wid)){ const s = SEA(), inMine = (S.roster || []).some(p => p.wid === wid), tk = ((S.faT || {})[s] || {})[wid], gone = (FA.gone || {})[wid];
         if (!inMine && !tk && !gone){ try { sackAdmin(`🆓 Svincolato recuperato dalla lista mostrata (${MYN}): wid ${wid}, ci pagina ${FA.lastCi}, ci adesso ${(() => { try { return MYCI(); } catch { return '?'; } })()}, pool ${pool0().length}, versione ${BUILD}`); } catch {}
           window.faPool = () => pool0().concat([x]); try { return f1.apply(this, arguments); } finally { window.faPool = pool0; } } } } catch {} return f1.apply(this, arguments); }; }
+
+/* b20261230q: ⭐ GIOCATORI SEGUITI: stella nella scheda di un giocatore (dealModal), pagina ffol in Osserva, aggiornamenti a ogni giornata (forza, valore, cambio club) con mail e notifica */
+{ const FO = () => { S.fol = S.fol || {}; return S.fol; };
+  const E2 = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const vOf = w => { try { return value(w) || 0; } catch { return 0; } };
+  const cur = wid => { const w = WORLD.find(x => String(x.wid) === String(wid)); if (w) return {w, nm: w.nm, role: w.role, ovr: w.ovr, age: w.age, club: w.club, v: vOf(w), ok: 1};
+    const x0 = typeof PIDX !== 'undefined' ? PIDX[wid] : null; if (x0){ const ci = x0[5], cl = FCW.clubs[ci] ? FCW.clubs[ci][0] : ''; return {nm: x0[1], club: cl, ok: 0, mgr: typeof takenCi === 'function' && takenCi(ci)}; } return null; };
+  window.folHas = wid => !!FO()[wid];
+  window.folToggle = wid => { const F = FO(); if (F[wid]){ delete F[wid]; save(); toast('☆ Non lo segui più'); return false; } const c = cur(wid); if (!c || !c.ok) return toast('Non riesco a trovarlo'), false;
+    F[wid] = {nm: c.nm, role: c.role, age: c.age, club: c.club, o0: c.ovr, o: c.ovr, v0: c.v, v: c.v, ts: Date.now()}; save(); toast(`⭐ Segui ${c.nm}: ti avviso quando migliora o cambia squadra`, 4000); return true; };
+  /* stella nella scheda del giocatore */
+  const dm0 = dealModal; dealModal = function(wid){ const r = dm0.apply(this, arguments); setTimeout(() => { try { const w = WORLD.find(x => String(x.wid) === String(wid)); if (!w || w.club === MYN) return; const ovs = document.querySelectorAll('.ov'), o = ovs[ovs.length - 1]; if (!o || o.querySelector('.folB')) return; const mb = o.querySelector('.mb') || o.querySelector('.md'); if (!mb) return;
+      const b = document.createElement('button'); b.className = 'folB'; const paint = () => { const on = folHas(w.wid); b.textContent = on ? '★ Lo stai seguendo · tocca per smettere' : '☆ Segui questo giocatore'; b.style.cssText = `display:block;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:12px;font:800 13px Inter;cursor:pointer;border:1px solid ${on ? '#facc15' : '#2c4580'};background:${on ? 'rgba(250,204,21,.15)' : '#0f1b3d'};color:${on ? '#facc15' : '#cdd7ee'}`; };
+      paint(); b.onclick = e => { e.stopPropagation(); folToggle(w.wid); paint(); }; mb.prepend(b); } catch {} }, 60); return r; };
+  /* pagina */
+  TTL.ffol = '⭐ Giocatori seguiti';
+  VIEWS.ffol = v => { const F = FO(), ids = Object.keys(F);
+    const rows = ids.map(id => ({id, f: F[id], c: cur(id)})).sort((a, b) => rOrd(a.f.role) - rOrd(b.f.role) || (b.f.o || 0) - (a.f.o || 0));
+    v.innerHTML = `<div style="padding:0 12px 20px"><div class="card" style="margin:0 0 10px;padding:12px"><p class="hint" style="margin:0">Tocca ☆ nella scheda di un giocatore (da Osserva → Cerca giocatori o dalla rosa di un club) per seguirlo. A ogni giornata ti arriva un messaggio se migliora, peggiora, cambia valore o squadra.</p></div>` +
+      (rows.length ? rows.map(({id, f, c}) => { const o = c && c.ok ? c.ovr : f.o, d = (o || 0) - (f.o0 || 0), dc = d > 0 ? '#4ade80' : d < 0 ? '#f87171' : '#9fb0d6';
+        const st = !c ? '❔ Non più trovato' : !c.ok ? (c.mgr ? `🧑‍💼 Ora è di un manager (${E2(c.club)})` : '❔ Non più sul mercato') : `${E2(c.club)} · ${c.age} anni · ${fmtM(c.v)}`;
+        return `<div class="card" style="display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:10px 12px" data-fw="${E2(id)}"><div style="min-width:46px;text-align:center;font:900 20px Inter">${o ?? '–'}<div style="font:700 11px Inter;color:#9fb0d0">${E2(f.role || '')}</div></div><div style="flex:1;min-width:0;cursor:pointer"><b>${E2(f.nm)}</b> <span style="font:800 12px Inter;color:${dc}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '='} da quando lo segui</span><div class="hint">${st}</div></div><button class="btn" data-fx="${E2(id)}" style="width:auto;flex:0 0 auto;padding:6px 10px;height:auto" title="Smetti di seguire">★</button></div>`; }).join('') : '<p class="hint">Non stai seguendo nessun giocatore.</p>') + '</div>';
+    v.querySelectorAll('[data-fw] > div:nth-child(2)').forEach(d => d.onclick = () => { const id = d.parentElement.dataset.fw, c = cur(id); if (c && c.ok) dealModal(c.w.wid); else toast('Non si può trattare adesso'); });
+    v.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { folToggle(b.dataset.fx); draw(); }); };
+  try { const oss = FCS.find(x => x[0] === 'oss'); if (oss && !oss[3].some(c => c[3] === 'ffol')) oss[3].push(['⭐ Giocatori seguiti', () => { const n = Object.keys(FO()).length; return n ? n + (n === 1 ? ' giocatore' : ' giocatori') : 'Segui i giocatori che ti interessano'; }, null, 'ffol']); } catch {}
+  /* aggiornamenti: una volta per giornata */
+  const tick = () => { try { if (!S || !S.roster || typeof WORLD === 'undefined' || !WORLD.length) return; const F = FO(), ids = Object.keys(F); if (!ids.length) return; const key = (S.season || 1) + '-' + (S.round || 0); if (S.folK === key) return; const first = S.folK == null; S.folK = key; if (first){ save(); return; }
+      const L = []; ids.forEach(id => { const f = F[id], c = cur(id); if (!c) return; if (!c.ok){ if (!f.gone){ f.gone = 1; L.push(c.mgr ? `🧑‍💼 ${f.nm} è passato a un manager (${c.club}).` : `❔ ${f.nm} non è più sul mercato.`); } return; }
+        if (c.club !== f.club){ L.push(`🔁 ${f.nm} ha cambiato squadra: dal ${f.club} al ${c.club}.`); f.club = c.club; }
+        if (c.ovr !== f.o){ const d = c.ovr - f.o; L.push(d > 0 ? `📈 ${f.nm} è migliorato: forza ${f.o} → ${c.ovr}${c.ovr - f.o0 > 0 ? ` (+${c.ovr - f.o0} da quando lo segui)` : ''}.` : `📉 ${f.nm} è calato: forza ${f.o} → ${c.ovr}.`); f.o = c.ovr; }
+        if (f.v && c.v && Math.abs(c.v - f.v) / f.v >= .12){ L.push(`💶 Il valore di ${f.nm} è ${c.v > f.v ? 'salito' : 'sceso'}: ${fmtM(f.v)} → ${fmtM(c.v)}.`); f.v = c.v; }
+        if (c.age !== f.age){ f.age = c.age; } });
+      if (!L.length && (S.round || 0) % 5 === 0 && ids.length){ const id = ids[(S.round || 0) % ids.length], f = F[id], c = cur(id); if (c && c.ok) L.push(`🔭 Relazione su ${f.nm}: ${c.role}, ${c.age} anni, forza ${c.ovr}${c.w && c.w.pot > c.ovr ? `, può arrivare a ${c.w.pot}` : ''}, gioca nel ${c.club}, vale ${fmtM(c.v)}.`); }
+      if (L.length){ mail('⭐ Osservatori', `⭐ Giocatori seguiti: ${L.length} ${L.length === 1 ? 'novità' : 'novità'}`, L.join('\n')); try { npPop('fol' + key, '⭐ Giocatori seguiti', L.slice(0, 3).join('<br>') + (L.length > 3 ? `<br>… e altre ${L.length - 3}` : ''), [['Vedi', 'g', () => go('ffol')]]); } catch {} }
+      save(); } catch (e){ console.warn('fol', e); } };
+  setTimeout(tick, 9000); setInterval(tick, 30000); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
