@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229e';
+const BUILD = 'b20261229f';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1711,6 +1711,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['✍️ Contratto trattabile', 'Quando una società ti sceglie, prima di firmare puoi trattare il contratto: stipendio, durata, bonus obiettivo (se a fine stagione la società è soddisfatta), bonus per ogni trofeo o promozione, buonuscita se vieni esonerato, budget mercato extra e premio alla firma. La barra ti dice quanto stai chiedendo: verde la società accetta, rosso dice di no. Hai 3 proposte: poi arriva l’ultima offerta, prendere o lasciare. Se rifiuti, la società passa al secondo manager in graduatoria e tu puoi prendere un club rimasto libero. Se sei secondo in graduatoria per un altro club e il primo rifiuta, ricevi anche quell’offerta (anche se non hai ancora firmato la tua): scegli quale firmare, l’altra passa al manager successivo.'],
   ['💼 Soldi del manager in alto', 'Nella barra in alto ora vedi 💼 i tuoi soldi da manager (stipendi, premi, bonus del contratto), non il budget del club. Toccali per aprire la sezione Manager. Il budget del club lo trovi in Mercato e in Rosa.'],
   ['🔒 Club appena scelti', 'Dopo le candidature, i club che hanno scelto un manager non vendono giocatori finché il manager non firma (anche se per qualche minuto sembrano della CPU). Se una trattativa con uno di questi club è già aperta, viene annullata senza spendere niente.'],
+  ['🔄 Rose riportate all’inizio', 'L’admin può annullare tutto il mercato: ogni club torna com’era appena entrato (rosa, budget, allenamenti, tattiche). Il manager resta nel suo club con il suo contratto e i suoi soldi personali. Arriva un messaggio in Posta.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8624,6 +8625,37 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
           if (window.AUSQL){ const sq = window.AUSQL; window.AUSQL = null; const m2 = modal('🛠️ Ultimo passo sul server', `<p class="hint">Il server non mi lascia spostare il giocatore da qui. Copia questo comando e incollalo nell’editor SQL di Supabase, poi premi Run.</p><textarea readonly style="width:100%;height:180px;font:12px monospace">${esc(sq)}</textarea><button class="btn" id="auC" style="width:100%;margin-top:8px">📋 Copia il comando</button><a class="btn" href="https://supabase.com/dashboard/project/kqltgtdnuklvvlacqbka/sql/new" target="_blank" style="display:block;text-align:center;margin-top:8px">↗️ Apri l’editor SQL</a>`); m2.querySelector('#auC').onclick = () => { try { navigator.clipboard.writeText(sq); toast('📋 Copiato'); } catch {} }; } }); }); };
     q.focus(); };
   const A0 = VIEWS.admin; VIEWS.admin = v => { A0(v); try { if (!ISADMIN || (SUB.t || 'home') !== 'merc') return; const m = v.querySelector('#adm'); if (!m || m.querySelector('#auB')) return; m.insertAdjacentHTML('afterbegin', '<div class="pnl" style="margin-bottom:10px"><h4>↩️ ACQUISTI SBAGLIATI</h4><p class="hint">Se un manager ha comprato dalla «CPU» un giocatore di un club che in realtà aveva un manager, annulla qui: giocatore restituito e soldi rimborsati.</p><button class="btn" id="auB" style="width:100%;background:#7f1d1d">↩️ Annulla un acquisto</button></div>'); m.querySelector('#auB').onclick = admUndo; } catch {} };
+}
+
+/* ===== b20261229f: «🔄 Riporta tutte le rose all'inizio» — ogni club online torna com'era appena entrato (rosa, budget, allenamenti, tattiche); manager, club e contratto restano ===== */
+{
+  const RRK = ['lm_osm', 'lm_osm_bak', 'lm_osm_bak2', 'lm_hvloc', 'lm_off', 'lm_game', 'lm_cpumk', 'lm_cpurf', 'lm_rfix', 'lm_ownbf', 'lm_xq', 'lm_rq', 'lm_ring'];
+  const sv0 = save; save = function(){ const r = sv0.apply(this, arguments); try { if (!SOLO) localStorage.setItem('lm_svts', String(Date.now())); } catch {} return r; };
+  window.rrCheck = () => { try { const w = typeof SITE !== 'undefined' && SITE && SITE.rreset; if (!w || SOLO) return; if (localStorage.getItem('lm_rrv') === String(w)) return; const md = localStorage.getItem('lm_mode');
+      if (md === 'adm' || md === 'solo' || !localStorage.getItem('lm_osm') || +(localStorage.getItem('lm_svts') || 0) > w){ localStorage.setItem('lm_rrv', String(w)); return; }
+      Object.keys(localStorage).forEach(k => { if (RRK.includes(k) || /^lm_hvs_/.test(k)) localStorage.removeItem(k); }); localStorage.setItem('lm_rrv', String(w)); localStorage.setItem('lm_rrfix', '1');
+      try { save = () => {}; cloudSave = async () => {}; } catch {} try { toast('🔄 L’admin ha riportato le rose all’inizio: ricarico il gioco…', 4000); } catch {} setTimeout(() => location.reload(), 800); } catch (e){ console.warn('rr', e); } };
+  { const sa2 = siteApply; siteApply = function(){ const r = sa2.apply(this, arguments); try { rrCheck(); } catch {} return r; }; }
+  setTimeout(() => { try { rrCheck(); } catch {} }, 1200);
+  /* dopo il ripristino: niente budget vecchio dal server, budget extra del contratto rimesso */
+  if (localStorage.getItem('lm_rrfix')){ const wi0 = walInit; walInit = async function(){ try { if (S) S.walv = 1; } catch {} return wi0.apply(this, arguments); };
+    setTimeout(() => { try { if (!S || !TEAMS[ME]) return; S.walv = 1; const c = JSON.parse(localStorage.getItem('lm_ctr') || 'null'); if (c && c.done && c.mk && TEAMS[ME][6] === c.ci){ const x = Math.round(startBudget(c.ci) * c.mk / 100 / 1e3) * 1e3; S.money += x; try { bizLog('Altro', x, 'Budget extra da contratto'); } catch {} }
+      localStorage.removeItem('lm_rrfix'); mail('Admin', '🔄 Rosa riportata all’inizio', 'L’admin ha annullato tutto il mercato fatto finora: la tua rosa, il budget, gli allenamenti e le tattiche sono tornati come quando sei entrato. Club e contratto restano gli stessi.', null); save(); try { walPush(); } catch {} try { draw(); } catch {} } catch (e){ console.warn('rrfix', e); } }, 6000); }
+  /* pannello admin */
+  const RRSQL = `begin;
+delete from lm_transfers;
+delete from lm_players;
+delete from lm_ledger;
+delete from lm_wallet;
+delete from docs where col = 'gioco_off' and id not like 'cand-%' and id not like 'crej-%';
+delete from docs where col = 'gioco_gift';
+delete from docs where col = 'gioco_prep' and (id like 'train_%' or id like 'mln_%' or data ? 'own');
+commit;`;
+  const as3 = admSite; admSite = function(m){ as3(m); try { m.insertAdjacentHTML('beforeend', `<div class="pnl" style="margin-top:10px;border:2px solid #d97706"><h4>🔄 RIPORTA TUTTE LE ROSE ALL’INIZIO</h4><p class="hint">Annulla tutto il mercato fatto finora: ogni club torna com’era appena entrato (rosa, budget, allenamenti, tattiche, formazione). I manager restano nei loro club, con il loro contratto e i loro soldi personali. Candidature, classifiche e calendario non cambiano. Le carriere offline non vengono toccate.</p>${SITE.rreset ? `<p class="hint">Ultimo ripristino: ${new Date(SITE.rreset).toLocaleString('it-IT')}</p>` : ''}<button class="btn" id="sRR" style="width:100%;height:50px;background:#d97706;color:#fff">🔄 Riporta le rose all’inizio</button><button class="btn ghost" id="sRRq" style="width:100%;margin-top:8px">📋 Comando SQL da lanciare dopo</button></div>`);
+      const showSQL = () => { const b = modal('📋 Comando SQL', `<p class="hint">Lancialo 2-3 minuti DOPO aver premuto il bottone, nell’editor SQL di Supabase. Svuota il registro dei trasferimenti, i soldi sul server, le offerte e i regali. Non tocca candidature, club, classifiche e calendario.</p><textarea readonly style="width:100%;height:200px;font:12px monospace">${esc(RRSQL)}</textarea><button class="btn" id="rrC" style="width:100%;margin-top:8px">📋 Copia il comando</button><a class="btn" href="https://supabase.com/dashboard/project/kqltgtdnuklvvlacqbka/sql/new" target="_blank" style="display:block;text-align:center;margin-top:8px">↗️ Apri l’editor SQL</a>`); b.querySelector('#rrC').onclick = () => { try { navigator.clipboard.writeText(RRSQL); toast('📋 Copiato'); } catch {} }; };
+      m.querySelector('#sRRq').onclick = showSQL;
+      m.querySelector('#sRR').onclick = async () => { if (!confirm('Riportare TUTTE le rose dei manager all’inizio? Tutti gli acquisti, le cessioni, i prestiti e gli allenamenti fatti finora vengono annullati.')) return; if (!confirm('Ultima conferma: non si può annullare. Procedo?')) return;
+        if (await siteSave({rreset: Date.now()})){ toast('🔄 Ripristino inviato a tutti i telefoni', 5000); try { sackNews('🔄 Mercato annullato: tutte le rose dei manager tornano come all’inizio.'); } catch {} try { const U = Object.values(TAKEN || {}).filter(u => u && u !== 'x'); if (U.length) pushTo([...new Set(U)], '🔄 Rose riportate all’inizio', 'L’admin ha annullato il mercato: apri il gioco, la tua rosa torna com’era all’inizio.'); } catch {} showSQL(); } }; } catch (e){ console.warn('rrAdm', e); } };
 }
 </script>
 <style id="fcTheme">
