@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228r';
+const BUILD = 'b20261228s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1219,7 +1219,7 @@ function tick(){ const now = Date.now(); let ch = false;
     if (Math.random() < .12 && now < a.ends){ const cl = pick(TEAMS.map((t, i) => i).filter(i => i !== ME && !MGR[i])), mx = value(p) * rnd(.9, 1.35), nb = Math.max(a.base, a.bid + 2e5); if (nb <= mx){ a.bid = Math.round(nb / 1e5) * 1e5; a.by = TEAMS[cl][0] + ' (CPU)'; if (a.ends - now < 30e3) a.ends = now + 30e3; ch = true; } }
     if (now >= a.ends && !SOLO && now - a.ends > 2 * 36e5){ a.done = 1; ch = true; toast(`🔨 Asta di ${p.nm} scaduta da tempo: resta in rosa.`); return; }
     if (now >= a.ends){ a.done = 1; ch = true; if (a.bid && !SOLO){ a.off = 1; const cn = a.by.replace(/ \(.*/, ''); S.inOff = [...(S.inOff || []).filter(x => x.pid !== p.id), {id: Date.now() + Math.random(), pid: p.id, club: cn, type: 'v', amt: a.bid, r: S.round, auc: 1}]; news(`🔨 Asta chiusa: il ${cn} offre ${fmtM(a.bid)} per ${p.nm}. Decidi tu.`); setTimeout(() => { try { const o9 = (S.inOff || []).find(x => x.pid === p.id && x.auc); if (o9) cpuPop(o9, p); } catch {} }, 300); toast(`🔨 Asta chiusa: il ${cn} offre ${fmtM(a.bid)} per ${p.nm}. Accetta o rifiuta in Mercato → Offerte ricevute.`, 7000); } else if (a.bid){ S.money += a.bid; addPlus(p, a.bid); removeP(p.id); regAdd({wid: p.wid, role: p.role, ovr: p.ovr, nm: p.nm, age: p.age, from: MYN, to: a.by, price: a.bid, ts: now, kind: 'Definitivo (asta)'}); addW(p, a.by.replace(/ \(.*/, '')); mvPub(p, a.by.replace(/ \(.*/, '')); news(`${p.nm} lascia la ${MYN}: va al ${a.by.replace(/ \(.*/, '')} per ${fmtM(a.bid)}.`); toast(`🔨 ${p.nm} venduto per ${fmtM(a.bid)}!`); } else toast(`🔨 Nessuna offerta per ${p.nm}: resta in rosa.`); } });
-  if (mktOpen() && S.mine){ S.inOff = (S.inOff || []).filter(o => P(o.pid)); Object.keys(S.mine).forEach(k => { const p = P(+k); if (!p){ delete S.mine[k]; return; } if (Date.now() - ((S.mineT || {})[k] || 0) > 24e4 && S.inOff.filter(o => o.pid === p.id).length < 2 && Math.random() < (SOLO ? .08 : .017)){ { const o9 = genInOffer(p, S.mine[k]); ch = true; toast(`📥 Nuova offerta per ${p.nm}`); cpuPop(o9, p); } } }); }
+  if (mktOpen() && S.mine){ S.inOff = (S.inOff || []).filter(o => P(o.pid)); Object.keys(S.mine).forEach(k => { const p = P(+k); if (!p){ delete S.mine[k]; return; } if (Date.now() - ((S.mineT || {})[k] || 0) > ((typeof SITE !== 'undefined' && SITE && !SOLO && SITE.listMin != null) ? +SITE.listMin : 4) * 6e4 && S.inOff.filter(o => o.pid === p.id).length < 2 && Math.random() < (SOLO ? .08 : .017)){ { const o9 = genInOffer(p, S.mine[k]); ch = true; toast(`📥 Nuova offerta per ${p.nm}`); cpuPop(o9, p); } } }); }
   if (!SOLO && pOn() && mktOpen() && !S.sacked && S.roster.length > 18 && (S.inOff || []).length < 3 && Math.random() < .0006){ const cand = S.roster.filter(q => !q.mloan && !(S.mine || {})[q.id] && !S.auc.some(a => a.pid === q.id && !a.done) && !(S.inOff || []).some(o => o.pid === q.id) && value(q) >= 1e6).sort((a, b) => value(b) - value(a)).slice(0, 8); if (cand.length){ const q = pick(cand), o9 = genInOffer(q, 'v'); o9.appr = 1; ch = true; cpuPop(o9, q); } }
   if (S.build && now >= S.build.end){ S.stad[S.build.k]++; toast(`🏗️ Lavori finiti: ${STAD[S.build.k][0]} livello ${S.stad[S.build.k]}!`); S.build = null; ch = true; }
   document.querySelectorAll('[data-end]').forEach(e => e.textContent = cdStr(+e.dataset.end - now));
@@ -1702,6 +1702,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏆 Posizione in alto', 'Nella barra in alto, accanto al budget, vedi la tua posizione in classifica e i punti (per esempio «5° · 24 pt»). Toccala per aprire la classifica del tuo campionato. Prima della prima partita c’è scritto «Classifica».'],
   ['🧑‍💼 Sezione Manager nella barra', 'Nella barra delle sezioni ora c’è anche 🧑‍💼 Manager: il tuo profilo, patentino e corsi, storico, contratto e stipendio, obiettivi e fiducia, offerte di lavoro, mercato degli allenatori. Le icone sono 7: Home, Avvisi, Rosa, Osserva, Mercato, Manager, Leghe (tutti i campionati). La partita di prova e le amichevoli tra manager sono state tolte.'],
   ['🔎 Cerca giocatori', 'In Osservazione → Cerca giocatori ci sono 3 schede. «🔎 Cerca»: scrivi il nome di un giocatore, di una squadra o di un campionato e cerco in tutto il mondo. «🏟️ Campionati e squadre»: scegli il campionato (divisi per paese), poi la squadra, poi vedi la rosa; tocca un giocatore per iniziare la trattativa con il presidente (al telefono). Se la squadra ha un manager vero gli fai una proposta. «🃏 Con i filtri»: le carte con ruolo, età, valore e gli altri filtri.'],
+  ['🆕 Regole decise dall’admin', 'Online l’admin può cambiare per tutti: quante controproposte si possono fare in una trattativa (normale 3), dopo quanti minuti arrivano le prime chiamate quando metti un giocatore sul mercato (normale 4) e quanti PA costa il cambio di ruolo (normale 10, 15 o 20 in base alla forza). Le altre regole della carriera (eventi, rinnovi, svincolati, bonus, arbitro…) sono nelle Impostazioni della carriera.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7949,7 +7950,7 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
       W.querySelector('#ngS').onclick = () => { const mine = edit; edit = null; N.round++; N.chat.push(['me', sum(mine, o).replace(/<br>/g, ' · ').replace(/<[^>]+>/g, '')]);
         const vm = wOf(mine, o), vt = wOf(N.tab, o);
         if (vm <= N.lim){ N.chat.push(['t', 'Va bene, accettiamo.']); N.deal = mine; save(); phase = 'done'; return paint(); }
-        if (N.round >= 3){ N.chat.push(['t', 'Mister, così è troppo: ci ritiriamo.']); save(); paint(); setTimeout(() => { reject(o); try { closeModal(); } catch {} toast(`📵 Il ${o.club} si è ritirato`); }, 1600); return; }
+        if (N.round >= (window.ngMax ? ngMax() : 3)){ N.chat.push(['t', 'Mister, così è troppo: ci ritiriamo.']); save(); paint(); setTimeout(() => { reject(o); try { closeModal(); } catch {} toast(`📵 Il ${o.club} si è ritirato`); }, 1600); return; }
         const tgt = vt + (N.lim - vt) * (N.round === 1 ? .5 : .85), nf = JSON.parse(JSON.stringify(mine)), cur = wOf(nf, o) || 1, k = tgt / cur;
         ['price', 'ris', 'cong', 'loanFee'].forEach(z => { if (nf[z]) nf[z] = rA(nf[z] * k); }); if (nf.mode === 'pse' && k < .95){ nf.mode = 'pon'; nf.loanFee = rA(Math.max(0, tgt)); }
         if (N.round === 2 && nf.mode === 'def' && seedR('ngc' + o.id)() < .5){ nf.mode = 'rate'; nf.price = rA(nf.price * 1.08); nf.ant = 40; nf.yrs = 3; }
@@ -8069,7 +8070,7 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
         edit = null; N.round++; N.chat.push(['me', sumB(mine, w).replace(/<br>/g, ' · ').replace(/<[^>]+>/g, '')]);
         if (LOANM.includes(mine.mode) && rk <= 3 && lk !== 'p' && !['obb'].includes(mine.mode)){ N.chat.push(['t', 'In prestito no: è uno dei nostri migliori. Al massimo con obbligo di riscatto, oppure lo compra.']); N.tab = {...mine, mode: 'obb', loanFee: rA(A * .1), ris: rA(A * .95), ex: {}}; }
         else if (wB(mine, w) >= lim){ N.chat.push(['t', 'Affare fatto, per noi va bene.']); N.deal = mine; phase = 'done'; return paint(); }
-        else if (N.round >= 3){ N.chat.push(['t', 'Non ci siamo, chiudiamo qui.']); paint(); setTimeout(() => { try { closeModal(); } catch {} toast(`📵 Il ${w.club} ha chiuso la trattativa`); }, 1600); return; }
+        else if (N.round >= (window.ngMax ? ngMax() : 3)){ N.chat.push(['t', 'Non ci siamo, chiudiamo qui.']); paint(); setTimeout(() => { try { closeModal(); } catch {} toast(`📵 Il ${w.club} ha chiuso la trattativa`); }, 1600); return; }
         else { const tgt = lim * (N.round === 1 ? 1.08 : 1.02), nf = JSON.parse(JSON.stringify(mine)), cur = Math.max(1, wB(nf, w)), k = tgt / cur; ['price', 'ris', 'loanFee', 'cong'].forEach(z => { if (nf[z]) nf[z] = rA(nf[z] * k); });
           if (nf.mode === 'pse' && k > 1.05){ nf.mode = 'pon'; nf.loanFee = rA(Math.max(v * .05, (tgt - A * (lk === 'p' ? .85 : .25) * .5) / 2.5)); }
           if (nf.mode === 'scm' && !nf.cong) nf.cong = rA(Math.max(0, tgt - value(yOf(nf)) * .9));
@@ -8164,12 +8165,12 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
   /* 2) chi vende risponde (mode 'in') · 3) chi compra riceve la controproposta (mode 'ctr') */
   const mc0 = window.mgrCall; window.mgrCall = (id, mode) => { try { const r = (PROP.rows || []).find(x => x.id === id); if (!r) return toast('Proposta non più valida'); let p = null; try { p = propP(r); } catch {} const v = Math.max(p ? value(p) : (r.val || 1e6), 1e4), used = r.rnd || 1;
       if (mode !== 'ctr'){ if (r.st !== 'pend' || Date.now() - (r.ts || 0) > PROPT) return toast('Proposta non più valida');
-        return screen({title: `📞 ${esc(r.fn)} (${esc(r.fc)}) · ${esc(r.pn)}`, seller: true, pn: r.pn, other: r.fc, v, swaps: null, swpNm: r.swp && r.swp.nm, tab: fromDoc(r), tabT: `Proposta di ${r.fn} (${r.fc})`, left: Math.max(0, 3 - Math.floor(used / 2)), chat: [['t', `Ciao, sono ${esc(r.fn)} della ${esc(r.fc)}. Ti propongo questo per ${esc(r.pn)}.`]],
+        return screen({title: `📞 ${esc(r.fn)} (${esc(r.fc)}) · ${esc(r.pn)}`, seller: true, pn: r.pn, other: r.fc, v, swaps: null, swpNm: r.swp && r.swp.nm, tab: fromDoc(r), tabT: `Proposta di ${r.fn} (${r.fc})`, left: Math.max(0, (window.ngMax ? ngMax() : 3) - Math.floor(used / 2)), chat: [['t', `Ciao, sono ${esc(r.fn)} della ${esc(r.fc)}. Ti propongo questo per ${esc(r.pn)}.`]],
           onAcc: () => propAgree(r.id), onRej: () => propReject(r.id),
           onSend: async f => { if (f.mode === 'scm') return toast('Lo scambio lo propone chi compra'), false; const D = toDoc(f, null); try { await propSet(r.id, {st: 'ctr', cp: D.price, cts: Date.now(), cnf: f, cKind: D.kind === 'buy' && r.kind === 'loan' ? 'buy' : undefined, rnd: used + 1}); r.st = 'ctr'; r.cp = D.price; r.cnf = f; r.cts = Date.now(); r.rnd = used + 1; } catch { return toast('Non riuscito, riprova'), false; }
             pushTo([r.from], `🔁 Controproposta per ${r.pn}`, `${MYN}: ${desc(f).replace(/<br>/g, ' · ').replace(/<[^>]+>/g, '')}`); toast('🔁 Controproposta inviata: ha 10 minuti per rispondere'); try { draw(); } catch {} } }); }
       if (r.st !== 'ctr') return toast('Non più valida'); const cf = r.cnf && r.cnf.mode ? r.cnf : {...fromDoc(r), price: r.cp, loanFee: r.cp, mode: r.cKind === 'buy' ? 'def' : fromDoc(r).mode};
-      return screen({title: `📞 ${esc(r.tn)} (${esc(r.tc)}) · ${esc(r.pn)}`, seller: false, pn: r.pn, other: r.tc, v, swaps: myOpts(), tab: cf, tabT: `Controproposta di ${r.tn} (${r.tc})`, left: Math.max(0, 3 - Math.floor(used / 2)), chat: [['t', `Ciao, sono ${esc(r.tn)}. Per ${esc(r.pn)} ti chiedo questo.${r.cmsg ? ' ' + esc(r.cmsg) : ''}`]],
+      return screen({title: `📞 ${esc(r.tn)} (${esc(r.tc)}) · ${esc(r.pn)}`, seller: false, pn: r.pn, other: r.tc, v, swaps: myOpts(), tab: cf, tabT: `Controproposta di ${r.tn} (${r.tc})`, left: Math.max(0, (window.ngMax ? ngMax() : 3) - Math.floor(used / 2)), chat: [['t', `Ciao, sono ${esc(r.tn)}. Per ${esc(r.pn)} ti chiedo questo.${r.cmsg ? ' ' + esc(r.cmsg) : ''}`]],
         onAcc: async () => { if (!r.cnf){ return propCtrAnswer(r.id, true); } if (Date.now() - (r.cts || r.ts || 0) > PROPT) return toast('⌛ Controproposta scaduta'); if (!mktOpenP()) return toast('🔒 Mercato chiuso'); const D = toDoc(cf, r.swp || null), extra = D.up - (r.up || 0); if (extra > S.money) return toast(`Budget insufficiente: servono altri ${fmtM(extra)} subito`);
           try { await propSet(r.id, {...D, swp: D.swp || r.swp || null, st: 'pend', agreed: 1, ts: Date.now(), cnf: null}); } catch { return toast('Non riuscito, riprova'); } S.money -= extra; save(); toast('✅ Accettata: ora la conferma passa al venditore'); try { propSync(); } catch {} },
         onRej: () => propCtrAnswer(r.id, false),
@@ -8253,7 +8254,7 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
 {
   const TM0 = trainModal; window.__gpTr = null;
   trainModal = function(id){ if (window.__gpTr === id) return TM0.apply(this, arguments); return gpModal(id); };
-  const rcCost = p => (p.ovr || 60) >= 80 ? 20 : (p.ovr || 60) >= 72 ? 15 : 10;
+  const rcCost = p => { const C = (typeof SITE !== 'undefined' && SITE && !SOLO && Array.isArray(SITE.rcPA) && SITE.rcPA.length === 3) ? SITE.rcPA : [10, 15, 20]; return (p.ovr || 60) >= 80 ? C[2] : (p.ovr || 60) >= 72 ? C[1] : C[0]; };
   const ovrAs = (p, r) => { const o = p.role; try { p.role = r; return calcOvr(p); } catch { return p.ovr; } finally { p.role = o; } };
   const g0 = gpModal; gpModal = function(id){ window.__gpTr = null; const out = g0.apply(this, arguments); try { const p = P(id), b = MOD && MOD.o; if (!p || !b) return out; const m = b.querySelector('#gpM'); if (m) m.remove();
       const roles = Object.keys(LBL).filter(r => r !== p.role && (p.role === 'POR') === (r === 'POR')), c = rcCost(p);
@@ -8362,6 +8363,34 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
     m.querySelectorAll('[data-sgo]').forEach(b => b.onclick = () => go(b.dataset.sgo));
     m.querySelectorAll('[data-smg]').forEach(b => b.onclick = () => { const ci = +b.dataset.smg; propBrowse(TAKEN[ci], FCW.clubs[ci][0]); }); };
   try { const o = FCS.find(x => x[0] === 'oss'), c = o && o[3].find(x => x[0] === 'Cerca giocatori'); if (c) c[1] = () => 'Per nome, squadra o campionato'; } catch {}
+}
+
+/* ===== b20261228s: pannello admin per le novità + pulizia di ciò che non serve più ===== */
+{
+  window.ngMax = () => { const v = (typeof SITE !== 'undefined' && SITE && !SOLO && SITE.ngMax != null) ? +SITE.ngMax : 3; return Math.max(1, Math.min(6, v || 3)); };
+  const s0 = admSite; admSite = function(m){ const out = s0.apply(this, arguments); try {
+      m.querySelectorAll('.pnl h4').forEach(h => { if (/PARTITE DI PROVA PER TUTTI/.test(h.textContent)) h.parentElement.remove(); });
+      const rc = (Array.isArray(SITE.rcPA) && SITE.rcPA.length === 3) ? SITE.rcPA : [10, 15, 20], inp = (id, v, w) => `<input id="${id}" type="number" value="${v}" style="width:${w || 70}px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;font:800 17px Inter">`;
+      const row = (t, d, x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span style="min-width:0"><b>${t}</b><br><span class="hint">${d}</span></span><span style="display:flex;gap:6px;flex:none">${x}</span></div>`;
+      const box = document.createElement('div'); box.className = 'pnl'; box.style.marginTop = '10px';
+      box.innerHTML = `<h4>🆕 REGOLE DELLE NOVITÀ</h4><p class="hint">Valgono per tutti i manager online. Offline ognuno ha le regole normali.</p>
+        ${row('🤝 Controproposte nelle trattative', 'Quante volte si può rilanciare (CPU e manager). Normale 3.', inp('nNg', ngMax()))}
+        ${row('📞 Attesa delle prime offerte', 'Minuti dopo aver messo un giocatore sul mercato prima che arrivino chiamate. Normale 4.', inp('nLm', SITE.listMin ?? 4))}
+        ${row('🔁 Cambio ruolo con i PA', 'Costo in PA: forza fino a 71 · 72-79 · 80 e oltre. Normale 10/15/20.', inp('nR1', rc[0], 56) + inp('nR2', rc[1], 56) + inp('nR3', rc[2], 56))}
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn o" id="nSv" style="flex:1">💾 Salva</button><button class="btn gr" id="nRs">↩️ Normali</button></div>
+        <h4 style="margin-top:16px">⚙️ REGOLE DELLA CARRIERA</h4><p class="hint">Eventi imprevisti, rinnovi, svincolati, bonus, clausole di cessione, ultimo giorno di mercato, arbitro, obiettivi in 5 aree, esoneri della CPU e allenatori ad interim: le scegli tu per tutti.</p>
+        <button class="btn" id="nCfg" style="width:100%">⚙️ Apri le impostazioni della carriera</button>
+        <h4 style="margin-top:16px">🎁 PA, SOLDI E GIOCATORI</h4><p class="hint">Per dare o togliere PA, soldi o un giocatore a un manager: 👥 Giocatori → tocca il manager.</p><button class="btn gr" id="nUte" style="width:100%">👥 Vai ai giocatori</button>`;
+      const anchor = [...m.querySelectorAll('.pnl h4')].find(h => /SOGLIE PATENTINI/.test(h.textContent)); (anchor ? anchor.parentElement : m.lastElementChild || m).after(box);
+      const val = (id, a, b, d) => { const x = Math.round(+box.querySelector('#' + id).value); return isFinite(x) ? Math.max(a, Math.min(b, x)) : d; };
+      box.querySelector('#nSv').onclick = async () => { const P2 = {ngMax: val('nNg', 1, 6, 3), listMin: val('nLm', 0, 120, 4), rcPA: [val('nR1', 0, 200, 10), val('nR2', 0, 200, 15), val('nR3', 0, 200, 20)]}; if (await siteSave(P2) !== false){ Object.assign(SITE, P2); toast('✅ Regole salvate per tutti'); draw(); } };
+      box.querySelector('#nRs').onclick = async () => { const P2 = {ngMax: 3, listMin: 4, rcPA: [10, 15, 20]}; if (await siteSave(P2) !== false){ Object.assign(SITE, P2); toast('↩️ Regole normali'); draw(); } };
+      box.querySelector('#nCfg').onclick = () => go('fset'); box.querySelector('#nUte').onclick = () => { SUB.t = 'ute'; go('admin', {t: 'ute'}); };
+    } catch (e){ console.warn('admNew', e); } return out; };
+  /* pulizia: richieste di cambio ruolo (ora si fa con i PA) e filtri dei vecchi ruoli calciatore/arbitro */
+  const st = document.createElement('style'); st.textContent = '.admHide{display:none!important}'; document.head.appendChild(st);
+  const clean = () => { const a = document.getElementById('adm'); if (!a) return; a.querySelectorAll('button, .box, [data-t], [data-uf], a').forEach(b => { const t = (b.innerText || '').trim(); if (/Richieste cambio ruolo|Con ruolo online|Con ruolo offline/.test(t) && t.length < 60) b.classList.add('admHide'); }); };
+  new MutationObserver(() => { clearTimeout(window.__admC); window.__admC = setTimeout(clean, 60); }).observe(document.body, {childList: true, subtree: true});
 }
 </script>
 <style id="fcTheme">
