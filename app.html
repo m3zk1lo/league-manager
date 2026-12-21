@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230c';
+const BUILD = 'b20261230d';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -8815,7 +8815,7 @@ commit;`;
   window.MKLIM = {buy: 5, max: 30, min: 18};
   const winKey = () => TRY(() => cmkWin(), '1-e');
   const NOCOUNT = /riscatto|rientro|fine prestito|assegnato|admin|recupero|annullat|ripreso/i;
-  window.buysWin = () => (S.reg || []).filter(e => e && e.to === MYN && e.w === winKey() && !NOCOUNT.test(e.kind || '')).length;
+  window.buysWin = () => { const seen = new Set(); (S.reg || []).forEach(e => { if (!e || e.to !== MYN || e.w !== winKey() || NOCOUNT.test(e.kind || '') || /contropartita|recompra/i.test(e.kind || '')) return; const k = e.wid != null ? 'w' + e.wid : 'n' + String(e.nm || '').toLowerCase().replace(/[^a-z]/g, ''); if (!S.roster.some(p => (e.wid != null && p.wid === e.wid) || p.nm === e.nm) && !(S.mout || []).some(m => m.nm === e.nm)) { const out = (S.reg || []).some(x => x.from === MYN && x.ts > e.ts && ((e.wid != null && x.wid === e.wid) || x.nm === e.nm)); if (!out) return; } seen.add(k); }); return seen.size; };
   window.buyLeft = () => Math.max(0, MKLIM.buy - buysWin());
   const rosN = () => (S.roster || []).length;
   window.buyBlock = () => { if (buysWin() >= MKLIM.buy) return `🛑 Hai già fatto ${MKLIM.buy} acquisti in questa finestra di mercato (il massimo). Potrai comprare di nuovo nella prossima finestra.`;
