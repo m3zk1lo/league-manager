@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230l';
+const BUILD = 'b20261230m';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1743,6 +1743,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📋 Ordine dei giocatori', 'In Rosa, Hub rosa, liste di vendita, rose degli altri club e panchina i giocatori sono in ordine di ruolo: portieri, terzini destri, terzini sinistri, difensori centrali, mediani, centrocampisti, trequartisti, esterni destri e sinistri, ali destre e sinistre, attaccanti. Nello stesso ruolo, dal più forte.'],
   ['🩷 Colori delle maglie', 'Per maglie e stemma ci sono anche due tonalità di rosa (chiaro e acceso).'],
   ['💼 Soldi del manager su più dispositivi', 'Soldi, carriera e merito del manager sono gli stessi sul telefono e sul computer: ogni dispositivo prende dal server la copia più aggiornata.'],
+  ['💰 Spostare budget sugli ingaggi', 'Se sposti soldi dal budget agli ingaggi (tocca Budget o Ingaggi in cima al Mercato), il tetto ingaggi più alto resta anche dopo aver chiuso e riaperto il gioco, fino a fine stagione.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9247,6 +9248,10 @@ commit;`;
   const cs1 = cloudSave; cloudSave = async function(){ try { await mgPull(false); } catch {} return cs1.apply(this, arguments); };
   setTimeout(() => mgPull(true), 3000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) mgPull(false); }); }
+
+/* b20261230m: il tetto ingaggi tornava quello di origine: all'avvio finSet viene chiamata prima che esista il suo wrapper (che riaggiunge S.wadj). Ora il tetto = base del club + quanto spostato dal budget (S.wadj), controllato all'avvio e ogni 5 s */
+{ const wfix = () => { try { if (!S || S.club == null || !S.wadj) return; const base = Math.round(clubWage(S.club) * 1.08 / 1e5) * 1e5, want = Math.max(0, base + S.wadj); if (Math.abs((S.wcap || 0) - want) >= 1){ S.wcap = want; save(); try { if (!document.querySelector('.ov')) draw(); } catch {} } } catch {} };
+  wfix(); setTimeout(wfix, 1500); setInterval(wfix, 5000); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
