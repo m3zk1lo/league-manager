@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229a';
+const BUILD = 'b20261229b';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -8556,6 +8556,17 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
       el.textContent = fmtM(M.cash || 0); if (pill){ pill.title = 'I tuoi soldi da manager'; const i = pill.querySelector('i'); if (i && i.textContent !== '💼') i.textContent = '💼'; if (!pill.dataset.mg){ pill.dataset.mg = 1; pill.style.cursor = 'pointer'; pill.addEventListener('click', () => go('fs_man')); } } } catch {} };
   const r0 = res; res = function(){ const x = r0.apply(this, arguments); upd(); return x; }; setTimeout(upd, 1500); setInterval(upd, 5000);
 }
+
+/* ===== b20261229b: admin → Candidature: «📋 Vedi le assegnazioni» (chiude le candidature se scadute e mostra chi ha preso quale club) ===== */
+{
+  const s0 = admSite; admSite = function(m){ const out = s0.apply(this, arguments); try { const h = [...m.querySelectorAll('.pnl h4')].find(x => /CANDIDATURE AI CLUB/.test(x.textContent)); if (!h || h.parentElement.querySelector('#cAsg')) return out;
+      h.parentElement.insertAdjacentHTML('beforeend', '<button class="btn g" id="cAsg" style="width:100%;margin-top:8px">📋 Vedi le assegnazioni dei club</button>');
+      h.parentElement.querySelector('#cAsg').onclick = async () => { const c = candWin(); if (!c) return toast('Nessuna finestra di candidature'); if (Date.now() < c.to) return toast('Le candidature sono ancora aperte: chiudono ' + new Date(c.to).toLocaleString('it-IT', {weekday: 'short', hour: '2-digit', minute: '2-digit'}));
+        toast('Calcolo le assegnazioni…'); let res = null; try { await candLoad(true); res = CAND.res || await candClose(); await candLoad(true); res = CAND.res || res; } catch (e){ return toast('Server lento: riprova'); } if (!res || !res.asg) return toast('Nessun risultato: riprova tra poco');
+        const nick = u => { const r = CAND.rows.find(x => x.uid === u); return r ? r.nick : 'manager'; }, A = Object.entries(res.asg).sort((a, b) => FCW.clubs[a[1]][0].localeCompare(FCW.clubs[b[1]][0]));
+        const none = CAND.rows.filter(r => r.uid && res.asg[r.uid] == null);
+        modal('🗳️ Assegnazioni', `<p class="hint">${CAND.rows.length} candidati · ${A.length} club assegnati. Ogni manager scelto vede «Firma ed entra» e tratta il contratto.</p>` + A.map(([u, ci]) => `<div class="lgc" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(FCW.clubs[ci][0])}</b><span>🧑‍💼 ${esc(nick(u))}</span></div>`).join('')
+          + (none.length ? `<h4 style="margin:12px 0 6px">Senza club (${none.length})</h4><p class="hint">Possono prendere un club rimasto libero.</p>` + none.map(r => `<div class="lgc">${esc(r.nick || 'manager')}</div>`).join('') : '')); }; } catch (e){ console.warn('cAsg', e); } return out; }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
