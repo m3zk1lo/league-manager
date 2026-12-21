@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229v';
+const BUILD = 'b20261229w';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -9175,7 +9175,7 @@ commit;`;
     const L = AUC.rows, now = Date.now(); if (now - AUC.at > 5e3) load().then(() => { if (ROUTE === 'fauc') draw(); });
     const row = d => { const open = d.st === 'open' && now < d.ends, cur = top(d), lead = d.mb && d.mb.bid >= ((d.cpu && d.cpu.bid) || 0) ? `${E(d.mb.club)} (${E(d.mb.nick)})` : d.cpu ? E(d.cpu.by) : '', mine = d.seller === LMUSER.id, me1 = d.mb && d.mb.uid === LMUSER.id;
       const res = d.st === 'wd' ? 'Annullata' : d.st === 'cpu' ? `Chiusa · offerta di ${E((d.cpu && d.cpu.by) || 'un club CPU')}` : d.st === 'won' || d.st === 'closed' ? `Vinta da ${E(d.mb ? d.mb.club : '')} per ${fmtM((d.mb || {}).bid || 0)}` : 'Chiusa';
-      return `<div class="card" style="padding:12px;margin:8px 0;border:1px solid ${me1 ? '#22c55e' : open ? '#f59e0b' : '#334155'}">${TRY(() => plLine({nm: d.nm, role: d.role, age: d.age, ovr: d.ovr, pot: d.pot, wid: d.wid}), `<b>${E(d.nm)}</b>`)}
+      return `<div class="card" style="padding:12px;margin:8px 0;border:1px solid ${me1 ? '#22c55e' : open ? '#f59e0b' : '#334155'}"><div style="font:800 17px Inter;margin-bottom:2px">🔨 ${E(d.nm)}</div>${TRY(() => plLine({nm: d.nm, role: d.role, age: d.age, ovr: d.ovr, pot: d.pot, wid: d.wid}), `<b>${E(d.nm)}</b>`)}
         <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span>Da <b>${E(d.club)}</b> <span class="hint">(${E(d.sn)})</span> · valore ${fmtM(d.val)}</span>${open ? `<b style="color:#f59e0b">⏱️ <span data-ae="${d.ends}">${cd(d.ends - now)}</span></b>` : `<span class="hint">${res}</span>`}</div>
         <div style="margin-top:6px">${(d.mb || d.cpu) ? `Offerta più alta: <b>${fmtM(cur)}</b> · ${lead}${me1 ? ' <b style="color:#22c55e">(sei tu)</b>' : ''}` : `Base d’asta: <b>${fmtM(d.base)}</b> · nessuna offerta`}</div>
         ${open && !mine && !me1 ? `<button class="btn g" data-ab="${E(d.id)}" style="width:100%;margin-top:8px">🔨 Rilancia</button>` : open && mine ? '<p class="hint" style="margin:6px 0 0">È la tua asta.</p>' : ''}</div>`; };
