@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230e';
+const BUILD = 'b20261230f';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -9211,6 +9211,9 @@ commit;`;
 { const f0 = window.faModal; if (f0){ window.faModal = function(wid){ try { if (!faPool().some(q => q.wid === wid)){ const s = SEA(), inMine = (S.roster || []).some(p => p.wid === wid), tk = ((S.faT || {})[s] || {})[wid], gone = (FA.gone || {})[wid];
       const why = inMine ? 'È già nella tua rosa.' : gone ? 'L’ha già preso un altro manager.' : tk ? 'Ha già firmato con un altro club.' : 'La lista degli svincolati è cambiata: riapri la pagina.';
       toast('🆓 ' + why, 5000); try { sackAdmin(`🆓 Svincolato non disponibile (${MYN}): wid ${wid}, motivo «${why}», pool ${faPool().length}, gone ${Object.keys(FA.gone || {}).length}, stagione ${s}, ci ${MYCI()}, versione ${BUILD}`); } catch {} try { draw(); } catch {} return; } } catch (e){ try { sackAdmin('🆓 Errore svincolati: ' + (e && e.message)); } catch {} } return f0.apply(this, arguments); }; } }
+
+/* b20261230f: budget, ingaggi, acquisti e rosa anche in cima alle pagine Mercato (Trasferimenti) e Osserva */
+{ ['fs_tra', 'fs_oss'].forEach(k => { const v0 = VIEWS[k]; if (!v0) return; VIEWS[k] = function(v){ const r = v0.apply(this, arguments); try { if (!(typeof lmNoClub === 'function' && lmNoClub()) && S && S.roster && !v.querySelector('.mkhead')){ const d = document.createElement('div'); d.innerHTML = mktHead(); const h = v.querySelector('h1'); if (h) h.after(...d.childNodes); else v.prepend(...d.childNodes); } } catch {} return r; }; }); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
