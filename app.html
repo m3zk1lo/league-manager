@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227h';
+const BUILD = 'b20261227i';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1649,7 +1649,6 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['💶 Pagare tutto subito o a rate', 'Nelle proposte agli altri manager scegli come pagare: «💶 Tutto subito» (è già selezionato: paghi la cifra intera adesso e basta) oppure «📆 A rate»: decidi quanto pagare subito e in quante rate, una a giornata, versare il resto.'],
   ['🔎 Giocatore «non più in rosa»', 'Quando accetti una proposta, il gioco cerca il giocatore nella tua rosa per codice, nome, nome simile e cognome con età: anche i giocatori comprati prima del registro sul server vengono trovati. Se proprio non lo trova, si apre «🔎 Quale giocatore è?»: scegli tu dalla rosa il giocatore giusto e la proposta va avanti, oppure la annulli se non ce l’hai. L’admin riceve una segnalazione per controllare.'],
   ['💣 Azzeramento per il via', 'Prima del via ufficiale l’admin azzera tutto: tutti i manager restano senza club, ogni club torna con la rosa e il budget originali e si riparte dalla 1ª giornata. Si azzerano anche le partite offline e i vecchi ruoli (calciatore, arbitro, carriera da solo). Se avevi il gioco aperto, il telefono si ricarica da solo. L’admin non allena nessun club: entra direttamente nel pannello di amministrazione.'],
-  ['🎬 Video tutorial', 'Il video tutorial è aggiornato con tutte le novità: candidature ai club, Centrale, diretta con le pause tattiche, mercato a quattro schede, menu Manager, amichevoli. Parte da solo al primo accesso e lo riapri dal bottone in basso a destra.'],
   ['🏟️ Campo della diretta', 'In diretta vedi i tuoi giocatori sul campo (o entrambe le squadre con «🆚 Entrambe»). Se su un browser vecchio il campo compariva come una riga sottile, ora ha sempre la sua altezza. Sul PC il campo sta a sinistra e panchina e comandi a destra, così vedi tutto senza scorrere.'],
 ['☁️ Carriera offline su più dispositivi', 'La carriera offline si salva anche sul tuo account: se giochi sul PC e poi apri il gioco dal telefono (con lo stesso account), ritrovi la stessa carriera. Vale sempre la carriera più avanti (stagione e giornata): il dispositivo rimasto indietro si aggiorna da solo entro un minuto e la partita che stava giocando non conta. Gioca la carriera offline su un dispositivo alla volta. Serve essere collegati a internet.'],
 ['💶 Offerte per giocatori economici', 'Le offerte dei club per i tuoi giocatori di poco valore (Serie C e D) ora sono in migliaia: niente più offerte a 0K. Nella trattativa la barra «Chiedi» si muove a passi di 1K sotto i 2M, di 10K sotto i 20M e di 100K sopra.'],
@@ -1657,6 +1656,11 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
 ['🧭 Come è organizzato il gioco', 'In alto ci sono 7 sezioni, come nella Carriera di FC: Principale, Notifiche, Rosa, Osservazione, Trasferimenti, Ufficio e Personalizza. Tocca una sezione: vedi i suoi riquadri con i numeri più importanti. Tocca un riquadro per aprire la pagina. Dentro la pagina, sotto la barra, trovi «‹ Sezione» per tornare indietro e le altre pagine della stessa sezione. I manager veri e dove allenano sono in Ufficio › Mercato tecnici; tutti i campionati in Ufficio › Tutti i campionati. Offline la struttura è la stessa: mancano solo le cose con gli altri manager (messaggi, chat, chi è online).'],
   ['🏠 Principale', 'La prima pagina è come nella Carriera di FC: in alto la data e il prossimo evento (giornata, avversario e orario). Sotto c’è l’elenco degli incarichi: offerte ricevute per i tuoi giocatori (se è una sola vedi direttamente «Offerta ricevuta per …», se sono di più tocca «Offerte ricevute» per vederle), trattative in corso, messaggi nuovi e le cose da preparare prima della partita. Tocca un incarico per andare dove serve. In fondo c’è l’ultima notizia di LM Sport.'],
   ['🤝 Trattative attive', 'In Trasferimenti › Trattative attive trovi tutte le trattative divise in schede, come in FC: Acquisto, Cessione, Prestiti in arrivo, Prestiti in uscita e Rinnovi contratto. Il pallino giallo indica dove c’è qualcosa da decidere (❗). Tocca una riga: sotto vedi club, stato e cifre. «⚙️ Mostra azioni» apre le scelte: accettare, trattare con il club, rifiutare, riaprire la trattativa o rinnovare il contratto. Per le offerte dei club vedi anche il consiglio sull’offerta equa. Le regole sono le stesse di prima. «📋 Vista completa» apre la pagina di prima con trattative calde e proposte tra manager.'],
+  ['⚙️ Impostazioni carriera', 'In Personalizza › Impostazioni carriera trovi tutte le regole del gioco divise come nella Carriera di FC: Trasferimenti, Contratti, Società e panchina, Eventi imprevisti, Partite e Simulazione. Online valgono per tutti i manager e le decide l’admin; offline le scegli tu. Ogni voce dice se è già nel gioco, nuova, migliorata o in arrivo.'],
+  ['⚡ Eventi imprevisti', 'A volte, a inizio giornata, succede qualcosa: un giocatore parla male alla stampa, ha la febbre, litiga in allenamento o chiede più spazio; la società trova un investitore, si intromette o taglia i costi; i tifosi contestano, i biglietti finiscono, una trasferta va storta. Lo trovi negli incarichi della Principale: tocca e scegli. Ogni scelta ha un vantaggio e uno svantaggio (morale, tifosi, fiducia della società, budget, fiato). Hai tempo fino alla giornata dopo: se non scegli vale l’ultima scelta. Quanti eventi arrivano lo decide l’impostazione «Eventi con decisione».'],
+  ['📄 Richiamo formale', 'Prima di arrivare all’esonero la società manda un richiamo formale se gli ingaggi superano il tetto o se lo spogliatoio è scontento (morale medio sotto 38). Ogni richiamo toglie fiducia; dal terzo in poi ne toglie molta di più. La fiducia (sicurezza del posto) la vedi in Ufficio: sotto 45% c’è la fiducia a tempo, sotto 28% l’ultimatum di 2 partite.'],
+  ['🎯 Difficoltà delle trattative', 'Quando compri da un club CPU, la richiesta del club dipende dall’impostazione: Facile −10%, Normale come sempre, Difficile +10%, Realistica +18%.'],
+  ['🛡️ Stemma personalizzato', 'In Personalizza › Maglie e stemma puoi disegnare lo stemma del tuo club: due colori, il disegno (tinta unita, strisce, metà e metà, banda, fascia, croce) e un simbolo (stella, pallone, corona, àncora, croce, giglio, sole, fulmine o l’iniziale). Si presenta una volta a stagione, come le divise, e online lo vedono tutti gli altri manager. Puoi sempre tornare allo stemma originale.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -6785,6 +6789,198 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
     const sa = v.querySelector('[data-sa]'); if (sa) sa.onclick = () => actionsModal(sel);
     const sp = v.querySelector('[data-sp]'); if (sp) sp.onclick = () => { try { const p = S.roster.find(q => q.nm === sel.nm); if (p) return playerModal(p.id); const w = WORLD.find(q => q.nm === sel.nm); if (w) return dealModal(w.wid); toast('Profilo non disponibile'); } catch {} };
     v.querySelector('[data-old]').onclick = () => go('merc', {m4: 'tratt', old: 1}); };
+}
+
+/* ===== b20261227i: FASE 1 regole FC — Impostazioni carriera (CFG), eventi imprevisti, richiamo formale, difficoltà trattative; via il video tutorial ===== */
+{ /* --- niente più video tutorial --- */
+  try { vtFirst = function(){ try { const d = document.getElementById('vt'); if (d) d.remove(); } catch {} }; vtMode = function(){}; vtOpen = function(){ toast('Il video tutorial non c’è più: trovi tutto nel Regolamento (Personalizza › Regolamento).'); }; } catch {}
+  setTimeout(() => { try { const d = document.getElementById('vt'); if (d) d.remove(); } catch {} }, 1500);
+  /* --- impostazioni carriera --- */
+  /* [chiave, sezione, nome, descrizione, opzioni, predefinita, stato 0 già / 1 nuova / 2 migliorata, attiva adesso] */
+  window.CFGL = [
+   ['diff', 'Trasferimenti', 'Difficoltà delle trattative', 'Quanto chiedono i club CPU quando compri: Facile −10%, Normale come prima, Difficile +10%, Realistica +18%.', ['Facile', 'Normale', 'Difficile', 'Realistica'], 1, 2, 1],
+   ['dday', 'Trasferimenti', 'Giorno della chiusura del mercato', 'Nell’ultimo giorno di mercato i club CPU fanno più offerte e le trattative corrono.', ['Spento', 'Acceso'], 1, 1, 0],
+   ['sellon', 'Trasferimenti', 'Percentuale sulla rivendita', 'Quando vendi a un club CPU puoi tenerti una % sulla sua futura cessione del giocatore.', ['Spenta', 'Fino al 20%', 'Fino al 50%'], 1, 1, 0],
+   ['buyb', 'Trasferimenti', 'Diritto di recompra', 'Vendi un giovane (fino a 21 anni) e puoi riprenderlo entro 2 stagioni a un prezzo fissato.', ['Spento', 'Acceso'], 1, 1, 0],
+   ['cl', 'Trasferimenti', 'Clausole rescissorie', 'Il compratore paga la clausola e il club non può dire di no: resta solo da convincere il giocatore.', ['Accese'], 0, 0, 1],
+   ['rate', 'Trasferimenti', 'Rate e anticipo minimo', 'Pagamento a rate con anticipo minimo (30%, 50% per i club grandi) e tetto ai debiti.', ['Accese'], 0, 0, 1],
+   ['renR', 'Contratti', 'Rinnovi realistici', 'Non tutti vogliono rinnovare: chi gioca poco, è scontento o vuole un club più forte può dire di no.', ['Spenti', 'Accesi'], 1, 2, 0],
+   ['last6', 'Contratti', 'Ultimi 6 mesi di contratto', 'Dalla metà dell’ultima stagione i club CPU spingono di più e il giocatore può firmare gratis per l’anno dopo.', ['Spento', 'Acceso'], 1, 1, 0],
+   ['free', 'Contratti', 'Svincolati', 'Giocatori senza squadra da prendere gratis, pagando solo ingaggio e commissione.', ['Pochi', 'Normali', 'Tanti'], 1, 1, 0],
+   ['bonus', 'Contratti', 'Bonus nel contratto', 'Bonus per presenze, gol e vittorie oltre all’ingaggio fisso.', ['Spenti', 'Accesi'], 1, 1, 0],
+   ['agent', 'Contratti', 'Procuratore e commissione', 'Trattativa con il procuratore su ingaggio, anni, ruolo e commissione.', ['Acceso'], 0, 0, 1],
+   ['obj5', 'Società e panchina', 'Obiettivi della società', 'Obiettivi in 5 aree: risultati, finanze, giovani, tifosi e stile di gioco.', ['Solo risultati', '5 aree'], 1, 2, 0],
+   ['secv', 'Società e panchina', 'Sicurezza del posto', 'La fiducia della società si vede in % (Ufficio e Principale): sotto 45% fiducia a tempo, sotto 28% ultimatum di 2 partite.', ['Accesa'], 0, 2, 1],
+   ['warnF', 'Società e panchina', 'Richiamo formale', 'Prima dell’esonero la società manda un richiamo per ingaggi oltre il tetto o spogliatoio scontento: ogni richiamo toglie fiducia.', ['Spento', 'Acceso'], 1, 1, 1],
+   ['mgrLive', 'Società e panchina', 'Mercato tecnici vivo', 'Anche gli allenatori dei club CPU vengono esonerati o cambiano club, e la tattica del club cambia con loro.', ['Spento', 'Acceso'], 1, 1, 0],
+   ['interim', 'Società e panchina', 'Allenatore ad interim', 'Un club senza allenatore prende un traghettatore, che può restare se fa bene.', ['Spento', 'Acceso'], 1, 1, 0],
+   ['lic', 'Società e panchina', 'Patentini e candidature', 'Patentino per allenare i club più forti; candidature con progetto a inizio stagione.', ['Accesi'], 0, 0, 1],
+   ['ev', 'Eventi imprevisti', 'Eventi con decisione', 'Situazioni da risolvere con una scelta che ha pro e contro. Quanti ne arrivano: Pochi 15%, Normali 30%, Tanti 50% delle giornate.', ['Spenti', 'Pochi', 'Normali', 'Tanti'], 2, 1, 1],
+   ['evP', 'Eventi imprevisti', 'Eventi dei giocatori', 'Febbre, lite in allenamento, interviste scomode, richieste di più spazio.', ['Spenti', 'Accesi'], 1, 1, 1],
+   ['evB', 'Eventi imprevisti', 'Eventi della società', 'Nuovo investitore, presidente che si intromette, tagli ai costi.', ['Spenti', 'Accesi'], 1, 1, 1],
+   ['evF', 'Eventi imprevisti', 'Eventi di tifosi e stampa', 'Biglietti esauriti, contestazioni, voci di mercato, problemi in trasferta.', ['Spenti', 'Accesi'], 1, 1, 1],
+   ['mlen', 'Partite', 'Durata della diretta', '3 minuti per tempo con intervallo di 3 minuti.', ['6 minuti'], 0, 0, 1],
+   ['pz', 'Partite', 'Pause tattiche', '3 pause da 90 secondi per cambi e modulo (più le pause per infortunio).', ['3 pause'], 0, 0, 1],
+   ['ref', 'Partite', 'Severità dell’arbitro', 'Quanti gialli e rossi vengono dati.', ['Bassa', 'Normale', 'Alta'], 1, 1, 0],
+   ['u21', 'Partite', 'Regola under Serie D', '3 under in campo, altrimenti 0-3 a tavolino.', ['Accesa'], 0, 0, 1],
+   ['sim', 'Simulazione', 'Campionati simulati', 'Tutti i campionati del mondo vanno avanti con classifiche e risultati.', ['Tutti'], 0, 0, 1],
+   ['stats', 'Simulazione', 'Statistiche della stagione', 'Marcatori, assist, porta inviolata, cartellini e voto medio di ogni giocatore, anche delle stagioni passate.', ['Base', 'Complete'], 1, 2, 0],
+   ['grow', 'Simulazione', 'Crescita dei giocatori', 'Crescita dei giovani e calo dei veterani, uguale per tutti.', ['Normale'], 0, 0, 1]];
+  window.CFG = k => { const r = CFGL.find(x => x[0] === k); if (!r) return 0; const src = SOLO ? ((typeof S !== 'undefined' && S && S.cfg) || {}) : ((typeof SITE !== 'undefined' && SITE && SITE.cfg) || {}); const v = src[k]; return (v == null || v >= r[4].length || v < 0) ? r[5] : v; };
+  const cfgEdit = () => SOLO || (typeof ISADMIN !== 'undefined' && ISADMIN);
+  const css = document.createElement('style'); css.textContent = `
+  .fset{padding:0 12px 24px;font-family:Inter,sans-serif}.fset h1{font:900 24px Inter;margin:4px 0 6px}
+  .fset .md{background:#0b1530;color:#cdd7ee;border-radius:12px;padding:10px 12px;font:600 12px Inter;line-height:1.45;margin-bottom:10px}
+  .fset .tb2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.fset .tb2::-webkit-scrollbar{display:none}
+  .fset .tb2 button{flex:0 0 auto;width:auto;border-radius:999px;border:1px solid #c9d4ea;background:#fff;color:#1b2a4a;font:700 13px Inter;padding:8px 12px;cursor:pointer}
+  .fset .tb2 button[aria-current]{background:#0b1530;color:#fff;border-color:#0b1530}
+  .fset .it{background:#13224a;color:#fff;border-radius:14px;padding:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+  .fset .it .h{display:flex;gap:8px;align-items:center}.fset .it .h b{flex:1;font-size:14px}
+  .fset .bg{font:900 10px Inter;padding:3px 7px;border-radius:6px}
+  .fset .it .d{font:600 12px Inter;color:#cdd7ee;line-height:1.45}
+  .fset .it .v{display:flex;align-items:center;gap:6px}.fset .it .v b{flex:1;text-align:center;color:#7ee2b8;font-size:13px}
+  .fset .it .v button{width:40px;height:36px;border-radius:999px;border:1px solid #2c3f6e;background:#0b1530;color:#fff;font:800 16px Inter;cursor:pointer}
+  .fset .it .v button:disabled{opacity:.3;cursor:default}`; document.head.appendChild(css);
+  VIEWS.fset = v => { const secs = [...new Set(CFGL.map(r => r[1]))], sec = SUB.cs && secs.includes(SUB.cs) ? SUB.cs : secs[0], ed = cfgEdit();
+    v.innerHTML = `<div class="fset"><h1>Impostazioni carriera</h1><div class="md">${SOLO ? '🎮 Offline: scegli tu le impostazioni della tua carriera.' : ed ? '🛡️ Sei l’admin: quello che cambi qui vale per tutti i manager del campionato online.' : '🌐 Online le impostazioni sono uguali per tutti i manager: le decide l’admin.'}</div>
+      <div class="tb2">${secs.map(s => `<button data-cs="${esc(s)}" ${s === sec ? 'aria-current="page"' : ''}>${esc(s)}</button>`).join('')}</div>` +
+      CFGL.filter(r => r[1] === sec).map(r => { const val = CFG(r[0]), lock = !ed || r[4].length < 2, bd = r[7] ? ['GIÀ NEL GIOCO', 'NUOVA', 'MIGLIORATA'][r[6]] : '🔜 IN ARRIVO', bb = !r[7] ? '#2c3f6e;color:#facc15' : r[6] === 1 ? '#facc15;color:#0b1530' : r[6] === 2 ? '#7ee2b8;color:#0b1530' : '#2c3f6e;color:#cdd7ee';
+        return `<div class="it"><div class="h"><b>${esc(r[2])}</b><span class="bg" style="background:${bb}">${bd}</span></div><div class="d">${esc(r[3])}</div><div class="v"><button data-cd="${r[0]}" aria-label="Meno" ${lock || val <= 0 ? 'disabled' : ''}>‹</button><b>${esc(r[4][val])}</b><button data-cu="${r[0]}" aria-label="Più" ${lock || val >= r[4].length - 1 ? 'disabled' : ''}>›</button></div></div>`; }).join('') + '</div>';
+    v.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { SUB.cs = b.dataset.cs; draw(); });
+    const set = async (k, d) => { const r = CFGL.find(x => x[0] === k), nv = Math.max(0, Math.min(r[4].length - 1, CFG(k) + d));
+      if (SOLO){ S.cfg = {...(S.cfg || {}), [k]: nv}; save(); return draw(); }
+      if (!ISADMIN) return; const nc = {...((SITE && SITE.cfg) || {}), [k]: nv}; SITE.cfg = nc; draw(); const ok = await siteSave({cfg: nc}); toast(ok === false ? '⚠️ Non salvato: riprova' : '✅ Salvato per tutti'); };
+    v.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => set(b.dataset.cd, -1));
+    v.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => set(b.dataset.cu, 1)); };
+  TTL.fset = '⚙️ Impostazioni carriera';
+  try { const per = FCS.find(s => s[0] === 'per'); per[3].unshift(['Impostazioni carriera', () => SOLO ? 'Le scegli tu' : 'Uguali per tutti, le decide l’admin', null, 'fset']);
+    const uf = FCS.find(s => s[0] === 'uff'); uf[3][0][1] = () => 'Sicurezza del posto: ' + (S.fid ?? '—') + '%'; } catch {}
+  /* --- difficoltà delle trattative: la richiesta del club CPU cambia all'apertura --- */
+  { const o0 = offPub; offPub = function(d){ try { if (d && d.ask && !d.dfx){ d.dfx = 1; const k = [.9, 1, 1.1, 1.18][CFG('diff')] || 1; if (k !== 1){ d.ask = Math.round(d.ask * k / 1e3) * 1e3; save(); } } } catch {} return o0.apply(this, arguments); }; }
+  /* --- eventi imprevisti --- */
+  const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  const mor = (p, d) => { if (p) p.mor = cl((p.mor ?? 70) + d, 0, 100); };
+  const sq = d => (S.roster || []).forEach(p => mor(p, d));
+  const fans = d => { if (S.biz) S.biz.ums = cl((S.biz.ums || 50) + d, 5, 100); };
+  const fid = d => { S.fidAdj = (S.fidAdj || 0) + d; try { S.fid = fiducia(); } catch {} };
+  const cash = d => { S.money = (S.money || 0) + d; };
+  const k = v => fmtM(Math.round(v / 1e3) * 1e3);
+  const scale = () => { try { return Math.max(.05, clubWage(TEAMS[ME][6]) / 3e7); } catch { return 1; } };
+  /* ogni evento: [categoria, titolo, testo(p), opzioni: [scelta, più, meno, effetto(p), esito(p)]]; l'ultima scelta è quella automatica se non rispondi */
+  window.EVS = [
+   ['p', 'Intervista scomoda', p => `${p.nm} ha detto ai giornalisti che «in questa squadra non si capisce chi gioca». La frase è su LM Sport.`, [
+     ['Lo multi e lo tieni fuori una partita', 'Spogliatoio più disciplinato (morale squadra +3)', p => `Morale di ${p.nm} −25`, p => { mor(p, -25); sq(3); p.sus = Math.max(p.sus || 0, 1); }, p => `Hai punito ${p.nm}: salta la prossima partita. Lo spogliatoio ha capito il messaggio.`],
+     ['Lo chiami in ufficio e gli parli', p => `Morale di ${p.nm} +10`, 'Fiducia della società −2', p => { mor(p, 10); fid(-2); }, p => `Avete chiarito. ${p.nm} si scusa con la squadra.`],
+     ['Non dici niente', 'Nessun effetto subito', 'Tifosi −3, morale squadra −2', p => { fans(-3); sq(-2); }, () => 'Il caso resta sui giornali per qualche giorno.']]],
+   ['p', 'Febbre prima della partita', p => `${p.nm} si sveglia con la febbre a 38 e chiede di restare a casa.`, [
+     ['Lo lasci a riposo', p => `Morale di ${p.nm} +5`, 'Salta 1 partita', p => { mor(p, 5); p.inj = Math.max(p.inj || 0, 1); }, p => `${p.nm} resta a casa: tornerà tra una giornata.`],
+     ['Gli chiedi di stringere i denti', 'Resta disponibile', p => `Fiato −30, morale −8`, p => { p.fit = cl((p.fit ?? 100) - 30, 0, 100); mor(p, -8); }, p => `${p.nm} c’è, ma è stanco e un po’ deluso.`]]],
+   ['p', 'Lite in allenamento', p => `Durante la partitella ${p.nm} e un compagno sono venuti alle mani. Lo staff li ha divisi.`, [
+     ['Multa a tutti e due', 'Morale squadra +2 (regole chiare)', p => `Morale di ${p.nm} −10`, p => { mor(p, -10); sq(2); }, () => 'Multe pagate, spogliatoio tranquillo.'],
+     ['Riunione di squadra', 'Morale squadra +4', 'Fiducia della società −1', p => { sq(4); fid(-1); }, () => 'Dopo la riunione la squadra sembra più unita.'],
+     ['Lasci correre', 'Nessun effetto subito', 'Morale squadra −4', p => { sq(-4); }, () => 'Il clima nello spogliatoio resta teso.']]],
+   ['p', 'Vuole più spazio', p => `${p.nm} bussa alla tua porta: «Mister, voglio giocare di più, altrimenti chiedo di andare via».`, [
+     ['Gli prometti più spazio', p => `Morale di ${p.nm} +15`, 'Se non lo fai giocare il morale crollerà', p => { mor(p, 15); p.prm = {n: 3, at: S.round}; }, p => `${p.nm} è contento. Tienilo d’occhio nelle prossime partite.`],
+     ['Gli dici di guadagnarselo in allenamento', 'Autorità salva', p => `Morale di ${p.nm} −10`, p => { mor(p, -10); }, p => `${p.nm} annuisce, ma non è convinto.`],
+     ['Lo metti sul mercato', 'Morale squadra +1', p => `${p.nm} chiede la cessione`, p => { p.wantOut = 1; mor(p, -15); }, p => `${p.nm} è ora sul mercato: le offerte arriveranno.`]]],
+   ['b', 'Arriva un nuovo investitore', () => `Un imprenditore entra in società. Mette soldi, ma vuole dire la sua sul mercato.`, [
+     ['Accetti soldi e richieste', () => `Budget +${k(15e5 * scale())}`, 'Fiducia −4 se a fine mercato non arriva un rinforzo', () => { cash(15e5 * scale()); fid(-2); }, () => 'Budget aumentato. L’investitore aspetta un acquisto importante.'],
+     ['Accetti solo i soldi', () => `Budget +${k(7e5 * scale())}`, 'Fiducia della società −3', () => { cash(7e5 * scale()); fid(-3); }, () => 'L’investitore accetta a metà: meno soldi, ma decidi tu.'],
+     ['Rifiuti', 'Tifosi +3', 'Nessun soldo in più', () => { fans(3); }, () => 'La società rifiuta. I tifosi apprezzano.']]],
+   ['b', 'Il presidente si intromette', () => `Il presidente vuole che in campo giochi di più un giovane del vivaio «per farlo crescere».`, [
+     ['Lo accontenti', 'Fiducia della società +5', 'Morale dei titolari −3', () => { fid(5); sq(-3); }, () => 'Il presidente è soddisfatto.'],
+     ['Gli spieghi che decidi tu', 'Autorità salva', 'Fiducia della società −4', () => { fid(-4); }, () => 'Il presidente non è contento, ma accetta.']]],
+   ['b', 'Taglio ai costi', () => `La società chiede di risparmiare: conti da sistemare entro fine mese.`, [
+     ['Accetti il taglio', 'Fiducia +4', () => `Budget −${k(5e5 * scale())}`, () => { fid(4); cash(-5e5 * scale()); }, () => 'Budget ridotto, ma la società apprezza la collaborazione.'],
+     ['Proponi di vendere un esubero', 'Nessun taglio ora', 'Devi vendere un giocatore entro fine mercato', () => { fid(1); }, () => 'La società aspetta una cessione.'],
+     ['Ti opponi', 'Budget intatto', 'Fiducia −6', () => { fid(-6); }, () => 'Scontro con la società: la fiducia cala.']]],
+   ['f', 'Biglietti esauriti', () => `Per la prossima partita in casa i biglietti sono finiti in un’ora: migliaia di tifosi restano fuori.`, [
+     ['Maxischermo fuori dallo stadio', 'Tifosi +6', () => `Costo ${k(4e4 * scale())}`, () => { fans(6); cash(-4e4 * scale()); }, () => 'Grande festa fuori dallo stadio.'],
+     ['Alzi i prezzi dell’ultimo settore', () => `Incasso +${k(12e4 * scale())}`, 'Tifosi −5', () => { cash(12e4 * scale()); fans(-5); }, () => 'Incasso record, ma piovono critiche.'],
+     ['Lasci tutto così', 'Nessun costo', 'Tifosi −2', () => { fans(-2); }, () => 'Qualche mugugno, niente di grave.']]],
+   ['f', 'Voci di mercato', p => `Un giornale scrive che ${p.nm} è vicino a un grande club. Lui non smentisce.`, [
+     ['Dichiari che non è in vendita', p => `Morale di ${p.nm} +5, tifosi +3`, 'Se poi lo vendi, tifosi −10', p => { mor(p, 5); fans(3); }, p => `Hai blindato ${p.nm} davanti ai microfoni.`],
+     ['Dici che «tutti hanno un prezzo»', 'Le offerte arriveranno più alte', p => `Morale di ${p.nm} −5, tifosi −3`, p => { mor(p, -5); fans(-3); }, () => 'La notizia corre: i club si muovono.'],
+     ['Nessun commento', 'Nessun effetto', 'La voce resta in giro', () => {}, () => 'La voce si spegne da sola.']]],
+   ['f', 'Problema in trasferta', () => `L’albergo per la prossima trasferta ha cancellato la prenotazione all’ultimo momento.`, [
+     ['Prendi un hotel di lusso', 'Squadra riposata (morale +3)', () => `Costo ${k(6e4 * scale())}`, () => { sq(3); cash(-6e4 * scale()); }, () => 'Squadra sistemata in un ottimo hotel.'],
+     ['Viaggio il giorno della partita', 'Nessun costo', 'Fiato di tutti −10', () => { (S.roster || []).forEach(p => p.fit = cl((p.fit ?? 100) - 10, 0, 100)); }, () => 'Viaggio lungo: i giocatori arrivano stanchi.']]],
+   ['f', 'Contestazione dei tifosi', () => `Un gruppo di tifosi aspetta la squadra fuori dal centro sportivo con striscioni contro la società.`, [
+     ['Esci a parlare con loro', 'Tifosi +5', 'Fiducia della società −2', () => { fans(5); fid(-2); }, () => 'Il confronto è servito: la tensione cala.'],
+     ['Allenamento a porte chiuse', 'Squadra concentrata (morale +2)', 'Tifosi −4', () => { sq(2); fans(-4); }, () => 'La squadra lavora tranquilla, ma i tifosi sono arrabbiati.']]]];
+  const evOn = () => { try { return isMgr() && S && S.fix && !S.sacked && !(typeof lmNoClub === 'function' && lmNoClub()) && CFG('ev') > 0 && (S.roster || []).length > 11; } catch { return false; } };
+  const evP = e => { const id = e.pid; return P(id) || (S.roster || [])[0]; };
+  window.evApply = (id, k, auto) => { const q = S.evQ || [], e = q.find(x => x.id === id); if (!e) return; const ev = EVS[e.e], p = evP(e), o = ev[3][k]; try { o[3](p); } catch {} S.evQ = q.filter(x => x !== e);
+    const res = o[4](p); mail(ev[0] === 'b' ? 'Presidente' : ev[0] === 'f' ? 'Ufficio stampa' : (p ? p.nm : 'Spogliatoio'), (auto ? '⌛ ' : '⚡ ') + ev[1], (auto ? 'Non hai deciso in tempo: ' + o[0].toLowerCase() + '. ' : 'Hai scelto: ' + o[0] + '. ') + res, null); save(); return res; };
+  window.evOpen = id => { const e = (S.evQ || []).find(x => x.id === id); if (!e) return toast('Evento già chiuso'); const ev = EVS[e.e], p = evP(e), tag = {p: ['GIOCATORE', '#7ee2b8'], b: ['SOCIETÀ', '#facc15'], f: ['TIFOSI E STAMPA', '#f87171']}[ev[0]];
+    const t = x => typeof x === 'function' ? x(p) : x;
+    const b = modal('', `<div class="fax"><span style="align-self:flex-start;background:${tag[1]};color:#0b1530;border-radius:6px;padding:3px 8px;font:900 11px Inter">${tag[0]}</span><div class="ln" style="font-size:22px;text-transform:none">${esc(ev[1])}</div><div class="inf" style="text-align:left;font-size:14px;color:#e6ecf8">${esc(t(ev[2]))}</div><div class="inf" style="text-align:left">Hai tempo fino alla prossima giornata. Se non scegli, vale l’ultima scelta.</div>
+      <div class="act">${ev[3].map((o, i) => `<button data-eo="${i}" style="display:flex;flex-direction:column;gap:3px"><span>${esc(o[0])}</span><span style="font:700 12px Inter;color:#7ee2b8">＋ ${esc(t(o[1]))}</span><span style="font:700 12px Inter;color:#f87171">－ ${esc(t(o[2]))}</span></button>`).join('')}</div></div>`);
+    b.querySelectorAll('[data-eo]').forEach(x => x.onclick = () => { const r = evApply(id, +x.dataset.eo); closeModal(); modal('⚡ ' + esc(ev[1]), `<p style="font-size:15px;line-height:1.5">${esc(r || '')}</p><button class="btn" id="eoOk" style="width:100%">Ok</button>`); const ok = document.getElementById('eoOk'); if (ok) ok.onclick = () => { closeModal(); draw(); }; }); };
+  function evTick(){ if (!evOn()) return; S.evQ = S.evQ || [];
+    /* scadenza: dopo 2 giornate vale l'ultima scelta */
+    S.evQ.filter(e => S.round - e.r >= 2).forEach(e => evApply(e.id, EVS[e.e][3].length - 1, true));
+    if (S.evR === S.round) return; S.evR = S.round; if (S.round < 1) return save();
+    const r = seedR('ev-' + (S.season || 1) + '-' + S.round + '-' + ((LMUSER && LMUSER.id) || NICK || ''))(), pr = [0, .15, .3, .5][CFG('ev')] || 0;
+    if (r >= pr || S.evQ.length >= 2) return save();
+    const cats = ['p', 'b', 'f'].filter(c => CFG({p: 'evP', b: 'evB', f: 'evF'}[c]) > 0); if (!cats.length) return save();
+    const ok = EVS.map((e, i) => i).filter(i => cats.includes(EVS[i][0])), ei = ok[Math.floor(seedR('evk-' + S.round + '-' + (S.season || 1))() * ok.length)];
+    const pool = (S.roster || []).filter(p => !p.loan && !p.mloan && !p.inj), pp = pool[Math.floor(seedR('evp-' + S.round)() * pool.length)] || S.roster[0];
+    const e = {id: Date.now(), e: ei, pid: pp && pp.id, r: S.round}; S.evQ.push(e); save();
+    try { npPop('ev' + e.id, '⚡ ' + EVS[ei][1], 'C’è una decisione da prendere. Tocca «Decidi» per vedere le scelte.', [['⚡ Decidi', 'g', () => evOpen(e.id)]]); } catch {}
+    try { if (ROUTE === 'home') draw(); } catch {} }
+  setInterval(() => { try { evTick(); } catch (e){ console.warn('ev', e); } try { rclTick(); } catch {} }, 20000);
+  setTimeout(() => { try { evTick(); } catch {} }, 9000);
+  /* --- richiamo formale --- */
+  function rclTick(){ if (!isMgr() || !S || !S.fix || S.sacked || CFG('warnF') < 1) return; if ((S.rclR ?? -99) + 5 > S.round || S.round < 3) return;
+    let why = null; try { const wb = (S.roster || []).reduce((a, p) => a + (p.loan ? 0 : wage(p)), 0); if (S.wcap && wb > S.wcap * 1.03) why = `gli ingaggi (${fmtM(wb)}) superano il tetto stabilito (${fmtM(S.wcap)})`; } catch {}
+    if (!why){ const ms = (S.roster || []).map(p => p.mor ?? 70), avg = ms.reduce((a, b) => a + b, 0) / Math.max(1, ms.length); if (avg < 38) why = `lo spogliatoio è scontento (morale medio ${Math.round(avg)})`; }
+    if (!why) return; S.rclR = S.round; S.rclN = (S.rclN || 0) + 1; fid(S.rclN >= 3 ? -8 : -3);
+    mail('Presidente', '📄 Richiamo formale', `Mister, la società le invia un richiamo formale perché ${why}. È il richiamo n° ${S.rclN}: sistemi la situazione, altrimenti la sua posizione sarà a rischio.`, null);
+    try { sackNews(`📄 ${MYN}: richiamo formale della società a ${NICK}.`); } catch {} save(); }
+  /* --- Principale: eventi negli incarichi --- */
+  { const H0 = VIEWS.home; VIEWS.home = v => { H0(v); try { const box = v.querySelector('.fpri'); if (!box || !(S.evQ || []).length) return; const inc = box.querySelector('.inc');
+      const h = (S.evQ || []).map(e => `<button class="it hi" data-evo="${e.id}"><span class="ic e">⚡</span><span class="tx">${esc(EVS[e.e][1])}<small>Evento imprevisto: decidi entro la prossima giornata</small></span></button>`).join('');
+      inc.insertAdjacentHTML('afterend', h); box.querySelectorAll('[data-evo]').forEach(b => b.onclick = () => evOpen(+b.dataset.evo)); } catch {} }; }
+}
+
+/* ===== b20261227i: STEMMA PERSONALIZZATO (aggiunta presa da FC) ===== */
+{ const CPAT = [['tinta', 'Tinta unita'], ['strisce', 'Strisce'], ['meta', 'Metà e metà'], ['centro', 'Banda centrale'], ['fascia', 'Fascia'], ['croce', 'Croce']];
+  const CSYM = ['', '★', '⚽', '♛', '⚓', '✠', '⚜', '☀', '⚡', 'L'];
+  window.CRS = {}; /* nome club → stemma {c1,c2,pat,sym} */
+  const mineName = () => { try { return MYN; } catch { return null; } };
+  const symOf = (c, name) => c.sym === 'L' ? String(name || '?')[0].toUpperCase() : c.sym;
+  const draw1 = (name, c, size) => { let h = crest0x([name, c.c1, c.c2, 0, c.pat || 'tinta'], size); const s = symOf(c, name);
+    if (s) h = h.replace(/<rect width="100" height="100" fill="url\(#(\w+)s\)"\/>/, (m) => `<text x="50" y="${s.length === 1 && /[A-Z]/.test(s) ? 66 : 68}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="50" fill="${c.c2 === c.c1 ? '#fff' : c.c2}" stroke="${c.c1}" stroke-width="1.5">${s}</text>` + m);
+    return h; };
+  let crest0x = crest;
+  { const cr1 = crest; crest0x = cr1; crest = function(i, size){ try { const nm = Array.isArray(i) ? i[0] : (TEAMS[i] || [])[0]; const c = nm && CRS[nm]; if (c) return draw1(nm, c, size || 44); } catch {} return cr1.apply(this, arguments); }; }
+  { const co0 = crestOf; crestOf = function(name, size){ try { const c = CRS[name]; if (c) return draw1(name, c, size || 44); } catch {} return co0.apply(this, arguments); }; }
+  const mySet = () => { try { if (S && S.crs && mineName()) CRS[mineName()] = S.crs; } catch {} };
+  /* online: gli stemmi degli altri manager */
+  async function crsLoad(){ if (SOLO || !sb) return; try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'crs_%').limit(400); (data || []).forEach(r => { const d = r.data || {}; if (d.club && d.c1) CRS[d.club] = {c1: d.c1, c2: d.c2, pat: d.pat, sym: d.sym}; }); mySet(); } catch {} }
+  async function crsPub(){ if (SOLO || !sb || !LMUSER || !S.crs) return; try { await sb.from('docs').upsert({col: 'gioco_prep', id: 'crs_' + LMUSER.id, data: {...S.crs, club: MYN, ci: TEAMS[ME][6], ts: Date.now()}}); } catch {} }
+  setTimeout(() => { mySet(); crsLoad().then(() => { try { draw(); } catch {} }); }, 4000);
+  setInterval(crsLoad, 10 * 60e3);
+  /* pagina Maglie e stemma */
+  const K0 = VIEWS.kit; VIEWS.kit = v => { K0(v); try { if (!isMgr()) return; const cur = S.crs || null, base = (() => { const o = COLS[MYN]; return o ? {c1: o[0], c2: o[1], pat: o[2] || 'tinta', sym: ''} : {c1: TEAMS[ME][1], c2: TEAMS[ME][2], pat: 'tinta', sym: ''}; })();
+      const D = S.crsDraft = S.crsDraft || {...(cur || base)}, lock = S.crsSeason === (S.season || 1);
+      const sw = k => `<div style="display:flex;flex-wrap:wrap;gap:6px">${KCOL.map(c => `<button data-ck="${k}" data-cc="${c}" aria-label="Colore ${c}" style="width:34px;height:34px;border-radius:10px;background:${c};border:3px solid ${D[k] === c ? '#00c389' : '#e6eaf1'}"></button>`).join('')}</div>`;
+      const card = document.createElement('div'); card.className = 'card'; card.style.cssText = 'max-width:900px;margin:12px auto 0';
+      card.innerHTML = `<h3 style="text-align:left">🛡️ Stemma del club</h3><p class="k" style="margin:0 0 10px">Come nella Carriera di FC puoi disegnare lo stemma: colori, disegno e simbolo. Si cambia una volta a stagione e lo vedono tutti (classifiche, partite, mercato). ${cur ? '' : 'Ora usi lo stemma originale del club.'}</p>
+        <div style="display:flex;justify-content:center;gap:24px;align-items:center;margin-bottom:10px"><div style="text-align:center">${draw1(MYN, D, 96)}<div class="k">${lock ? 'Stemma di questa stagione' : 'Anteprima'}</div></div>${cur ? '' : `<div style="text-align:center;opacity:.7">${crestOf(MYN, 64)}<div class="k">Originale</div></div>`}</div>
+        ${lock ? `<div class="k" style="text-align:center">🔒 Stemma già scelto per questa stagione</div>` : `<div class="k">Colore principale</div>${sw('c1')}<div class="k" style="margin-top:8px">Secondo colore</div>${sw('c2')}
+        <div class="k" style="margin-top:8px">Disegno</div><div style="display:flex;flex-wrap:wrap;gap:6px">${CPAT.map(([p, n]) => `<button class="btn gr" data-cp="${p}" style="height:36px;${D.pat === p ? 'outline:3px solid #00c389' : ''}">${n}</button>`).join('')}</div>
+        <div class="k" style="margin-top:8px">Simbolo</div><div style="display:flex;flex-wrap:wrap;gap:6px">${CSYM.map(s => `<button class="btn gr" data-cs2="${s}" style="height:40px;min-width:44px;font-size:18px;${(D.sym || '') === s ? 'outline:3px solid #00c389' : ''}">${s === '' ? 'Nessuno' : s === 'L' ? 'Iniziale' : s}</button>`).join('')}</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center"><button class="cta" id="crOk">✅ Presenta il nuovo stemma</button>${cur ? '<button class="btn gr" id="crOrig">↩️ Torna all’originale</button>' : ''}</div>`}`;
+      v.appendChild(card);
+      card.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { D[b.dataset.ck] = b.dataset.cc; draw(); });
+      card.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { D.pat = b.dataset.cp; draw(); });
+      card.querySelectorAll('[data-cs2]').forEach(b => b.onclick = () => { D.sym = b.dataset.cs2; draw(); });
+      const ok = card.querySelector('#crOk'); if (ok) ok.onclick = () => { if (!confirm('Presentare questo stemma? Potrai cambiarlo di nuovo solo la prossima stagione.')) return; S.crs = {c1: D.c1, c2: D.c2, pat: D.pat, sym: D.sym || ''}; S.crsSeason = S.season || 1; mySet(); save(); crsPub(); try { news(`🛡️ La ${MYN} presenta il nuovo stemma.`); } catch {} toast('🛡️ Nuovo stemma presentato'); draw(); };
+      const og = card.querySelector('#crOrig'); if (og) og.onclick = () => { if (!confirm('Tornare allo stemma originale del club?')) return; delete CRS[MYN]; S.crs = null; S.crsDraft = null; save(); if (!SOLO && sb && LMUSER) sb.from('docs').delete().eq('col', 'gioco_prep').eq('id', 'crs_' + LMUSER.id).then(() => {}, () => {}); draw(); };
+    } catch (e){ console.warn('stemma', e); } };
+  TTL.kit = '👕 Maglie e stemma';
 }
 </script>
 </body>
