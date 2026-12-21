@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261228z';
+const BUILD = 'b20261229a';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1709,6 +1709,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🤒 Giocatori malati', 'Se un giocatore ha la febbre e lo mandi a casa (o si ferma perché ha giocato con la febbre) diventa «Malato 🤒»: non è un infortunio, ma salta la partita e non si può schierare finché non guarisce. Lo vedi con 🤒 in Formazione, in Rosa e in Infermeria (sezione Malati).'],
   ['🖤 Richieste personali dei giocatori', 'A volte un giocatore ti scrive per qualcosa della sua vita: un lutto in famiglia 🖤, la nascita di un figlio 👶, il matrimonio 💍, un familiare in ospedale 🏥, problemi personali 🏠, un fastidio fisico 🩹 o un esame 📚. Se dici sì salta la prossima partita (tranne l’esame) con l’icona del motivo in Formazione, Rosa e Infermeria, e il morale sale. Se dici no gioca, ma il morale scende (con il fastidio c’è anche il rischio che si faccia male). Se non rispondi entro 2 giornate, va lo stesso e il morale scende.'],
   ['✍️ Contratto trattabile', 'Quando una società ti sceglie, prima di firmare puoi trattare il contratto: stipendio, durata, bonus obiettivo (se a fine stagione la società è soddisfatta), bonus per ogni trofeo o promozione, buonuscita se vieni esonerato, budget mercato extra e premio alla firma. La barra ti dice quanto stai chiedendo: verde la società accetta, rosso dice di no. Hai 3 proposte: poi arriva l’ultima offerta, prendere o lasciare. Se rifiuti, la società passa al secondo manager in graduatoria e tu puoi prendere un club rimasto libero.'],
+  ['💼 Soldi del manager in alto', 'Nella barra in alto ora vedi 💼 i tuoi soldi da manager (stipendi, premi, bonus del contratto), non il budget del club. Toccali per aprire la sezione Manager. Il budget del club lo trovi in Mercato e in Rosa.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8547,6 +8548,13 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
           .map(x => ({x, s: candScore(r.ci, {...x.list.find(q => q.ci === r.ci), rep: x.rep, lic: x.lic}).tot})).sort((a, b) => b.s - a.s || (a.x.ts || 0) - (b.x.ts || 0) || (a.x.uid < b.x.uid ? -1 : 1));
         if (L.length) asg[L[0].x.uid] = r.ci; });
       CAND.res = {...CAND.res, asg0: base, asg}; } catch (e){ console.warn('crej', e); } return out; };
+}
+
+/* ===== b20261229a: in alto i soldi del MANAGER (stipendi, premi) al posto del budget del club ===== */
+{
+  const upd = () => { try { const el = document.getElementById('money'); if (!el) return; const pill = el.closest('.pill'); let M = null; try { M = mg(); } catch {} if (!M){ return; }
+      el.textContent = fmtM(M.cash || 0); if (pill){ pill.title = 'I tuoi soldi da manager'; const i = pill.querySelector('i'); if (i && i.textContent !== '💼') i.textContent = '💼'; if (!pill.dataset.mg){ pill.dataset.mg = 1; pill.style.cursor = 'pointer'; pill.addEventListener('click', () => go('fs_man')); } } } catch {} };
+  const r0 = res; res = function(){ const x = r0.apply(this, arguments); upd(); return x; }; setTimeout(upd, 1500); setInterval(upd, 5000);
 }
 </script>
 <style id="fcTheme">
