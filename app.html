@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229h';
+const BUILD = 'b20261229i';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -8564,7 +8564,7 @@ window.missedPop = c => { const k = 'mc' + c.k, when = (() => { try { const d = 
 /* ===== b20261229a: in alto i soldi del MANAGER (stipendi, premi) al posto del budget del club ===== */
 {
   const upd = () => { try { const el = document.getElementById('money'); if (!el) return; const pill = el.closest('.pill'); let M = null; try { M = mg(); } catch {} if (!M){ return; }
-      el.textContent = fmtM(M.cash || 0); if (pill){ pill.title = 'I tuoi soldi da manager'; const i = pill.querySelector('i'); if (i && i.textContent !== '💼') i.textContent = '💼'; if (!pill.dataset.mg){ pill.dataset.mg = 1; pill.style.cursor = 'pointer'; pill.addEventListener('click', () => go('fs_man')); } } } catch {} };
+      el.textContent = (M.cash || 0) > 0 ? fmtM(M.cash) : '0 €'; if (pill){ pill.title = 'I tuoi soldi da manager: lo stipendio arriva a ogni giornata giocata'; const i = pill.querySelector('i'); if (i && i.textContent !== '💼') i.textContent = '💼'; if (!pill.dataset.mg){ pill.dataset.mg = 1; pill.style.cursor = 'pointer'; pill.addEventListener('click', () => go('fs_man')); } } } catch {} };
   const r0 = res; res = function(){ const x = r0.apply(this, arguments); upd(); return x; }; setTimeout(upd, 1500); setInterval(upd, 5000);
 }
 
