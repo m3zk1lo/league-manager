@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261229n';
+const BUILD = 'b20261229p';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1723,6 +1723,13 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🌍 Il campionato conta nel valore', 'Il valore parte dalla forza, poi si moltiplica per il campionato: Premier League ×1,3, Serie A ×1, Serie B ×0,3, Serie C ×0,16, Serie D ×0,06. Esempio: un 60 in Serie C vale circa 48.000 €, in Serie A circa 300.000 €. Se un giocatore è molto più forte della sua lega (per esempio un giovane cresciuto fino a 80 in Serie C), vale come nel campionato adatto alla sua forza, con il 30% in meno: un 80 in Serie C vale circa 18.000.000 €.'],
   ['⏳ Giocatori in lista: chi li vuole davvero', 'Quando metti un giocatore in vendita o in prestito, i club non chiamano subito: passano da 4 a 20 minuti (prima se piace a tanti club). Chiamano solo club che lo vogliono davvero: per un acquisto, club un po’ più deboli o alla pari, per cui sarebbe un titolare, e che possono pagarlo; per un prestito, club dove giocherebbe. Se nessun club è interessato ti arriva un messaggio del direttore sportivo.'],
   ['🌱 I giovani vogliono giocare', 'Un giovane fino a 22 anni che nel suo club non è titolare accetta più volentieri di venire anche in una squadra più piccola (Serie C, Serie D…) se da te sarebbe titolare: per lui conta giocare e fare esperienza. Lo stesso vale quando vendi un tuo giovane che non gioca a un club più piccolo.'],
+  ['🛒 Limiti del mercato', 'Ogni manager può fare al massimo 5 acquisti per ogni finestra di mercato (estiva e invernale). Contano anche i prestiti in entrata, gli svincolati e gli scambi; non contano i rientri dai prestiti, i riscatti già decisi prima e i giocatori dati dall’admin. Le cessioni sono libere, ma la rosa deve restare tra 18 e 30 giocatori: con 30 giocatori prima di comprare devi vendere o prestare, con 18 prima di vendere devi comprare. Il contatore è nella testata del Mercato.'],
+  ['🏅 Merito del manager', 'Il gioco premia il lavoro del manager, non solo del club. Guadagni merito facendo crescere i giocatori (ogni punto di forza in più, di più per gli under 21), con le plusvalenze, lanciando giovani (un under 21 con 10 partite da titolare), chiudendo la stagione con i conti in ordine e con i risultati (vittorie, obiettivo della società, trofei, promozioni, salvezze miracolose). Il merito fa salire la reputazione: più reputazione = offerte da club più grandi, stipendio più alto e più credibilità nelle candidature. Lo trovi in Manager → Merito e obiettivi.'],
+  ['💰 Premio sulle plusvalenze', 'Se vendi un giocatore a più di quanto valeva quando è arrivato (o di quanto lo hai pagato), la società ti dà il 5% della plusvalenza sui tuoi soldi da manager (6% con il Consulente di mercato). Esempio: arrivato a 1.500.000 €, venduto a 18.000.000 € → plusvalenza 16.500.000 €, premio 825.000 €. Per evitare trucchi conta al massimo una volta e mezza il valore del giocatore.'],
+  ['🎯 Obiettivi personali', 'A ogni stagione il manager sceglie 3 obiettivi personali tra 6 proposti (per esempio far crescere un under 21 di +5, una plusvalenza, un piazzamento, i punti, i gol, la difesa, 8 partite senza perdere). Ognuno raggiunto vale un premio sui tuoi soldi (da 100.000 € a 500.000 € secondo il campionato) e merito; ognuno mancato a fine stagione toglie un po’ di reputazione.'],
+  ['🎨 Stile del manager', 'Dal modo in cui giochi e lavori nasce il tuo stile: Valorizzatore di giovani, Offensivo, Difensivista, Mago del mercato o Equilibrato (servono almeno 5 partite). Nelle candidature, se proponi un progetto con lo stesso stile che hai davvero, la società ti crede di più.'],
+  ['🧰 Staff personale', 'Lo staff lo paghi con i tuoi soldi da manager e ti segue in ogni club. Oltre ad agente, vice e addetto stampa ora ci sono il Collaboratore tecnico (merito per crescita e giovani +25%) e il Consulente di mercato (premio plusvalenze dal 5% al 6%).'],
+  ['🏆 Classifica, medaglie, premi e record', 'In Manager → Classifica manager trovi tutti i manager del sito ordinati per merito, di tutti i campionati: tocca un nome per la sua scheda (carriera, medaglie, giocatori cresciuti, plusvalenze, record, staff e i vostri scontri diretti; 🔥 = rivalità dopo 3 sfide). Medaglie: Valorizzatore, Re delle plusvalenze, Lanciatore di talenti, Vincente, Promosso, Miracolo, Conti in ordine, Inarrestabile, Uomo di parola. A fine stagione l’admin assegna i premi Miglior allenatore, Miglior mercato e Rivelazione, che entrano nell’Albo d’oro. Ci sono anche i record di tutto il sito.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8786,6 +8793,253 @@ commit;`;
       if (w.mgr) return true; /* da un altro manager: basta che da me giochi */
       const ci = w.ci ?? FCW.clubs.findIndex(c => c[0] === w.club); if (ci == null || ci < 0) return true; const L = WORLD.filter(x => x.ci === ci).sort((a, b) => b.ovr - a.ovr), i = L.findIndex(x => x.wid === w.wid); return i < 0 || i >= 11; } catch { return false; } };
 }
+
+/* b20261229o: VALORE DEL MANAGER (merito, obiettivi personali, stile, staff, record, rivalità, classifica, medaglie, premi, albo d'oro) + LIMITI DEL MERCATO */
+{ const TRY = (f, d) => { try { const r = f(); return r === undefined ? d : r; } catch { return d; } };
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const CL = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* ---------- LIMITI DEL MERCATO ---------- */
+  window.MKLIM = {buy: 5, max: 30, min: 18};
+  const winKey = () => TRY(() => cmkWin(), '1-e');
+  const NOCOUNT = /riscatto|rientro|fine prestito|assegnato|admin|recupero|annullat|ripreso/i;
+  window.buysWin = () => (S.reg || []).filter(e => e && e.to === MYN && e.w === winKey() && !NOCOUNT.test(e.kind || '')).length;
+  window.buyLeft = () => Math.max(0, MKLIM.buy - buysWin());
+  const rosN = () => (S.roster || []).length;
+  window.buyBlock = () => { if (buysWin() >= MKLIM.buy) return `🛑 Hai già fatto ${MKLIM.buy} acquisti in questa finestra di mercato (il massimo). Potrai comprare di nuovo nella prossima finestra.`;
+    if (rosN() >= MKLIM.max) return `🛑 La tua rosa ha già ${rosN()} giocatori: il massimo è ${MKLIM.max}. Prima vendi o presta qualcuno.`; return ''; };
+  window.sellBlock = () => rosN() <= MKLIM.min ? `🛑 La tua rosa ha ${rosN()} giocatori: non può scendere sotto i ${MKLIM.min}. Prima compra qualcuno.` : '';
+  const say = m => { try { modal('🛑 Regole del mercato', `<p>${E(m)}</p><p class="hint">Regole: massimo ${MKLIM.buy} acquisti per finestra (contano anche prestiti e svincolati), rosa da ${MKLIM.min} a ${MKLIM.max} giocatori, cessioni libere.</p>`); } catch { toast(m, 6000); } };
+  /* acquisti: dalla CPU, dai manager, svincolati */
+  { const dm0 = dealModal; dealModal = function(wid){ const own = (S.roster || []).some(p => p.wid === wid); if (!own){ const m = buyBlock(); if (m) return say(m); } return dm0.apply(this, arguments); }; }
+  { const pf0 = propForm; propForm = function(){ const m = buyBlock(); if (m) return say(m); return pf0.apply(this, arguments); }; }
+  if (window.faModal){ const fa0 = window.faModal; window.faModal = function(){ const m = buyBlock(); if (m) return say(m); return fa0.apply(this, arguments); }; }
+  if (window.negoBuy){ const nb0 = window.negoBuy; window.negoBuy = function(){ const m = buyBlock(); if (m) return say(m); return nb0.apply(this, arguments); }; }
+  { const fd0 = finishDeal; finishDeal = function(d){ try { const m = d && !d.end ? buyBlock() : ''; if (m){ d.end = 'ko'; d.msg = m; save(); say(m); return; } } catch {} return fd0.apply(this, arguments); }; }
+  /* cessioni: rosa minima */
+  if (window.negoSell){ const ns0 = window.negoSell; window.negoSell = function(){ const m = sellBlock(); if (m) return say(m); return ns0.apply(this, arguments); }; }
+  { const co0 = cpuOfferAccept; cpuOfferAccept = function(){ const m = sellBlock(); if (m) return say(m); return co0.apply(this, arguments); }; }
+  { const pa0 = propAgree; propAgree = function(){ const m = sellBlock(); if (m){ say(m); return Promise.resolve(false); } return pa0.apply(this, arguments); }; }
+
+  /* ---------- MERITO DEL MANAGER ---------- */
+  const M0 = () => { const M = TRY(() => mg(), null); if (!M) return null; if (!M.mer) M.mer = {pts: 0, s: {gr: 0, pl: 0, yo: 0, bil: 0, ris: 0, obj: 0}, log: []}; const R = M.mer; R.s = R.s || {}; R.log = R.log || [];
+    M.grw = M.grw || {}; M.plv = M.plv || []; M.yoL = M.yoL || []; M.rec = M.rec || {ws: 0, cw: 0, ub: 0, cu: 0}; M.h2h = M.h2h || {}; M.med = M.med || {}; M.seaL = M.seaL || [];
+    const sid = S.season || 1; if (!M.sea || M.sea.s !== sid) M.sea = {s: sid, pts: 0, pl: 0, gr: 0, yo: 0, inM: 0, outM: 0, rep0: M.rep}; return M; };
+  window.mgMer = M0;
+  const SRC = {gr: ['📈', 'Crescita dei giocatori'], pl: ['💰', 'Plusvalenze'], yo: ['🧒', 'Giovani lanciati'], bil: ['🧮', 'Bilancio sano'], ris: ['⚽', 'Risultati e trofei'], obj: ['🎯', 'Obiettivi personali']};
+  window.merAdd = (k, pts, why) => { const M = M0(); if (!M || !pts) return; if ((k === 'gr' || k === 'yo') && M.staff.mentor) pts *= 1.25; pts = Math.round(pts * 10) / 10;
+    M.mer.pts = Math.round((M.mer.pts + pts) * 10) / 10; M.mer.s[k] = Math.round(((M.mer.s[k] || 0) + pts) * 10) / 10; M.sea.pts = Math.round((M.sea.pts + pts) * 10) / 10;
+    M.rep = CL(M.rep + pts * .08, 3, 100); M.mer.log.unshift({k, p: pts, d: why, s: S.season || 1, r: S.round || 0}); M.mer.log = M.mer.log.slice(0, 40); mgSave(); };
+  /* prezzo d'arrivo (per le plusvalenze) */
+  const PB = () => (S.mgpb = S.mgpb || {});
+  const valOf = p => TRY(() => value(p), 0) || 0;
+  { const ra0 = regAdd; regAdd = function(e){ try { if (e && typeof e === 'object'){ e.w = e.w || winKey(); const M = M0(), k = e.kind || '';
+        if (e.to === MYN && e.wid != null){ const pr = +e.price || 0; setTimeout(() => { const p = (S.roster || []).find(x => x.wid === e.wid); PB()[e.wid] = Math.max(pr, p ? valOf(p) * .9 : pr); }, 0); if (M && pr > 0 && !/prestito/i.test(k)) M.sea.outM += pr; }
+        if (M && e.from === MYN && e.wid != null && +e.price > 0 && !/prestito|rientro|svincol|contropartita/i.test(k)){ const pr = +e.price, p = (S.roster || []).find(x => x.wid === e.wid), base = PB()[e.wid] != null ? PB()[e.wid] : (p ? valOf(p) * .9 : pr), vNow = p ? valOf(p) : pr;
+          M.sea.inM += pr; const cnt = Math.min(pr, vNow * 1.5), plus = Math.round(cnt - base);
+          if (plus > 0){ const pc = M.staff.ds ? .06 : .05, prem = Math.round(plus * pc / 1e3) * 1e3, pts = Math.min(40, Math.round(10 * Math.log2(1 + plus / Math.max(base, 1e4))));
+            M.plv.unshift({nm: e.nm, a: Math.round(base), b: pr, d: plus, s: S.season || 1, club: MYN}); M.plv = M.plv.slice(0, 30); M.sea.pl += plus;
+            if (!M.rec.plMax || plus > M.rec.plMax.v) M.rec.plMax = {nm: e.nm, v: plus};
+            if (prem > 0){ mgPay(prem, `Premio plusvalenza ${e.nm}`); setTimeout(() => { try { mail('Società', `💰 Premio plusvalenza: ${e.nm}`, `Era arrivato con un valore di ${fmtM(base)} ed è stato ceduto a ${fmtM(pr)}. Plusvalenza di ${fmtM(plus)}: la società ti riconosce il ${Math.round(pc * 100)}% come premio personale, cioè ${fmtM(prem)}. Merito +${pts}.`, null); } catch {} }, 50); }
+            merAdd('pl', pts, `Plusvalenza ${e.nm} (+${fmtM(plus)})`); } } } } catch (er){ console.warn('mgv reg', er); } return ra0.apply(this, arguments); }; }
+  /* risultati, record, rivalità */
+  { const mm0 = mgMatch; mgMatch = function(gf, ga){ let opp = null; try { const nx = nextMatch(); if (nx && nx.opp != null && TEAMS[nx.opp]) opp = {ci: TEAMS[nx.opp][6], nm: TEAMS[nx.opp][0]}; } catch {}
+    const r = mm0.apply(this, arguments); try { const M = M0(); if (!M || S.sacked) return r; const w = gf > ga, d = gf === ga, R = M.rec;
+      R.cw = w ? R.cw + 1 : 0; R.cu = w || d ? R.cu + 1 : 0; R.ws = Math.max(R.ws, R.cw); R.ub = Math.max(R.ub, R.cu);
+      if (w && (!R.big || gf - ga > R.big.d || (gf - ga === R.big.d && gf > R.big.gf))) R.big = {d: gf - ga, gf, ga, opp: opp ? opp.nm : '', s: S.season || 1};
+      merAdd('ris', w ? 1 : d ? .3 : 0, w ? 'Vittoria' : 'Pareggio');
+      if (opp && !SOLO){ const u = TRY(() => TAKEN[opp.ci], null); if (u && !(LMUSER && u === LMUSER.id)){ const h = M.h2h[u] = M.h2h[u] || {v: 0, n: 0, p: 0, gf: 0, ga: 0}; h.club = opp.nm; if (w) h.v++; else if (d) h.n++; else h.p++; h.gf += gf; h.ga += ga; h.ts = Date.now(); } }
+      mgSave(); } catch (e){ console.warn('mgv match', e); } return r; }; }
+  /* crescita e giovani: ogni 20 s */
+  const MO = () => (S.mgo = S.mgo || {}), YO = () => (S.mgyo = S.mgyo || {});
+  const tick = () => { try { const M = M0(); if (!M || !S.roster || S.sacked) return; const o = MO();
+      S.roster.forEach(p => { if (p.wid == null || p.mloan) return; const k = p.wid; if (o[k] == null){ o[k] = p.ovr; if (!M.grw[k]) M.grw[k] = {nm: p.nm, a: p.ovr, b: p.ovr, age: p.age, club: MYN}; return; }
+        if (p.ovr > o[k]){ const dd = p.ovr - o[k]; o[k] = p.ovr; const g = M.grw[k] = M.grw[k] || {nm: p.nm, a: p.ovr - dd, b: p.ovr, age: p.age, club: MYN}; g.b = p.ovr; g.nm = p.nm; M.sea.gr += dd;
+          if (!M.rec.grMax || g.b - g.a > M.rec.grMax.d) M.rec.grMax = {nm: p.nm, d: g.b - g.a, a: g.a, b: g.b};
+          merAdd('gr', dd * (p.age <= 21 ? 2.5 : 1.5), `${p.nm} cresce a ${p.ovr}`); } else if (p.ovr < o[k]) o[k] = p.ovr; });
+      const G = TRY(() => S.table[ME].g, 0); if (S.mgyG == null) S.mgyG = G; if (G > S.mgyG){ const n = G - S.mgyG; S.mgyG = G; const y = YO();
+        (S.xi || []).forEach(id => { const p = (S.roster || []).find(x => x.id === id); if (!p || p.wid == null || (p.age || 99) > 21) return; y[p.wid] = (y[p.wid] || 0) + n;
+          if (y[p.wid] >= 10 && !M.yoL.some(q => q.wid === p.wid)){ M.yoL.unshift({wid: p.wid, nm: p.nm, age: p.age, club: MYN, s: S.season || 1}); M.sea.yo++; merAdd('yo', 15, `${p.nm} lanciato: 10 partite da titolare a ${p.age} anni`);
+            try { mail('Stampa', `🧒 ${p.nm} è una realtà`, `Il giovane ${p.nm} (${p.age} anni) ha giocato 10 partite da titolare con te. Merito del manager che lo ha lanciato.`, null); } catch {} } }); }
+      poCheck(); medCheck(); save(); } catch (e){ console.warn('mgv tick', e); } };
+  setInterval(tick, 20e3); setTimeout(tick, 6000);
+
+  /* ---------- OBIETTIVI PERSONALI ---------- */
+  const nT = () => (TEAMS || []).length || 20, GT = () => (nT() - 1) * 2;
+  const rankF = () => TRY(() => { const L = TEAMS.map((t, i) => ({i, f: clubForce(t[6])})).sort((a, b) => b.f - a.f); return L.findIndex(x => x.i === ME) + 1; }, Math.ceil(nT() / 2));
+  const myPos = () => TRY(() => standings().findIndex(x => x.i === ME) + 1, 0);
+  const prize = () => { const lv = TRY(() => LV[LEGA], 60) || 60; return TRY(() => rndAmt(1e5 + 4e5 * CL((lv - 50) / 26, 0, 1)), 1e5); };
+  const POK = {
+    gr5: ['📈', 'Fai crescere un under 21 di almeno +5', () => 'Un giocatore di 21 anni o meno della tua rosa deve guadagnare 5 punti di forza in questa stagione', 'live'],
+    yo: ['🧒', 'Lancia un giovane', () => 'Un under 21 deve giocare 10 partite da titolare con te in questa stagione', 'live'],
+    pl: ['💰', 'Fai una plusvalenza', t => `Plusvalenze di almeno ${fmtM(t)} in questa stagione`, 'live'],
+    mk: ['🧾', 'Mercato in attivo', () => 'A fine stagione le cessioni devono valere più degli acquisti', 'end'],
+    pos: ['🏁', 'Piazzamento', t => `Arriva tra le prime ${t} della classifica`, 'end'],
+    pt: ['🔢', 'Punti', t => `Fai almeno ${t} punti in campionato`, 'end'],
+    gf: ['⚔️', 'Gol fatti', t => `Segna almeno ${t} gol in campionato`, 'end'],
+    ga: ['🛡️', 'Difesa', t => `Subisci al massimo ${t} gol in campionato`, 'end'],
+    ub: ['🔥', 'Imbattibili', () => 'Resta imbattuto per 8 partite di fila', 'live']};
+  const poGen = () => { const rk = rankF(), n = nT(), x = (rk - 1) / Math.max(1, n - 1), G = GT(), sb0 = TRY(() => startBudget(TEAMS[ME][6]), 1e6);
+    const tg = {pos: CL(rk - 1, 1, n), pt: Math.round(G * (1.95 - 1.2 * x)), gf: Math.round(G * (1.85 - .85 * x)), ga: Math.round(G * (.8 + .75 * x)), pl: TRY(() => rndAmt(sb0 * .2), 2e5)};
+    const all = Object.keys(POK), r = seedR('po' + (S.season || 1) + MYN + (LMUSER ? LMUSER.id : '')), L = all.slice().sort(() => r() - .5).slice(0, 6);
+    return L.map(k => ({k, t: tg[k] || 0, pr: prize()})); };
+  const PO = () => { const M = M0(); if (!M) return null; const sid = S.season || 1; if (!M.po || M.po.s !== sid) M.po = {s: sid, c: poGen(), k: [], st: {}, b: {}, pick: 0}; return M.po; };
+  window.mgPO = PO;
+  const poProg = o => { const M = M0(), t = TRY(() => S.table[ME], {}), P = PO();
+    switch (o.k){
+      case 'gr5': { let best = 0; (S.roster || []).forEach(p => { if ((p.age || 99) > 21 || p.wid == null) return; const b0 = P.b[p.wid]; if (b0 != null) best = Math.max(best, p.ovr - b0); }); return [best, 5, `+${best}`]; }
+      case 'yo': return [M.sea.yo, 1, M.sea.yo ? 'fatto' : `${Math.max(0, ...Object.entries(YO()).filter(([w]) => (S.roster || []).some(p => String(p.wid) === String(w) && (p.age || 99) <= 21)).map(x => x[1]), 0)}/10 partite`];
+      case 'pl': return [M.sea.pl, o.t, fmtM(M.sea.pl)];
+      case 'mk': return [M.sea.inM - M.sea.outM, 0, `${fmtM(M.sea.inM)} entrate · ${fmtM(M.sea.outM)} uscite`];
+      case 'pos': { const p = myPos(); return [p ? o.t + 1 - p : 0, 1, p ? `ora ${p}°` : '—']; }
+      case 'pt': { const pt = (t.v || 0) * 3 + (t.n || 0); return [pt, o.t, `${pt} punti`]; }
+      case 'gf': return [t.gf || 0, o.t, `${t.gf || 0} gol`];
+      case 'ga': return [o.t - (t.gs || 0), 0, `${t.gs || 0} subiti`];
+      case 'ub': return [M.rec.cu || 0, 8, `serie attuale ${M.rec.cu || 0}`]; }
+    return [0, 1, '']; };
+  const poOk = o => { const [a, b] = poProg(o); return o.k === 'mk' ? a > 0 : o.k === 'ga' ? a >= 0 : a >= b; };
+  const poWin = o => { const M = M0(), P = PO(); if (P.st[o.k]) return; P.st[o.k] = 'ok'; mgPay(o.pr, `Obiettivo personale: ${POK[o.k][1]}`); M.poN = (M.poN || 0) + 1; merAdd('obj', 12, `Obiettivo raggiunto: ${POK[o.k][1]}`);
+    try { mail('Società', `🎯 Obiettivo raggiunto: ${POK[o.k][1]}`, `${POK[o.k][2](o.t)}. Fatto! Premio personale di ${fmtM(o.pr)} e merito +12.`, null); toast(`🎯 Obiettivo raggiunto: +${fmtM(o.pr)}`, 5000); } catch {} };
+  window.poCheck = () => { const P = PO(); if (!P || !P.k.length) return; P.c.filter(o => P.k.includes(o.k) && POK[o.k][3] === 'live' && !P.st[o.k]).forEach(o => { if (poOk(o)) poWin(o); }); };
+  const poEnd = () => { const P = PO(), M = M0(); if (!P || !M) return; P.c.filter(o => P.k.includes(o.k) && !P.st[o.k]).forEach(o => { if (poOk(o)) poWin(o); else { P.st[o.k] = 'ko'; M.rep = CL(M.rep - 1.5, 3, 100); try { mail('Società', `❌ Obiettivo mancato: ${POK[o.k][1]}`, `${POK[o.k][2](o.t)}: non ci sei riuscito. Reputazione −1,5.`, null); } catch {} } }); mgSave(); };
+  const poPick = () => { const P = PO(); if (!P) return; if (P.k.length >= 3) return go('fmer');
+    const late = (S.round || 0) > Math.floor(GT() / 3), sel = new Set(P.k);
+    modal('🎯 I tuoi obiettivi della stagione', `<p>Scegli <b>3 obiettivi personali</b>. Ognuno raggiunto vale un premio sui tuoi soldi da manager e merito; ognuno mancato toglie un po' di reputazione. Si scelgono una volta a stagione${late ? ' (stagione già avanti: scegli adesso)' : ''}.</p>
+      <div id="poL">${P.c.map(o => `<button class="btn" data-po="${o.k}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:2px solid ${sel.has(o.k) ? '#22c55e' : '#334155'}"><b>${POK[o.k][0]} ${E(POK[o.k][1])}</b><br><span class="hint">${E(POK[o.k][2](o.t))} · premio ${fmtM(o.pr)}</span></button>`).join('')}</div>
+      <button class="btn g" id="poOk" style="width:100%;margin-top:8px">✅ Conferma i 3 obiettivi</button>`);
+    const box = document.querySelector('.ov .mb'); if (!box) return;
+    box.querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const k = b.dataset.po; if (sel.has(k)) sel.delete(k); else { if (sel.size >= 3) return toast('Ne puoi scegliere 3'); sel.add(k); } b.style.borderColor = sel.has(k) ? '#22c55e' : '#334155'; });
+    box.querySelector('#poOk').onclick = () => { if (sel.size !== 3) return toast('Scegline esattamente 3'); P.k = [...sel]; P.b = {}; (S.roster || []).forEach(p => { if (p.wid != null) P.b[p.wid] = p.ovr; }); mgSave(); closeModal(); toast('🎯 Obiettivi scelti, in bocca al lupo!'); try { draw(); } catch {} }; };
+  window.poPick = poPick;
+  /* avviso una volta a stagione */
+  setInterval(() => { try { const P = PO(); if (!P || P.k.length || P.ask === (S.season || 1) || document.hidden || TRY(() => lmNoClub(), false)) return; P.ask = S.season || 1; mgSave(); npPop('po' + P.s, '🎯 Obiettivi personali', 'Scegli i 3 obiettivi della tua stagione: ognuno vale un premio da manager.', [['🎯 Scegli', 'g', () => poPick()]]); } catch {} }, 30e3);
+
+  /* ---------- FINE STAGIONE ---------- */
+  { const nsx = newSeason; newSeason = function(){ let snap = null; try { const M = M0(); if (M){ const t = S.table[ME] || {}, pos = myPos(), rk = rankF(), pt = (t.v || 0) * 3 + (t.n || 0); snap = {t0: M.hist.reduce((a, h) => a + (h.titles || 0), 0), p0: M.hist.reduce((a, h) => a + (h.prom || 0), 0)};
+        poEnd();
+        if (TRY(() => fiducia(), 0) >= 60) merAdd('ris', 15, 'Obiettivo della società raggiunto');
+        if (pos && rk && pos <= rk - 5){ M.mir = (M.mir || 0) + 1; merAdd('ris', 20, `Miracolo: ${pos}° con la ${rk}ª rosa del campionato`); }
+        const okC = (S.money || 0) >= 0 && (!S.wcap || TRY(() => S.roster.reduce((a, p) => a + wage(p), 0), 0) <= S.wcap * 1.02); if (okC){ M.bilN = (M.bilN || 0) + 1; merAdd('bil', 8, 'Stagione chiusa con i conti in ordine'); }
+        M.rec.gfS = Math.max(M.rec.gfS || 0, t.gf || 0); M.rec.ptS = Math.max(M.rec.ptS || 0, pt);
+        M.seaL.unshift({s: M.sea.s, club: MYN, lg: LEGA, pos, pt, pts: M.sea.pts, pl: M.sea.pl, gr: M.sea.gr, yo: M.sea.yo, over: rk && pos ? rk - pos : 0}); M.seaL = M.seaL.slice(0, 20); mgSave(); } } catch (e){ console.warn('mgv season', e); }
+    const r = nsx.apply(this, arguments);
+    try { const M = M0(); if (M && snap){ const t1 = M.hist.reduce((a, h) => a + (h.titles || 0), 0), p1 = M.hist.reduce((a, h) => a + (h.prom || 0), 0); if (t1 > snap.t0) merAdd('ris', 30 * (t1 - snap.t0), 'Trofeo vinto'); if (p1 > snap.p0) merAdd('ris', 25, 'Promozione'); S.mgyG = null; } } catch {}
+    return r; }; }
+
+  /* ---------- STILE ---------- */
+  const STY = [['🌱', 'Valorizzatore di giovani', 'Fa crescere e lancia i giovani'], ['⚔️', 'Offensivo', 'Le sue squadre segnano tanto'], ['🛡️', 'Difensivista', 'Le sue squadre subiscono poco'], ['💼', 'Mago del mercato', 'Compra bene e vende meglio'], ['⚖️', 'Equilibrato', 'Nessun tratto che spicca'], ['❔', 'Da scoprire', 'Servono almeno 5 partite']];
+  window.mgStyleI = () => { const M = TRY(() => mg(), null); if (!M) return 5; const T = M.hist.reduce((a, h) => ({g: a.g + h.v + h.n + h.p, gf: a.gf + h.gf, gs: a.gs + h.gs}), {g: 0, gf: 0, gs: 0}); if (T.g < 5) return 5;
+    const R = M.mer || {s: {}}, sc = [((R.s.gr || 0) + (R.s.yo || 0)) / T.g * 1.6, T.gf / T.g - 1.45, 1.15 - T.gs / T.g, (R.s.pl || 0) / T.g * .9];
+    let b = 4, bv = .25; sc.forEach((v, i) => { if (v > bv){ bv = v; b = i; } }); return b; };
+  window.mgStyle = i => STY[i == null ? mgStyleI() : i] || STY[5];
+  /* stile nelle candidature: se il progetto che proponi è il tuo stile vero, la società ti crede di più */
+  { const cs0 = candSave; candSave = function(list){ const ms = TRY(() => mgStyleI(), 5); return cs0.call(this, (list || []).map(x => ({...x, ms}))); }; }
+  { const sc0 = candScore; candScore = function(ci, p){ const r = sc0.apply(this, arguments); try { if (p && p.ms != null && p.ms === p.sty){ r.fit += 8; r.tot += 9; r.sty = 1; } } catch {} return r; }; }
+
+  /* ---------- STAFF PERSONALE (si porta in ogni club) ---------- */
+  try { if (!MGSTAFF.some(x => x[0] === 'mentor')) MGSTAFF.push(['mentor', '🧑‍🏫', 'Collaboratore tecnico', 35000, 'Il merito per i giocatori cresciuti e i giovani lanciati vale +25%'], ['ds', '🧾', 'Consulente di mercato', 30000, 'Il tuo premio sulle plusvalenze sale dal 5% al 6%']); } catch {}
+
+  /* ---------- MEDAGLIE ---------- */
+  const MED = [
+    ['val', '🌱', 'Valorizzatore', '3 giocatori cresciuti di almeno +5 con te', M => Object.values(M.grw).filter(g => g.b - g.a >= 5).length >= 3],
+    ['plv', '💰', 'Re delle plusvalenze', '3 plusvalenze', M => M.plv.length >= 3],
+    ['yo', '🧒', 'Lanciatore di talenti', '3 giovani lanciati', M => M.yoL.length >= 3],
+    ['win', '🏆', 'Vincente', 'Almeno un trofeo', M => M.hist.some(h => h.titles > 0)],
+    ['pro', '⬆️', 'Promosso', 'Almeno una promozione', M => M.hist.some(h => h.prom > 0)],
+    ['mir', '📈', 'Miracolo', 'Chiudere 5 posti sopra la forza della rosa', M => (M.mir || 0) >= 1],
+    ['bil', '🧮', 'Conti in ordine', '2 stagioni chiuse con i conti in ordine', M => (M.bilN || 0) >= 2],
+    ['ser', '🔥', 'Inarrestabile', '7 vittorie di fila', M => (M.rec.ws || 0) >= 7],
+    ['obj', '🎯', 'Uomo di parola', '3 obiettivi personali raggiunti', M => (M.poN || 0) >= 3]];
+  window.MGMED = MED;
+  const medCheck = () => { const M = M0(); if (!M) return; MED.forEach(([id, ic, nm, d, f]) => { if (!M.med[id] && TRY(() => f(M), false)){ M.med[id] = {s: S.season || 1, ts: Date.now()}; merAdd('ris', 5, `Medaglia ${nm}`); try { npPop('md' + id, `${ic} Nuova medaglia: ${nm}`, d, [['Vedi', 'g', () => go('fmer')]]); } catch {} } }); };
+
+  /* ---------- PUBBLICAZIONE (classifica di tutto il sito) ---------- */
+  const tot = M => M.hist.reduce((a, h) => ({v: a.v + h.v, n: a.n + h.n, p: a.p + h.p, t: a.t + (h.titles || 0), pr: a.pr + (h.prom || 0)}), {v: 0, n: 0, p: 0, t: 0, pr: 0});
+  const docOf = () => { const M = M0(); if (!M) return null; const T = tot(M), g = Object.values(M.grw).map(x => ({nm: x.nm, a: x.a, b: x.b, club: x.club})).filter(x => x.b > x.a).sort((a, b) => (b.b - b.a) - (a.b - a.a)).slice(0, 5);
+    return {nick: NICK || '', club: MYN, lg: LEGA, ci: TRY(() => TEAMS[ME][6], -1), mer: M.mer.pts, rep: Math.round(M.rep), sty: mgStyleI(), med: Object.keys(M.med), T, rec: M.rec, staff: Object.keys(M.staff || {}),
+      gr: g, pl: M.plv.slice().sort((a, b) => b.d - a.d).slice(0, 5), yo: M.yoL.slice(0, 5).map(x => x.nm), sea: {s: M.sea.s, pts: M.sea.pts, pl: M.sea.pl, over: TRY(() => rankF() - myPos(), 0)}, hist: M.hist.slice(0, 8).map(h => ({club: h.club, lg: h.lg, s0: h.s0, s1: h.s1, v: h.v, n: h.n, p: h.p, t: h.titles, pr: h.prom, end: h.end})),
+      h2h: Object.fromEntries(Object.entries(M.h2h).slice(0, 30)), ts: Date.now()}; };
+  const PUB = {sig: '', at: 0};
+  const pub = async force => { if (SOLO || !sb || !LMUSER || document.hidden || TRY(() => lmNoClub(), false)) return; const d = docOf(); if (!d) return; const sig = JSON.stringify({...d, ts: 0}); if (!force && (sig === PUB.sig || Date.now() - PUB.at < 5 * 60e3)) return; PUB.sig = sig; PUB.at = Date.now();
+    try { await sb.from('docs').upsert({col: 'gioco_prep', id: 'mgm_' + LMUSER.id, data: d}, {onConflict: 'col,id'}); } catch {} };
+  setInterval(() => pub(), 60e3); setTimeout(() => pub(true), 15e3);
+  const RK = {at: 0, rows: []};
+  const rkLoad = async () => { if (SOLO || !sb) return RK.rows; if (Date.now() - RK.at < 60e3) return RK.rows; RK.at = Date.now();
+    try { const {data, error} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'mgm_%').limit(400); if (!error) RK.rows = (data || []).map(x => ({uid: x.id.slice(4), ...(x.data || {})})).filter(x => x.nick); } catch {} return RK.rows; };
+  const myRow = () => ({uid: LMUSER ? LMUSER.id : 'me', ...(docOf() || {})});
+
+  /* ---------- SCHEDA PUBBLICA DEL MANAGER ---------- */
+  const starsOf = r => { const s = CL(Math.round((r || 0) / 20), 1, 5); return '★'.repeat(s) + '☆'.repeat(5 - s); };
+  window.mgCard = x => { if (!x) return; const me = LMUSER && x.uid === LMUSER.id, M = M0(), h = !me && M && M.h2h[x.uid], T = x.T || {v: 0, n: 0, p: 0, t: 0, pr: 0}, G = T.v + T.n + T.p, st = mgStyle(x.sty), R = x.rec || {};
+    const hh = h ? `<div class="card" style="padding:10px;margin:8px 0;border:1px solid ${h.v + h.n + h.p >= 3 ? '#ef4444' : '#334155'}"><b>${h.v + h.n + h.p >= 3 ? '🔥 Rivalità' : '🤝 Contro di te'}</b><br>${h.v} vittorie tue · ${h.n} pareggi · ${h.p} sconfitte · gol ${h.gf}-${h.ga}</div>` : '';
+    modal(`🧑‍💼 ${E(x.nick)}`, `<p style="margin:0">${TRY(() => crestOf(x.club, 18), '')} <b>${E(x.club || '—')}</b> · ${E(x.lg || '')}</p>
+      <p style="margin:4px 0;color:#fbbf24">${starsOf(x.rep)} <span class="hint">reputazione ${x.rep || 0}/100 · merito ${Math.round(x.mer || 0)}</span></p>
+      <p style="margin:4px 0">${st[0]} <b>${E(st[1])}</b> <span class="hint">${E(st[2])}</span></p>${hh}
+      <p><b>${G}</b> partite · <b>${G ? Math.round(T.v / G * 100) : 0}%</b> vittorie · <b>${T.t}</b> trofei · <b>${T.pr}</b> promozioni</p>
+      <h3 style="text-align:left">🏅 Medaglie</h3><p>${(x.med || []).length ? MED.filter(m => (x.med || []).includes(m[0])).map(m => `<span class="chip" title="${E(m[3])}">${m[1]} ${E(m[2])}</span>`).join(' ') : '<span class="hint">Ancora nessuna</span>'}</p>
+      <h3 style="text-align:left">📈 Giocatori cresciuti</h3>${(x.gr || []).length ? (x.gr || []).map(g => `<div class="tr" style="grid-template-columns:1fr auto"><span>${E(g.nm)} <span class="hint">${E(g.club || '')}</span></span><b>${g.a} → ${g.b} (+${g.b - g.a})</b></div>`).join('') : '<p class="hint">Nessuno ancora</p>'}
+      <h3 style="text-align:left">💰 Migliori plusvalenze</h3>${(x.pl || []).length ? (x.pl || []).map(g => `<div class="tr" style="grid-template-columns:1fr auto"><span>${E(g.nm)}</span><b>+${fmtM(g.d)}</b></div>`).join('') : '<p class="hint">Nessuna ancora</p>'}
+      <h3 style="text-align:left">📊 Record</h3><p>🔥 ${R.ws || 0} vittorie di fila · 🧱 ${R.ub || 0} partite senza perdere${R.big ? ` · 💥 vittoria più larga ${R.big.gf}-${R.big.ga}${R.big.opp ? ' con ' + E(R.big.opp) : ''}` : ''}${R.gfS ? ` · ⚽ ${R.gfS} gol in una stagione` : ''}${R.ptS ? ` · 🔢 ${R.ptS} punti in una stagione` : ''}</p>
+      <h3 style="text-align:left">🧰 Staff personale</h3><p>${(x.staff || []).length ? (x.staff || []).map(k => { const s = MGSTAFF.find(y => y[0] === k); return s ? `<span class="chip">${s[1]} ${E(s[2])}</span>` : ''; }).join(' ') : '<span class="hint">Nessuno</span>'}</p>
+      <h3 style="text-align:left">🗂️ Carriera</h3>${(x.hist || []).map(c => `<div class="tr" style="grid-template-columns:1fr auto"><span>${E(c.club)} <span class="hint">${E(c.lg || '')} · stagione ${c.s0}${c.s1 && c.s1 !== c.s0 ? '-' + c.s1 : ''}${c.end ? ' · ' + E(c.end) : ''}</span></span><b>${c.v}V ${c.n}N ${c.p}P</b></div>`).join('')}`); };
+
+  /* ---------- PAGINA «MERITO E OBIETTIVI» ---------- */
+  const bar = (v, mx, col) => `<div style="height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px"><i style="display:block;height:8px;width:${CL(mx ? v / mx * 100 : 0, 0, 100)}%;background:${col}"></i></div>`;
+  TTL.fmer = 'Merito e obiettivi';
+  VIEWS.fmer = v => { const M = M0(); if (!M){ v.innerHTML = '<div class="card">Disponibile quando alleni un club.</div>'; return; } const P = PO(), st = mgStyle(), mx = Math.max(1, ...Object.values(M.mer.s));
+    const poH = P.k.length ? P.c.filter(o => P.k.includes(o.k)).map(o => { const [a, b, txt] = poProg(o), s = P.st[o.k]; return `<div class="card" style="padding:10px;margin:6px 0;border:1px solid ${s === 'ok' ? '#22c55e' : s === 'ko' ? '#ef4444' : '#334155'}"><b>${POK[o.k][0]} ${E(POK[o.k][1])}</b> ${s === 'ok' ? '✅' : s === 'ko' ? '❌' : ''}<br><span class="hint">${E(POK[o.k][2](o.t))} · premio ${fmtM(o.pr)}</span><br><span>${E(txt)}</span>${s ? '' : bar(Math.max(0, a), b || 1, '#22c55e')}</div>`; }).join('')
+      : `<p>Non hai ancora scelto gli obiettivi di questa stagione.</p><button class="btn g" id="poGo">🎯 Scegli i 3 obiettivi</button>`;
+    const grL = Object.values(M.grw).filter(g => g.b > g.a).sort((a, b) => (b.b - b.a) - (a.b - a.a)).slice(0, 8), R = M.rec;
+    v.innerHTML = `<div class="fchub"><h1>Merito e obiettivi</h1><div class="fs">Quello che fai tu, non solo il club</div>
+      <div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏅 Merito ${Math.round(M.mer.pts)}</b><span class="hint">questa stagione +${Math.round(M.sea.pts)}</span></div>
+        <p class="hint" style="margin:6px 0">Il merito fa salire la reputazione: con più reputazione arrivano offerte da club più grandi, stipendi più alti e più credibilità nelle candidature.</p>
+        ${Object.keys(SRC).map(k => `<div style="margin-top:8px"><div style="display:flex;justify-content:space-between"><span>${SRC[k][0]} ${SRC[k][1]}</span><b>${Math.round(M.mer.s[k] || 0)}</b></div>${bar(M.mer.s[k] || 0, mx, '#f59e0b')}</div>`).join('')}</div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">🎯 Obiettivi personali · stagione ${S.season || 1}</h3>${poH}</div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">${st[0]} Il tuo stile: ${E(st[1])}</h3><p class="hint">${E(st[2])}. Lo stile si forma da come giochi e lavori. Nelle candidature, se proponi un progetto con lo stesso stile, la società ti crede di più.</p></div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">🏅 Medaglie</h3>${MED.map(m => `<div class="tr" style="grid-template-columns:34px 1fr auto;align-items:center;opacity:${M.med[m[0]] ? 1 : .45}"><span style="font-size:22px">${m[1]}</span><span><b>${E(m[2])}</b><br><span class="hint">${E(m[3])}</span></span><span>${M.med[m[0]] ? '✅' : '🔒'}</span></div>`).join('')}</div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">📊 I tuoi record</h3><p>🔥 Vittorie di fila: <b>${R.ws || 0}</b> · 🧱 Senza perdere: <b>${R.ub || 0}</b><br>💥 Vittoria più larga: <b>${R.big ? `${R.big.gf}-${R.big.ga}${R.big.opp ? ' con ' + E(R.big.opp) : ''}` : '—'}</b><br>⚽ Gol in una stagione: <b>${R.gfS || '—'}</b> · 🔢 Punti in una stagione: <b>${R.ptS || '—'}</b><br>📈 Crescita più grande: <b>${R.grMax ? `${E(R.grMax.nm)} ${R.grMax.a} → ${R.grMax.b}` : '—'}</b><br>💰 Plusvalenza più alta: <b>${R.plMax ? `${E(R.plMax.nm)} +${fmtM(R.plMax.v)}` : '—'}</b></p></div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">📈 Giocatori cresciuti con te</h3>${grL.length ? grL.map(g => `<div class="tr" style="grid-template-columns:1fr auto"><span>${E(g.nm)} <span class="hint">${E(g.club || '')}</span></span><b>${g.a} → ${g.b} (+${g.b - g.a})</b></div>`).join('') : '<p class="hint">Ancora nessuno: allenali con il Piano di crescita.</p>'}</div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">💰 Plusvalenze</h3>${M.plv.length ? M.plv.slice(0, 8).map(g => `<div class="tr" style="grid-template-columns:1fr auto"><span>${E(g.nm)} <span class="hint">${fmtM(g.a)} → ${fmtM(g.b)}</span></span><b>+${fmtM(g.d)}</b></div>`).join('') : '<p class="hint">Ancora nessuna. Il premio è il 5% della plusvalenza (6% con il Consulente di mercato).</p>'}</div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">🧒 Giovani lanciati</h3>${M.yoL.length ? M.yoL.map(g => `<div class="tr" style="grid-template-columns:1fr auto"><span>${E(g.nm)}</span><span class="hint">${E(g.club)} · ${g.age} anni</span></div>`).join('') : '<p class="hint">Un under 21 con 10 partite da titolare con te.</p>'}</div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">🧰 Staff personale</h3><p class="hint">Lo staff lo paghi tu e ti segue in ogni club.</p><button class="btn" id="mvSt">Vai allo staff</button></div>
+      <div class="card" style="padding:14px"><h3 style="text-align:left;margin-top:0">📝 Ultimi punti di merito</h3>${M.mer.log.slice(0, 12).map(l => `<div class="tr" style="grid-template-columns:1fr auto"><span>${SRC[l.k] ? SRC[l.k][0] : '•'} ${E(l.d)}</span><b>+${l.p}</b></div>`).join('') || '<p class="hint">Ancora niente.</p>'}</div></div>`;
+    const a = v.querySelector('#poGo'); if (a) a.onclick = poPick; const b = v.querySelector('#mvSt'); if (b) b.onclick = () => go('mgr', {t: 'shop'}); };
+
+  /* ---------- PAGINA «CLASSIFICA MANAGER» ---------- */
+  TTL.fmrk = 'Classifica manager';
+  VIEWS.fmrk = v => { SUB.mk = SUB.mk || 'cl'; const t = SUB.mk, M = M0();
+    const tabs = `<div class="fta" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">${[['cl', '🏅 Classifica'], ['pr', '🏆 Premi della stagione'], ['al', '📜 Albo d’oro'], ['re', '📊 Record']].map(([k, l]) => `<button class="btn ${k === t ? 'o' : ''}" data-mk="${k}">${l}</button>`).join('')}</div>`;
+    let rows = SOLO ? [myRow()] : RK.rows.slice(); if (!SOLO){ if (LMUSER && M && !rows.some(r => r.uid === LMUSER.id)) rows.push(myRow()); if (Date.now() - RK.at > 60e3) rkLoad().then(() => { if (ROUTE === 'fmrk') draw(); }); }
+    let body = '';
+    const row = (x, i, val) => { const h = M && M.h2h[x.uid], riv = h && h.v + h.n + h.p >= 3, st = mgStyle(x.sty); return `<button class="tr" data-mc="${E(x.uid)}" style="display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:${LMUSER && x.uid === LMUSER.id ? 'rgba(34,197,94,.12)' : 'transparent'};border:0;color:inherit;padding:8px 6px"><b>${i + 1}</b><span><b>${E(x.nick)}</b> ${riv ? '🔥' : ''}<br><span class="hint">${E(x.club || '—')} · ${E(x.lg || '')} · ${st[0]} ${E(st[1])}${(x.med || []).length ? ' · ' + (x.med || []).map(k => (MED.find(m => m[0] === k) || [])[1] || '').join('') : ''}</span></span><b>${val}</b></button>`; };
+    if (t === 'cl'){ rows.sort((a, b) => (b.mer || 0) - (a.mer || 0)); body = `<p class="hint">Tutti i manager del sito, di tutti i campionati, ordinati per merito. Anche chi allena in Serie D può stare davanti a chi allena in Serie A, se lavora meglio. Tocca un nome per la sua scheda. 🔥 = rivalità (3 o più sfide con te).</p>${rows.map((x, i) => row(x, i, Math.round(x.mer || 0))).join('') || '<p class="hint">Carico…</p>'}${SOLO ? '<p class="hint">Offline vedi solo te stesso: la classifica di tutti è online.</p>' : ''}`; }
+    if (t === 'pr'){ const cur = rows.filter(x => x.sea), best = (f) => cur.slice().sort((a, b) => f(b) - f(a))[0];
+      const A = [['🧑‍🏫', 'Miglior allenatore', 'Più merito in stagione', x => x.sea.pts || 0, x => Math.round(x.sea.pts || 0) + ' punti'], ['💼', 'Miglior mercato', 'Plusvalenze più alte in stagione', x => x.sea.pl || 0, x => fmtM(x.sea.pl || 0)], ['🚀', 'Rivelazione', 'Più posti sopra la forza della rosa', x => x.sea.over || 0, x => (x.sea.over > 0 ? '+' : '') + (x.sea.over || 0) + ' posti']];
+      body = `<p class="hint">Chi è in testa adesso. A fine stagione l’admin assegna i premi e i vincitori entrano nell’Albo d’oro.</p>${A.map(a => { const b = best(a[3]); return `<div class="card" style="padding:12px;margin:6px 0"><b>${a[0]} ${a[1]}</b><br><span class="hint">${a[2]}</span><br>${b && a[3](b) > 0 ? `<button class="btn" data-mc="${E(b.uid)}" style="margin-top:6px">${E(b.nick)} · ${E(b.club || '')} · <b>${a[4](b)}</b></button>` : '<span class="hint">Ancora nessuno</span>'}</div>`; }).join('')}
+        ${ISADMIN && !SOLO ? `<button class="btn g" id="mkAw" style="width:100%;margin-top:8px">🏆 Assegna i premi della stagione (admin)</button>` : ''}`;
+      v._aw = () => { const lab = prompt('Nome della stagione per l’Albo d’oro', 'Stagione ' + new Date().getFullYear()); if (!lab) return; const add = A.map(a => { const b = best(a[3]); return b && a[3](b) > 0 ? {s: lab, k: a[1], ic: a[0], uid: b.uid, nick: b.nick, club: b.club, v: a[4](b), ts: Date.now()} : null; }).filter(Boolean);
+        if (!add.length) return toast('Nessun premio da assegnare'); siteSave({albo: [...add, ...((SITE.albo) || [])].slice(0, 120)}).then(ok => { if (ok !== false){ toast('🏆 Premi assegnati'); try { add.forEach(a => pushTo(a.uid, '🏆 Hai vinto un premio', `${a.k} (${a.s}): ${a.v}`)); } catch {} try { sackNews && add.forEach(a => sackNews(`🏆 ${a.k} ${a.s}: ${a.nick} (${a.club})`)); } catch {} SUB.mk = 'al'; draw(); } }); }; }
+    if (t === 'al'){ const L = (SITE && SITE.albo) || []; const mine = M ? M.seaL : [];
+      body = `${L.length ? L.map(a => `<button class="tr" data-mc="${E(a.uid)}" style="display:grid;grid-template-columns:34px 1fr auto;gap:8px;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:8px 6px"><span style="font-size:22px">${a.ic || '🏆'}</span><span><b>${E(a.k)}</b> · ${E(a.s)}<br><span class="hint">${E(a.nick)} · ${E(a.club || '')}</span></span><b>${E(a.v)}</b></button>`).join('') : '<p class="hint">L’Albo d’oro si riempie a fine stagione, quando vengono assegnati i premi.</p>'}
+        <h3 style="text-align:left">🗂️ Le tue stagioni</h3>${mine.length ? mine.map(s => `<div class="tr" style="grid-template-columns:1fr auto"><span>Stagione ${s.s} · ${E(s.club)} <span class="hint">${s.pos ? s.pos + '°' : ''} · ${s.pt} punti</span></span><b>merito +${Math.round(s.pts)}</b></div>`).join('') : '<p class="hint">Nessuna stagione finita ancora.</p>'}`; }
+    if (t === 're'){ const R = [['🔥', 'Vittorie di fila', x => (x.rec || {}).ws || 0, x => ((x.rec || {}).ws || 0)], ['🧱', 'Partite senza perdere', x => (x.rec || {}).ub || 0, x => (x.rec || {}).ub || 0], ['⚽', 'Gol in una stagione', x => (x.rec || {}).gfS || 0, x => (x.rec || {}).gfS || 0], ['🔢', 'Punti in una stagione', x => (x.rec || {}).ptS || 0, x => (x.rec || {}).ptS || 0], ['📈', 'Crescita più grande', x => ((x.rec || {}).grMax || {}).d || 0, x => { const g = (x.rec || {}).grMax; return g ? `${E(g.nm)} +${g.d}` : 0; }], ['💰', 'Plusvalenza più alta', x => ((x.rec || {}).plMax || {}).v || 0, x => { const g = (x.rec || {}).plMax; return g ? `${E(g.nm)} +${fmtM(g.v)}` : 0; }]];
+      body = `<p class="hint">I record di tutti i manager del sito.</p>${R.map(r => { const b = rows.slice().sort((a, c) => r[2](c) - r[2](a))[0]; return `<div class="card" style="padding:12px;margin:6px 0"><b>${r[0]} ${r[1]}</b><br>${b && r[2](b) > 0 ? `<button class="btn" data-mc="${E(b.uid)}" style="margin-top:6px">${E(b.nick)} · <b>${r[3](b)}</b></button>` : '<span class="hint">Ancora nessuno</span>'}</div>`; }).join('')}`; }
+    v.innerHTML = `<div class="fchub"><h1>Classifica manager</h1><div class="fs">Merito, medaglie, premi e record di tutto il sito</div>${tabs}${body}</div>`;
+    v.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { SUB.mk = b.dataset.mk; draw(); });
+    v.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { const u = b.dataset.mc, x = LMUSER && u === LMUSER.id ? myRow() : rows.find(r => r.uid === u) || RK.rows.find(r => r.uid === u); if (x) mgCard(x); else toast('Scheda non ancora disponibile'); });
+    const aw = v.querySelector('#mkAw'); if (aw) aw.onclick = () => v._aw(); };
+  window.mgCardUid = async uid => { await rkLoad(); const x = RK.rows.find(r => r.uid === uid); if (x) mgCard(x); else toast('Questo manager non ha ancora una scheda'); };
+
+  /* ---------- RIQUADRI NELLA SEZIONE MANAGER ---------- */
+  try { const s = FCS.find(x => x[0] === 'man'); if (s && !s[3].some(c => c[3] === 'fmer')){
+      s[3].splice(1, 0, ['Merito e obiettivi', () => { const M = M0(); return M ? `Merito ${Math.round(M.mer.pts)} · ${mgStyle()[1]}` : '—'; }, () => { const P = PO(); if (!P) return []; return P.k.length ? [['Obiettivi', Object.values(P.st).filter(x => x === 'ok').length + '/3 raggiunti']] : [['Obiettivi', 'da scegliere']]; }, 'fmer'],
+        ['Classifica manager', () => SOLO ? 'Online: tutti i manager del sito' : 'Merito, medaglie, premi e record', null, 'fmrk']); } } catch (e){ console.warn('mgv fcs', e); }
+  /* testata del Manager: merito, stile e medaglie */
+  { const fm0 = VIEWS.fs_man; VIEWS.fs_man = v => { fm0(v); try { const M = M0(), h = v.querySelector('.fman .bdg'); if (!M || !h) return; const st = mgStyle();
+      h.insertAdjacentHTML('beforeend', `<span>🏅 Merito ${Math.round(M.mer.pts)}</span><span>${st[0]} ${E(st[1])}</span>${MED.filter(m => M.med[m[0]]).map(m => `<span title="${E(m[2])}">${m[1]}</span>`).join('')}`); } catch {} }; }
+}
+{ const mh0 = mktHead; mktHead = function(){ let h = mh0.apply(this, arguments); try { const b = buysWin(), n = (S.roster || []).length, c1 = b >= MKLIM.buy ? '#ef4444' : b >= MKLIM.buy - 1 ? '#f59e0b' : '#22c55e', c2 = n >= MKLIM.max || n <= MKLIM.min ? '#ef4444' : '#22c55e';
+    h += `<div class="mklim" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;font:700 12px Inter"><span style="border:1px solid ${c1};border-radius:999px;padding:5px 10px;color:${c1}">🛒 Acquisti in questa finestra ${b}/${MKLIM.buy}</span><span style="border:1px solid ${c2};border-radius:999px;padding:5px 10px;color:${c2}">👥 Rosa ${n} (da ${MKLIM.min} a ${MKLIM.max})</span></div>`; } catch {} return h; }; }
+
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
