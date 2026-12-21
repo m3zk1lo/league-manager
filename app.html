@@ -240,7 +240,7 @@ body.m-adm #rail [data-r]{display:none !important}
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261227k';
+const BUILD = 'b20261227l';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1662,6 +1662,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🎯 Difficoltà delle trattative', 'Online la difficoltà è sempre Realistica: quando compri da un club CPU la richiesta del club è più alta del 18%. Offline la scegli tu in Impostazioni carriera: Facile −10%, Normale come prima, Difficile +10%, Realistica +18%.'],
   ['🛡️ Stemma personalizzato', 'In Personalizza › Maglie e stemma puoi disegnare lo stemma del tuo club: due colori, il disegno (tinta unita, strisce, metà e metà, banda, fascia, croce) e un simbolo (stella, pallone, corona, àncora, croce, giglio, sole, fulmine o l’iniziale). Si presenta una volta a stagione, come le divise, e online lo vedono tutti gli altri manager. Puoi sempre tornare allo stemma originale.'],
   ['🎨 Grafica', 'Tutto il gioco ha una sola grafica scura, nello stile della Carriera di FC: sfondo blu notte, riquadri blu, scritte chiare, verde per le cose da fare e per i bottoni principali. È uguale online e offline, su telefono e su PC.'],
+  ['📅 Calendario', 'In Ufficio › Calendario trovi il mese a griglia come nella Carriera di FC. Nei giorni di partita c’è lo stemma dell’avversario con C (casa) o T (trasferta) e 🔥 se è un derby; dopo la partita compare V, N o P. 🌟 indica le coppe europee, la sera dopo la giornata. La striscia verde sotto i giorni indica il mercato aperto, quella gialla la pausa per le nazionali. Tocca un giorno per vedere avversario, orario del calcio d’inizio e risultato; con ‹ › cambi mese. Sotto resta l’elenco di tutte le giornate.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -6982,6 +6983,62 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
       const og = card.querySelector('#crOrig'); if (og) og.onclick = () => { if (!confirm('Tornare allo stemma originale del club?')) return; delete CRS[MYN]; S.crs = null; S.crsDraft = null; save(); if (!SOLO && sb && LMUSER) sb.from('docs').delete().eq('col', 'gioco_prep').eq('id', 'crs_' + LMUSER.id).then(() => {}, () => {}); draw(); };
     } catch (e){ console.warn('stemma', e); } };
   TTL.kit = '👕 Maglie e stemma';
+}
+
+/* ===== b20261227l: CALENDARIO A MESE come FC ===== */
+{ const css = document.createElement('style'); css.textContent = `
+  .fcal{margin:0 12px 12px;background:#13224a;border:1px solid #22356a;border-radius:16px;padding:12px;color:#eef2fb;font-family:Inter,sans-serif}
+  .fcal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .fcal .hd button{width:40px;height:40px;border-radius:999px;border:1px solid #2c4580;background:#0f1c3e;color:#fff;font:800 18px Inter;cursor:pointer}
+  .fcal .hd button:disabled{opacity:.3}
+  .fcal .mt{text-align:center}.fcal .mt b{font:900 19px Inter;text-transform:capitalize}.fcal .mt small{display:block;font:700 12px Inter;color:#7ee2b8}
+  .fcal .wd,.fcal .gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .fcal .wd span{text-align:center;font:800 10px Inter;color:#9fb0d0}
+  .fcal .d{position:relative;height:68px;border-radius:8px;border:0;background:#0f1c3e;color:#fff;font-family:Inter;padding:3px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;overflow:hidden;width:auto}
+  .fcal .d.x{background:transparent;cursor:default}
+  .fcal .d.sel{box-shadow:inset 0 0 0 2px #00c389}
+  .fcal .d .n{align-self:flex-start;font:800 11px Inter}.fcal .d .n.t{color:#00c389}
+  .fcal .d .r{font:900 9px Inter;padding:0 3px;border-radius:4px}
+  .fcal .d .fcbr{position:absolute;left:0;right:0;bottom:0;height:4px}
+  .fcal .lg{display:flex;flex-wrap:wrap;gap:10px;font:700 11px Inter;color:#cdd7ee;margin-top:8px}.fcal .lg i{display:inline-block;width:12px;height:6px;border-radius:2px;margin-right:4px;vertical-align:1px}
+  .fcal .det{margin-top:10px;background:#0f1c3e;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .fcal .det .ro{display:flex;gap:10px;align-items:center;font:600 13px Inter}.fcal .det .ro b{font-weight:800}.fcal .det .ro small{display:block;color:#9fb0d0;font:600 11px Inter}`; document.head.appendChild(css);
+  const DAY = 864e5, d0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  function calData(){ const n = (S.fix || []).length, M = {}, add = (t, x) => { const k = d0(t); (M[k] = M[k] || {ev: []}).ev.push(x); };
+    let nt = []; try { nt = ntBreaks(); } catch {}
+    for (let r = 0; r < n; r++){ let t; try { t = dayTs(r); } catch { continue; } const mt = (S.fix[r] || []).find(([a, b]) => a === ME || b === ME); const k = d0(t); M[k] = M[k] || {ev: []}; M[k].r = r; try { M[k].mk = (typeof SITE !== 'undefined' && SITE && SITE.winOff) || mktOnR(r); } catch {} if (nt.includes(r)) M[k].nt = 1;
+      if (mt){ const home = mt[0] === ME, opp = home ? mt[1] : mt[0], R = (S.mres || {})[r + '-' + mt[0] + '-' + mt[1]]; let ko = null; try { ko = calKos(r)[S.fix[r].findIndex(x => x === mt)]; } catch {} let res = null; if (R){ const my = home ? R[0] : R[1], th = home ? R[1] : R[0]; res = {s: R[0] + '-' + R[1], w: my > th ? 'V' : my < th ? 'P' : 'N'}; }
+        let dby = false; try { dby = !!derbyOf(opp); } catch {} add(t, {k: 'lg', r, opp, home, ko, res, dby}); } }
+    try { if (S.eu && S.eu.season === S.season){ const me = MYCI(); for (let i = 0; i <= EU_N; i++){ const ck = Object.keys(EUC).find(x => S.eu.c[x].teams.includes(me)); if (!ck) break; let o = null; try { const f = euFix(S.eu.c[ck], i).find(([a, b]) => a === me || b === me); if (f) o = f[0] === me ? f[1] : f[0]; } catch {} const rr = Math.min(n - 1, euAfter(i)); add(dayTs(rr), {k: 'eu', c: ck, i, o, done: i < S.eu.next}); } } } catch {}
+    return M; }
+  const H = x => new Date(x).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+  const A0 = VIEWS.agm; VIEWS.agm = v => { A0(v); try { if ((SUB.t || 'mio') !== 'mio' || !S.fix || !S.fix.length) return;
+      const M = calData(), keys = Object.keys(M).map(Number).sort((a, b) => a - b); if (!keys.length) return;
+      const first = new Date(keys[0]), last = new Date(keys[keys.length - 1]), nM = (last.getFullYear() - first.getFullYear()) * 12 + last.getMonth() - first.getMonth() + 1;
+      const today = d0(Date.now()); if (SUB.cmo == null){ const tg = (M[d0(dayTs(Math.min(S.round || 0, S.fix.length - 1)))] ? new Date(dayTs(Math.min(S.round || 0, S.fix.length - 1))) : first); SUB.cmo = Math.max(0, Math.min(nM - 1, (tg.getFullYear() - first.getFullYear()) * 12 + tg.getMonth() - first.getMonth())); }
+      const mo = new Date(first.getFullYear(), first.getMonth() + SUB.cmo, 1), y = mo.getFullYear(), m = mo.getMonth(), dim = new Date(y, m + 1, 0).getDate(), off = (new Date(y, m, 1).getDay() + 6) % 7;
+      const sel = SUB.cds != null ? SUB.cds : (M[today] ? today : null);
+      const anyMk = keys.some(k => { const z = new Date(k); return z.getMonth() === m && M[k].mk; });
+      let cells = ''; for (let i = 0; i < off; i++) cells += '<div class="d x"></div>';
+      for (let dd = 1; dd <= dim; dd++){ const k = new Date(y, m, dd).getTime(), c = M[k], lg = c && c.ev.find(e => e.k === 'lg'), eu = c && c.ev.find(e => e.k === 'eu');
+        let mid = ''; if (lg){ mid = `<span style="opacity:${lg.res ? .65 : 1};line-height:0">${crest(lg.opp, 20)}</span>` + (lg.res ? `<span class="r" style="background:${lg.res.w === 'V' ? '#00c389' : lg.res.w === 'P' ? '#ef4444' : '#facc15'};color:#0b1530">${lg.res.w}</span>` : `<span class="r" style="background:${lg.home ? '#1e3a8a' : '#7f1d1d'}">${lg.home ? 'C' : 'T'}${lg.dby ? '🔥' : ''}</span>`); }
+        if (eu) mid += `<span class="r" style="background:#a16207">🌟</span>`;
+        cells += `<button class="d ${sel === k ? 'sel' : ''}" data-cd="${k}"><span class="n ${k === today ? 't' : ''}">${dd}</span>${mid}${c && (c.mk || c.nt) ? `<span class="fcbr" style="background:${c.nt ? '#facc15' : '#00c389'}"></span>` : ''}</button>`; }
+      let det = ''; if (sel != null){ const c = M[sel], L = []; const ds = new Date(sel).toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+        if (c){ c.ev.forEach(e => { if (e.k === 'lg') L.push(`<div class="ro">${crest(e.opp, 30)}<div style="flex:1"><b>${e.home ? esc(MYN) + ' – ' + esc(TEAMS[e.opp][0]) : esc(TEAMS[e.opp][0]) + ' – ' + esc(MYN)}</b><small>${e.r + 1}ª giornata · ${e.home ? 'in casa' : 'in trasferta'}${e.ko ? ' · calcio d’inizio ' + H(e.ko) : ''}${e.dby ? ' · 🔥 DERBY' : ''}</small></div>${e.res ? `<b>${e.res.s}</b>` : ''}</div>`);
+            if (e.k === 'eu') L.push(`<div class="ro"><span style="font-size:22px">🌟</span><div style="flex:1"><b>${esc(EUC[e.c][0])}</b><small>${e.o != null && FCW.clubs[e.o] ? 'contro ' + esc(FCW.clubs[e.o][0]) : 'avversario da sorteggiare'} · alle ${EUT[e.c]}, dopo la giornata</small></div><b>${e.done ? 'giocata' : ''}</b></div>`); });
+          if (c.mk) L.push(`<div class="ro"><span style="font-size:20px">💶</span><div><b>Mercato aperto</b><small>${esc((mktWin().msg) || '')}</small></div></div>`);
+          if (c.nt) L.push(`<div class="ro"><span style="font-size:20px">🌍</span><div><b>Pausa nazionali dopo questa giornata</b><small>I convocati partono: tornano più stanchi, a volte infortunati</small></div></div>`); }
+        if (!L.length) L.push('<div class="ro"><span style="font-size:20px">·</span><div><b>Niente in programma</b><small>Giorno di allenamento</small></div></div>');
+        det = `<div class="det"><b style="text-transform:capitalize">${esc(ds)}</b>${L.join('')}</div>`; }
+      const box = document.createElement('div'); box.className = 'fcal';
+      box.innerHTML = `<div class="hd"><button data-cm="-1" aria-label="Mese prima" ${SUB.cmo <= 0 ? 'disabled' : ''}>‹</button><div class="mt"><b>${mo.toLocaleDateString('it-IT', {month: 'long', year: 'numeric'})}</b><small>${mktOpen() ? '💶 ' + esc(mktWin().msg || 'Mercato aperto') : anyMk ? 'Mercato aperto in alcuni giorni del mese' : ''}</small></div><button data-cm="1" aria-label="Mese dopo" ${SUB.cmo >= nM - 1 ? 'disabled' : ''}>›</button></div>
+        <div class="wd"><span>LUN</span><span>MAR</span><span>MER</span><span>GIO</span><span>VEN</span><span>SAB</span><span>DOM</span></div><div class="gr" style="margin-top:4px">${cells}</div>
+        <div class="lg"><span><i style="background:#1e3a8a"></i>C casa</span><span><i style="background:#7f1d1d"></i>T trasferta</span><span><i style="background:#a16207"></i>🌟 coppe</span><span><i style="background:#00c389"></i>mercato aperto</span><span><i style="background:#facc15"></i>nazionali</span><span>🔥 derby</span></div>${det}`;
+      const tabs = v.querySelector('.tabs'); (tabs ? tabs : v.firstChild) ? (tabs || v.firstElementChild).after(box) : v.prepend(box);
+      box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { SUB.cmo += +b.dataset.cm; SUB.cds = null; draw(); });
+      box.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { SUB.cds = +b.dataset.cd; draw(); });
+    } catch (e){ console.warn('calendario', e); } };
 }
 </script>
 <style id="fcTheme">
