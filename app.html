@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230o';
+const BUILD = 'b20261230p';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1746,6 +1746,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['💰 Spostare budget sugli ingaggi', 'Se sposti soldi dal budget agli ingaggi (tocca Budget o Ingaggi in cima al Mercato), il tetto ingaggi più alto resta anche dopo aver chiuso e riaperto il gioco, fino a fine stagione.'],
   ['🏟️ Soldi del club in alto', 'In alto vedi due cifre: 💼 i tuoi soldi da manager (stipendio a ogni giornata giocata) e 🏟️ il budget del club per il mercato. Tocca 🏟️ per andare ai Trasferimenti.'],
   ['🛒 Acquisti dei manager (admin)', 'L’admin vede in Admin → Mercato → Movimenti quanti acquisti ha già fatto ogni manager nella finestra di mercato (es. 3/10) e quanti giocatori ha in rosa.'],
+  ['🆓 Svincolati per ruolo', 'La lista degli svincolati è divisa per ruolo (portieri, difensori, centrocampisti, esterni, attaccanti) e dentro ogni ruolo va dal più forte. Toccando «Tratta» si apre sempre il giocatore che vedi nella lista.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9277,6 +9278,17 @@ commit;`;
         `<button class="btn" id="abRf" style="margin-top:8px">🔄 Aggiorna</button>`;
       const anchor = v.querySelector('.admSub') || v.querySelector('.admNav'); if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else v.prepend(b);
       b.querySelector('#abRf').onclick = () => { AB.at = 0; toast('Aggiorno…'); abLoad(); }; } catch (e){ console.warn('abv', e); } }; }
+
+/* b20261230p: svincolati per ruolo + «la lista è cambiata» risolto: la finestra usa lo stesso elenco mostrato nella pagina (FA.last) */
+{ const RN = {POR: '🧤 Portieri', TD: '🛡️ Difensori', TS: '🛡️ Difensori', DC: '🛡️ Difensori', CDC: '⚙️ Centrocampisti', REG: '⚙️ Centrocampisti', CC: '⚙️ Centrocampisti', COC: '⚙️ Centrocampisti', ED: '⚡ Esterni', ES: '⚡ Esterni', AD: '🎯 Attaccanti', AS: '🎯 Attaccanti', ATT: '🎯 Attaccanti'};
+  const V0 = VIEWS.fsvi; if (V0) VIEWS.fsvi = function(v){ const r = V0.apply(this, arguments); try { FA.last = {}; FA.lastCi = (() => { try { return MYCI(); } catch { return null; } })(); faPool().forEach(x => FA.last[x.wid] = x);
+      const cards = [...v.querySelectorAll('[data-fa]')]; if (!cards.length) return r; const box = cards[0].parentElement; const roleOf = c => (FA.last[+c.dataset.fa] || {}).role || '';
+      cards.sort((a, b) => rOrd(roleOf(a)) - rOrd(roleOf(b)) || ((FA.last[+b.dataset.fa] || {}).ovr || 0) - ((FA.last[+a.dataset.fa] || {}).ovr || 0));
+      let last = null; cards.forEach(c => { const g = RN[roleOf(c)] || 'Altri'; if (g !== last){ last = g; const h = document.createElement('div'); h.style.cssText = 'font:800 13px Inter;color:#9fb0d6;letter-spacing:.04em;margin:14px 2px 6px'; h.textContent = g.toUpperCase() + ' · ' + cards.filter(x => (RN[roleOf(x)] || 'Altri') === g).length; box.appendChild(h); } box.appendChild(c); }); } catch (e){ console.warn('fsvi role', e); } return r; };
+  const f1 = window.faModal; if (f1) window.faModal = function(wid){ try { const x = (FA.last || {})[wid], pool0 = window.faPool;
+      if (x && !pool0().some(q => q.wid === wid)){ const s = SEA(), inMine = (S.roster || []).some(p => p.wid === wid), tk = ((S.faT || {})[s] || {})[wid], gone = (FA.gone || {})[wid];
+        if (!inMine && !tk && !gone){ try { sackAdmin(`🆓 Svincolato recuperato dalla lista mostrata (${MYN}): wid ${wid}, ci pagina ${FA.lastCi}, ci adesso ${(() => { try { return MYCI(); } catch { return '?'; } })()}, pool ${pool0().length}, versione ${BUILD}`); } catch {}
+          window.faPool = () => pool0().concat([x]); try { return f1.apply(this, arguments); } finally { window.faPool = pool0; } } } } catch {} return f1.apply(this, arguments); }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
