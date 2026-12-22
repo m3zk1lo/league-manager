@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232m';
+const BUILD = 'b20261232n';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -4434,7 +4434,7 @@ function hvControls(ctl, ck, my, R0){ const C = HV.cur, D = C.D, mm = Math.floor
 async function hvPost(D, st){ try { const ti = [D.hi, D.ai], id = D.id; if (SHARED[id]) return; const F = await hvFinal(D.r, D.hi, D.ai); if (!F) return; await realPost(D.r, D.hi, D.ai, F.hg, F.ag, true, F.ev); await realSync(); setTimeout(() => { try { deadlineTick(); } catch {} }, 500); } catch {} }
 
 /* in «Partite in diretta»: anche le sfide tra manager */
-{ const LV0 = VIEWS.live; VIEWS.live = v => { LV0(v); try { LVX0(v); } catch (e){ console.warn('lv0', e); } }; function LVX0(v){ if (!REAL || !SCHED || seasonLocked()) return; const r = leagueRound(), dl = deadline(r); if (!dl) return; const ko = (a, b) => koM(r, a, b) || dl; const L = (S.fix[r] || []).filter(([a, b]) => TAKEN[TEAMS[a][6]] || TAKEN[TEAMS[b][6]]); if (!L.length) return;
+{ const LV0 = VIEWS.live; VIEWS.live = v => { LV0(v); try { LVX0(v); } catch (e){ console.warn('lv0', e); } }; function LVX0(v){ if (true) return; /* b20261232n: doppione del palinsesto */ if (!REAL || !SCHED || seasonLocked()) return; const r = leagueRound(), dl = deadline(r); if (!dl) return; const ko = (a, b) => koM(r, a, b) || dl; const L = (S.fix[r] || []).filter(([a, b]) => TAKEN[TEAMS[a][6]] || TAKEN[TEAMS[b][6]]); if (!L.length) return;
   const now = Date.now(), d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'text-align:left;margin:0 0 10px';
   d.className = 'card lvcard'; d.innerHTML = `<div class="lvhd"><b>🔴 Partite dei manager</b><span>${r + 1}ª giornata</span></div><p class="hint" style="margin:0 0 4px">Tocca 📺 per guardare la diretta, 👁️ per l’anteprima.</p>${L.map(([a, b], k) => { const K = ko(a, b), on = now >= K && now < hvEnd({ko: K}), fin = now >= hvEnd({ko: K}); return lvRow({k: on ? 'on' : fin ? 'end' : '', t: on ? '🔴 LIVE' : fin ? 'Finale' : lvTime(K), hn: TEAMS[a][0], an: TEAMS[b][0], hm: liveNm(a), am: liveNm(b), ty: mtTag(!!calMg(a), !!calMg(b)), mid: 'vs', btn: `<button class="lvbt ${now >= K ? 'go' : ''}" data-hv="${k}">${now >= K ? '📺' : '👁️'}</button>`, me: a === ME || b === ME}); }).join('')}`;
   v.prepend(d); d.querySelectorAll('[data-hv]').forEach(x => x.onclick = () => { const [a, b] = L[+x.dataset.hv]; hvOpen(r, a, b); }); } }
@@ -10213,7 +10213,7 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
     b.querySelector('#tkB').onclick = () => pay(p, '🎟️ Biglietto diretta', () => { S.tix = S.tix || {}; S.tix[key(r, hci, aci)] = 1; save(); });
     b.querySelector('#tkA').onclick = () => pay(ab, '🎫 Abbonamento diretta', () => { S.abb = S.abb || {}; S.abb['c' + hci] = S.season || 1; save(); }); };
   /* i bottoni 📺 delle liste che c'erano già passano dal biglietto */
-  document.addEventListener('click', e => { try { if (ROUTE !== 'live' || window.__tkOK) return; const bt = e.target.closest('[data-al],[data-hv]'); if (!bt || !bt.textContent.includes('📺')) return; const row = bt.closest('.lvm'); if (!row) return;
+  document.addEventListener('click', e => { try { if (ROUTE !== 'live' || window.__tkOK) return; const bt = e.target.closest('[data-al],[data-hv]'); if (!bt || !bt.textContent.includes('📺')) return; const row = bt.closest('.lvm'); if (!row || row.querySelector('.lvt.end')) return;
       const hn = (row.querySelector('.lvh .lvn b') || {}).textContent, an = (row.querySelector('.lva .lvn b') || {}).textContent, hci = ciBy(hn), aci = ciBy(an); if (hci < 0 || aci < 0) return; const g = curGR(), r = g ? g.r : (S.round || 0);
       if (has(r, hci, aci) || (!TAKEN[hci] && !TAKEN[aci])) return; e.preventDefault(); e.stopPropagation(); tkGate({r, hci, aci, hn, an}, () => { window.__tkOK = 1; try { bt.click(); } finally { window.__tkOK = 0; } }); } catch (x){ console.warn('tk', x); } }, true);
   /* palinsesto ora per ora */
