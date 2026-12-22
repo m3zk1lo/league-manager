@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233w';
+const BUILD = 'b20261233x';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1796,6 +1796,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏁 Risultati delle partite contro la CPU', 'Se un manager non apre il gioco, la sua partita contro la CPU viene giocata lo stesso all’orario (gioca il vice con la formazione salvata) e il risultato viene registrato appena qualcuno apre il palinsesto. Il risultato è lo stesso per tutti. Regola in più: se una partita è finita da 40 minuti e non ha ancora il risultato (per esempio perché il club ha avuto un manager dopo la partita), il gioco la calcola da solo come una partita della CPU e il risultato vale per tutti.'],
   ['📋 Prepartita', 'Formazione e modulo, tattica e specialisti ora sono in un solo posto: 📋 Prepartita (in Home e nella sezione Rosa). Puoi prepararla quando vuoi, anche il giorno prima: resta salvata. Prima di entrare in partita, se non hai ancora confermato la squadra per quella giornata, il gioco ti porta al Prepartita. Se non entri, gioca il vice con le scelte salvate. Quando vai in campo con la squadra già confermata, compare un riepilogo (modulo, titolari, tattica, specialisti): «Confermo e vado in campo» oppure «Cambio qualcosa prima». Nelle partite contro un altro manager, se apri il Prepartita prima di entrare hai 4 minuti per sistemare la squadra: poi si conferma da solo con le scelte salvate.'],
   ['🚑 Due tipi di infortunio in partita', 'Acciacco 🩹: il giocatore ha preso una botta, la partita si ferma 30 secondi e decidi tu se lasciarlo in campo (rende di meno) o cambiarlo; fuori 1 giornata. Infortunio grave 🚑: esce in ambulanza e va sostituito per forza, la partita si ferma 60 secondi come una pausa (non conta tra le 3 pause tattiche): se non scegli chi entra, il cambio lo fa il vice; fuori 2-4 giornate.'],
+  ['✉️ Posta', 'In alto i filtri: Tutti, Da leggere, ⚡ Da fare (offerte da decidere, chat dei giocatori a cui rispondere, promesse), Mercato, Squadra, Società, Partite. I messaggi da leggere hanno la barra blu e il pallino; quelli già letti sono più chiari. Lo stesso messaggio arrivato più volte è una riga sola con «×N». I messaggi letti vanno da soli nell’Archivio dopo 2 giornate (o con «🗄️ Archivia»); quelli da fare restano finché non decidi. Il numero rosso conta solo i messaggi da leggere.'],
   ['🎬 Sintesi «90° minuto» e tabellino', 'Finita la partita arriva nella posta (e come avviso) «🎬 Sintesi»: le azioni salienti sul campo con la cronaca, i gol anche al rallentatore, parate, pali e cartellini. «▶️ Guarda tutte» le fa vedere di fila. Nella scheda «🖼️ Tabellino» c’è l’immagine con risultato, marcatori, statistiche e migliore in campo, da salvare o condividere nel gruppo. La sintesi si apre anche toccando qualsiasi partita finita (Calendario, Partite in diretta, Incontri del campionato) con il tasto «🎬 Guarda la sintesi». È uguale per tutti.'],
   ['🎬 Eventi in sovraimpressione', 'In diretta gol, gialli, rossi, infortuni e rigori parati escono in un riquadro grande in mezzo allo schermo per 4 secondi, poi spariscono da soli (tocca per chiuderli prima). Se succedono più cose insieme escono una dopo l’altra.'],
   ['🆕 Novità del gioco', 'A ogni aggiornamento, quando apri il gioco esce una finestra con le novità: immagini e spiegazione, una pagina per ogni novità. Si chiude dopo aver letto tutto (casella «Ho letto tutte le novità»). Esce una volta sola; per rivederle: menu ☰ → «🆕 Novità».'],
@@ -10904,6 +10905,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     {k: 'ntf1', d: '22/12', t: '🔔 Scegli le tue notifiche', img: 'nov/notifiche.jpg', li: ['Menu ☰ → «🔔 Notifiche».', 'Accendi o spegni: Partite, Trattative, Offerte CPU, Aste, Annunci, Messaggi.', 'Puoi chiedere «niente notifiche di notte» (dalle 23 alle 8).', 'Gli avvisi dell’admin arrivano sempre.']},
     {k: 'crq1', d: '22/12', t: '📝 Nuovi manager: richiesta del club', img: 'nov/richiesta-club.jpg', li: ['Chi entra adesso sceglie tra i club liberi permessi dal suo patentino.', 'Manda la richiesta all’admin, con due righe se vuole.', 'L’admin accetta o rifiuta: arriva una notifica.', 'Se accetta, il club è suo e il gioco si apre da solo.']},
     {k: 'inj2', d: '22/12', t: '🚑 Due tipi di infortunio', img: '', li: ['🩹 Acciacco: la partita si ferma 30 secondi, decidi tu se lasciarlo in campo (rende di meno) o cambiarlo.', '🚑 Infortunio grave: esce in ambulanza, la partita si ferma 60 secondi e devi scegliere chi entra.', 'Se non scegli, il cambio lo fa il vice.', 'Le pause per infortunio non contano tra le 3 pause tattiche.']},
+    {k: 'pm1', d: '22/12', t: '✉️ Posta più chiara', img: '', li: ['Filtri in alto: Da leggere, ⚡ Da fare, Mercato, Squadra, Società, Partite.', 'Niente doppioni: lo stesso messaggio è una riga sola con «×2».', 'I messaggi letti vanno nell’Archivio dopo 2 giornate. Tasto «✓ Segna tutto letto».']},
     {k: 'hl1', d: '22/12', t: '🎬 Sintesi «90° minuto»', img: '', li: ['Dopo ogni partita arriva nella posta la sintesi con le azioni salienti, anche al rallentatore.', 'Nella scheda «🖼️ Tabellino» trovi l’immagine da salvare o mandare nel gruppo WhatsApp.', 'Toccando qualsiasi partita finita c’è il tasto «🎬 Guarda la sintesi».']},
     {k: 'ev1', d: '22/12', t: '🎬 Gol e cartellini in grande', img: '', li: ['In diretta gol, gialli, rossi, infortuni e rigori parati escono in un riquadro grande per 4 secondi.', 'Se succedono più cose insieme escono una dopo l’altra. Tocca il riquadro per chiuderlo prima.']},
     {k: 'res1', d: '22/12', t: '🏁 Ogni partita ha il suo risultato', img: '', li: ['Se una partita resta senza risultato (per esempio perché il club ha cambiato manager dopo la partita), dopo 40 minuti il gioco la calcola da solo.', 'Il risultato è uguale per tutti e conta in classifica.']}];
@@ -11090,6 +11092,59 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   { const ML0 = mailModal; mailModal = function(id){ const m = (S.mail || []).find(x => x.id === id); if (m && m.act && m.act.t === 'hl'){ m.read = true; save(); try { res(); } catch {} return hlMail(m.act); } return ML0.apply(this, arguments); }; }
 })();
 </script>
+<script>
+/* b20261233x: ✉️ POSTA PIÙ CHIARA (banco di prova https://claude.ai/artifact/SPaNmv62VRPwuNnRuXDYTK approvato da Luca) */
+(function(){
+  const css = document.createElement('style'); css.textContent = `
+  .pmH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 10px}.pmH button{background:#1d2f5e;color:#cfe0ff;border:0;border-radius:9px;padding:8px 10px;font:800 12.5px Inter}
+  .pmT{display:flex;margin:0 0 10px;background:#13224a;border-radius:11px;padding:4px}.pmT button{flex:1;border:0;background:none;color:#cfe0ff;font:800 13.5px Inter;padding:9px;border-radius:8px}.pmT button.on{background:#2563eb;color:#fff}
+  .pmC{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}.pmC button{flex:0 0 auto;border:1.5px solid #2b4280;background:#13224a;color:#cfe0ff;border-radius:20px;padding:7px 12px;font:700 13px Inter}.pmC button.on{background:#fff;color:#0b1a3a;border-color:#fff}.pmC i{font-style:normal;background:#e11d48;color:#fff;border-radius:10px;padding:0 6px;margin-left:5px;font-size:11px}
+  .pmG{font:800 12px Inter;color:#9fb2dd;letter-spacing:.5px;margin:14px 2px 6px;text-transform:uppercase}
+  .pmM{display:flex;gap:10px;align-items:center;background:#13224a;border-radius:12px;padding:11px 12px;margin-bottom:7px;border-left:5px solid transparent;cursor:pointer}
+  .pmM.un{border-left-color:#3b82f6;background:#17306a}.pmM.rd{opacity:.62}.pmM .tx{flex:1;min-width:0}.pmM .t{font:600 14.5px Inter;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pmM.un .t{font-weight:800}
+  .pmM .s{font:500 12.5px Inter;color:#9fb2dd}.pmD{width:10px;height:10px;border-radius:50%;background:#3b82f6;flex:0 0 auto}
+  .pmB{font:800 11px Inter;border-radius:8px;padding:3px 7px;white-space:nowrap}.pmB.a{background:#facc15;color:#1a1a00}.pmB.x{background:#334155;color:#cbd5e1}
+  .pmE{text-align:center;color:#9fb2dd;padding:30px}.pmAr{margin-top:12px;display:flex;gap:8px}.pmAr button{flex:1}`;
+  document.head.appendChild(css);
+  const strip = s => String(s || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+  const catOf = m => { const s = strip(m.subj) + ' ' + strip(m.body).slice(0, 80), f = String(m.from || ''), t = m.act && m.act.t;
+    if (t === 'hl' || /sintesi|risultat|derby|arbitr|giudice|calcio d.inizio|prepartita|in diretta/i.test(s) || /Designatore|Commissione|Giudice|LM Sport/i.test(f)) return 'par';
+    if (t === 'cpuoff' || /vuole |offert|trattativ|prestit|asta|aste|clausol|svincol|mercato|acquist|cession|ceduto|procurator|annunc|riscatt|recompra/i.test(s) || /Mercato|Procuratore|Osservator/i.test(f)) return 'mer';
+    if (t === 'pch' || t === 'promise' || /contratt|rinnov|infort|squalific|chat|ti ha scritto|messaggio|allenament|morale|spogliatoio|malat|febbre|crescita|forma/i.test(s) || /Staff|Spogliatoio|Capitano|Settore|Segretario/i.test(f)) return 'squ';
+    return 'soc'; };
+  const todo = m => { const a = m.act; if (!a || a.done) return false; if (a.t === 'cpuoff') return !!(typeof P === 'function' && P(a.pid)); if (a.t === 'promise') return true;
+    if (a.t === 'pch'){ try { const L = (S.pch || {})[a.pid] || []; return L.some(x => x.w === 'p' && x.open); } catch { return false; } } return false; };
+  const key = m => strip(m.from) + '|' + strip(m.subj).toLowerCase();
+  const groups = () => { const G = new Map(); (S.mail || []).forEach(m => { const k = key(m); let g = G.get(k); if (!g){ g = {k, m, all: [], un: false}; G.set(k, g); } g.all.push(m); if (!m.read) g.un = true; if ((m.r || 0) > (g.m.r || 0) || ((m.r || 0) === (g.m.r || 0) && m.id > g.m.id)) g.m = m; });
+    return [...G.values()].map(g => { const m = g.m, td = todo(m), arc = m.arc || (!g.un && !td && (S.round || 0) - (m.r || 0) >= 2); return {...g, td, arc, c: catOf(m), n: g.all.length}; }); };
+  window.mailGroups = groups;
+  const CAT = [['all', 'Tutti'], ['un', 'Da leggere'], ['td', '⚡ Da fare'], ['mer', '🤝 Mercato'], ['squ', '👕 Squadra'], ['soc', '🏢 Società'], ['par', '⚽ Partite']];
+  VIEWS.posta = v => { const F = SUB.pmf || 'all', A = !!SUB.pma, all = groups(), L = all.filter(g => A ? g.arc : !g.arc), cnt = {un: L.filter(g => g.un).length, td: L.filter(g => g.td).length};
+    const sel = L.filter(g => F === 'all' || (F === 'un' ? g.un : F === 'td' ? g.td : g.c === F)), by = {};
+    sel.forEach(g => (by[g.m.r || 0] = by[g.m.r || 0] || []).push(g));
+    const rows = Object.keys(by).sort((a, b) => b - a).map(r => `<div class="pmG">${+r === (S.round || 0) ? 'Oggi · ' : ''}${+r + 1}ª giornata</div>` + by[r].sort((a, b) => (b.td - a.td) || (b.un - a.un) || (b.m.id - a.m.id)).map(g => `<div class="pmM ${g.un ? 'un' : 'rd'}" data-pm="${g.m.id}"><div class="tx"><div class="t">${esc(g.m.subj)}${g.n > 1 ? ` <span class="pmB x">×${g.n}</span>` : ''}</div><div class="s">${esc(g.m.from)}</div></div>${g.td ? '<span class="pmB a">⚡ da fare</span>' : ''}${g.un ? '<span class="pmD"></span>' : ''}</div>`).join('')).join('');
+    v.innerHTML = `<div class="wrap"><div class="pmH"><div class="h1" style="margin:0">✉️ Posta</div><button data-pmall>✓ Segna tutto letto</button></div>
+      <div class="pmT"><button data-pmv="0" class="${A ? '' : 'on'}">📥 In arrivo</button><button data-pmv="1" class="${A ? 'on' : ''}">🗄️ Archivio (${all.filter(g => g.arc).length})</button></div>
+      <div class="pmC">${CAT.map(([k, l]) => `<button data-pmf="${k}" class="${F === k ? 'on' : ''}">${l}${cnt[k] ? `<i>${cnt[k]}</i>` : ''}</button>`).join('')}</div>
+      ${rows || `<div class="pmE">${A ? 'L’archivio è vuoto.' : 'Nessun messaggio qui 👍'}</div>`}
+      ${A ? '' : '<p class="hint" style="margin-top:10px">I messaggi già letti vanno da soli nell’Archivio dopo 2 giornate. Quelli «⚡ da fare» restano finché non decidi.</p>'}</div>`;
+    v.querySelectorAll('[data-pmf]').forEach(b => b.onclick = () => { SUB.pmf = b.dataset.pmf; draw(); });
+    v.querySelectorAll('[data-pmv]').forEach(b => b.onclick = () => { SUB.pma = b.dataset.pmv === '1'; draw(); });
+    v.querySelector('[data-pmall]').onclick = () => { (S.mail || []).forEach(m => m.read = true); save(); try { res(); } catch {} draw(); };
+    v.querySelectorAll('[data-pm]').forEach(r => r.onclick = () => mailModal(+r.dataset.pm)); };
+  /* aprendo un messaggio: letti anche i doppioni, tasto Archivia */
+  { const MM0 = mailModal; mailModal = function(id){ const m = (S.mail || []).find(x => x.id === id); if (m){ const k = key(m); (S.mail || []).forEach(x => { if (key(x) === k) x.read = true; }); }
+      const out = MM0.apply(this, arguments);
+      try { if (m && !document.querySelector('.hlO')){ const L = document.querySelectorAll('.ov .mb'), box = L[L.length - 1]; if (box && !box.querySelector('.pmAr')){ const d = document.createElement('div'); d.className = 'pmAr'; const k = key(m);
+          d.innerHTML = m.arc ? '<button class="btn gr" data-u>📥 Rimetti in arrivo</button>' : '<button class="btn gr" data-a>🗄️ Archivia</button>'; box.appendChild(d);
+          d.querySelector('button').onclick = () => { const v = !m.arc; (S.mail || []).forEach(x => { if (key(x) === k) x.arc = v; }); save(); try { closeModal(); } catch {} try { draw(); } catch {} }; } } } catch {}
+      try { save(); res(); } catch {} return out; }; }
+  /* numero rosso = messaggi da leggere senza doppioni */
+  { const R0 = res; res = function(){ const out = R0.apply(this, arguments); try { const n = groups().filter(g => g.un && !g.arc).length, b = document.getElementById('nMail'); if (b){ b.hidden = !n; b.textContent = n; } } catch {} return out; }; }
+  try { res(); } catch {}
+})();
+</script>
+
 
 
 
