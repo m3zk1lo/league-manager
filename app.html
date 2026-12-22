@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233a';
+const BUILD = 'b20261233b';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1788,6 +1788,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🔁 Allenare i giocatori in prestito', 'Puoi allenare con i PA anche i giocatori che hai in prestito. Se il prestito è da un altro manager, a fine prestito tornano da lui con i miglioramenti; se è da un club della CPU, i miglioramenti restano al giocatore.'],
   ['🔁 Giocatori in prestito da te', 'Un giocatore che hai in prestito da un altro club o da un altro manager non è tuo: non riceve offerte dalla CPU, non riceve proposte dagli altri manager e non lo puoi vendere.'],
   ['📊 Partite finite', 'Nel palinsesto e negli Incontri dei campionati, tocca una partita finita: vedi risultato, marcatori, assist, cartellini, cambi, statistiche e voti. Per le partite tra squadre della CPU i dettagli sono generati dal gioco, uguali per tutti.'],
+  ['👀 Biglietti e spettatori delle dirette', 'Per guardare in diretta la partita di un altro manager compri il biglietto. I soldi vanno sempre a un manager vero: se giocano due manager, a chi gioca in casa; se un manager gioca contro la CPU, al suo club (anche quando gioca fuori casa). Il manager in campo vede in alto nella diretta chi sta guardando la sua partita.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10204,21 +10205,21 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
   const TKC = {}; const tkLoad = async uid => { const c = TKC[uid]; if (c && Date.now() - c.at < 120e3) return c.tk; let tk = null; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_prep').eq('id', 'mgm_' + uid).maybeSingle(); tk = data && data.data && data.data.tk; } catch {} TKC[uid] = {tk, at: Date.now()}; return tk; };
   const tkDef = () => { let r = 10; try { r = bizRef(); } catch {} return {c: Math.round(r * .6), t: Math.round(r * 1.15), v: Math.round(r * 3.6)}; };
   const mine = () => { try { return MYCI(); } catch { return -1; } };
-  const free = (hci, aci) => ISADMIN || hci === mine() || aci === mine() || (S.abb && S.abb['c' + hci] === (S.season || 1));
+  const free = (hci, aci) => ISADMIN || hci === mine() || aci === mine() || (S.abb && (S.abb['c' + (TAKEN[hci] ? hci : aci)] === (S.season || 1)));
   const key = (r, hci, aci) => `pl-${S.season || 1}-${r}-${hci}-${aci}`;
   const has = (r, hci, aci) => free(hci, aci) || !!(S.tix && S.tix[key(r, hci, aci)]);
   /* finestra del biglietto */
-  window.tkGate = async (o, go) => { const {r, hci, aci, hn, an} = o; if (has(r, hci, aci)) return go(); const hu = TAKEN[hci], au = TAKEN[aci]; if (!hu && !au) return go();
-    const T0 = (hu && await tkLoad(hu)) || tkDef(), p = Math.max(1, Math.round(T0.t || tkDef().t)), ab = p * 15, hm = hu ? uName(hu) : null;
+  window.tkGate = async (o, go) => { const {r, hci, aci, hn, an} = o; if (has(r, hci, aci)) return go(); const hu = TAKEN[hci], au = TAKEN[aci]; if (!hu && !au) return go(); const ru = hu || au, rn = hu ? hn : an, rci = hu ? hci : aci;
+    const T0 = (await tkLoad(ru)) || tkDef(), p = Math.max(1, Math.round(T0.t || tkDef().t)), ab = p * 15, hm = uName(ru);
     const b = modal('🎟️ Biglietto per la diretta', `<div style="text-align:center;margin-bottom:10px"><div style="display:flex;justify-content:center;align-items:center;gap:12px">${crestOf(hn, 40)}<b style="font-size:18px">${esc(hn)} - ${esc(an)}</b>${crestOf(an, 40)}</div></div>
-      <p class="hint">Per guardare in diretta una partita degli altri manager compri il biglietto con il budget del tuo club. ${hm ? `Il prezzo lo decide il manager di casa, 🧑‍💼 ${esc(hm)} (prezzo della Tribuna nel suo Botteghino), e i soldi vanno in cassa alla <b>${esc(hn)}</b>.` : 'In casa gioca un club della CPU: prezzo normale della Tribuna.'}</p>
-      <div style="display:grid;gap:8px"><button class="btn g" id="tkB" style="height:52px">🎟️ Biglietto per questa partita · ${fmtM(p)}</button><button class="btn" id="tkA" style="height:52px">🎫 Abbonamento: tutte le partite in casa di ${esc(hn)} in questa stagione (15 biglietti) · ${fmtM(ab)}</button></div>
+      <p class="hint">Per guardare in diretta una partita degli altri manager compri il biglietto con il budget del tuo club. ${hu && au ? `Giocano due manager veri: il prezzo lo decide chi gioca in casa, 🧑‍💼 ${esc(hm)}, e i soldi vanno in cassa alla <b>${esc(hn)}</b>.` : `Il prezzo lo decide 🧑‍💼 ${esc(hm)} (Tribuna del suo Botteghino) e i soldi vanno in cassa alla <b>${esc(rn)}</b>${hu ? '' : ' (l’altra squadra è della CPU)'}.`} Il manager vede chi sta guardando la sua partita.</p>
+      <div style="display:grid;gap:8px"><button class="btn g" id="tkB" style="height:52px">🎟️ Biglietto per questa partita · ${fmtM(p)}</button><button class="btn" id="tkA" style="height:52px">🎫 Abbonamento: tutte le partite di ${esc(rn)} in questa stagione (15 biglietti) · ${fmtM(ab)}</button></div>
       <p class="hint" style="margin-top:8px">Il tuo budget: ${fmtM(S.money)}. Le partite del tuo club le guardi gratis.</p>`);
     const pay = (amt, what, after) => { if ((S.money || 0) < amt) return toast('Budget insufficiente'); S.money -= amt; try { bizLog(what, -amt, `${hn} - ${an}`); } catch {} save();
-      if (hu && hu !== (LMUSER && LMUSER.id) && sb) sb.from('docs').upsert({col: 'gioco_gift', id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), data: {uid: hu, money: amt, msg: `${what} venduto a ${NICK || 'un manager'} (${MYN}) per ${hn} - ${an}.`, by: LMUSER.id, ts: Date.now(), done: false}}).then(() => {}, () => {});
+      if (ru && ru !== (LMUSER && LMUSER.id) && sb) sb.from('docs').upsert({col: 'gioco_gift', id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), data: {uid: ru, money: amt, msg: `${what} venduto a ${NICK || 'un manager'} (${MYN}) per ${hn} - ${an}.`, by: LMUSER.id, ts: Date.now(), done: false}}).then(() => {}, () => {});
       after(); closeModal(); toast('🎟️ Buona partita!'); setTimeout(go, 200); };
     b.querySelector('#tkB').onclick = () => pay(p, '🎟️ Biglietto diretta', () => { S.tix = S.tix || {}; S.tix[key(r, hci, aci)] = 1; save(); });
-    b.querySelector('#tkA').onclick = () => pay(ab, '🎫 Abbonamento diretta', () => { S.abb = S.abb || {}; S.abb['c' + hci] = S.season || 1; save(); }); };
+    b.querySelector('#tkA').onclick = () => pay(ab, '🎫 Abbonamento diretta', () => { S.abb = S.abb || {}; S.abb['c' + rci] = S.season || 1; save(); }); };
   /* i bottoni 📺 delle liste che c'erano già passano dal biglietto */
   document.addEventListener('click', e => { try { if (ROUTE !== 'live' || window.__tkOK) return; const bt = e.target.closest('[data-al],[data-hv]'); if (!bt || !bt.textContent.includes('📺')) return; const row = bt.closest('.lvm'); if (!row || row.querySelector('.lvt.end')) return;
       const hn = (row.querySelector('.lvh .lvn b') || {}).textContent, an = (row.querySelector('.lva .lvn b') || {}).textContent, hci = ciBy(hn), aci = ciBy(an); if (hci < 0 || aci < 0) return; const g = curGR(), r = g ? g.r : (S.round || 0);
@@ -10324,6 +10325,20 @@ window.cpuRecap = (fx, r, a, b, ko) => { const L = cpuLive(fx, r, a, b, ko), hc 
     try { const ids = WCLUBS[li] || [], T = {}; ids.forEach(ci => T[ci] = {ci, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0}); lgRounds(li).forEach(R => R.forEach(([a, b, x, y]) => { if (x == null || !T[a] || !T[b]) return; [[a, x, y], [b, y, x]].forEach(([ci, f, g]) => { const t = T[ci]; t.g++; t.gf += f; t.gs += g; f > g ? t.v++ : f === g ? t.n++ : t.p++; }); }));
       const L = Object.values(T).map(t => ({...t, pt: t.v * 3 + t.n, dr: t.gf - t.gs})).sort((a, b) => b.pt - a.pt || b.dr - a.dr || b.gf - a.gf); if (gp(L) > gp(base)) return L; } catch (e){ console.warn('lgT', e); } return base; };
   setInterval(() => { try { if (ROUTE === 'camp' && !document.querySelector('.ov,#hvw.on') && document.visibilityState === 'visible'){ const n = Object.keys(DONE).length; if (n !== window.__lgDN){ window.__lgDN = n; try { wresSync(); } catch {} draw(); } } } catch {} }, 60000); }
+
+/* b20261233b: spettatori delle dirette — chi guarda una partita non sua scrive gioco_prep spec_<uid>; i manager in campo vedono chi li guarda */
+{ const SP = {w: 0, r: 0, seen: {}, list: []};
+  const live = () => { try { const w = document.getElementById('hvw'); return w && w.offsetParent !== null && HV.cur && HV.cur.D ? HV.cur : null; } catch { return null; } };
+  const bar = () => { const C = live(); if (!C) return; const w = document.getElementById('hvw'); let b = document.getElementById('hvSpec'); const L = SP.list;
+    if (!L.length){ if (b) b.remove(); return; } if (!b){ b = document.createElement('div'); b.id = 'hvSpec'; b.style.cssText = 'margin:6px 10px;padding:6px 10px;border-radius:12px;background:#1e2f5c;border:1px solid #3b5bab;color:#e5e9f2;font:700 12px Inter;text-align:left'; }
+    if (w.firstChild !== b) w.insertBefore(b, w.firstChild);
+    b.innerHTML = `👀 ${L.length} ${L.length === 1 ? 'spettatore' : 'spettatori'}: ${L.map(x => esc(x.nick || '?') + (x.club ? ' <span style="opacity:.7">(' + esc(x.club) + ')</span>' : '')).join(', ')}`; };
+  setInterval(async () => { try { const C = live(); if (!C){ const b = document.getElementById('hvSpec'); if (b) b.remove(); SP.list = []; return; } const D = C.D; if (D.local || D.test || D.fr || !sb || !LMUSER || SOLO) return; const now = Date.now();
+      if (C.me === -1){ if (now - SP.w > 45000 || SP.did !== D.id){ SP.w = now; SP.did = D.id; let club = ''; try { club = lmNoClub() ? '' : MYN; } catch {} await sb.from('docs').upsert({col: 'gioco_prep', id: 'spec_' + LMUSER.id, data: {did: D.id, nick: NICK || '', club, uid: LMUSER.id, ts: now}}, {onConflict: 'col,id'}); } return; }
+      if (now - SP.r > 25000 || SP.rid !== D.id){ SP.r = now; SP.rid = D.id; const {data} = await sb.from('docs').select('data').eq('col', 'gioco_prep').like('id', 'spec_%').eq('data->>did', D.id).limit(100);
+        SP.list = (data || []).map(x => x.data).filter(x => x && x.uid !== LMUSER.id && now - (x.ts || 0) < 120000);
+        SP.list.forEach(x => { const k = D.id + x.uid; if (!SP.seen[k]){ SP.seen[k] = 1; try { toast('👀 ' + (x.nick || 'Un manager') + ' sta guardando la tua partita'); } catch {} } }); }
+      bar(); } catch (e){ console.warn('spec', e); } }, 4000); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
