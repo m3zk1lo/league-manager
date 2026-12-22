@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233v';
+const BUILD = 'b20261233w';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1796,6 +1796,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏁 Risultati delle partite contro la CPU', 'Se un manager non apre il gioco, la sua partita contro la CPU viene giocata lo stesso all’orario (gioca il vice con la formazione salvata) e il risultato viene registrato appena qualcuno apre il palinsesto. Il risultato è lo stesso per tutti. Regola in più: se una partita è finita da 40 minuti e non ha ancora il risultato (per esempio perché il club ha avuto un manager dopo la partita), il gioco la calcola da solo come una partita della CPU e il risultato vale per tutti.'],
   ['📋 Prepartita', 'Formazione e modulo, tattica e specialisti ora sono in un solo posto: 📋 Prepartita (in Home e nella sezione Rosa). Puoi prepararla quando vuoi, anche il giorno prima: resta salvata. Prima di entrare in partita, se non hai ancora confermato la squadra per quella giornata, il gioco ti porta al Prepartita. Se non entri, gioca il vice con le scelte salvate. Quando vai in campo con la squadra già confermata, compare un riepilogo (modulo, titolari, tattica, specialisti): «Confermo e vado in campo» oppure «Cambio qualcosa prima». Nelle partite contro un altro manager, se apri il Prepartita prima di entrare hai 4 minuti per sistemare la squadra: poi si conferma da solo con le scelte salvate.'],
   ['🚑 Due tipi di infortunio in partita', 'Acciacco 🩹: il giocatore ha preso una botta, la partita si ferma 30 secondi e decidi tu se lasciarlo in campo (rende di meno) o cambiarlo; fuori 1 giornata. Infortunio grave 🚑: esce in ambulanza e va sostituito per forza, la partita si ferma 60 secondi come una pausa (non conta tra le 3 pause tattiche): se non scegli chi entra, il cambio lo fa il vice; fuori 2-4 giornate.'],
+  ['🎬 Sintesi «90° minuto» e tabellino', 'Finita la partita arriva nella posta (e come avviso) «🎬 Sintesi»: le azioni salienti sul campo con la cronaca, i gol anche al rallentatore, parate, pali e cartellini. «▶️ Guarda tutte» le fa vedere di fila. Nella scheda «🖼️ Tabellino» c’è l’immagine con risultato, marcatori, statistiche e migliore in campo, da salvare o condividere nel gruppo. La sintesi si apre anche toccando qualsiasi partita finita (Calendario, Partite in diretta, Incontri del campionato) con il tasto «🎬 Guarda la sintesi». È uguale per tutti.'],
   ['🎬 Eventi in sovraimpressione', 'In diretta gol, gialli, rossi, infortuni e rigori parati escono in un riquadro grande in mezzo allo schermo per 4 secondi, poi spariscono da soli (tocca per chiuderli prima). Se succedono più cose insieme escono una dopo l’altra.'],
   ['🆕 Novità del gioco', 'A ogni aggiornamento, quando apri il gioco esce una finestra con le novità: immagini e spiegazione, una pagina per ogni novità. Si chiude dopo aver letto tutto (casella «Ho letto tutte le novità»). Esce una volta sola; per rivederle: menu ☰ → «🆕 Novità».'],
   ['📝 Nuovi manager: richiesta del club', 'Chi entra dopo le candidature non prende il club da solo. Sceglie tra i club liberi (solo quelli permessi dal suo patentino), può scrivere due righe e manda la richiesta all’admin. Può avere una sola richiesta aperta e può ritirarla. L’admin la trova in Admin → Manager e accetta o rifiuta (con un motivo): arriva una notifica in tutti e due i casi. Se accetta, il club è suo e il gioco si apre da solo; le altre richieste per lo stesso club vengono rifiutate.'],
@@ -2597,6 +2598,7 @@ function matchModal(hc, ac, x, y, key, ta, tb){ const r = seedR('mr' + key + '-'
     st = [['Possesso', pos + '%', (100 - pos) + '%'], ['Tiri', shH, shA], ['Tiri in porta', Math.max(x, Math.round(shH * .38)), Math.max(y, Math.round(shA * .38))], ['Angoli', rr(1, 9), rr(0, 8)], ['Falli', rr(7, 16), rr(7, 16)], ['Ammonizioni', ev.filter(e => e.ic === '🟨' && !e.side).length, ev.filter(e => e.ic === '🟨' && e.side).length], ['xG', (x * .7 + shH * .06 + r() * .4).toFixed(1), (y * .7 + shA * .06 + r() * .4).toFixed(1)]]; }
   ev.sort((a, b) => a.m - b.m); const goals = s => ev.filter(e => e.ic === '⚽' && e.side === s).map(e => `<div>⚽ ${esc(e.t.split(' · ')[0])} ${e.m}'</div>`).join('');
   const mvp = mine && mine.best ? (typeof mine.best === 'string' ? mine.best : mine.best.nm) : (ev.find(e => e.ic === '⚽' && e.side === (x >= y ? 0 : 1)) || {t: pick(x >= y ? SH : SA, false).nm}).t.split(' (')[0].split(' · ')[0];
+  try { window.__hlD = window.hlFromMM ? hlFromMM(N, x, y, ev, st, mvp, key) : null; } catch {}
   modal('', `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;text-align:center;max-width:560px;margin:0 auto">
       <div>${crestOf(N[0], 46)}<div style="font:800 14px Inter;margin-top:4px">${esc(N[0])}</div><div class="hint" style="font-size:12px;margin-top:4px;text-align:left">${goals(0)}</div></div>
       <div style="font:900 34px Inter;padding-top:6px">${x} - ${y}<div class="hint" style="font:700 11px Inter">FINALE</div></div>
@@ -10315,7 +10317,7 @@ window.hvRecap = async m => { const b = modal('📊 Com’è andata', '<p class=
     b.innerHTML = `<div style="text-align:center;margin:4px 0 10px"><div style="display:flex;justify-content:center;align-items:center;gap:10px">${crestOf(m.hn, 38)}<b style="font:900 30px Inter">${st.g[0]} - ${st.g[1]}</b>${crestOf(m.an, 38)}</div><div style="font:800 14px Inter;margin-top:4px">${esc(m.hn)} - ${esc(m.an)}</div><div class="hint">${m.r + 1}ª giornata · finale</div></div>
       <div style="font:800 13px Inter;color:#facc15;margin:8px 0 4px">📋 Cronaca</div>${evs || '<p class="hint">Nessun evento.</p>'}
       <div style="font:800 13px Inter;color:#facc15;margin:12px 0 4px">📈 Statistiche</div>${row('Possesso %', Math.round(st.pos[0] / pt * 100), Math.round(st.pos[1] / pt * 100))}${row('Tiri', st.sh[0], st.sh[1])}${row('Tiri in porta', st.sot[0], st.sot[1])}${row('Gialli', st.yc[0], st.yc[1])}${row('Rossi', st.rc[0], st.rc[1])}
-      ${rt ? `<div style="font:800 13px Inter;color:#facc15;margin:12px 0 4px">⭐ Voti</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${rt}</div>` : ''}`; }
+      ${rt ? `<div style="font:800 13px Inter;color:#facc15;margin:12px 0 4px">⭐ Voti</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${rt}</div>` : ''}`; try { window.hlAdd && hlAdd(b, {nm, g: st.g, ev: E.map(e => ({m: e.m, k: e.k, s: side(e), p: e.p, a: e.a, ty: e.ty, sev: e.sev, pen: e.pen, sv: e.sv})), st: {pos: [Math.round(st.pos[0] / pt * 100), Math.round(st.pos[1] / pt * 100)], sh: st.sh, sot: st.sot, yc: st.yc, rc: st.rc}, r: m.r}); } catch {} }
   catch (e){ b.innerHTML = `<p class="hint">Non riesco a caricare la partita: ${esc(String(e && e.message || e).slice(0, 100))}</p>`; } };
 
 /* b20261232r: partite CPU contro CPU finite con lo stesso riepilogo di «Com’è andata» */
@@ -10333,10 +10335,10 @@ window.cpuRecap = (fx, r, a, b, ko) => { const L = cpuLive(fx, r, a, b, ko), hc 
   let sH = 55, sA = 55; try { sH = strCPU(hc, r); sA = strCPU(ac, r); } catch {} const pos = Math.max(32, Math.min(68, Math.round(50 + (sH - sA) * 1.6 + rr(-6, 6)))), shH = x + rr(4, 11), shA = y + rr(3, 9), yc = s0 => ev.filter(e => e.k === 'y' && e.s === s0).length, rc = s0 => ev.filter(e => e.k === 'r' && e.s === s0).length;
   const row = (l, p, q) => `<div style="display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font:700 13px Inter"><b style="text-align:right">${p}</b><div><div style="text-align:center;font:600 11px Inter;color:#94a3b8">${l}</div><div style="display:flex;height:6px;border-radius:4px;overflow:hidden;background:#ffffff14"><i style="flex:${(+p || 0) + .01};background:#60a5fa"></i><i style="flex:${(+q || 0) + .01};background:#f87171"></i></div></div><b>${q}</b></div>`;
   const rt = [0, 1].map(s0 => { const res = s0 ? y - x : x - y; return `<div><div style="font:800 12px Inter;color:#facc15;margin:4px 0">${esc(nm[s0])}</div>${XI[s0].map(p => { const g = gl[s0][p.n] || 0, v = Math.max(4.5, Math.min(9.5, 6 + (R() - .5) * 1.4 + g * .8 + res * .15)); return `<div style="display:flex;justify-content:space-between;font:600 12px Inter;padding:2px 0"><span>${esc(p.n)}${g ? ' ⚽'.repeat(g) : ''}</span><b style="color:${v >= 7 ? '#4ade80' : v < 6 ? '#f87171' : '#e5e9f2'}">${v.toFixed(1)}</b></div>`; }).join('')}</div>`; }).join('');
-  modal('📊 Com’è andata', `<div style="text-align:center;margin:4px 0 10px"><div style="display:flex;justify-content:center;align-items:center;gap:10px">${crestOf(nm[0], 38)}<b style="font:900 30px Inter">${x} - ${y}</b>${crestOf(nm[1], 38)}</div><div style="font:800 14px Inter;margin-top:4px">${esc(nm[0])} - ${esc(nm[1])}</div><div class="hint">${r + 1}ª giornata · finale · 🤖 CPU contro CPU</div></div>
+  const __hb = modal('📊 Com’è andata', `<div style="text-align:center;margin:4px 0 10px"><div style="display:flex;justify-content:center;align-items:center;gap:10px">${crestOf(nm[0], 38)}<b style="font:900 30px Inter">${x} - ${y}</b>${crestOf(nm[1], 38)}</div><div style="font:800 14px Inter;margin-top:4px">${esc(nm[0])} - ${esc(nm[1])}</div><div class="hint">${r + 1}ª giornata · finale · 🤖 CPU contro CPU</div></div>
     <div style="font:800 13px Inter;color:#facc15;margin:8px 0 4px">📋 Cronaca</div>${evs || '<p class="hint">Nessun evento.</p>'}
     <div style="font:800 13px Inter;color:#facc15;margin:12px 0 4px">📈 Statistiche</div>${row('Possesso %', pos, 100 - pos)}${row('Tiri', shH, shA)}${row('Tiri in porta', Math.max(x, Math.round(shH * .38)), Math.max(y, Math.round(shA * .38)))}${row('Gialli', yc(0), yc(1))}${row('Rossi', rc(0), rc(1))}
-    <div style="font:800 13px Inter;color:#facc15;margin:12px 0 4px">⭐ Voti</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${rt}</div>`); };
+    <div style="font:800 13px Inter;color:#facc15;margin:12px 0 4px">⭐ Voti</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${rt}</div>`); try { const L2 = document.querySelectorAll('.ov .mb'); window.hlAdd && hlAdd(L2[L2.length - 1], {nm, g: [x, y], ev: ev.map(e => ({m: e.m, k: e.k, s: e.s, p: e.p, a: e.a})), st: {pos: [pos, 100 - pos], sh: [shH, shA], sot: [Math.max(x, Math.round(shH * .38)), Math.max(y, Math.round(shA * .38))], yc: [yc(0), yc(1)], rc: [rc(0), rc(1)]}, r}); } catch {} };
 { const CLO0 = cpuLiveOpen; cpuLiveOpen = function(fx, r, a, b, ko){ try { const L = cpuLive(fx, r, a, b, ko); if (Date.now() >= L.end) return cpuRecap(fx, r, a, b, ko); } catch (e){ console.warn('cpuRecap', e); } return CLO0.apply(this, arguments); }; }
 
 /* b20261232u: online le pagine dei campionati (classifica, incontri, statistiche) prendono i risultati veri: WRES per le partite dei manager, cpuLive per CPU contro CPU finite */
@@ -10902,6 +10904,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     {k: 'ntf1', d: '22/12', t: '🔔 Scegli le tue notifiche', img: 'nov/notifiche.jpg', li: ['Menu ☰ → «🔔 Notifiche».', 'Accendi o spegni: Partite, Trattative, Offerte CPU, Aste, Annunci, Messaggi.', 'Puoi chiedere «niente notifiche di notte» (dalle 23 alle 8).', 'Gli avvisi dell’admin arrivano sempre.']},
     {k: 'crq1', d: '22/12', t: '📝 Nuovi manager: richiesta del club', img: 'nov/richiesta-club.jpg', li: ['Chi entra adesso sceglie tra i club liberi permessi dal suo patentino.', 'Manda la richiesta all’admin, con due righe se vuole.', 'L’admin accetta o rifiuta: arriva una notifica.', 'Se accetta, il club è suo e il gioco si apre da solo.']},
     {k: 'inj2', d: '22/12', t: '🚑 Due tipi di infortunio', img: '', li: ['🩹 Acciacco: la partita si ferma 30 secondi, decidi tu se lasciarlo in campo (rende di meno) o cambiarlo.', '🚑 Infortunio grave: esce in ambulanza, la partita si ferma 60 secondi e devi scegliere chi entra.', 'Se non scegli, il cambio lo fa il vice.', 'Le pause per infortunio non contano tra le 3 pause tattiche.']},
+    {k: 'hl1', d: '22/12', t: '🎬 Sintesi «90° minuto»', img: '', li: ['Dopo ogni partita arriva nella posta la sintesi con le azioni salienti, anche al rallentatore.', 'Nella scheda «🖼️ Tabellino» trovi l’immagine da salvare o mandare nel gruppo WhatsApp.', 'Toccando qualsiasi partita finita c’è il tasto «🎬 Guarda la sintesi».']},
     {k: 'ev1', d: '22/12', t: '🎬 Gol e cartellini in grande', img: '', li: ['In diretta gol, gialli, rossi, infortuni e rigori parati escono in un riquadro grande per 4 secondi.', 'Se succedono più cose insieme escono una dopo l’altra. Tocca il riquadro per chiuderlo prima.']},
     {k: 'res1', d: '22/12', t: '🏁 Ogni partita ha il suo risultato', img: '', li: ['Se una partita resta senza risultato (per esempio perché il club ha cambiato manager dopo la partita), dopo 40 minuti il gioco la calcola da solo.', 'Il risultato è uguale per tutti e conta in classifica.']}];
   window.NOV = NOV;
@@ -10962,6 +10965,132 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   document.head.appendChild(st);
 })();
 </script>
+<script>
+/* b20261233w: 🎬 SINTESI «90° minuto» + immagine Tabellino (banco di prova https://claude.ai/artifact/HeWhh5K9U3GSYM5djZyamv approvato da Luca) */
+(function(){
+  const css = document.createElement('style'); css.textContent = `
+  .hlO{position:fixed;inset:0;z-index:9500;background:#050c1f;overflow:auto;-webkit-overflow-scrolling:touch}
+  .hlW{max-width:520px;margin:0 auto;padding:12px 12px 40px;color:#e8eefc;font:15px/1.4 Inter,system-ui,sans-serif}
+  .hlTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hlTop b{font:800 17px Inter}
+  .hlX{background:#1d2f5e;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:800 14px Inter}
+  .hlSc{background:#13224a;border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px;text-align:center;font-weight:800}
+  .hlSc .r{font:900 32px Inter;letter-spacing:2px}.hlSc small{display:block;font:600 11px Inter;color:#9fb2dd}
+  .hlTb{display:flex;gap:6px;margin-bottom:10px}.hlTb button{flex:1;padding:10px;border-radius:10px;border:0;background:#1d2f5e;color:#cfe0ff;font:800 14px Inter}.hlTb button.on{background:#fff;color:#0b1a3a}
+  .hlTv{background:#000;border-radius:14px;overflow:hidden;position:relative;border:2px solid #24396e}.hlTv canvas{width:100%;display:block}
+  .hlCap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000d);padding:22px 12px 8px;font-size:14px;min-height:56px;color:#fff}.hlCap b{color:#ffd54a}
+  .hlLg{position:absolute;top:8px;left:8px;background:#c62828;color:#fff;font:800 11px Inter;padding:3px 7px;border-radius:5px}
+  .hlBug{position:absolute;top:8px;right:8px;background:#000a;color:#fff;font:700 12px Inter;padding:3px 8px;border-radius:5px}
+  .hlFl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 52px Inter;color:#fff;text-shadow:0 4px 18px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+  .hlCt{display:flex;gap:8px;margin:10px 0}.hlB{flex:1;padding:11px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:800 14px Inter}.hlB.g{background:#1d2f5e;color:#cfe0ff}
+  .hlC{background:#13224a;border-radius:11px;padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:center;border:2px solid transparent;cursor:pointer}.hlC.on{border-color:#ffd54a}
+  .hlC .m{font-weight:800;color:#ffd54a;width:34px}.hlC .i{font-size:20px}.hlC .t{flex:1;font-size:13.5px}.hlC small{color:#9fb2dd}
+  .hlIm{width:100%;border-radius:12px;display:block;box-shadow:0 6px 24px #0008}
+  .hlGo{display:flex;gap:8px;margin:4px 0 12px}.hlGo button{flex:1;padding:11px;border:0;border-radius:11px;font:800 14px Inter;color:#fff;background:linear-gradient(90deg,#c62828,#e53935)}.hlGo button+button{background:#1d4ed8}`;
+  document.head.appendChild(css);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const colOf = n => { try { const c = COLS[n]; if (c) return [c[0], c[1] && c[1] !== c[0] ? c[1] : '#fff']; } catch {} return ['#1e88e5', '#fff']; };
+  const sd = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; }; };
+  const pk = (R, a) => a[Math.floor(R() * a.length)];
+  /* crea le azioni salienti dagli eventi veri + occasioni (parate, pali) coerenti con i tiri in porta */
+  function clips(D){ const R = sd('hl' + D.nm.join('|') + D.g.join('-') + (D.r ?? '')), out = [], used = new Set((D.ev || []).map(e => Math.round(e.m)));
+    const fm = (lo, hi) => { let m, k = 0; do { m = lo + Math.floor(R() * (hi - lo + 1)); } while (used.has(m) && k++ < 40); used.add(m); return m; };
+    const ev = (D.ev || []).filter(e => e && e.m != null).slice().sort((a, b) => a.m - b.m); let y = 0;
+    ev.forEach(e => { const tm = D.nm[e.s ? 1 : 0], p = E(e.p || tm);
+      if (e.k === 'g'){ const t = e.ty === 'rig' ? pk(R, [`Rigore: <b>${p}</b> spiazza il portiere.`, `Dal dischetto <b>${p}</b> non sbaglia.`]) : e.ty === 'aut' ? `Autogol di <b>${p}</b>: una beffa.` : pk(R, [`<b>GOL! ${p}</b> calcia sul secondo palo, imprendibile.`, `<b>GOL! ${p}</b> si libera in area e batte il portiere.`, `<b>GOL! ${p}</b> di prima intenzione, rete gonfiata.`, `<b>GOL! ${p}</b> in contropiede, solo davanti al portiere non sbaglia.`, `<b>GOL! ${p}</b> di testa su cross dalla fascia.`]);
+        out.push({m: Math.round(e.m), s: e.s ? 1 : 0, k: 'goal', i: '⚽', t: t + (e.a ? ` Assist di <b>${E(e.a)}</b>.` : ''), hd: /testa/.test(t), pen: e.ty === 'rig'}); }
+      else if (e.k === 'r'){ out.push({m: Math.round(e.m), s: e.s ? 1 : 0, k: 'card', i: '🟥', t: `Rosso a <b>${p}</b>: ${E(tm)} in dieci.`}); }
+      else if (e.k === 'y' && y < 2 && R() < .5){ y++; out.push({m: Math.round(e.m), s: e.s ? 1 : 0, k: 'card', i: '🟨', t: `Giallo per <b>${p}</b>, intervento in ritardo.`}); }
+      else if (e.k === 'i' && (e.sev === 2 || R() < .5)){ out.push({m: Math.round(e.m), s: e.s ? 1 : 0, k: 'card', i: '🚑', t: `<b>${p}</b> resta a terra${e.sev === 2 ? ', serve la barella' : ''}.`}); }
+      else if (e.k === 'c' && e.pen && e.sv){ out.push({m: Math.round(e.m), s: e.s ? 1 : 0, k: 'save', i: '🧤', t: `Rigore parato! <b>${p}</b> si fa ipnotizzare.`}); } });
+    [0, 1].forEach(s => { const sot = (D.st && D.st.sot && +D.st.sot[s]) || 0, n = Math.max(0, Math.min(2, sot - (D.g[s] || 0))); for (let k = 0; k < n; k++) out.push({m: fm(5, 89), s, k: 'save', i: '🧤', t: pk(R, [`Conclusione di ${E(D.nm[s])} dal limite, il portiere vola e la toglie dall'angolo.`, `${E(D.nm[s])} ci prova in diagonale: parata a terra.`, `Tiro potente di ${E(D.nm[s])}, il portiere respinge.`])}); });
+    if (R() < .45){ const s = R() < .5 ? 0 : 1; out.push({m: fm(10, 88), s, k: 'post', i: '🥅', t: `${E(D.nm[s])} vicinissimo al gol: colpisce il palo!`}); }
+    out.sort((a, b) => a.m - b.m); let h = 0, a = 0; out.forEach(c => { if (c.k === 'goal'){ c.s ? a++ : h++; } c.sc = h + '-' + a; }); return out; }
+
+  /* disegno del campo (come nel banco di prova) */
+  function tvPlayer(cv, D, C, ui){ const x = cv.getContext('2d'), W = cv.width, H = cv.height, col = [colOf(D.nm[0]), colOf(D.nm[1])]; let raf = null, slow = true, stop = false;
+    const pitch = () => { x.fillStyle = '#2e7d32'; x.fillRect(0, 0, W, H); for (let i = 1; i < 10; i += 2){ x.fillStyle = '#338a37'; x.fillRect(i * 64, 0, 64, H); } x.strokeStyle = '#fffb'; x.lineWidth = 2.5; x.strokeRect(20, 20, W - 40, H - 40); x.beginPath(); x.moveTo(W / 2, 20); x.lineTo(W / 2, H - 20); x.stroke(); x.beginPath(); x.arc(W / 2, H / 2, 48, 0, 7); x.stroke(); x.strokeRect(20, 110, 90, 180); x.strokeRect(W - 110, 110, 90, 180); x.strokeRect(20, 160, 32, 80); x.strokeRect(W - 52, 160, 32, 80); };
+    const net = (side, rp) => { const gx = side ? W - 20 : 20, d = side ? 1 : -1; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(gx, 170); x.lineTo(gx + d * 16, 170 + rp * d); x.lineTo(gx + d * 16, 230 + rp * d); x.lineTo(gx, 230); x.stroke(); x.strokeStyle = '#fff6'; x.lineWidth = 1; for (let i = 0; i < 6; i++){ x.beginPath(); x.moveTo(gx, 170 + i * 12); x.lineTo(gx + d * 16, 170 + i * 12 + rp * d * .5); x.stroke(); } };
+    const dot = (px, py, c, c2, n) => { x.fillStyle = c; x.beginPath(); x.arc(px, py, 11, 0, 7); x.fill(); x.strokeStyle = c2; x.lineWidth = 2; x.stroke(); if (n){ x.fillStyle = c2; x.font = 'bold 10px sans-serif'; x.textAlign = 'center'; x.fillText(n, px, py + 3.5); } };
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const build = (c, i) => { const r = sd('cl' + i + c.m + D.nm.join()), R = c.s === 0, fx = v => R ? v : W - v; let pts;
+      if (c.pen) pts = [[W - 150, 200]]; else if (c.hd) pts = [[W - 28, 26], [W - 120, 200]]; else if (c.k === 'card') pts = [[300, 260], [360, 240]];
+      else { pts = [[200 + r() * 60, 100 + r() * 200]]; for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++){ const p = pts[pts.length - 1]; pts.push([p[0] + 70 + r() * 60, Math.max(60, Math.min(340, p[1] + (r() - .5) * 170))]); } }
+      pts = pts.map(p => [fx(p[0]), p[1]]); const tgt = c.k === 'goal' ? [fx(W - 22), 180 + r() * 40] : c.k === 'post' ? [fx(W - 22), 168] : c.k === 'save' ? [fx(W - 40), 200 + (r() - .5) * 30] : pts[pts.length - 1];
+      const defs = []; for (let k = 0; k < 5; k++) defs.push([fx(380 + r() * 180), 80 + r() * 240]); return {att: col[c.s], def: col[1 - c.s], pts, tgt, defs, gk: [fx(W - 34), 200]}; };
+    const idle = () => { pitch(); net(1, 0); net(0, 0); };
+    function run(i, done){ if (raf) cancelAnimationFrame(raf); const c = C[i], B = build(c, i), seg = [...B.pts, B.tgt], per = 650, passes = c.k === 'goal' && slow ? 2 : 1; let t0 = null, pass = 0, fl = 0;
+      ui.sel(i); ui.bug(c.m + "'"); ui.cap(c.i + ' ' + c.t);
+      const fr = ts => { if (stop) return; if (!t0) t0 = ts; const el = (ts - t0) / (pass ? per * 2.2 : per), tot = seg.length - 1; pitch(); net(1, 0); net(0, 0);
+        const k = Math.min(Math.floor(el), tot - 1), f = Math.min(1, el - k), ball = lerp(seg[k], seg[k + 1], k === tot - 1 ? f * f : f), end = el >= tot;
+        if (end && c.k === 'goal') net(c.s === 0 ? 1 : 0, 8 * Math.sin((el - tot) * 12) * Math.max(0, 1 - (el - tot)));
+        B.defs.forEach((d, j) => { const q = lerp(d, ball, .12 + .04 * j); dot(q[0], q[1], B.def[0], B.def[1], j + 2); });
+        dot(B.gk[0], B.gk[1] + (ball[1] - 200) * .5, '#ffeb3b', '#000', 1);
+        B.pts.forEach((p, j) => { const off = j > k ? 0 : Math.min(1, (el - j) * .3); dot(p[0] + (c.s === 0 ? 1 : -1) * 20 * off, p[1], B.att[0], B.att[1], [8, 10, 7, 9, 11][j % 5]); });
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(ball[0], ball[1], 6, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.5; x.stroke();
+        if (pass){ x.fillStyle = '#000a'; x.fillRect(W - 170, 330, 150, 32); x.fillStyle = '#ffd54a'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.fillText('⏪ AL RALLENTATORE', W - 95, 351); }
+        if (end){ const ex = el - tot; if (!fl){ fl = 1; if (!pass) ui.flash({goal: 'GOL!', post: 'PALO!', save: 'PARATA!', card: c.i}[c.k], c.k === 'goal' ? B.att[0] : null); if (c.k === 'goal' && !pass) ui.score(c.sc); }
+          if (ex > 1.6){ ui.flash(null); fl = 0; pass++; if (pass < passes){ t0 = null; ui.cap('⏪ <b>Rivediamola al rallentatore.</b> ' + c.t); } else { raf = null; return done && done(); } } }
+        raf = requestAnimationFrame(fr); };
+      raf = requestAnimationFrame(fr); }
+    idle(); return {run, idle, halt: () => { if (raf) cancelAnimationFrame(raf); raf = null; }, slow: v => slow = v, stop: () => { stop = true; if (raf) cancelAnimationFrame(raf); }}; }
+
+  /* immagine Tabellino 1080×1350 */
+  function card(D){ const ic = document.createElement('canvas'); ic.width = 1080; ic.height = 1350; const g = ic.getContext('2d'), col = [colOf(D.nm[0]), colOf(D.nm[1])];
+    const T = (t, xx, yy, sz, c, al, w, mx) => { g.fillStyle = c || '#fff'; g.font = (w || '800') + ' ' + sz + 'px Inter,system-ui,sans-serif'; g.textAlign = al || 'center'; let s = String(t); if (mx) while (s.length > 3 && g.measureText(s).width > mx) s = s.slice(0, -2) + '…'; g.fillText(s, xx, yy); };
+    const crest = (cx, cy, r, c) => { g.fillStyle = c[0]; g.beginPath(); g.moveTo(cx - r, cy - r); g.lineTo(cx + r, cy - r); g.lineTo(cx + r, cy + r * .3); g.quadraticCurveTo(cx, cy + r * 1.4, cx - r, cy + r * .3); g.closePath(); g.fill(); g.fillStyle = c[1]; g.fillRect(cx - r * .15, cy - r, r * .3, r * 1.6); g.strokeStyle = '#fff'; g.lineWidth = 8; g.stroke(); };
+    const bar = (y, l, a, b, pc) => { a = +a || 0; b = +b || 0; T(l, 540, y, 30, '#cfe0ff', 'center', '600'); const t = (a + b) || 1; g.fillStyle = '#ffffff22'; g.fillRect(160, y + 18, 760, 20); g.fillStyle = col[0][0]; g.fillRect(160, y + 18, 760 * a / t, 20); g.fillStyle = col[1][0] === col[0][0] ? '#f87171' : col[1][0]; g.fillRect(160 + 760 * a / t, y + 18, 760 * b / t, 20); T(a + (pc ? '%' : ''), 110, y + 38, 34); T(b + (pc ? '%' : ''), 970, y + 38, 34); };
+    const gr = g.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, '#0b1a3a'); gr.addColorStop(1, '#13224a'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+    g.fillStyle = '#c62828'; g.fillRect(0, 0, 1080, 90); T(('LEAGUE MANAGER' + (D.lg ? ' · ' + D.lg : '') + (D.r != null ? ' · ' + (D.r + 1) + 'ª GIORNATA' : '')).toUpperCase(), 540, 60, 34, '#fff', 'center', '800', 1020);
+    crest(250, 290, 95, col[0]); crest(830, 290, 95, col[1]); T(D.nm[0], 250, 470, 46, '#fff', 'center', '800', 400); T(D.nm[1], 830, 470, 46, '#fff', 'center', '800', 400); T(D.g[0] + ' - ' + D.g[1], 540, 330, 140); T('FINALE', 540, 400, 32, '#ffd54a');
+    const sc = s => (D.ev || []).filter(e => e.k === 'g' && (e.s ? 1 : 0) === s).sort((a, b) => a.m - b.m).map(e => (e.p || '?') + ' ' + Math.round(e.m) + "'" + (e.ty === 'rig' ? ' (r)' : e.ty === 'aut' ? ' (a)' : ''));
+    [0, 1].forEach(s => { const L = sc(s); for (let k = 0; k < Math.min(4, L.length); k++) T('⚽ ' + L[k], s ? 1040 : 40, 545 + k * 42, 30, '#fff', s ? 'right' : 'left', '600', 480); if (L.length > 4) T('+' + (L.length - 4) + ' altri', s ? 1040 : 40, 545 + 4 * 42, 26, '#9fb2dd', s ? 'right' : 'left', '600'); });
+    const st = D.st || {}; let y = 760; const rows = [['Possesso', st.pos, 1], ['Tiri', st.sh], ['Tiri in porta', st.sot], ['Gialli', st.yc], ['Rossi', st.rc]].filter(r => r[1]); rows.slice(0, 5).forEach(r => { bar(y, r[0], r[1][0], r[1][1], r[2]); y += 82; });
+    if (D.mvp){ g.fillStyle = '#ffd54a'; g.fillRect(140, 1185, 800, 120); T('⭐ MIGLIORE IN CAMPO', 540, 1228, 30, '#0b1a3a'); T(D.mvp, 540, 1282, 42, '#0b1a3a', 'center', '800', 760); } else T('manager.ivpl.it', 540, 1290, 30, '#9fb2dd', 'center', '600');
+    return ic; }
+
+  window.hlOpen = D => { try { if (!D || !D.nm) return; document.querySelectorAll('.hlO').forEach(e => e.remove()); D.ev = D.ev || []; D.g = D.g || [0, 0];
+    if (!D.mvp){ const g0 = D.ev.filter(e => e.k === 'g' && (e.s ? 1 : 0) === (D.g[0] >= D.g[1] ? 0 : 1) && e.ty !== 'aut'); const cnt = {}; g0.forEach(e => cnt[e.p] = (cnt[e.p] || 0) + 1); D.mvp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || ''; }
+    const C = clips(D), o = document.createElement('div'); o.className = 'hlO'; const cr = n => { try { return crestOf(n, 40); } catch { return ''; } };
+    o.innerHTML = `<div class="hlW"><div class="hlTop"><b>🎬 Sintesi della partita</b><button class="hlX" data-x>✕ Chiudi</button></div>
+      <div class="hlSc"><div>${cr(D.nm[0])}<div>${E(D.nm[0])}</div></div><div><div class="r" data-rs>${D.g[0]} - ${D.g[1]}</div><small>FINALE${D.r != null ? ' · ' + (D.r + 1) + 'ª giornata' : ''}</small></div><div>${cr(D.nm[1])}<div>${E(D.nm[1])}</div></div></div>
+      <div class="hlTb"><button class="on" data-t="hl">🎬 Azioni salienti</button><button data-t="im">🖼️ Tabellino</button></div>
+      <div data-p="hl"><div class="hlTv"><canvas width="640" height="400"></canvas><div class="hlLg">90° LM</div><div class="hlBug" data-bug>0'</div><div class="hlFl" data-fl></div><div class="hlCap" data-cap>Tocca <b>▶️ Guarda tutte</b> o una delle azioni qui sotto.</div></div>
+        <div class="hlCt"><button class="hlB" data-all>▶️ Guarda tutte</button><button class="hlB g" data-sl>🐢 Rallentatore: sì</button></div>
+        ${C.length ? C.map((c, i) => `<div class="hlC" data-i="${i}"><div class="m">${c.m}'</div><div class="i">${c.i}</div><div class="t">${c.t}<br><small>${E(D.nm[c.s])}${c.k === 'goal' ? ' · ' + c.sc : ''} · tocca per rivederla</small></div></div>`).join('') : '<p class="hint">Partita senza azioni da segnalare.</p>'}</div>
+      <div data-p="im" style="display:none"><img class="hlIm" alt="Tabellino"><div class="hlCt"><button class="hlB" data-dl>📥 Salva immagine</button><button class="hlB g" data-sh>📤 Condividi</button></div><p class="hint">Pronta da mandare nel gruppo WhatsApp.</p></div></div>`;
+    document.body.appendChild(o); const q = s => o.querySelector(s), rs = q('[data-rs]');
+    const P = tvPlayer(q('canvas'), D, C, {sel: i => o.querySelectorAll('.hlC').forEach((e, k) => e.classList.toggle('on', k === i)), bug: t => q('[data-bug]').textContent = t, cap: h => q('[data-cap]').innerHTML = h, score: s => rs.textContent = s.replace('-', ' - '),
+      flash: (t, c) => { const f = q('[data-fl]'); if (!t){ f.style.opacity = 0; return; } f.textContent = t; f.style.background = c ? `radial-gradient(${c}aa,transparent 70%)` : 'none'; f.style.opacity = 1; }});
+    const close = () => { P.stop(); o.remove(); }; q('[data-x]').onclick = close;
+    o.querySelectorAll('.hlC').forEach(e => e.onclick = () => { tok++; P.run(+e.dataset.i); });
+    let tok = 0; q('[data-all]').onclick = () => { rs.textContent = '0 - 0'; let i = 0; const my = ++tok; const go = () => { if (!o.isConnected || my !== tok) return; if (i < C.length) P.run(i++, () => setTimeout(go, 500)); else { rs.textContent = D.g[0] + ' - ' + D.g[1]; q('[data-bug]').textContent = "90'"; q('[data-cap]').innerHTML = `🏁 <b>Finisce ${D.g[0]}-${D.g[1]}.</b> ${E(D.nm[0])} - ${E(D.nm[1])}.`; } }; go(); };
+    let sl = true; q('[data-sl]').onclick = e => { sl = !sl; P.slow(sl); e.target.textContent = '🐢 Rallentatore: ' + (sl ? 'sì' : 'no'); };
+    let ic = null; o.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { o.querySelectorAll('[data-t]').forEach(z => z.classList.toggle('on', z === b)); o.querySelectorAll('[data-p]').forEach(p => p.style.display = p.dataset.p === b.dataset.t ? '' : 'none'); if (b.dataset.t === 'im'){ tok++; P.halt(); q('[data-fl]').style.opacity = 0; rs.textContent = D.g[0] + ' - ' + D.g[1]; if (!ic){ ic = card(D); q('.hlIm').src = ic.toDataURL('image/png'); } } });
+    const fn = (D.nm[0] + '-' + D.nm[1]).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+    q('[data-dl]').onclick = () => { const a = document.createElement('a'); a.href = ic.toDataURL('image/png'); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); };
+    q('[data-sh]').onclick = async () => { try { const bl = await new Promise(r => ic.toBlob(r)), f = new File([bl], fn, {type: 'image/png'}); if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: D.nm[0] + ' ' + D.g[0] + '-' + D.g[1] + ' ' + D.nm[1]}); else { try { toast('Su questo telefono usa «📥 Salva immagine»'); } catch {} } } catch {} };
+  } catch (e){ console.warn('hlOpen', e); try { toast('Non riesco ad aprire la sintesi'); } catch {} } };
+
+  /* tasti «Guarda la sintesi» dentro i riepiloghi delle partite */
+  window.hlAdd = (box, D) => { try { if (!box || !D || box.querySelector('.hlGo')) return; const d = document.createElement('div'); d.className = 'hlGo'; d.innerHTML = '<button>🎬 Guarda la sintesi</button><button>🖼️ Tabellino</button>'; box.prepend(d);
+    const [b1, b2] = d.querySelectorAll('button'); b1.onclick = () => hlOpen(D); b2.onclick = () => { hlOpen(D); setTimeout(() => { const t = document.querySelector('.hlO [data-t=im]'); t && t.click(); }, 50); }; } catch {} };
+  window.hlFromMM = (N, x, y, ev, st, mvp, key) => { const K = {'⚽': 'g', '🟨': 'y', '🟥': 'r', '🚑': 'i'}, S2 = {};
+    (st || []).forEach(([l, a, b]) => { const v = [parseFloat(a) || 0, parseFloat(b) || 0]; if (l === 'Possesso') S2.pos = v; if (l === 'Tiri') S2.sh = v; if (l === 'Tiri in porta') S2.sot = v; if (l === 'Ammonizioni') S2.yc = v; });
+    const evs = (ev || []).filter(e => K[e.ic]).map(e => { const t = String(e.t || '').replace(/<[^>]+>/g, ''), am = t.match(/assist ([^·(]+)/i); return {m: e.m, k: K[e.ic], s: e.side ? 1 : 0, p: t.split(' · ')[0].split(' (')[0].replace(/^GOL!?\s*/i, '').slice(0, 40), a: am ? am[1].trim() : null, ty: /rigore/i.test(t) ? 'rig' : /autogol/i.test(t) ? 'aut' : null}; });
+    const r = /^[mw]/.test(String(key)) ? parseInt(String(key).replace(/^w\d+_/, '').slice(String(key)[0] === 'm' ? 1 : 0), 10) : null;
+    return {nm: N, g: [x, y], ev: evs, st: S2, mvp, r: isNaN(r) ? null : r}; };
+  { const MM0 = matchModal; matchModal = function(){ window.__hlD = null; const out = MM0.apply(this, arguments); try { const D = window.__hlD, L = document.querySelectorAll('.ov .mb'), box = L[L.length - 1]; if (D && box) hlAdd(box, D); } catch {} return out; }; }
+
+  /* dopo la mia partita: posta + avviso (esce a diretta chiusa) */
+  { const AR0 = applyResult; applyResult = function(r){ let nx = null, rd = S.round, before = S.doneRound; try { nx = nextMatch(); } catch {} const out = AR0.apply(this, arguments);
+      try { if (nx && S.doneRound === rd && before !== rd){ const {opp, home} = nx, ta = home ? ME : opp, tb = home ? opp : ME, x = home ? r.gf : r.ga, y = home ? r.ga : r.gf, A = {t: 'hl', h: TEAMS[ta][6], a: TEAMS[tb][6], x, y, key: 'm' + rd, ta, tb}, ttl = `${TEAMS[ta][0]} ${x}-${y} ${TEAMS[tb][0]}`;
+        mail('🎬 LM Sport', '🎬 Sintesi: ' + ttl, 'Rivedi le azioni salienti della partita e salva l’immagine del tabellino da mandare nel gruppo.', A);
+        try { npPop('hl' + rd, '🎬 Sintesi pronta', E(ttl) + ' · azioni salienti e tabellino', [['🎬 Guarda', 'g', () => hlMail(A)]]); } catch {} save(); } } catch (e){ console.warn('hl mail', e); } return out; }; }
+  window.hlMail = A => { try { matchModal(A.h, A.a, A.x, A.y, A.key, A.ta, A.tb); const D = window.__hlD; if (D){ try { closeModal(); } catch {} hlOpen(D); } } catch (e){ console.warn(e); } };
+  { const ML0 = mailModal; mailModal = function(id){ const m = (S.mail || []).find(x => x.id === id); if (m && m.act && m.act.t === 'hl'){ m.read = true; save(); try { res(); } catch {} return hlMail(m.act); } return ML0.apply(this, arguments); }; }
+})();
+</script>
+
 
 
 
