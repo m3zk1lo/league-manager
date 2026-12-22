@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233y';
+const BUILD = 'b20261233z';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -11140,7 +11140,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
       try { if (m && !document.querySelector('.hlO')){ const L = document.querySelectorAll('.ov .mb'), box = L[L.length - 1]; if (box && !box.querySelector('.pmAr')){ const d = document.createElement('div'); d.className = 'pmAr'; const k = key(m);
           d.innerHTML = m.arc ? '<button class="btn gr" data-u>📥 Rimetti in arrivo</button>' : '<button class="btn gr" data-a>🗄️ Archivia</button>'; box.appendChild(d);
           d.querySelector('button').onclick = () => { const v = !m.arc; (S.mail || []).forEach(x => { if (key(x) === k) x.arc = v; }); save(); try { closeModal(); } catch {} try { draw(); } catch {} }; } } } catch {}
-      try { save(); res(); } catch {} return out; }; }
+      try { save(); res(); } catch {} try { if (!document.querySelector('#hvw.on')) draw(); } catch {} return out; }; }
   /* numero rosso = messaggi da leggere senza doppioni */
   { const R0 = res; res = function(){ const out = R0.apply(this, arguments); try { const n = groups().filter(g => g.un && !g.arc).length, b = document.getElementById('nMail'); if (b){ b.hidden = !n; b.textContent = n; } } catch {} return out; }; }
   try { res(); } catch {}
