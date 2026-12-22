@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233r';
+const BUILD = 'b20261233s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -10848,7 +10848,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   /* l'admin vede quante richieste ci sono anche nella Panoramica */
   const A1 = VIEWS.admin; VIEWS.admin = v => { A1(v); try { if (!ISADMIN || !sb || (SUB.t || 'home') !== 'home') return; load().then(L => { const n = L.filter(x => x.st === 'pend').length; if (!n || v.querySelector('.crqN')) return; const d = document.createElement('div'); d.className = 'crqN'; d.innerHTML = `📝 <b>${n} ${n === 1 ? 'richiesta' : 'richieste'} di club</b> da approvare <button>Apri</button>`; d.querySelector('button').onclick = () => go('admin', {t: 'ute'}); const h = v.querySelector('#adm') || v; h.prepend(d); }); } catch {} };
   const st = document.createElement('style');
-  st.textContent = `.crqS{background:#e8f0ff;color:#1e293b;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font:500 13.5px Inter,system-ui}.crqS.p{background:#fef3c7}.crqS.ok{background:#dcfce7}.crqS.no{background:#fee2e2}.crqS button{display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 12px;background:#334155;color:#fff;font:700 13px Inter}
+  st.textContent = `.crqS{background:#1a2b57;color:#e8eefc;border:1px solid #3b5aa0;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font:500 13.5px Inter,system-ui}.crqS b{color:#fff!important}.crqS.p{background:#3b2f0b;border-color:#a16207;color:#fde68a}.crqS.ok{background:#14532d;border-color:#22c55e}.crqS.no{background:#5b1a1a;border-color:#ef4444}.crqS button{display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 12px;background:#334155;color:#fff;font:700 13px Inter}
   .crqA{border:1px solid #a16207!important}.crqR{background:#0f1b3d;border:1px solid #2c3f6e;border-radius:12px;padding:10px;margin:8px 0;font-size:14px}.crqP{display:inline-block;background:#1a2b57;border-radius:20px;padding:1px 8px;font-size:12px;margin-left:4px}.crqB2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   .crqN{background:#3b2f0b;border:1px solid #a16207;color:#fde68a;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}.crqN button{border:0;border-radius:10px;padding:7px 12px;background:#facc15;color:#0b1530;font-weight:800}`;
   document.head.appendChild(st);
