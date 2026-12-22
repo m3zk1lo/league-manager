@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231i';
+const BUILD = 'b20261231j';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1771,6 +1771,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['👥 Rosa dei manager dalla chat', 'Accanto a ogni «✉️ Scrivi» (Chi è online, Messaggi, liste dei manager) c’è «👥 Rosa»: apre la rosa di quel manager, tocchi un giocatore e gli fai una proposta (acquisto, prestito, scambio), come dal Mercato. Lo stesso tasto c’è nella finestra dei messaggi in arrivo e quando scrivi a un manager.'],
   ['🆓 Svincolati per ruolo', 'In Mercato → Svincolati trovi giocatori di tutti i ruoli (portieri, difensori, centrocampisti, esterni, attaccanti), divisi per reparto e in ordine di ruolo e forza. In alto puoi scegliere il reparto che ti serve.'],
   ['💼 Situazione economica degli altri manager', 'Quando apri la rosa di un altro manager (dalla chat, da Chi è online, da Rose dei manager o da Osserva), in alto vedi la sua situazione economica: budget del club, stipendi della rosa, tetto ingaggi e spazio che gli resta, quanti giocatori ha e quanti acquisti ha fatto in questa finestra. I dati sono quelli del suo ultimo salvataggio online.'],
+  ['📢 Annunci di mercato', 'In Mercato → Annunci pubblichi cosa ti serve: ruolo (es. terzino destro), età massima, forza minima, quanto vuoi spendere, acquisto o prestito, durata 24 o 48 ore. Massimo 2 annunci aperti. Tutti i manager ricevono l’avviso e dalla Bacheca possono proporti un loro giocatore con il prezzo. Dopo qualche minuto anche 2-4 club della CPU ti propongono giocatori adatti (non i loro migliori; di notte rispondono dopo le 8). Tocchi «Tratta» e parte la trattativa di sempre (con la CPU al telefono, con i manager con la proposta). L’annuncio si chiude da solo quando prendi un giocatore di quel ruolo, oppure quando scade o lo chiudi tu. Gli acquisti contano nel limite di 5 per finestra.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9849,6 +9850,113 @@ new MutationObserver(() => { clearTimeout(window.__rsT); window.__rsT = setTimeo
       + cell('🛒 Acquisti in questa finestra', bw + '/' + (MKLIM.buy || 5), bw >= (MKLIM.buy || 5) ? '#f87171' : '#fff')
       + `</div>${ts ? `<div class="hint" style="margin-top:6px;font-size:11px">Dati del suo ultimo salvataggio: ${new Date(ts).toLocaleString('it-IT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div>` : ''}`;
   } catch (e){ console.warn('mgEco', e); } return out; }; }
+
+/* ===== b20261231j: 📢 ANNUNCI DI MERCATO: «cerco un terzino destro» → rispondono manager veri e club CPU ===== */
+{ const ANN = window.ANN = {rows: [], rs: [], t: 0, busy: 0};
+  const E = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const ON = () => !SOLO && typeof sb !== 'undefined' && sb && typeof LMUSER !== 'undefined' && LMUSER;
+  const meCi = () => { try { return TEAMS[ME][6]; } catch { return null; } };
+  const RL = r => (typeof LBL !== 'undefined' && LBL[r]) || r;
+  const RN = {POR: 'Portiere', TD: 'Terzino destro', TS: 'Terzino sinistro', DC: 'Difensore centrale', CDC: 'Mediano', REG: 'Regista', CC: 'Centrocampista', COC: 'Trequartista', ED: 'Esterno destro', ES: 'Esterno sinistro', AD: 'Ala destra', AS: 'Ala sinistra', ATT: 'Attaccante'};
+  const KN = {buy: 'acquisto', loan: 'prestito', any: 'acquisto o prestito'};
+  const amt = t => { t = String(t || '').toLowerCase().replace(/€|\s/g, ''); let m = 1; if (/(milioni|milione|mln|m)$/.test(t)){ m = 1e6; t = t.replace(/(milioni|milione|mln|m)$/, ''); } else if (/(mila|k)$/.test(t)){ m = 1e3; t = t.replace(/(mila|k)$/, ''); } if (m > 1) t = t.replace(',', '.'); else t = t.replace(/\./g, '').replace(',', '.'); const n = parseFloat(t); return isFinite(n) ? Math.round(n * m) : 0; };
+  const loc = () => { S.ann = S.ann || []; return S.ann; };
+  const mine = () => (ON() ? ANN.rows.filter(a => a.uid === LMUSER.id) : loc()).filter(a => a.st === 'open' && a.ends > Date.now());
+  const others = () => ON() ? ANN.rows.filter(a => a.uid !== LMUSER.id && a.st === 'open' && a.ends > Date.now()) : [];
+
+  async function load(force){ if (!ON() || ANN.busy) return; if (!force && Date.now() - ANN.t < 25000) return; ANN.busy = 1; ANN.t = Date.now();
+    try { const [{data: a}, {data: r}] = await Promise.all([sb.from('docs').select('id,data').eq('col', 'gioco_off').like('id', 'ann-%').order('id', {ascending: false}).limit(150), sb.from('docs').select('id,data').eq('col', 'gioco_off').like('id', 'anr-%').order('id', {ascending: false}).limit(300)]);
+      ANN.rows = (a || []).map(x => Object.assign({id: x.id}, x.data)); ANN.rs = (r || []).map(x => Object.assign({id: x.id}, x.data)).filter(x => x.to === LMUSER.id || x.from === LMUSER.id);
+      if (typeof ROUTE !== 'undefined' && ROUTE === 'fann') draw(); } catch (e){ console.warn('ann load', e); } finally { ANN.busy = 0; } }
+  const put = (id, data) => sb.from('docs').upsert({col: 'gioco_off', id, data}, {onConflict: 'col,id'});
+
+  /* risposte della CPU: decise dal telefono di chi cerca, uguali per lo stesso annuncio */
+  const cpuRs = a => { const t0 = a.ts || 0, wait = 3 * 60e3 + (seedR('anw' + a.id)() * 7 * 60e3); if (Date.now() < t0 + wait) return {wait: t0 + wait, L: []};
+    if (typeof mktNight === 'function' && mktNight() && (Date.now() - t0) < 9 * 3600e3 && new Date(t0).getHours() < 8){ return {night: 1, L: []}; }
+    const r = seedR('anc' + a.id), my = meCi(), top = {}, byC = {};
+    WORLD.forEach(w => { (byC[w.ci] = byC[w.ci] || []).push(w); }); Object.values(byC).forEach(L => L.sort((x, y) => y.ovr - x.ovr).slice(0, 3).forEach(w => top[w.wid] = 1));
+    let L = WORLD.filter(w => w.role === a.role && w.ci !== my && !top[w.wid] && w.age <= a.age && w.ovr >= a.ovr && !(TAKEN && TAKEN[w.ci]) && !(typeof clubLocked === 'function' && clubLocked(w.ci)));
+    L = L.map(w => { let v = 0; try { v = value(w); } catch {} return {w, v, ask: Math.round((a.kind === 'loan' ? v * .12 : v * 1.1) / 1e3) * 1e3}; }).filter(x => !a.max || x.ask <= a.max * 1.05);
+    L.sort((x, y) => (y.w.ovr - x.w.ovr) || (x.ask - y.ask)); L = L.slice(0, 30); const out = [], n = 2 + Math.floor(r() * 3);
+    while (L.length && out.length < n){ const i = Math.floor(r() * Math.min(L.length, 8)); out.push(L.splice(i, 1)[0]); }
+    return {L: out}; };
+  const gone = a => { try { return (S.reg || []).some(e => e.to === MYN && e.role === a.role && (e.ts || 0) > (a.ts || 0) && !/rientro|Fine prestito/i.test(e.kind || '')); } catch { return false; } };
+
+  /* chiusura: compro un giocatore del ruolo cercato → annuncio chiuso */
+  const tick = async () => { try { if (!S || !S.roster) return; const L = mine(); for (const a of L){ if (!gone(a)) continue;
+        a.st = 'closed'; a.why = 'preso'; if (ON()) await put(a.id, Object.assign({}, a, {id: undefined})); else save(); toast(`📢 Annuncio «${RN[a.role] || a.role}» chiuso: hai preso il giocatore`); }
+      loc().forEach(a => { if (a.st === 'open' && a.ends <= Date.now()) a.st = 'exp'; }); } catch {} };
+  setInterval(tick, 20000);
+  setInterval(() => { if (typeof ROUTE !== 'undefined' && ROUTE === 'fann' && !document.hidden){ load(); draw(); } }, 30000);
+
+  function newAnn(){ if (mine().length >= 2) return toast('Hai già 2 annunci aperti: chiudine uno');
+    const roles = ['POR', 'TD', 'TS', 'DC', 'CDC', 'CC', 'COC', 'ED', 'ES', 'AD', 'AS', 'ATT'];
+    const b = modal('📢 Nuovo annuncio', `<p class="hint" style="margin:0 0 8px">Scrivi cosa ti serve. ${ON() ? 'Lo vedono tutti i manager e ' : ''}i club della CPU ti propongono i loro giocatori.</p>
+      <label class="hint">Ruolo che cerchi</label><select id="anR" style="width:100%;height:44px;margin-bottom:8px">${roles.map(r => `<option value="${r}">${RN[r]} (${RL(r)})</option>`).join('')}</select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="hint">Età massima</label><input id="anA" type="number" min="17" max="40" value="30" style="width:100%;height:44px"></div><div><label class="hint">Forza minima</label><input id="anO" type="number" min="40" max="95" value="${Math.max(45, Math.round((typeof mgSquadAvg === 'function' ? mgSquadAvg() : 65) - 4))}" style="width:100%;height:44px"></div></div>
+      <label class="hint" style="display:block;margin-top:8px">Quanto vuoi spendere al massimo (es. 2 milioni, 500 mila)</label><input id="anM" placeholder="vuoto = nessun limite" style="width:100%;height:44px">
+      <label class="hint" style="display:block;margin-top:8px">Come</label><select id="anK" style="width:100%;height:44px"><option value="any">Acquisto o prestito</option><option value="buy">Solo acquisto</option><option value="loan">Solo prestito</option></select>
+      <label class="hint" style="display:block;margin-top:8px">Quanto dura</label><select id="anD" style="width:100%;height:44px"><option value="24">24 ore</option><option value="48">48 ore</option></select>
+      <button class="btn g" id="anOk" style="width:100%;margin-top:12px;height:48px">📢 Pubblica l’annuncio</button>`);
+    b.querySelector('#anOk').onclick = async () => { const a = {uid: ON() ? LMUSER.id : 'me', nick: NICK || 'Manager', club: MYN, ci: meCi(), role: b.querySelector('#anR').value, age: +b.querySelector('#anA').value || 40, ovr: +b.querySelector('#anO').value || 40, max: amt(b.querySelector('#anM').value), kind: b.querySelector('#anK').value, ts: Date.now(), st: 'open'};
+      a.ends = a.ts + (+b.querySelector('#anD').value) * 3600e3; const id = 'ann-' + (ON() ? LMUSER.id.slice(0, 8) : 'me') + '-' + a.ts.toString(36);
+      if (ON()){ const {error} = await put(id, a); if (error) return toast('Server lento, riprova'); ANN.rows.unshift(Object.assign({id}, a));
+        try { const to = Object.values(TAKEN || {}).filter(u => u && u !== 'x' && u !== LMUSER.id); if (to.length) pushTo([...new Set(to)], `📢 ${NICK || 'Un manager'} (${MYN}) cerca un ${RN[a.role] || a.role}`, `Età fino a ${a.age}, forza almeno ${a.ovr}${a.max ? ', spesa massima ' + fmtM(a.max) : ''}, ${KN[a.kind]}. Se ne hai uno, proponilo da Mercato → Annunci.`); } catch {} }
+      else { loc().unshift(Object.assign({id}, a)); save(); }
+      closeModal(); toast('📢 Annuncio pubblicato'); SUB.an = 'mio'; draw(); }; }
+
+  async function propose(a){ const L = (S.roster || []).filter(p => !p.mloan && !p.loan).sort((x, y) => (x.role === a.role ? 0 : 1) - (y.role === a.role ? 0 : 1) || rOrd(x.role) - rOrd(y.role) || y.ovr - x.ovr);
+    const ok = p => p.role === a.role && p.age <= a.age && p.ovr >= a.ovr;
+    const b = modal(`📢 Proponi a ${E(a.nick)}`, `<p class="hint" style="margin:0 0 8px">${E(a.club)} cerca un <b>${RN[a.role] || a.role}</b> · età fino a ${a.age} · forza almeno ${a.ovr}${a.max ? ' · massimo ' + fmtM(a.max) : ''} · ${KN[a.kind]}. Scegli chi proporre (in verde quelli che vanno bene).</p>
+      <select id="apP" style="width:100%;height:44px;margin-bottom:8px">${L.map(p => `<option value="${p.id}">${ok(p) ? '✅ ' : ''}${E(p.nm)} · ${RL(p.role)} · ${p.age} anni · forza ${p.ovr}</option>`).join('')}</select>
+      <label class="hint">Come</label><select id="apK" style="width:100%;height:44px;margin-bottom:8px">${a.kind !== 'loan' ? '<option value="buy">Lo vendo</option>' : ''}${a.kind !== 'buy' ? '<option value="loan">Lo do in prestito</option>' : ''}</select>
+      <label class="hint">Quanto chiedi (es. 1,5 milioni, 300 mila)</label><input id="apM" style="width:100%;height:44px" placeholder="cifra">
+      <p class="hint" id="apV" style="margin:6px 0 0"></p>
+      <button class="btn g" id="apOk" style="width:100%;margin-top:12px;height:48px">📨 Manda la proposta</button>`);
+    const sel = b.querySelector('#apP'), vEl = b.querySelector('#apV'), mEl = b.querySelector('#apM'), kEl = b.querySelector('#apK');
+    const upd = () => { const p = L.find(x => String(x.id) === sel.value); if (!p) return; let v = 0; try { v = value(p); } catch {} const k = kEl.value; vEl.textContent = `Valore ${fmtM(v)}`; if (!mEl.dataset.t) mEl.value = fmtM(Math.round((k === 'loan' ? v * .12 : v) / 1e3) * 1e3).replace(' €', ''); };
+    sel.onchange = () => { mEl.dataset.t = ''; upd(); }; kEl.onchange = () => { mEl.dataset.t = ''; upd(); }; mEl.oninput = () => mEl.dataset.t = 1; upd();
+    b.querySelector('#apOk').onclick = async () => { const p = L.find(x => String(x.id) === sel.value); if (!p) return; const price = amt(mEl.value); if (!price && kEl.value === 'buy') return toast('Scrivi quanto chiedi');
+      if (typeof sellBlock === 'function'){ try { const m = sellBlock(); if (m) return toast(m); } catch {} }
+      const d = {ann: a.id, to: a.uid, from: LMUSER.id, nick: NICK || 'Manager', club: MYN, ci: meCi(), wid: p.wid, nm: p.nm, role: p.role, age: p.age, ovr: p.ovr, kind: kEl.value, price, ts: Date.now()};
+      const id = 'anr-' + a.id.slice(4) + '-' + LMUSER.id.slice(0, 6) + '-' + (p.wid || p.id);
+      const {error} = await put(id, d); if (error) return toast('Server lento, riprova'); ANN.rs.unshift(Object.assign({id}, d));
+      try { pushTo([a.uid], `📢 Proposta per il tuo annuncio`, `${NICK || 'Un manager'} (${MYN}) ti propone ${p.nm} (${RL(p.role)}, ${p.age} anni, forza ${p.ovr}) ${d.kind === 'loan' ? 'in prestito' : 'in vendita'} a ${fmtM(price)}. Guarda in Mercato → Annunci.`); } catch {}
+      closeModal(); toast('📨 Proposta mandata'); draw(); }; }
+
+  async function tratta(x){ if (x.cpu) return dealModal(x.wid);
+    try { const L = await propRoster(x.from); const i = (L || []).findIndex(p => (x.wid != null && p.wid === x.wid) || nNorm(p.nm) === nNorm(x.nm)); if (i >= 0) return propForm(x.from, x.club, L, i); } catch {}
+    propBrowse(x.from, x.club); }
+
+  const card = (h, sub, btns) => `<div class="card" style="text-align:left;padding:10px 12px;margin-bottom:8px">${h}<div class="hint" style="margin-top:2px">${sub}</div>${btns ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${btns}</div>` : ''}</div>`;
+  const left = t => { const m = Math.max(0, t - Date.now()), h = Math.floor(m / 3600e3), mi = Math.floor(m % 3600e3 / 60e3); return h ? `${h} h ${mi} min` : `${mi} min`; };
+
+  VIEWS.fann = v => { load(); const t = SUB.an || 'mio', M = mine(), O = others();
+    let h = `<div style="padding:0 12px 20px"><div class="card" style="text-align:left;padding:12px;margin:0 0 10px"><p class="hint" style="margin:0">Ti manca un giocatore? Pubblica un annuncio (ruolo, età, forza, quanto spendi): ${ON() ? 'i manager veri che hanno quel giocatore te lo propongono e ' : ''}i club della CPU ti mandano i loro giocatori adatti. Tocchi «Tratta» e parte la trattativa di sempre. Massimo 2 annunci aperti.</p></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">${[['mio', `📢 I miei annunci (${M.length})`], ['bac', `📋 Bacheca (${O.length})`]].filter(x => ON() || x[0] === 'mio').map(([k, n]) => `<button class="chip" data-at="${k}" ${t === k ? 'aria-current="true"' : ''} style="height:auto;min-height:44px;padding:6px 12px">${n}</button>`).join('')}</div>`;
+    if (t === 'mio'){ h += `<button class="btn g" id="anNew" style="width:100%;height:48px;margin-bottom:10px">➕ Nuovo annuncio</button>`;
+      if (!M.length) h += '<p class="hint">Nessun annuncio aperto.</p>';
+      M.forEach(a => { const cr = cpuRs(a), mr = ON() ? ANN.rs.filter(r => r.ann === a.id && r.to === LMUSER.id) : [];
+        h += `<div class="card" style="text-align:left;padding:12px;margin-bottom:10px;border:2px solid #2563eb"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">📢 Cerco ${RN[a.role] || a.role}</b><button class="btn" data-ax="${a.id}" style="width:auto;height:36px;padding:0 10px">✕ Chiudi</button></div>
+          <div class="hint">Età fino a ${a.age} · forza almeno ${a.ovr}${a.max ? ' · massimo ' + fmtM(a.max) : ''} · ${KN[a.kind]} · scade tra ${left(a.ends)}</div>`;
+        const rows = mr.map(r => Object.assign({}, r)).concat(cr.L.map(c => ({cpu: 1, wid: c.w.wid, nm: c.w.nm, role: c.w.role, age: c.w.age, ovr: c.w.ovr, club: (FCW.clubs[c.w.ci] || [''])[0], price: c.ask, kind: a.kind === 'loan' ? 'loan' : 'buy'})));
+        h += `<div style="margin-top:8px;font:800 13px Inter;color:#9fb0d6">RISPOSTE (${rows.length})</div>` + (rows.length ? rows.map((r, i) => `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #24376b"><div style="min-width:42px;text-align:center;font:900 18px Inter">${r.ovr}<div style="font:700 10px Inter;color:#9fb0d0">${RL(r.role)}</div></div><div style="flex:1;min-width:0"><b>${E(r.nm)}</b><div class="hint">${r.age} anni · ${r.cpu ? '🤖' : '🧑‍💼 ' + E(r.nick) + ' ·'} ${E(r.club)} · ${r.kind === 'loan' ? 'prestito' : 'vendita'} ${fmtM(r.price)}</div></div><button class="btn o" data-atr="${a.id}|${i}" style="width:auto;flex:0 0 auto;padding:8px 12px;height:auto">Tratta</button></div>`).join('') : `<p class="hint" style="margin:6px 0 0">${cr.night ? '🌙 Di notte i club della CPU non trattano: rispondono dopo le 8.' : cr.wait ? `⏳ I club della CPU stanno cercando (risposte tra circa ${left(cr.wait)}).` : 'Nessun club della CPU ha un giocatore così: prova ad allargare età, forza o spesa.'}${ON() ? ' I manager possono rispondere quando vogliono.' : ''}</p>`);
+        h += '</div>'; ANN['r' + a.id] = rows; }); }
+    else { if (!O.length) h += '<p class="hint">Nessun annuncio degli altri manager in questo momento.</p>';
+      O.forEach(a => { const sent = ANN.rs.filter(r => r.ann === a.id && r.from === LMUSER.id).length;
+        h += card(`<b>📢 ${E(a.club)} cerca ${RN[a.role] || a.role}</b>`, `🧑‍💼 ${E(a.nick)} · età fino a ${a.age} · forza almeno ${a.ovr}${a.max ? ' · massimo ' + fmtM(a.max) : ''} · ${KN[a.kind]} · scade tra ${left(a.ends)}${sent ? ` · ✅ gli hai proposto ${sent} giocator${sent > 1 ? 'i' : 'e'}` : ''}`, `<button class="btn g" data-apr="${a.id}" style="width:auto;padding:8px 14px;height:auto">📨 Proponi un giocatore</button>`); }); }
+    v.innerHTML = h + '</div>';
+    const nw = v.querySelector('#anNew'); if (nw) nw.onclick = newAnn;
+    v.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { SUB.an = b.dataset.at; draw(); });
+    v.querySelectorAll('[data-ax]').forEach(b => b.onclick = async () => { const a = mine().find(x => x.id === b.dataset.ax); if (!a) return; a.st = 'closed'; a.why = 'chiuso'; if (ON()){ const o = Object.assign({}, a); delete o.id; await put(a.id, o); } else save(); toast('Annuncio chiuso'); draw(); });
+    v.querySelectorAll('[data-atr]').forEach(b => b.onclick = () => { const [id, i] = b.dataset.atr.split('|'), r = (ANN['r' + id] || [])[+i]; if (r) tratta(r); });
+    v.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => { const a = others().find(x => x.id === b.dataset.apr); if (a) propose(a); }); };
+
+  try { const tra = FCS.find(s => s[0] === 'tra'); if (tra && !tra[3].some(c => c[3] === 'fann')) tra[3].splice(1, 0, ['Annunci', () => 'Cerchi un ruolo? Ti propongono i giocatori', null, 'fann']); } catch {}
+  /* incarichi: risposte nuove ai miei annunci */
+  { const t0 = todos; todos = function(){ const t = t0.apply(this, arguments); try { const M = mine(); let n = 0; M.forEach(a => { n += cpuRs(a).L.length + (ON() ? ANN.rs.filter(r => r.ann === a.id && r.to === LMUSER.id).length : 0); }); if (n) t.push(['📢', `Annunci: ${n} risposte`, 'Ti hanno proposto dei giocatori per il ruolo che cerchi: guarda e tratta.', 'fann']); } catch {} return t; }; }
+  setTimeout(() => load(true), 8000);
+}
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
