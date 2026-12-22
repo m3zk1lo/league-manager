@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232s';
+const BUILD = 'b20261232t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -10219,7 +10219,7 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
   /* palinsesto ora per ora */
   const resOf = m => { try { const W = WRES || {}; return W[`${m.fx.s}-${m.fx.sa}-${m.r}-${m.hci}-${m.aci}`] || W[`${m.fx.s}-${m.fx.id}-${m.r}-${m.hci}-${m.aci}`] || null; } catch { return null; } };
   const stOf = m => { const now = Date.now(); if (now < m.ko) return 0; if (resOf(m)) return 2; return now < m.end ? 1 : 2; };
-  const L0 = VIEWS.live; VIEWS.live = function(v){ let out; try { out = L0.apply(this, arguments); } catch (e){ console.warn('lvP', e); } try { if (!sb || !LMUSER || SOLO) return out; const d = document.createElement('div'); d.className = 'card lvcard'; d.style.cssText = 'text-align:left;margin:0 0 10px'; d.innerHTML = '<div class="lvhd"><b>🕒 Palinsesto di oggi</b><span>partite dei manager</span></div><div id="lvPal"><p class="hint">Preparo il palinsesto…</p></div>'; v.prepend(d);
+  const L0 = VIEWS.live; VIEWS.live = function(v){ let out; try { out = L0.apply(this, arguments); } catch (e){ console.warn('lvP', e); } try { if (!sb || !LMUSER || SOLO) return out; const d = document.createElement('div'); d.className = 'card lvcard'; d.style.cssText = 'display:none'; d.innerHTML = '<div class="lvhd"><b>🕒 Palinsesto di oggi</b><span>partite dei manager</span></div><div id="lvPal"><p class="hint">Preparo il palinsesto…</p></div>'; v.prepend(d);
       const box = d.querySelector('#lvPal'); let M = [];
       const paint = async () => { if (ROUTE !== 'live' || !document.body.contains(box)) return; const g = curGR(); if (!g){ box.innerHTML = '<p class="hint">Nessuna giornata in corso.</p>'; return; } const r = g.r, now = Date.now();
         let {data, error} = await sb.from('docs').select('id,idx:data->idx,ci:data->ci,nm:data->nm,tk:data->tk,s:data->s,sa:data->sa').eq('col', 'hvfix'); if (error){ ({data, error} = await sb.from('docs').select('id,data').eq('col', 'hvfix')); if (error) throw new Error('server: ' + (error.message || error.code)); data = (data || []).map(x => ({id: x.id, ...(x.data || {})})); } M = []; const tkOf = ci => { const u = TAKEN[ci]; return u && u !== 'x' ? u : null; }; const addF = fx => { if (!fx || !fx.idx || !fx.idx[r]) return; fx.idx[r].forEach(([a, b]) => { const hci = fx.ci[a], aci = fx.ci[b], tk = Object.assign({}, fx.tk || {}); if (!tk[hci] && tkOf(hci)) tk[hci] = tkOf(hci); if (!tk[aci] && tkOf(aci)) tk[aci] = tkOf(aci); if (!tk[hci] && !tk[aci]) return; const ko = koM(r, a, b, fx.idx); if (!ko) return; M.push({fx, r, a, b, ko, hci, aci, end: hvEnd({ko, sec: HV.SEC, ht: HV.HT, pu: [1]}), hn: fx.nm[a][0], an: fx.nm[b][0], hu: tk[hci], au: tk[aci]}); }); }; (data || []).forEach(addF); const have = new Set((data || []).map(x => +x.id)); (FCW.leagues || []).forEach((L0, li) => { if (have.has(li)) return; let fx = null; const FXL = window.FXLC = window.FXLC || {}; try { const c = FXL[li]; fx = c && Date.now() - c.t < 300000 ? c.fx : fxLocal(li); if (fx && !(c && c.fx === fx)) FXL[li] = {fx, t: Date.now()}; } catch {} if (!fx) return; if (fx.id == null) fx.id = li; if (fx.sa == null) fx.sa = li; addF(fx); });
@@ -10493,7 +10493,7 @@ html,body{overflow-x:clip!important;max-width:100vw}
 .fhr .rw,.fhr .hd{box-sizing:border-box;max-width:100%}
 
 /* b20261232s: un solo palinsesto (quello per campionato) */
-#lvPal{display:none!important}
+#lvPal,.lvcard:has(#lvPal){display:none!important}
 </style>
 </body>
 </html>
