@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232w';
+const BUILD = 'b20261232x';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -2573,6 +2573,8 @@ function matchModal(hc, ac, x, y, key, ta, tb){ const r = seedR('mr' + key + '-'
       ev.push({m, ic: '⚽', side, t: `${sc.nm}${kind < .1 ? ' (rigore)' : kind < .14 ? ' (punizione)' : kind < .3 ? ' (di testa)' : ''}${as ? ` · assist ${as.nm}` : ''}`}); } });
     [[SH, 0], [SA, 1]].forEach(([L, side]) => { for (let k = 0, n = rr(0, 3); k < n; k++) ev.push({m: minute(8, 90), ic: '🟨', side, t: pick(L, false).nm}); if (r() < .06) ev.push({m: minute(30, 89), ic: '🟥', side, t: pick(L, false).nm}); for (let k = 0, n = rr(2, 4); k < n; k++){ const inn = L.slice(11)[rr(0, Math.max(0, L.length - 12))]; ev.push({m: minute(46, 88), ic: '🔁', side, t: `Entra ${(inn || pick(L, false)).nm}`}); } });
     const sH = strCPU ? strCPU(hc, 10) : 55, sA = strCPU ? strCPU(ac, 10) : 55, pos = Math.max(32, Math.min(68, Math.round(50 + (sH - sA) * 1.6 + rr(-6, 6)))), shH = x + rr(4, 11), shA = y + rr(3, 9);
+    st = [['Possesso', pos + '%', (100 - pos) + '%'], ['Tiri', shH, shA], ['Tiri in porta', Math.max(x, Math.round(shH * .38)), Math.max(y, Math.round(shA * .38))], ['Angoli', rr(1, 9), rr(0, 8)], ['Falli', rr(7, 16), rr(7, 16)], ['Ammonizioni', ev.filter(e => e.ic === '🟨' && !e.side).length, ev.filter(e => e.ic === '🟨' && e.side).length], ['xG', (x * .7 + shH * .06 + r() * .4).toFixed(1), (y * .7 + shA * .06 + r() * .4).toFixed(1)]]; }
+  if (!st){ const sH = strCPU ? strCPU(hc, 10) : 55, sA = strCPU ? strCPU(ac, 10) : 55, pos = Math.max(32, Math.min(68, Math.round(50 + (sH - sA) * 1.6 + rr(-6, 6)))), shH = x + rr(4, 11), shA = y + rr(3, 9);
     st = [['Possesso', pos + '%', (100 - pos) + '%'], ['Tiri', shH, shA], ['Tiri in porta', Math.max(x, Math.round(shH * .38)), Math.max(y, Math.round(shA * .38))], ['Angoli', rr(1, 9), rr(0, 8)], ['Falli', rr(7, 16), rr(7, 16)], ['Ammonizioni', ev.filter(e => e.ic === '🟨' && !e.side).length, ev.filter(e => e.ic === '🟨' && e.side).length], ['xG', (x * .7 + shH * .06 + r() * .4).toFixed(1), (y * .7 + shA * .06 + r() * .4).toFixed(1)]]; }
   ev.sort((a, b) => a.m - b.m); const goals = s => ev.filter(e => e.ic === '⚽' && e.side === s).map(e => `<div>⚽ ${esc(e.t.split(' · ')[0])} ${e.m}'</div>`).join('');
   const mvp = mine && mine.best ? (typeof mine.best === 'string' ? mine.best : mine.best.nm) : (ev.find(e => e.ic === '⚽' && e.side === (x >= y ? 0 : 1)) || {t: pick(x >= y ? SH : SA, false).nm}).t.split(' (')[0].split(' · ')[0];
