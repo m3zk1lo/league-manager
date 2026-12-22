@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231v';
+const BUILD = 'b20261231x';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1777,6 +1777,8 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🃏 Annuncio ufficiale', 'Dopo ogni trasferimento (cessione, acquisto, prestito, svincolato, recompra) compare la carta del giocatore: si gira, lo stemma del nuovo club la «timbra», sotto c’è la cifra dell’affare, i club coinvolti e il sondaggio dei tifosi (👍/👎) con un paio di commenti. Il budget aggiornato è in alto a destra.'],
   ['🧾 Riepilogo delle trattative concluse', 'In Mercato → Trattative attive → «✅ Concluse» tocca una riga: si apre il riepilogo con tipo di trattativa, club, se era un manager vero o la CPU, cifra, formula (rate, riscatto, bonus, percentuale sulla rivendita…), stipendio e contratto del giocatore arrivato e la data.'],
   ['🎟️ Biglietti partita per partita', 'Prima di ogni partita in casa, in Home sotto la prossima partita c’è il riquadro «🎟️ Biglietti contro …»: scegli il prezzo di Curva, Tribuna e VIP, vedi subito spettatori e incasso previsti, il prezzo consigliato per ogni settore e i motivi (avversario di grande nome o no, derby, posizione in classifica, umore dei tifosi). «💡 Usa i consigliati» li imposta da solo, poi premi «✅ Conferma i prezzi». È obbligatorio per ogni partita in casa: se non confermi, i tifosi si lamentano. L’abbonamento invece si fa una volta a stagione (Stadio → Botteghino).'],
+  ['📺 LM Sport', 'Il telegiornale della lega ha due conduttori giornalisti, Giulia e Marco (si cambia con «👤 Conduttore»). Con «🔊 Audio sì» il conduttore legge le notizie una frase alla volta; se il telefono si ferma su una frase, dopo qualche secondo riparte da solo con la successiva.'],
+  ['🔁 Giocatori in prestito da altri', 'Un giocatore che hai preso in prestito (da un club della CPU o da un altro manager) non è tuo: non puoi venderlo e nessun club ti fa offerte per lui. Se arrivava un’offerta per lui, viene tolta da sola.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10129,6 +10131,55 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
 
 /* ===== b20261231v: tolta la barra «⏰ vs … · 🔴 Diretta» in Home: basta il tasto della partita (prepartita / diretta con il minuto / risultato) ===== */
 { const c = document.createElement('style'); c.textContent = '.pnl.dlbar{display:none!important}'; document.head.appendChild(c); }
+
+/* ===== b20261231w: LM Sport — nuovi conduttori (giornalisti veri: Giulia e Marco, niente più «bomber») e voce che non si blocca (frasi una alla volta, niente pausa/riprendi su iPhone, emoji tolte) ===== */
+{ TGA.length = 0; TGA.push({n: 'Giulia', k: 'f'}, {n: 'Marco', k: 'm'}); if (!TG.who || TG.who >= TGA.length) TG.who = 0;
+  const desk = `<defs><linearGradient id="tgDk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14306a"/><stop offset="1" stop-color="#081634"/></linearGradient></defs><path d="M-14 170 L174 170 L182 204 L-22 204Z" fill="url(#tgDk)"/><rect x="-14" y="166" width="188" height="6" rx="3" fill="#c8102e"/><text x="80" y="193" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="13" fill="#fff" letter-spacing="3">LM SPORT</text>`;
+  const mic = `<g transform="translate(116 132) rotate(-12)"><rect x="-3" y="10" width="6" height="30" rx="3" fill="#1b1f2a"/><rect x="-9" y="0" width="18" height="14" rx="3" fill="#c8102e"/><text x="0" y="10" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="7" fill="#fff">LM</text><ellipse cx="0" cy="-5" rx="8" ry="9" fill="#2b2f38"/><ellipse cx="-2" cy="-8" rx="3" ry="3.5" fill="#4b5160"/></g>`;
+  window.tgAnchor = tgAnchor = function(talk, kind){ kind = kind || (TGA[(TG && TG.who) || 0] || TGA[0]).k; const mo = talk ? 4.6 : 1.4;
+    const eyes = (y, c) => `<g><ellipse cx="68" cy="${y}" rx="4.4" ry="3.6" fill="#fff"/><ellipse cx="92" cy="${y}" rx="4.4" ry="3.6" fill="#fff"/><circle cx="68.6" cy="${y}" r="2.6" fill="${c}"/><circle cx="92.6" cy="${y}" r="2.6" fill="${c}"/><circle cx="69.4" cy="${y - 1}" r=".9" fill="#fff"/><circle cx="93.4" cy="${y - 1}" r=".9" fill="#fff"/><animate attributeName="opacity" values="1;1;1;0;1" keyTimes="0;.9;.94;.96;1" dur="4s" repeatCount="indefinite"/></g>`;
+    if (kind === 'f') return `<svg viewBox="0 0 160 205" style="width:100%;height:100%;overflow:visible"><defs><linearGradient id="tgHf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a1a"/><stop offset="1" stop-color="#2a160c"/></linearGradient><linearGradient id="tgJf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3f7a"/><stop offset="1" stop-color="#0f2450"/></linearGradient><radialGradient id="tgSk" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f6d3b8"/><stop offset="1" stop-color="#e0ad8c"/></radialGradient></defs>
+      <path d="M38 70 Q30 130 44 160 L116 160 Q130 130 122 70 Q120 24 80 22 Q40 24 38 70Z" fill="url(#tgHf)"/>
+      <path d="M16 205 Q18 142 80 134 Q142 142 144 205Z" fill="url(#tgJf)"/><path d="M66 134 L80 152 L94 134 L92 132 L80 146 L68 132Z" fill="#f2f2f4"/><path d="M58 136 L80 176 L70 205 L52 205 L48 148Z" fill="#163265"/><path d="M102 136 L80 176 L90 205 L108 205 L112 148Z" fill="#163265"/><circle cx="104" cy="160" r="3" fill="#c8102e"/>
+      <path d="M70 110 L70 136 Q80 142 90 136 L90 110Z" fill="#e7b896"/><ellipse cx="80" cy="82" rx="27" ry="33" fill="url(#tgSk)"/>
+      <path d="M52 80 Q48 42 82 40 Q112 42 108 82 Q104 60 92 54 Q74 60 58 58 Q54 66 52 80Z" fill="url(#tgHf)"/><path d="M54 62 Q66 46 92 50" stroke="#6a3c22" stroke-width="2" fill="none" opacity=".6"/>
+      ${eyes(84, '#3a2a1e')}<path d="M62 77 Q68 74 74 76 M86 76 Q92 74 98 77" stroke="#3b2414" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M80 86 Q78 94 80 96" stroke="#c99274" stroke-width="1.4" fill="none"/>
+      <ellipse cx="64" cy="96" rx="5" ry="2.6" fill="#f0a29a" opacity=".45"/><ellipse cx="96" cy="96" rx="5" ry="2.6" fill="#f0a29a" opacity=".45"/><ellipse id="tgMo" cx="80" cy="104" rx="6.5" ry="${mo}" fill="#a3303f"/><path d="M73 103 Q80 101 87 103" stroke="#c4505c" stroke-width="1.2" fill="none"/>
+      <circle cx="53" cy="94" r="2.4" fill="#f4d27a"/><circle cx="107" cy="94" r="2.4" fill="#f4d27a"/>${mic}${desk}</svg>`;
+    return `<svg viewBox="0 0 160 205" style="width:100%;height:100%;overflow:visible"><defs><linearGradient id="tgJm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2f3a"/><stop offset="1" stop-color="#151821"/></linearGradient><radialGradient id="tgSm" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#eac0a0"/><stop offset="1" stop-color="#cf9c7a"/></radialGradient></defs>
+      <path d="M14 205 Q16 140 80 132 Q144 140 146 205Z" fill="url(#tgJm)"/><path d="M64 132 L80 158 L96 132Z" fill="#f4f6fa"/><path d="M77 140 L83 140 L86 182 L80 190 L74 182Z" fill="#c8102e"/><path d="M58 134 L80 174 L66 205 L46 205 L44 146Z" fill="#1f232c"/><path d="M102 134 L80 174 L94 205 L114 205 L116 146Z" fill="#1f232c"/><rect x="104" y="156" width="10" height="3" rx="1" fill="#fff" opacity=".85"/>
+      <path d="M69 108 L69 134 Q80 140 91 134 L91 108Z" fill="#d6a483"/><ellipse cx="80" cy="80" rx="28" ry="34" fill="url(#tgSm)"/><ellipse cx="52" cy="84" rx="4" ry="7" fill="#d6a483"/><ellipse cx="108" cy="84" rx="4" ry="7" fill="#d6a483"/>
+      <path d="M52 74 Q50 42 82 40 Q112 42 109 74 Q106 58 96 56 Q80 50 62 56 Q54 62 52 74Z" fill="#3b2a20"/><path d="M58 98 Q62 114 80 116 Q98 114 102 98 Q96 106 80 107 Q64 106 58 98Z" fill="#3b2a20" opacity=".35"/>
+      ${eyes(80, '#2a2a2a')}<path d="M61 72 Q68 69 75 71 M85 71 Q92 69 99 72" stroke="#2b1d15" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M80 82 Q77 92 80 94" stroke="#b9876a" stroke-width="1.4" fill="none"/>
+      <ellipse id="tgMo" cx="80" cy="102" rx="7" ry="${mo}" fill="#7a3030"/>${mic}${desk}</svg>`; };
+  const clean = t => String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').replace(/[«»“”"]/g, '').replace(/\s*·\s*/g, ', ').replace(/\s*[–—-]\s+/g, ', ').replace(/\s{2,}/g, ' ').trim();
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const pickVoice = () => { try { const vs = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang)), fem = /elsa|alice|federica|paola|female|donna|isabella|carla|emma|bianca|google italiano/i, k = (TGA[TG.who] || TGA[0]).k; return k === 'f' ? (vs.find(x => fem.test(x.name)) || vs[0]) : (vs.find(x => !fem.test(x.name)) || vs[0]); } catch { return null; } };
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch {}
+  const S0 = tgShow; tgShow = function(){ const prevAudio = TG.audio; TG.audio = false; try { S0.apply(this, arguments); } finally { TG.audio = prevAudio; }
+    try { const au = document.getElementById('tgAu'); if (au) au.textContent = TG.audio ? '🔊 Audio sì' : '🔇 Audio no'; } catch {}
+    const sg = TG.segs && TG.segs[TG.i]; if (!sg || !TG.audio || !('speechSynthesis' in window)) return;
+    /* S0 ha messo il timer del giro senza audio: lo sostituiamo con quello della voce */
+    clearTimeout(TG.t); const tok = TG.tok, A = document.getElementById('tgA'); let mouth = null;
+    const mo = on => { try { const m = A && A.querySelector('#tgMo'); if (m) m.setAttribute('ry', on ? 4.6 : 1.4); } catch {} };
+    try { clearInterval(TG.mo2); } catch {} TG.mo2 = setInterval(() => { if (tok !== TG.tok){ clearInterval(TG.mo2); return; } mo(Math.random() < .6); }, 150);
+    const fin = () => { if (tok !== TG.tok) return; clearInterval(TG.mo2); clearTimeout(TG.sf); mo(false); TG.tok++; if (TG.play && ROUTE === 'tg' && TG.i < TG.segs.length - 1) TG.t = setTimeout(() => { TG.i++; tgShow(); }, 900); };
+    const parts = (clean(sg.say).match(/[^.!?;:]+[.!?;:]*/g) || [clean(sg.say)]).map(x => x.trim()).filter(Boolean), chunks = []; parts.forEach(x => { if (chunks.length && (chunks[chunks.length - 1] + ' ' + x).length < 140) chunks[chunks.length - 1] += ' ' + x; else chunks.push(x); });
+    const voice = pickVoice(), k = (TGA[TG.who] || TGA[0]).k;
+    try { clearInterval(TG.ka); } catch {} if (!iOS) TG.ka = setInterval(() => { try { if (speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); speechSynthesis.resume(); } } catch {} }, 10000);
+    let i = 0; const next = () => { if (tok !== TG.tok) return; if (i >= chunks.length) return fin(); const c = chunks[i++], w = new SpeechSynthesisUtterance(c); w.lang = 'it-IT'; w.rate = iOS ? 1 : 1.03; w.pitch = k === 'f' ? 1.1 : .95; if (voice) w.voice = voice;
+      let done = false; const go = () => { if (done) return; done = true; clearTimeout(w._g); next(); }; w.onend = go; w.onerror = ev => { if (ev && (ev.error === 'interrupted' || ev.error === 'canceled') && tok !== TG.tok) return; go(); };
+      w._g = setTimeout(go, 2500 + c.length * 95); /* se il telefono non avvisa la fine della frase, passa comunque alla successiva */
+      try { speechSynthesis.speak(w); } catch { go(); } };
+    try { speechSynthesis.cancel(); } catch {} clearTimeout(TG.sf); TG.sf = setTimeout(fin, 6000 + clean(sg.say).length * 120); setTimeout(next, iOS ? 250 : 60); };
+  /* niente più ridisegno di tutto l'SVG 7 volte al secondo: la bocca si muove da sola */
+}
+
+/* ===== b20261231x: chi è in rosa IN PRESTITO (da un club CPU o da un manager) non riceve offerte: non è nostro (caso Fortini al Campobasso, prestito secco dal Torino) ===== */
+{ const isLn = p => !!(p && (p.loan || p.mloan));
+  const g0 = genInOffer; genInOffer = function(p){ if (isLn(p)) return null; return g0.apply(this, arguments); };
+  const clean = () => { try { if (!S || !S.inOff || !S.inOff.length) return; const n0 = S.inOff.length; S.inOff = S.inOff.filter(o => { const p = P(o.pid); return !isLn(p); }); if (S.inOffQ) S.inOffQ = S.inOffQ.filter(o => !isLn(P(o.pid))); if (S.mine) Object.keys(S.mine).forEach(k => { if (isLn(P(+k))) delete S.mine[k]; }); if (S.inOff.length !== n0){ save(); try { if (ROUTE === 'merc' || ROUTE === 'home') draw(); } catch {} } } catch {} };
+  setTimeout(clean, 2000); setInterval(clean, 5000); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
