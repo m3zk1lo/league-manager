@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231p';
+const BUILD = 'b20261231q';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1773,6 +1773,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏋️ Allenamento giocatori', 'I Punti Allenamento (PA) si usano solo in Rosa → Allenamento giocatori e valgono subito: niente più piani automatici dopo le partite. Tocchi un giocatore, vedi le sue statistiche con le ⭐ consigliate per il ruolo (attaccante: tiro; portiere: parata; difensore: difesa = contrasti, anticipi e posizionamento, e fisico = colpi di testa; centrocampista: passaggio = passaggi e cross, visione; esterni: velocità e dribbling) e premi +1: i PA scendono subito e il giocatore migliora subito (se sale la forza lo vedi scritto accanto). Ogni +1 costa 2 PA fino a 23 anni, 3 fino a 29, 4 dopo (un po’ meno per i titolari). Dalla stessa finestra: tratti speciali (8 PA) e cambio ruolo. Le voci del ruolo non salgono oltre il potenziale.'],
   ['📢 Annunci in Home', 'Gli annunci di mercato aperti dagli altri manager compaiono anche nella pagina iniziale (Home), in un riquadro giallo «📢 Annunci dei manager»: club, ruolo cercato, età, forza, spesa massima e da quanto tempo è uscito. Con «📨 Proponi» proponi subito un tuo giocatore, con «Vedi tutti» vai in Mercato → Annunci.'],
   ['🤝 Trattative di acquisto sempre visibili', 'Quando tratti con il presidente di un club per comprare (o prendere in prestito) un giocatore, la trattativa viene salvata subito: la trovi in Mercato → Trattative attive → Acquisto (o Prestiti in arrivo) con lo stato «Trattativa con la società», l’ultima richiesta del club e i tasti «Riprendi la trattativa» e «Lascia perdere». Se chiudi la finestra non perdi niente: riprendi da dove eri, con le proposte già fatte. Resta aperta 48 ore.'],
+  ['📋 Storico delle trattative', 'In Mercato → Trattative attive l’ultima scheda è «📋 Storico»: dentro trovi le tue trattative con i club della CPU (in corso, firmate e saltate), quelle con i manager e le proposte ricevute. Non c’è più il tasto «Vista completa».'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10042,6 +10043,21 @@ new MutationObserver(() => { clearTimeout(window.__rsT); window.__rsT = setTimeo
   const v0 = VIEWS.home; VIEWS.home = function(v){ const out = v0.apply(this, arguments); try { annLoad(); const h = box(); if (h){ const d = document.createElement('div'); d.innerHTML = h; const el = d.firstElementChild, anc = v.querySelector('.lvGo'); if (anc && anc.parentElement) anc.after(el); else { const h1 = v.querySelector('h1, .h1'); h1 ? h1.after(el) : v.prepend(el); }
       el.querySelectorAll('[data-hann]').forEach(b => b.onclick = () => { const id = b.dataset.hann; if (id === 'all') return go('fann'); const a = annOthers().find(x => x.id === id); if (a) annPropose(a); else go('fann'); }); } } catch (e){ console.warn('hAnn', e); } return out; };
   let sig = ''; setInterval(() => { try { if (SOLO || ROUTE !== 'home' || document.hidden) return; annLoad(); const n = annOthers().map(a => a.id).join(','); if (n !== sig){ const first = sig === ''; sig = n; if (!first) draw(); } } catch {} }, 30000); }
+
+/* ===== b20261231q: niente più «Vista completa»: la vecchia pagina (con i club / con i manager / ricevute) diventa la scheda «📋 Storico» di Trattative attive ===== */
+{ const M1 = VIEWS.merc;
+  const addTab = (v, on) => { const t = v.querySelector('.fta .tabs2'); if (!t) return; if (!t.querySelector('[data-tt="sto"]')){ const b = document.createElement('button'); b.dataset.tt = 'sto'; b.textContent = '📋 Storico'; t.appendChild(b); }
+    t.querySelectorAll('[data-tt]').forEach(b => { if (on) { if (b.dataset.tt === 'sto') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } b.onclick = () => { SUB.tt = b.dataset.tt; SUB.ts = null; draw(); }; });
+    if (on) try { t.querySelector('[data-tt="sto"]').scrollIntoView({inline: 'center', block: 'nearest'}); } catch {} };
+  VIEWS.merc = function(v){ if (SUB.m4 !== 'tratt' || SUB.old || (typeof isMgr === 'function' && !isMgr())) return M1.apply(this, arguments);
+    if (SUB.tt !== 'sto'){ const r = M1.apply(this, arguments); try { v.querySelectorAll('[data-old]').forEach(b => b.remove()); addTab(v, 0); } catch (e){ console.warn('sto', e); } return r; }
+    const tmp = document.createElement('div'); SUB.tt = 'acq'; try { M1.call(this, tmp); } catch {} SUB.tt = 'sto';
+    const tabs = tmp.querySelector('.fta .tabs2'), head = tmp.querySelector('.fta') ? [...tmp.childNodes].filter(n => !(n.classList && n.classList.contains('fta'))) : [];
+    SUB.old = 1; let r; try { r = M1.apply(this, arguments); } finally { SUB.old = 0; }
+    try { const wrap = document.createElement('div'); wrap.className = 'fta'; wrap.style.marginBottom = '8px'; if (tabs) wrap.appendChild(tabs); const cb = [...v.querySelectorAll('button')].find(b => /Con i club/.test(b.textContent)); let c = cb; while (c && c.parentElement !== v) c = c.parentElement; if (c) v.insertBefore(wrap, c); else v.prepend(wrap); addTab(v, 1);
+      [...v.querySelectorAll('button, a, span, div')].filter(e => e.children.length === 0 && /vista nuova|torna alle trattative attive/i.test(e.textContent || '')).forEach(e => e.remove()); } catch (e){ console.warn('sto2', e); }
+    return r; };
+  const g0 = go; go = function(r, o){ if (r === 'merc' && o && o.old){ o = Object.assign({}, o); delete o.old; o.tt = 'sto'; } return g0.call(this, r, o); }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
