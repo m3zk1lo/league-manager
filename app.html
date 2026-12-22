@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233s';
+const BUILD = 'b20261233t';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1793,7 +1793,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🧑‍💼 Calendario dei manager', 'In Leghe e in Partite in diretta c’è il tasto «🧑‍💼 Calendario dei manager»: solo le partite dei manager veri, di tutti i campionati (prima quelli italiani), giornata per giornata con ‹ ›. Filtri: Tutte, Manager contro manager, La mia squadra, In corso. Tocca una partita: ⏳ non è ancora iniziata, 📺 è in corso e la guardi (con il biglietto se non è la tua), 📊 è finita e vedi risultato, cronaca e statistiche. «Classifica ›» apre il campionato; «📅 Squadra» apre il calendario completo di quella squadra con risultati (V/N/P) e prossime partite, toccabili anche quelle. Tutti i campionati con manager compaiono allo stesso modo: con «Manager contro manager», se in un campionato quella giornata non ci sono sfide tra manager, vedi comunque le partite dei suoi manager.'],
   ['💬 Gruppi WhatsApp dei manager', 'L’admin mette in Admin → Sito i link dei due gruppi WhatsApp: «📢 Comunicazioni» (avvisi, orari, regole) e «💬 Chat libera». Appena entri nel sito compare la finestra con i due tasti: tocca ognuno per entrare nel gruppo (diventa ✅). «Sono già dentro» non la fa più vedere, «Più tardi» la ripropone il giorno dopo. Finché non sei entrato in tutti e due c’è anche un riquadro verde in Home, e i gruppi restano sempre nel menu ☰ («💬 Gruppi WhatsApp»).'],
   ['🌱 Prato dello stadio', 'Ogni partita in casa rovina un po’ il prato (−9%, solo −6% se l’hai curato). La cura del prato (Stadio & Business → Stadio, una volta per giornata) lo porta almeno al 90% del massimo. Ogni giornata il prato ricresce da solo del 4%. Il massimo sale con i lavori al campo. Sotto il 40% c’è il rischio che un titolare si faccia male.'],
-  ['🏁 Risultati delle partite contro la CPU', 'Se un manager non apre il gioco, la sua partita contro la CPU viene giocata lo stesso all’orario (gioca il vice con la formazione salvata) e il risultato viene registrato appena qualcuno apre il palinsesto. Il risultato è lo stesso per tutti.'],
+  ['🏁 Risultati delle partite contro la CPU', 'Se un manager non apre il gioco, la sua partita contro la CPU viene giocata lo stesso all’orario (gioca il vice con la formazione salvata) e il risultato viene registrato appena qualcuno apre il palinsesto. Il risultato è lo stesso per tutti. Regola in più: se una partita è finita da 40 minuti e non ha ancora il risultato (per esempio perché il club ha avuto un manager dopo la partita), il gioco la calcola da solo come una partita della CPU e il risultato vale per tutti.'],
   ['📋 Prepartita', 'Formazione e modulo, tattica e specialisti ora sono in un solo posto: 📋 Prepartita (in Home e nella sezione Rosa). Puoi prepararla quando vuoi, anche il giorno prima: resta salvata. Prima di entrare in partita, se non hai ancora confermato la squadra per quella giornata, il gioco ti porta al Prepartita. Se non entri, gioca il vice con le scelte salvate. Quando vai in campo con la squadra già confermata, compare un riepilogo (modulo, titolari, tattica, specialisti): «Confermo e vado in campo» oppure «Cambio qualcosa prima». Nelle partite contro un altro manager, se apri il Prepartita prima di entrare hai 4 minuti per sistemare la squadra: poi si conferma da solo con le scelte salvate.'],
   ['📝 Nuovi manager: richiesta del club', 'Chi entra dopo le candidature non prende il club da solo. Sceglie tra i club liberi (solo quelli permessi dal suo patentino), può scrivere due righe e manda la richiesta all’admin. Può avere una sola richiesta aperta e può ritirarla. L’admin la trova in Admin → Manager e accetta o rifiuta (con un motivo): arriva una notifica in tutti e due i casi. Se accetta, il club è suo e il gioco si apre da solo; le altre richieste per lo stesso club vengono rifiutate.'],
   ['⚽ Calci piazzati, rigoristi e avversari', 'Nel 📋 Prepartita c’è la scheda «⚽ Piazzati»: scegli lo schema degli angoli a favore (primo palo, secondo palo, corto), come difendi sugli angoli contro (a zona, a uomo, misto), il tipo di punizione dal limite (tiro diretto, cross, schema), la lista dei rigoristi (1°, 2°, 3°: se il primo non è in campo tira il secondo) e le istruzioni sui 3 avversari più forti (marcalo stretto, raddoppia, entra duro con rischio giallo, spingilo sul piede debole). Come in Football Manager, in partita la squadra li usa da sola: niente più momenti che fermano il gioco. Il vice nella relazione prima della partita ti dice dove l’avversario è debole. Le pause tattiche (3 da 90 secondi) restano.'],
@@ -10854,6 +10854,39 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   document.head.appendChild(st);
 })();
 </script>
+<script>
+/* b20261233t: NESSUNA PARTITA SENZA RISULTATO. Se una partita è finita da 40 minuti e non ha il risultato ufficiale:
+   1) prova resHeal (stessa simulazione della diretta); 2) se non basta, risultato calcolato come per le partite CPU (cpuLive),
+   scritto una volta sola sul server (gioco_res + lmResPost: vince il primo), così è uguale per tutti.
+   Caso Bari-Potenza del 22/12: il Bari ha avuto un manager DOPO la partita e la partita restava con l'orario. */
+(function(){
+  const on = () => { try { return !!(typeof REAL !== 'undefined' && REAL && !SOLO && sb && LMUSER); } catch { return false; } };
+  const Q = [], BUSY = new Set(), FAIL = {};
+  const fxOf = li => { let fx = null; try { fx = (typeof HVFX !== 'undefined' && HVFX.d && HVFX.d[li]) || fxLocal(li); } catch {} return fx; };
+  const has = (li, r, ca, cb) => { const W = (typeof WRES !== 'undefined' && WRES) || {}, t = `-${li}-${r}-${ca}-${cb}`; for (const k in W) if (k.endsWith(t)) return true; return false; };
+  async function fix(li, r, ca, cb, ko){ const key = li + '|' + r + '|' + ca + '|' + cb; if (BUSY.has(key) || has(li, r, ca, cb)) return; BUSY.add(key);
+    try { const fx = fxOf(li); if (!fx || !fx.ci) return; const a = fx.ci.indexOf(ca), b = fx.ci.indexOf(cb); if (a < 0 || b < 0) return;
+      /* 1) la stessa simulazione della diretta (se si può) */
+      if (!FAIL[key] && window.resHeal){ try { const f2 = {...fx}; if (f2.id == null) f2.id = li; if (f2.sa == null) f2.sa = li; if (await resHeal(f2, r, a, b, ko)) return; } catch {} FAIL[key] = Date.now(); }
+      if (Date.now() < ko + 40 * 60000) return;
+      /* 2) risultato come una partita CPU, scritto per tutti */
+      const L = cpuLive(fx, r, a, b, ko), s = fx.s || REAL.s, id = `${s}-${li}-${r}-${ca}-${cb}`;
+      const d = {s, li: +li, r, h: ca, a: cb, hg: L.hg, ag: L.ag, by: LMUSER.id, ts: Date.now(), heal: 2, cpu: 1};
+      try { await sb.from('docs').upsert({col: 'gioco_res', id, data: d}, {onConflict: 'col,id', ignoreDuplicates: true}); } catch {}
+      let o = null; try { o = await lmResPost(id, d); } catch {} WRES = WRES || {}; WRES[id] = {hg: o ? o.hg : L.hg, ag: o ? o.ag : L.ag};
+      try { sackAdmin && sackAdmin(`Risultato messo d’ufficio: ${(fx.nm[a] || [])[0]} ${WRES[id].hg}-${WRES[id].ag} ${(fx.nm[b] || [])[0]} (${r + 1}ª giornata, nessun risultato 40 minuti dopo la fine)`); } catch {}
+      window.__rfN = (window.__rfN || 0) + 1;
+    } catch (e){ console.warn('resFix', e); } finally { BUSY.delete(key); } }
+  window.resFix = fix;
+  /* le pagine dei campionati: chiedono il risultato mancante invece di mostrare l'orario per sempre */
+  const LR1 = lgRounds; lgRounds = function(li){ const out = LR1.apply(this, arguments); if (!on()) return out; try { const now = Date.now();
+      out.forEach((R, r) => R.forEach(m => { if (m[2] != null || !m[4] || now < m[4] + 25 * 60000) return; if (!Q.some(x => x[0] === li && x[1] === r && x[2] === m[0] && x[3] === m[1])) Q.push([li, r, m[0], m[1], m[4]]); })); } catch {} return out; };
+  /* ogni minuto: al massimo 3 partite; e ogni 3 minuti un giro su tutti i campionati con manager (giornata di oggi e quella prima) */
+  setInterval(async () => { if (!on() || document.visibilityState !== 'visible') return; let n = 0; while (Q.length && n < 3){ const x = Q.shift(); await fix(...x); n++; } if (n && window.__rfN && typeof ROUTE !== 'undefined' && ['camp', 'live', 'mcal', 'fs_cmp'].includes(ROUTE) && !document.querySelector('.ov')){ window.__rfN = 0; try { await wresSync(); } catch {} draw(); } }, 60000);
+  setInterval(() => { if (!on() || document.visibilityState !== 'visible') return; try { const L = [...new Set(Object.keys(TAKEN).map(ci => FCW.clubs[ci] && FCW.clubs[ci][1]).filter(x => x != null))]; L.forEach(li => { try { lgRounds(li); } catch {} }); } catch {} }, 180000);
+})();
+</script>
+
 
 
 
