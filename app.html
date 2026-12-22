@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232c';
+const BUILD = 'b20261232d';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -897,7 +897,7 @@ VIEWS.form = v => { if (seasonLocked()){ v.innerHTML = '<div class="wrap"><div c
   v.querySelector('#fMod').onclick = () => { const b = modal('Scegli il modulo', `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border-radius:12px;overflow:hidden">${Object.keys(FORMS).map(f => `<button data-f="${f}" style="background:${f === S.form ? '#0e1726' : '#fff'};color:${f === S.form ? '#fff' : '#0e1726'};height:56px;font:700 16px Inter">${f}</button>`).join('')}</div><p class="hint" style="margin-top:8px">Cambiando modulo i titolari restano: tocca «Migliora» per rimetterli nei ruoli giusti.</p>`);
     b.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { S.form = x.dataset.f; closeModal(); save(); draw(); }); };
   v.querySelector('#fTat').onclick = () => go('tat'); v.querySelector('#fSpec').onclick = () => go('spec');
-  v.querySelector('#fBest').onclick = () => { autoXI(); SEL = null; S.xiSet = 1; save(); draw(); toast('Titolari migliori schierati per questo modulo'); }; };
+  v.querySelector('#fBest').onclick = () => { autoXI(true); SEL = null; S.xiSet = 1; save(); draw(); toast('Titolari migliori schierati per questo modulo'); }; };
 let DRAGGED = false;
 /* tocchi un titolare: in sovrimpressione chi può giocare in quel ruolo, con overall, forma e morale */
 function slotPick(i){ const r = FORMS[S.form][i][0], cur = P(S.xi[i]);
@@ -1780,6 +1780,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📺 LM Sport', 'Il telegiornale della lega ha due conduttori giornalisti, Giulia e Marco (si cambia con «👤 Conduttore»). Con «🔊 Audio sì» il conduttore legge le notizie una frase alla volta; se il telefono si ferma su una frase, dopo qualche secondo riparte da solo con la successiva.'],
   ['🔁 Giocatori in prestito da altri', 'Un giocatore che hai preso in prestito (da un club della CPU o da un altro manager) non è tuo: non puoi venderlo e nessun club ti fa offerte per lui. Se arrivava un’offerta per lui, viene tolta da sola.'],
   ['🕒 Palinsesto e biglietti delle dirette', 'In «Partite in diretta» c’è il palinsesto di oggi: tutte le partite dei manager di tutti i campionati, divise per orario (🕒 in arrivo, 🔴 in corso, 🏁 finite), con chi gioca. Per guardare la partita di altri manager compri il biglietto quando entri (a partita iniziata), con il budget del tuo club: il prezzo è quello della Tribuna deciso dal manager che gioca in casa nel suo Botteghino, e i soldi vanno in cassa a lui. Con l’abbonamento (15 biglietti) vedi tutte le partite in casa di quel club per la stagione. Le partite del tuo club le guardi gratis; quelle tra club della CPU sono gratis.'],
+  ['📋 Formazione salvata', 'Quando vendi, presti o perdi un giocatore, la formazione non si rimescola più: i titolari restano al loro posto e viene riempito solo il posto rimasto libero, con il migliore disponibile per quel ruolo. Per rifare tutta la formazione in automatico usa «⏫ Migliora».'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10221,6 +10222,14 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
         box.querySelectorAll('[data-pal]').forEach(b => b.onclick = () => { const m = M[+b.dataset.pal], now2 = Date.now(); if (now2 < m.ko) return toast('⏳ Inizia alle ' + new Date(m.ko).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) + ': il biglietto lo compri quando entri'); const open = async () => { try { const D = await hvPlDoc({fx: m.fx, r: m.r, a: m.a, b: m.b, ko: m.ko, id: `${m.fx.s}-${m.fx.sa}-${m.r}-${m.hci}-${m.aci}`}); if (!D) toast('Non riesco ad aprire la partita: riprova tra un momento'); else hvOpenDoc(D); } catch { toast('Non riesco ad aprire la partita'); } };
           if (now2 >= m.end) return toast('🏁 Partita finita'); tkGate({r: m.r, hci: m.hci, aci: m.aci, hn: m.hn, an: m.an}, open); }); };
       paint().catch(e => { box.innerHTML = '<p class="hint">Non riesco a caricare il palinsesto: riprova.</p><p class="hint" style="font-size:11px;opacity:.7">' + esc(String(e && e.message || e).slice(0, 160)) + '</p>'; try { sackAdmin && sackAdmin('Palinsesto: ' + String(e && (e.stack || e.message) || e).slice(0, 400) + ' · ' + BUILD); } catch {} }); const iv = setInterval(() => { if (ROUTE !== 'live' || !document.body.contains(box)) return clearInterval(iv); if (!document.querySelector('#hvw.on')) paint().catch(() => {}); }, 30000); } catch (e){ console.warn('pal', e); } return out; }; }
+
+/* ===== b20261232d: la formazione non si rimescola più quando cambia la rosa (vendite, prestiti, recuperi): autoXI tiene i titolari validi al loro posto e riempie solo i posti vuoti; il rimescolamento completo solo con «Migliora» (autoXI(true)) ===== */
+{ const FULL = autoXI; autoXI = function(force){ try { const slots = FORMS[S.form]; if (force || !slots || !Array.isArray(S.xi) || S.xi.length !== slots.length) return FULL.apply(this, arguments);
+      const seen = new Set(), xi = S.xi.map(id => { const p = id != null ? P(id) : null; if (!p || !avail(p) || seen.has(p.id)) return null; seen.add(p.id); return p.id; });
+      if (xi.filter(x => x != null).length < 4) return FULL.apply(this, arguments);
+      const order = slots.map((x, i) => i).sort((a, b) => (slots[a][0] === 'POR' ? -1 : 0) - (slots[b][0] === 'POR' ? -1 : 0));
+      order.forEach(i => { if (xi[i] != null) return; const r = slots[i][0]; const c = S.roster.filter(p => avail(p) && !seen.has(p.id)).sort((a, b) => (b.ovr - fitPen(b.role, r, b.role2) * 4) - (a.ovr - fitPen(a.role, r, a.role2) * 4))[0]; if (c){ seen.add(c.id); xi[i] = c.id; } });
+      S.xi = xi; } catch (e){ console.warn('autoXI', e); return FULL.apply(this, arguments); } }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
