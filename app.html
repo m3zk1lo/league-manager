@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233q';
+const BUILD = 'b20261233r';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1795,6 +1795,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🌱 Prato dello stadio', 'Ogni partita in casa rovina un po’ il prato (−9%, solo −6% se l’hai curato). La cura del prato (Stadio & Business → Stadio, una volta per giornata) lo porta almeno al 90% del massimo. Ogni giornata il prato ricresce da solo del 4%. Il massimo sale con i lavori al campo. Sotto il 40% c’è il rischio che un titolare si faccia male.'],
   ['🏁 Risultati delle partite contro la CPU', 'Se un manager non apre il gioco, la sua partita contro la CPU viene giocata lo stesso all’orario (gioca il vice con la formazione salvata) e il risultato viene registrato appena qualcuno apre il palinsesto. Il risultato è lo stesso per tutti.'],
   ['📋 Prepartita', 'Formazione e modulo, tattica e specialisti ora sono in un solo posto: 📋 Prepartita (in Home e nella sezione Rosa). Puoi prepararla quando vuoi, anche il giorno prima: resta salvata. Prima di entrare in partita, se non hai ancora confermato la squadra per quella giornata, il gioco ti porta al Prepartita. Se non entri, gioca il vice con le scelte salvate. Quando vai in campo con la squadra già confermata, compare un riepilogo (modulo, titolari, tattica, specialisti): «Confermo e vado in campo» oppure «Cambio qualcosa prima». Nelle partite contro un altro manager, se apri il Prepartita prima di entrare hai 4 minuti per sistemare la squadra: poi si conferma da solo con le scelte salvate.'],
+  ['📝 Nuovi manager: richiesta del club', 'Chi entra dopo le candidature non prende il club da solo. Sceglie tra i club liberi (solo quelli permessi dal suo patentino), può scrivere due righe e manda la richiesta all’admin. Può avere una sola richiesta aperta e può ritirarla. L’admin la trova in Admin → Manager e accetta o rifiuta (con un motivo): arriva una notifica in tutti e due i casi. Se accetta, il club è suo e il gioco si apre da solo; le altre richieste per lo stesso club vengono rifiutate.'],
   ['⚽ Calci piazzati, rigoristi e avversari', 'Nel 📋 Prepartita c’è la scheda «⚽ Piazzati»: scegli lo schema degli angoli a favore (primo palo, secondo palo, corto), come difendi sugli angoli contro (a zona, a uomo, misto), il tipo di punizione dal limite (tiro diretto, cross, schema), la lista dei rigoristi (1°, 2°, 3°: se il primo non è in campo tira il secondo) e le istruzioni sui 3 avversari più forti (marcalo stretto, raddoppia, entra duro con rischio giallo, spingilo sul piede debole). Come in Football Manager, in partita la squadra li usa da sola: niente più momenti che fermano il gioco. Il vice nella relazione prima della partita ti dice dove l’avversario è debole. Le pause tattiche (3 da 90 secondi) restano.'],
   ['🆓 Club liberi per i nuovi manager', 'Chi entra adesso vede come «ha già un manager» solo i club presi da un manager vero di questa stagione. Gli altri sono liberi (guidati dalla CPU) e si possono prendere, nei limiti del proprio patentino.'],
   ['🔔 Scegli le notifiche', 'Nel menu ☰ (o in Personalizza) trovi «🔔 Notifiche»: accendi o spegni gli avvisi sul telefono per Partite, Trattative tra manager, Offerte dei club CPU, Aste, Annunci di mercato e Messaggi, e puoi chiedere «niente notifiche di notte» (23-8). Quelli spenti non arrivano sul telefono ma restano dentro il gioco. Gli avvisi dell’admin arrivano sempre. L’avviso «tra 10 minuti giochi» ora dice anche la giornata e l’orario.'],
@@ -10792,6 +10793,68 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   document.head.appendChild(st);
 })();
 </script>
+<script>
+/* b20261233r: i nuovi manager non prendono il club da soli: chiedono un club libero (nei limiti del patentino) e l'admin accetta o rifiuta.
+   doc gioco_off creq-<uid> {uid, nick, ci, lg, f, lic, msg, ts, st pend/ok/no/cx, why, at} */
+(function(){
+  const id = u => 'creq-' + u, cn = ci => (FCW.clubs[ci] ? FCW.clubs[ci][0] : '?');
+  const LL = () => { try { return licLv(); } catch { return 0; } }, NEED = ci => { try { return licNeed(ci); } catch { return 0; } };
+  const LN = l => { try { return LICN[l][1] + ' ' + LICN[l][0]; } catch { return 'patentino'; } };
+  async function mine(){ if (!sb || !LMUSER) return null; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_off').eq('id', id(LMUSER.id)).maybeSingle(); return data && data.data; } catch { return null; } }
+  async function admins(){ try { const {data} = await sb.from('profiles').select('id').eq('is_admin', true); return (data || []).map(x => x.id); } catch { return []; } }
+  async function send(ci, lg, msg){ const d = {uid: LMUSER.id, nick: (localStorage.getItem('lm_nick') || (typeof NICK !== 'undefined' ? NICK : '') || 'manager').slice(0, 20), ci, lg, f: (() => { try { return clubForce(ci); } catch { return null; } })(), lic: LL(), msg: (msg || '').slice(0, 200), ts: Date.now(), st: 'pend'};
+    const {error} = await sb.from('docs').upsert({col: 'gioco_off', id: id(LMUSER.id), data: d}, {onConflict: 'col,id'}); if (error) throw error;
+    pushTo(await admins(), '📝 Richiesta di un club', `${d.nick} chiede ${cn(ci)} (${lg}). Rispondi da Admin → Manager.`, './'); return d; }
+  /* ---------- lato nuovo manager: la scelta del club diventa una richiesta ---------- */
+  const S0 = setupScreen;
+  setupScreen = function(solo){ const r = S0.apply(this, arguments); try { if (solo || ISADMIN || !sb || !LMUSER) return r; setTimeout(() => hook(), 50); } catch {} return r; };
+  let poll = null;
+  async function banner(){ const box = document.querySelector('#setup #sCl'); if (!box) return; let b = document.getElementById('crqB'); if (!b){ b = document.createElement('div'); b.id = 'crqB'; box.parentNode.insertBefore(b, box); }
+    const d = await mine(); window.CRQ = d;
+    if (d && d.st === 'pend') b.innerHTML = `<div class="crqS p"><b>⏳ Richiesta inviata per ${esc(cn(d.ci))}</b><br>L’admin la sta valutando: ti arriva una notifica. Puoi ritirarla e chiederne un altro.<button id="crqX">✕ Ritira la richiesta</button></div>`;
+    else if (d && d.st === 'ok') { b.innerHTML = `<div class="crqS ok"><b>✅ Richiesta accettata: ${esc(cn(d.ci))} è tuo!</b><br>Un attimo, entro nel gioco…</div>`; clearInterval(poll); localStorage.setItem('lm_mode', 'man'); localStorage.setItem('lm_lega', d.lg); localStorage.setItem('lm_clubn', cn(d.ci)); localStorage.removeItem('lm_osm'); localStorage.removeItem('lm_real'); sessionStorage.removeItem('lm_rr'); setTimeout(() => location.reload(), 1800); return; }
+    else b.innerHTML = `${d && d.st === 'no' ? `<div class="crqS no"><b>❌ Richiesta per ${esc(cn(d.ci))} rifiutata</b>${d.why ? '<br>Motivo: ' + esc(d.why) : ''}<br>Puoi chiedere un altro club.</div>` : ''}<div class="crqS">📝 <b>Scegli un club libero e manda la richiesta all’admin.</b><br>Puoi chiedere solo i club permessi dal tuo patentino (${esc(LN(LL()))}). L’admin accetta o rifiuta.</div>`;
+    const x = document.getElementById('crqX'); if (x) x.onclick = async () => { try { await sb.from('docs').update({data: {...d, st: 'cx', at: Date.now()}}).eq('col', 'gioco_off').eq('id', id(LMUSER.id)); } catch {} banner(); };
+    box.style.opacity = d && d.st === 'pend' ? '.45' : ''; box.style.pointerEvents = d && d.st === 'pend' ? 'none' : ''; }
+  function hook(){ const set = document.getElementById('setup'); if (!set || set.dataset.crq) return; set.dataset.crq = 1; banner(); clearInterval(poll); poll = setInterval(() => { if (!document.body.contains(set)) return clearInterval(poll); banner(); }, 20000);
+    set.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sCl [data-k]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      const n = (document.getElementById('sNick') || {}).value; if (!n || !n.trim()){ const i = document.getElementById('sNick'); if (i) i.focus(); return alert('Scrivi il tuo nome da manager'); } localStorage.setItem('lm_nick', n.trim());
+      const lg = document.getElementById('sLg').value, li = FCW.leagues.indexOf(lg), cl = FCW.clubs.map((c, i) => [c, i]).filter(([c]) => c[1] === li), ci = cl[+b.dataset.k] && cl[+b.dataset.k][1]; if (ci == null) return;
+      const need = NEED(ci); if (need > LL()) return alert(`Per ${cn(ci)} serve il ${LN(need)}. Con il tuo patentino puoi chiedere club meno forti.`);
+      const m = modal('📝 Richiesta per ' + cn(ci), `<div style="text-align:left;font-size:14px">Club: <b>${esc(cn(ci))}</b> (${esc(lg)})${(() => { try { return ' · forza ' + clubForce(ci); } catch { return ''; } })()}<div class="hint" style="margin:8px 0 4px">Scrivi due righe all’admin (facoltativo): perché vuoi questo club.</div><textarea id="crqM" maxlength="200" style="width:100%;min-height:70px;border-radius:10px;padding:8px;font:inherit"></textarea><div class="hint" style="margin-top:6px">Puoi avere una sola richiesta aperta. Intanto puoi giocare la carriera offline.</div><button class="btn g" id="crqGo" style="width:100%;margin-top:10px">📨 Invia la richiesta all’admin</button></div>`);
+      m.querySelector('#crqGo').onclick = async () => { const bt = m.querySelector('#crqGo'); bt.disabled = true; bt.textContent = '⏳ Invio…'; try { await send(ci, lg, m.querySelector('#crqM').value); closeModal(); toast('📨 Richiesta inviata all’admin'); banner(); } catch (er){ bt.disabled = false; bt.textContent = '📨 Invia la richiesta all’admin'; toast('Non riuscito: ' + (er.message || er)); } }; }, true); }
+  /* ---------- lato admin: Admin → Manager ---------- */
+  let AQ = null, AQt = 0;
+  async function load(force){ if (!force && AQ && Date.now() - AQt < 20000) return AQ; try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_off').like('id', 'creq-%').limit(300); AQ = (data || []).map(x => x.data).filter(Boolean); AQt = Date.now(); } catch { AQ = AQ || []; } return AQ; }
+  async function decide(d, ok, why){ const all = await load(true);
+    if (ok){ const o = TAKEN[d.ci]; if (o && o !== d.uid && !confirm(`${cn(d.ci)} ha già un manager. Lo togli e lo dai a ${d.nick}?`)) return;
+      try { if (o && o !== d.uid){ await clubRelease(o, 'sostituito dall’admin'); pushTo([o], '🚪 Non sei più il manager del club', `L’admin ha assegnato ${cn(d.ci)} a un altro manager.`, './'); }
+        const li = FCW.clubs[d.ci][1], {error} = await sb.from('docs').upsert({col: 'gioco_club', id: String(d.ci), data: {uid: d.uid, lg: FCW.leagues[li], nm: clubLab(d.ci), adm: 1, by: LMUSER.id, ts: Date.now()}}, {onConflict: 'col,id'}); if (error) return toast('Non riuscito: ' + error.message);
+        try { await sb.from('docs').delete().eq('col', 'gioco_free').eq('id', String(d.ci)); } catch {}
+        TAKEN[d.ci] = d.uid; await sb.from('docs').update({data: {...d, st: 'ok', at: Date.now(), by: LMUSER.id}}).eq('col', 'gioco_off').eq('id', id(d.uid));
+        pushTo([d.uid], '✅ Club assegnato!', `L’admin ha accettato: ${cn(d.ci)} è tuo. Apri il gioco per iniziare.`, './');
+        for (const x of all.filter(x => x.st === 'pend' && x.ci === d.ci && x.uid !== d.uid)){ await sb.from('docs').update({data: {...x, st: 'no', why: 'il club è stato dato a un altro manager', at: Date.now()}}).eq('col', 'gioco_off').eq('id', id(x.uid)); pushTo([x.uid], '❌ Richiesta del club', `${cn(x.ci)} è stato dato a un altro manager: puoi chiederne un altro.`, './'); }
+        toast(`✅ ${cn(d.ci)} assegnato a ${d.nick}`); } catch (e){ return toast('Non riuscito: ' + (e.message || e)); } }
+    else { await sb.from('docs').update({data: {...d, st: 'no', why: why || '', at: Date.now(), by: LMUSER.id}}).eq('col', 'gioco_off').eq('id', id(d.uid)); pushTo([d.uid], '❌ Richiesta del club rifiutata', `${cn(d.ci)}: ${why || 'l’admin ha detto no'}. Puoi chiederne un altro.`, './'); toast('Richiesta rifiutata'); }
+    await load(true); draw(); }
+  const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'adesso' : m < 60 ? m + ' min fa' : m < 1440 ? Math.round(m / 60) + ' h fa' : Math.round(m / 1440) + ' g fa'; };
+  const A0 = VIEWS.admin; VIEWS.admin = v => { A0(v); try { if (!ISADMIN || !sb || (SUB.t || 'home') !== 'ute') return; const host = v.querySelector('#adm') || v.querySelector('.wrap') || v; const c = document.createElement('div'); c.className = 'pnl crqA'; c.innerHTML = '<h4>📝 Richieste di club dei nuovi manager</h4><p class="hint">Carico…</p>'; host.prepend(c);
+      load().then(L => { if (!document.body.contains(c)) return; const P = L.filter(x => x.st === 'pend').sort((a, b) => a.ts - b.ts), D = L.filter(x => x.st === 'ok' || x.st === 'no').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 8);
+        c.innerHTML = `<h4>📝 Richieste di club dei nuovi manager (${P.length})</h4><p class="hint">Se accetti, il club passa a lui e le altre richieste per lo stesso club vengono rifiutate da sole.</p>
+          ${P.length ? P.map(x => `<div class="crqR"><div><b>${esc(x.nick)}</b> chiede <b>${esc(cn(x.ci))}</b> <span class="crqP">${esc(x.lg || '')}</span>${x.f ? `<span class="crqP">forza ${x.f}</span>` : ''}</div><div class="hint">${esc(LN(x.lic || 0))} · ${ago(x.ts)}${TAKEN[x.ci] ? ' · ⚠️ ora ha un manager' : ''}${P.filter(y => y.ci === x.ci).length > 1 ? ' · ⚠️ altri lo hanno chiesto' : ''}</div>${x.msg ? `<div class="hint">💬 «${esc(x.msg)}»</div>` : ''}<div class="crqB2"><button class="btn g" data-cok="${esc(x.uid)}">✅ Accetta</button><button class="btn" data-cno="${esc(x.uid)}" style="background:#b91c1c;color:#fff">❌ Rifiuta</button></div></div>`).join('') : '<p class="hint">Nessuna richiesta in attesa.</p>'}
+          ${D.length ? `<details><summary class="hint">📋 Già decise (${D.length})</summary>${D.map(x => `<div class="hint">${x.st === 'ok' ? '✅' : '❌'} ${esc(x.nick)} → ${esc(cn(x.ci))}${x.why ? ' · ' + esc(x.why) : ''}</div>`).join('')}</details>` : ''}`;
+        c.querySelectorAll('[data-cok]').forEach(b => b.onclick = () => { const d = P.find(x => x.uid === b.dataset.cok); if (d && confirm(`Dare ${cn(d.ci)} a ${d.nick}?`)) decide(d, true); });
+        c.querySelectorAll('[data-cno]').forEach(b => b.onclick = () => { const d = P.find(x => x.uid === b.dataset.cno); if (!d) return; const why = prompt('Motivo (facoltativo), lo vede il manager:', ''); if (why === null) return; decide(d, false, why); }); }); } catch (e){ console.warn('creq', e); } };
+  /* l'admin vede quante richieste ci sono anche nella Panoramica */
+  const A1 = VIEWS.admin; VIEWS.admin = v => { A1(v); try { if (!ISADMIN || !sb || (SUB.t || 'home') !== 'home') return; load().then(L => { const n = L.filter(x => x.st === 'pend').length; if (!n || v.querySelector('.crqN')) return; const d = document.createElement('div'); d.className = 'crqN'; d.innerHTML = `📝 <b>${n} ${n === 1 ? 'richiesta' : 'richieste'} di club</b> da approvare <button>Apri</button>`; d.querySelector('button').onclick = () => go('admin', {t: 'ute'}); const h = v.querySelector('#adm') || v; h.prepend(d); }); } catch {} };
+  const st = document.createElement('style');
+  st.textContent = `.crqS{background:#e8f0ff;color:#1e293b;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font:500 13.5px Inter,system-ui}.crqS.p{background:#fef3c7}.crqS.ok{background:#dcfce7}.crqS.no{background:#fee2e2}.crqS button{display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 12px;background:#334155;color:#fff;font:700 13px Inter}
+  .crqA{border:1px solid #a16207!important}.crqR{background:#0f1b3d;border:1px solid #2c3f6e;border-radius:12px;padding:10px;margin:8px 0;font-size:14px}.crqP{display:inline-block;background:#1a2b57;border-radius:20px;padding:1px 8px;font-size:12px;margin-left:4px}.crqB2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .crqN{background:#3b2f0b;border:1px solid #a16207;color:#fde68a;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}.crqN button{border:0;border-radius:10px;padding:7px 12px;background:#facc15;color:#0b1530;font-weight:800}`;
+  document.head.appendChild(st);
+})();
+</script>
+
 
 
 
