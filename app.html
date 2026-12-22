@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232v';
+const BUILD = 'b20261232w';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -10313,9 +10313,9 @@ window.cpuRecap = (fx, r, a, b, ko) => { const L = cpuLive(fx, r, a, b, ko), hc 
       const w = wres(li, r, ca, cb); if (w && w.hg != null){ DONE[k] = [w.hg, w.ag]; m[2] = w.hg; m[3] = w.ag; return; }
       let mg = false; try { mg = !!(TAKEN[ca] || TAKEN[cb]); } catch {} if (mg) return;
       const F = fxOf(li); if (!F.fx || F.pos[ca] == null || F.pos[cb] == null) return; try { const L = cpuLive(F.fx, r, F.pos[ca], F.pos[cb], m[4]); if (now >= L.end){ DONE[k] = [L.hg, L.ag]; m[2] = L.hg; m[3] = L.ag; } } catch {} })); } catch (e){ console.warn('lgR', e); } return out; };
-  lgTable = function(li){ if (!on()) return LT0.apply(this, arguments); let noClub = false; try { noClub = lmNoClub(); } catch {} if (li === SA && !noClub) return LT0.apply(this, arguments);
+  lgTable = function(li){ if (!on()) return LT0.apply(this, arguments); const base = LT0.apply(this, arguments), gp = L => L.reduce((n, t) => n + (t.g || 0), 0);
     try { const ids = WCLUBS[li] || [], T = {}; ids.forEach(ci => T[ci] = {ci, g: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0}); lgRounds(li).forEach(R => R.forEach(([a, b, x, y]) => { if (x == null || !T[a] || !T[b]) return; [[a, x, y], [b, y, x]].forEach(([ci, f, g]) => { const t = T[ci]; t.g++; t.gf += f; t.gs += g; f > g ? t.v++ : f === g ? t.n++ : t.p++; }); }));
-      const L = Object.values(T).map(t => ({...t, pt: t.v * 3 + t.n, dr: t.gf - t.gs})).sort((a, b) => b.pt - a.pt || b.dr - a.dr || b.gf - a.gf); if (L.some(t => t.g)) return L; } catch (e){ console.warn('lgT', e); } return LT0.apply(this, arguments); };
+      const L = Object.values(T).map(t => ({...t, pt: t.v * 3 + t.n, dr: t.gf - t.gs})).sort((a, b) => b.pt - a.pt || b.dr - a.dr || b.gf - a.gf); if (gp(L) > gp(base)) return L; } catch (e){ console.warn('lgT', e); } return base; };
   setInterval(() => { try { if (ROUTE === 'camp' && !document.querySelector('.ov,#hvw.on') && document.visibilityState === 'visible'){ const n = Object.keys(DONE).length; if (n !== window.__lgDN){ window.__lgDN = n; try { wresSync(); } catch {} draw(); } } } catch {} }, 60000); }
 </script>
 <style id="fcTheme">
