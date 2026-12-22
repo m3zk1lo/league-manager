@@ -330,3 +330,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - b20261232w: anche il MIO campionato (SA, es. Serie C Girone C del Katania) si aggiorna: lgTable online usa la classifica calcolata dalle giornate (WRES + cpuLive) se ha più partite giocate di standings(), altrimenti standings().
 - b20261232x: matchModal uguale per tutte le partite: anche quelle con la cronaca vera (partite dei manager, es. Serie C) hanno le STATISTICHE (prima solo per le partite generate).
 - b20261232y: matchModal delle partite con cronaca vera come quelle generate: aggiunti assist (72%, seedR) ai gol senza assist e cambi 🔁 (2-4 per squadra) se mancano.
+- b20261232z: Hub rosa tagliato a sinistra (Giuseppe): .fhr.wrap è una griglia con colonna auto che prendeva la larghezza delle file di schede (.tb2, ~400 px) → più larga dello schermo; ora grid-template-columns minmax(0,1fr) e figli min-width 0.
