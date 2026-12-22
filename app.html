@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230u';
+const BUILD = 'b20261230v';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1751,6 +1751,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['💶 Offerte dei club CPU per i tuoi giocatori', 'Quando un club della CPU ti chiede un giocatore, l’offerta è vicina al suo valore: tra circa 0,85 e 1,15 volte (l’«offerta equa» che vedi nella trattativa). Nelle aste invece decide chi rilancia di più.'],
   ['🛡️ Stemma personalizzato: colori', 'Nell’anteprima dello stemma i colori scelti ora si vedono subito, e dopo «Presenta il nuovo stemma» lo stemma usa davvero quei colori dappertutto.'],
   ['🏆 Classifiche leggibili', 'Nelle classifiche i numeri delle posizioni hanno sempre un colore che si legge bene, anche nelle zone colorate (playoff, playout, preliminari). In cima alla scheda di un club la riga «💪 Forza del club · 🎓 patentino che serve» è verde se puoi allenarlo, rossa se il tuo patentino non basta.'],
+  ['✅ Trattative concluse', 'In Mercato → Trattative attive → «✅ Concluse» vedi acquisti, cessioni e prestiti del tuo club, anche quelli fatti da un altro dispositivo o accettati quando una richiesta della CPU è arrivata (online li legge dal registro ufficiale dei trasferimenti).'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8707,6 +8708,16 @@ commit;`;
         if (await siteSave({rreset: Date.now()})){ toast('🔄 Ripristino inviato a tutti i telefoni', 5000); try { sackNews('🔄 Mercato annullato: tutte le rose dei manager tornano come all’inizio.'); } catch {} try { const U = Object.values(TAKEN || {}).filter(u => u && u !== 'x'); if (U.length) pushTo([...new Set(U)], '🔄 Rose riportate all’inizio', 'L’admin ha annullato il mercato: apri il gioco, la tua rosa torna com’era all’inizio.'); } catch {} showSQL(); } }; } catch (e){ console.warn('rrAdm', e); } };
 }
 
+
+/* b20261230v: «Concluse» unisce i movimenti del registro di questo dispositivo con quelli del server (lm_transfers del mio club), così si vedono anche le cessioni fatte da un altro dispositivo o arrivate dalla CPU */
+window.FATS = {at: 0, ci: null, L: []};
+window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) return R; const ci = TEAMS[ME][6];
+    if (FATS.ci !== ci || Date.now() - FATS.at > 60e3){ FATS.at = Date.now(); FATS.ci = ci; Promise.all([sb.from('lm_transfers').select('*').eq('to_ci', ci).order('created_at', {ascending: false}).limit(40), sb.from('lm_transfers').select('*').eq('from_ci', ci).order('created_at', {ascending: false}).limit(40)]).then(([x, y]) => { const seen = new Set(); FATS.L = [...(x.data || []), ...(y.data || [])].filter(t => !seen.has(t.id) && seen.add(t.id)); try { if (ROUTE === 'merc' && SUB.tt === 'fat' && !document.querySelector('.ov')) draw(); } catch {} }).catch(() => {}); }
+    const cn = i => i != null && i >= 0 && FCW.clubs[i] ? FCW.clubs[i][0] : 'Svincolato', key = (nm, inn) => String(nm || '').toLowerCase().replace(/[^a-z]/g, '') + (inn ? '<' : '>');
+    const have = new Set(R.map(e => key(e.nm, e.to === MYN))), out = R.slice();
+    FATS.L.forEach(t => { if (/^Fine contratto/.test(t.kind || '')) return; const inn = t.to_ci === ci, k = key(t.name, inn); if (have.has(k)) return; have.add(k); out.push({nm: t.name, from: inn ? cn(t.from_ci) : MYN, to: inn ? MYN : cn(t.to_ci), kind: t.kind || '', ts: Date.parse(t.created_at) || 0, price: t.price || 0, ovr: t.ovr, age: t.age, srv: 1}); });
+    return out; } catch { return R; } };
+
 /* ===== b20261229g: mercato più semplice e vero (prezzi, limiti) · cifre libere nelle trattative · scheda «Concluse» · movimenti di ogni club ===== */
 {
   /* 1) cifre libere: − / + accanto a ogni barra dei soldi, tocco sulla cifra per scriverla */
@@ -8731,7 +8742,7 @@ commit;`;
 
   /* 3) Trattative attive: sesta scheda «✅ Concluse» (acquisti, cessioni e prestiti firmati, trattative saltate) */
   const M1 = VIEWS.merc; VIEWS.merc = v => { M1(v); try { if (SUB.m4 !== 'tratt' || SUB.old || !isMgr()) return; const tabs = v.querySelector('.fta .tabs2'); if (!tabs) return;
-      const R = (S.reg || []).filter(e => (e.from === MYN || e.to === MYN) && !/^Fine contratto/.test(e.kind || '')).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+      const R = window.fatMerge((S.reg || []).filter(e => (e.from === MYN || e.to === MYN) && !/^Fine contratto/.test(e.kind || ''))).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
       const K = (S.deals || []).filter(d => d.end === 'ko' && d.id > Date.now() - 7 * 864e5).slice(-10).reverse();
       const on = SUB.tt === 'fat'; tabs.insertAdjacentHTML('beforeend', `<button data-ttf="1" ${on ? 'aria-current="page"' : ''}>✅ Concluse</button>`); if (on) tabs.querySelectorAll('[data-tt]').forEach(x => x.removeAttribute('aria-current'));
       tabs.querySelector('[data-ttf]').onclick = () => { SUB.tt = 'fat'; SUB.ts = null; draw(); };
