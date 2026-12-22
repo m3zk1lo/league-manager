@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230v';
+const BUILD = 'b20261230w';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1752,6 +1752,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🛡️ Stemma personalizzato: colori', 'Nell’anteprima dello stemma i colori scelti ora si vedono subito, e dopo «Presenta il nuovo stemma» lo stemma usa davvero quei colori dappertutto.'],
   ['🏆 Classifiche leggibili', 'Nelle classifiche i numeri delle posizioni hanno sempre un colore che si legge bene, anche nelle zone colorate (playoff, playout, preliminari). In cima alla scheda di un club la riga «💪 Forza del club · 🎓 patentino che serve» è verde se puoi allenarlo, rossa se il tuo patentino non basta.'],
   ['✅ Trattative concluse', 'In Mercato → Trattative attive → «✅ Concluse» vedi acquisti, cessioni e prestiti del tuo club, anche quelli fatti da un altro dispositivo o accettati quando una richiesta della CPU è arrivata (online li legge dal registro ufficiale dei trasferimenti).'],
+  ['👕 Divise e stemmi', 'In Maglie e stemma prepari tre divise: prima (casa), seconda (trasferta) e portiere. Per ognuna scegli il modello (Classica, Raglan, Retrò anni 70, Moderna aderente, Manica lunga, Righe sulle spalle; Portiere solo per il portiere), i colori, il disegno e il colletto. Classica e Portiere sono gratis, gli altri modelli si sbloccano una volta sola con il budget del club e restano tuoi. Lo stemma ha 5 stili: Originale e Scudo classico gratis; Tondo con anello, Moderno e Vintage si sbloccano con il budget. Divise e stemma si presentano una volta a stagione.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7046,7 +7047,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   window.CRS = {}; /* nome club → stemma {c1,c2,pat,sym} */
   const mineName = () => { try { return MYN; } catch { return null; } };
   const symOf = (c, name) => c.sym === 'L' ? String(name || '?')[0].toUpperCase() : c.sym;
-  const draw1 = (name, c, size) => { let h = crest0x([name, c.c1, c.c2, 0, c.pat || 'tinta', 'cus'], size); const s = symOf(c, name);
+  const draw1 = (name, c, size) => { if (c && c.sty && window.crestSty) return crestSty(name, c, size); let h = crest0x([name, c.c1, c.c2, 0, c.pat || 'tinta', 'cus'], size); const s = symOf(c, name);
     if (s) h = h.replace(/<rect width="100" height="100" fill="url\(#(\w+)s\)"\/>/, (m) => `<text x="50" y="${s.length === 1 && /[A-Z]/.test(s) ? 66 : 68}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="50" fill="${c.c2 === c.c1 ? '#fff' : c.c2}" stroke="${c.c1}" stroke-width="1.5">${s}</text>` + m);
     return h; };
   let crest0x = crest;
@@ -7054,7 +7055,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   { const co0 = crestOf; crestOf = function(name, size){ try { const c = CRS[name]; if (c) return draw1(name, c, size || 44); } catch {} return co0.apply(this, arguments); }; }
   const mySet = () => { try { if (S && S.crs && mineName()) CRS[mineName()] = S.crs; } catch {} };
   /* online: gli stemmi degli altri manager */
-  async function crsLoad(){ if (SOLO || !sb) return; try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'crs_%').limit(400); (data || []).forEach(r => { const d = r.data || {}; if (d.club && d.c1) CRS[d.club] = {c1: d.c1, c2: d.c2, pat: d.pat, sym: d.sym}; }); mySet(); } catch {} }
+  async function crsLoad(){ if (SOLO || !sb) return; try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_prep').like('id', 'crs_%').limit(400); (data || []).forEach(r => { const d = r.data || {}; if (d.club && d.c1) CRS[d.club] = {c1: d.c1, c2: d.c2, pat: d.pat, sym: d.sym, sty: d.sty || ''}; }); mySet(); } catch {} }
   async function crsPub(){ if (SOLO || !sb || !LMUSER || !S.crs) return; try { await sb.from('docs').upsert({col: 'gioco_prep', id: 'crs_' + LMUSER.id, data: {...S.crs, club: MYN, ci: TEAMS[ME][6], ts: Date.now()}}); } catch {} }
   setTimeout(() => { mySet(); crsLoad().then(() => { try { draw(); } catch {} }); }, 4000);
   setInterval(crsLoad, 10 * 60e3);
@@ -7073,7 +7074,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
       card.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { D[b.dataset.ck] = b.dataset.cc; draw(); });
       card.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { D.pat = b.dataset.cp; draw(); });
       card.querySelectorAll('[data-cs2]').forEach(b => b.onclick = () => { D.sym = b.dataset.cs2; draw(); });
-      const ok = card.querySelector('#crOk'); if (ok) ok.onclick = () => { if (!confirm('Presentare questo stemma? Potrai cambiarlo di nuovo solo la prossima stagione.')) return; S.crs = {c1: D.c1, c2: D.c2, pat: D.pat, sym: D.sym || ''}; S.crsSeason = S.season || 1; mySet(); save(); crsPub(); try { news(`🛡️ La ${MYN} presenta il nuovo stemma.`); } catch {} toast('🛡️ Nuovo stemma presentato'); draw(); };
+      const ok = card.querySelector('#crOk'); if (ok) ok.onclick = () => { if (!confirm('Presentare questo stemma? Potrai cambiarlo di nuovo solo la prossima stagione.')) return; S.crs = {c1: D.c1, c2: D.c2, pat: D.pat, sym: D.sym || '', sty: D.sty || ''}; S.crsSeason = S.season || 1; mySet(); save(); crsPub(); try { news(`🛡️ La ${MYN} presenta il nuovo stemma.`); } catch {} toast('🛡️ Nuovo stemma presentato'); draw(); };
       const og = card.querySelector('#crOrig'); if (og) og.onclick = () => { if (!confirm('Tornare allo stemma originale del club?')) return; delete CRS[MYN]; S.crs = null; S.crsDraft = null; save(); if (!SOLO && sb && LMUSER) sb.from('docs').delete().eq('col', 'gioco_prep').eq('id', 'crs_' + LMUSER.id).then(() => {}, () => {}); draw(); };
     } catch (e){ console.warn('stemma', e); } };
   TTL.kit = '👕 Maglie e stemma';
@@ -9344,6 +9345,110 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
 /* b20261230s: offerte CPU fuori misura (es. 200.000 € per un giocatore da 30.000 €): la richiesta della CPU usava il valore calcolato sul campionato del club che compra e arrotondava a 100.000 €. Ora prezzo sul club del giocatore e offerte già arrivate riportate tra 0,85 e 1,15 volte il valore (non le aste) */
 { const fix = () => { try { if (!S || !S.inOff || !S.roster) return; let ch = 0; S.inOff.forEach(o => { if (o.auc || o.type !== 'v' || o.fx30) return; const p = S.roster.find(x => x.id === o.pid); if (!p) return; const v = value(p) || 0; if (!v) return; o.fx30 = 1; if (o.amt > v * 1.6 || o.amt < v * .5 && !o.pre){ o.amt = rndAmt(v * (o.dd ? 1.1 : 1)); ch = 1; } }); if (ch) save(); } catch {} };
   setTimeout(fix, 4000); setInterval(fix, 15000); }
+
+/* b20261230w: MAGLIE E STEMMI REALISTICI (demo https://claude.ai/artifact/P9ba99n5cXSJcJ8jggnG3a, scelta di Luca): kitSVG2 con 7 modelli (KMD), 10 disegni, 3 colletti; divise Casa / Trasferta / Portiere; modello Classica e Portiere gratis, gli altri si sbloccano una volta con il budget del club (S.kitU); stemmi in 4 stili (A gratis, B/C/D a pagamento, S.crsU, S.crs.sty). shirtSVG (Formazione e altrove) usa la maglia nuova con il modello della divisa giusta */
+{
+  const KMD = [['cla', 'Classica', 'maniche corte, linea dritta', 0], ['rag', 'Raglan', 'maniche in un pezzo col colletto', .03], ['ret', 'Retrò anni 70', 'polo larga con lacci', .05], ['mod', 'Moderna aderente', 'linea stretta, pannelli laterali', .03], ['lun', 'Manica lunga', 'polsini colorati', .04], ['tre', 'Righe sulle spalle', 'tre strisce sulle maniche', .03], ['por', 'Portiere', 'imbottita sui gomiti', 0]];
+  const KPT = [['tinta', 'Tinta unita'], ['strisce', 'Strisce'], ['sottili', 'Righe sottili'], ['righe', 'Righe orizzontali'], ['meta', 'Metà e metà'], ['fascia', 'Fascia diagonale'], ['centro', 'Banda centrale'], ['lettera', 'Banda sul petto'], ['croce', 'Croce'], ['spalle', 'Spalle colorate']];
+  const KCLR = [['v', 'A V'], ['g', 'Girocollo'], ['p', 'Polo']];
+  const BODY = {cla: 'M70 30 L112 14 Q150 34 188 14 L230 30 L292 76 L262 132 L232 116 L232 300 Q150 312 68 300 L68 116 L38 132 L8 76 Z',
+    rag: 'M60 34 L112 14 Q150 34 188 14 L240 34 L290 84 L260 136 L232 118 L232 300 Q150 312 68 300 L68 118 L40 136 L10 84 Z',
+    ret: 'M64 30 L108 12 Q150 30 192 12 L236 30 L296 82 L264 142 L238 126 L242 300 Q150 314 58 300 L62 126 L36 142 L4 82 Z',
+    mod: 'M74 30 L114 14 Q150 32 186 14 L226 30 L286 72 L258 126 L230 112 Q222 200 228 300 Q150 310 72 300 Q78 200 70 112 L42 126 L14 72 Z',
+    lun: 'M70 30 L112 14 Q150 34 188 14 L230 30 L270 70 L298 210 L270 218 L238 120 L232 300 Q150 312 68 300 L62 120 L30 218 L2 210 L30 70 Z',
+    por: 'M66 30 L110 14 Q150 34 190 14 L234 30 L272 70 L298 210 L270 218 L238 120 L234 300 Q150 312 66 300 L62 120 L30 218 L2 210 L28 70 Z'};
+  BODY.tre = BODY.cla;
+  const lum = h => { try { let x = String(h || '#000').replace('#', ''); if (x.length === 3) x = x.split('').map(c => c + c).join(''); const n = parseInt(x, 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; } catch { return .5; } };
+  const ink = (a, b) => lum(a) > .6 ? (lum(b) > .6 ? '#111' : b) : (lum(b) < .4 ? '#fff' : b);
+  let KID = 0;
+  const patt = (id, a, b, p) => { const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`; let s = r(0, 0, 300, 320, a);
+    if (p === 'strisce') for (let x = 18; x < 300; x += 56) s += r(x, 0, 28, 320, b);
+    if (p === 'sottili') for (let x = 8; x < 300; x += 22) s += r(x, 0, 7, 320, b);
+    if (p === 'righe') for (let y = 60; y < 320; y += 44) s += r(0, y, 300, 22, b);
+    if (p === 'meta') s += r(150, 0, 150, 320, b);
+    if (p === 'fascia') s += `<polygon points="40,0 110,0 300,230 300,300" fill="${b}"/>`;
+    if (p === 'centro') s += r(115, 0, 70, 320, b);
+    if (p === 'lettera' || p === 'giglio') s += r(0, 105, 300, 48, b);
+    if (p === 'croce') s += r(122, 0, 56, 320, b) + r(0, 110, 300, 50, b);
+    if (p === 'spalle') s += `<path d="M0 0H300V70Q150 40 0 70Z" fill="${b}"/>`;
+    return `<pattern id="${id}" width="300" height="320" patternUnits="userSpaceOnUse">${s}</pattern>`; };
+  const extra = (md, a, b) => {
+    if (md === 'rag') return `<path d="M60 34 L112 14 L132 40 L72 120 L40 136 L10 84Z M240 34 L188 14 L168 40 L228 120 L260 136 L290 84Z" fill="${b}"/><path d="M112 14 L72 120 M188 14 L228 120" stroke="#0003" stroke-width="2"/>`;
+    if (md === 'ret') return `<path d="M4 82 L36 142 L62 126 L58 112Z M296 82 L264 142 L238 126 L242 112Z" fill="${b}"/><rect x="58" y="286" width="184" height="18" fill="${b}"/>`;
+    if (md === 'mod') return `<path d="M70 112 Q78 200 72 300 L92 302 Q98 200 88 118Z M230 112 Q222 200 228 300 L208 302 Q202 200 212 118Z" fill="${b}"/>`;
+    if (md === 'lun' || md === 'por') return `<path d="M2 210 L30 218 L36 196 L8 186Z M298 210 L270 218 L264 196 L292 186Z" fill="${b}"/>` + (md === 'por' ? `<ellipse cx="22" cy="150" rx="10" ry="16" fill="#0004"/><ellipse cx="278" cy="150" rx="10" ry="16" fill="#0004"/>` : '');
+    if (md === 'tre') return [0, 1, 2].map(i => `<path d="M${72 - i * 10} ${34 + i * 8} L${30 - i * 8} ${100 + i * 10}" stroke="${b}" stroke-width="6"/><path d="M${228 + i * 10} ${34 + i * 8} L${270 + i * 8} ${100 + i * 10}" stroke="${b}" stroke-width="6"/>`).join('');
+    return `<path d="M8 76 L38 132 L62 120 L70 86Z" fill="${b}" opacity=".9"/><path d="M292 76 L262 132 L238 120 L230 86Z" fill="${b}" opacity=".9"/><rect x="68" y="290" width="164" height="14" fill="${b}" opacity=".85"/>`; };
+  window.kitSVG2 = (o) => { const md = BODY[o.md] ? o.md : 'cla', a = o.c1 || '#c8102e', b = o.c2 || '#ffffff', u = 'k' + (++KID), t = ink(a, b), cl = md === 'ret' ? 'p' : (o.cl || 'v'), sm = o.small;
+    const num = o.num != null && o.num !== '' ? `<text x="150" y="${sm ? 215 : 205}" text-anchor="middle" font-family="Oswald,Inter,sans-serif" font-weight="800" font-size="${sm ? 110 : 70}" fill="${t}" stroke="${lum(t) > .5 ? '#000' : '#fff'}" stroke-width="${sm ? 8 : 5}" paint-order="stroke" stroke-opacity=".55">${o.num}</text>` : '';
+    const spo = !sm && o.sp !== 0 ? `<text x="150" y="150" text-anchor="middle" font-family="Oswald,Inter,sans-serif" font-weight="800" font-size="22" letter-spacing="2" fill="${t}" stroke="${lum(t) > .5 ? '#000' : '#fff'}" stroke-width="4" paint-order="stroke" stroke-opacity=".5">${o.spn || 'LM SPORT'}</text>` : '';
+    const col = cl === 'v' ? `<path d="M112 14 Q150 34 188 14 L176 12 L150 58 L124 12 Z" fill="${b}"/><path d="M124 12 L150 58 L176 12" fill="none" stroke="${a}" stroke-width="4"/>`
+      : cl === 'g' ? `<path d="M112 14 Q150 46 188 14" fill="none" stroke="${b}" stroke-width="10" stroke-linecap="round"/>`
+      : `<path d="M112 14 L100 36 L138 52 L150 40 L162 52 L200 36 L188 14 Q150 30 112 14Z" fill="${b}"/>` + (md === 'ret' ? `<path d="M144 50 L156 60 M156 50 L144 60 M144 64 L156 74 M156 64 L144 74" stroke="${a}" stroke-width="2"/>` : '');
+    const sc = o.scud ? (o.scud === 'it' ? `<g transform="translate(92 70)"><path d="M0 0 H30 V20 Q30 36 15 42 Q0 36 0 20Z" fill="#fff" stroke="#999" stroke-width="2"/><rect width="10" height="40" fill="#009246"/><rect x="20" width="10" height="40" fill="#ce2b37"/></g>` : `<text x="108" y="100" font-size="34" fill="#f5b301">★</text>`) : '';
+    const crs = !sm && o.crest ? `<g transform="translate(178 70) scale(.28)">${o.crest}</g>` : '';
+    return `<svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maglia"><defs>${patt('p' + u, a, b, md === 'por' && !o.pat ? 'tinta' : (o.pat || 'tinta'))}
+      <linearGradient id="s${u}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+      <linearGradient id="v${u}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+      <clipPath id="c${u}"><path d="${BODY[md]}"/></clipPath></defs>
+      <g clip-path="url(#c${u})"><rect width="300" height="320" fill="url(#p${u})"/>${extra(md, a, b)}${spo}${num}${crs}${sc}<rect width="300" height="320" fill="url(#s${u})"/><rect width="300" height="320" fill="url(#v${u})"/>
+      <path d="M100 120 Q120 200 96 290 M200 120 Q182 200 204 290" stroke="#000" stroke-opacity=".12" stroke-width="6" fill="none"/></g>${col}<path d="${BODY[md]}" fill="none" stroke="#0005" stroke-width="2"/></svg>`; };
+  /* stili di stemma */
+  const ini = n => { const w = String(n || '?').replace(/[^A-Za-zÀ-ÿ ]/g, ' ').split(/\s+/).filter(x => x && !/^(fc|ac|as|ss|us|sc|cf|calcio|club|1|di|de|del|la|il)$/i.test(x)); return (w.length > 1 ? w.slice(0, 2).map(x => x[0]).join('') : String(w[0] || n || '?').slice(0, 3)).toUpperCase(); };
+  const E = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const CRSTY = [['a', 'Scudo classico', 0], ['b', 'Tondo con anello', .04], ['c', 'Moderno', .04], ['d', 'Vintage', .04]];
+  window.crestSty = (name, c, size) => { const a = c.c1 || '#c8102e', b = c.c2 || '#fff', t = ink(a, b), n = E(c.sym && c.sym !== 'L' ? c.sym : ini(name)), nm = E(String(name || '').toUpperCase().slice(0, 22)), u = 'q' + (++KID), sz = size || 44;
+    const wrap = (vb, body) => `<svg viewBox="${vb}" width="${sz}" height="${sz}" xmlns="http://www.w3.org/2000/svg" style="flex:0 0 auto">${body}</svg>`;
+    if (c.sty === 'b') return wrap('0 0 170 170', `<defs><path id="${u}a" d="M30 85 A55 55 0 0 1 140 85"/><path id="${u}b" d="M28 92 A57 57 0 0 0 142 92"/></defs><circle cx="85" cy="85" r="80" fill="${a}" stroke="#d4a93c" stroke-width="5"/><circle cx="85" cy="85" r="52" fill="${b}" stroke="#d4a93c" stroke-width="3"/><text font-family="Oswald,Inter" font-weight="700" font-size="${nm.length > 14 ? 12 : 15}" letter-spacing="2" fill="${t}"><textPath href="#${u}a" startOffset="50%" text-anchor="middle">${nm}</textPath></text><text font-family="Oswald,Inter" font-weight="700" font-size="14" fill="${t}"><textPath href="#${u}b" startOffset="50%" text-anchor="middle">★ ★ ★</textPath></text><text x="85" y="100" text-anchor="middle" font-family="Oswald,Inter" font-weight="800" font-size="${n.length > 2 ? 30 : 40}" fill="${a}">${n}</text>`);
+    if (c.sty === 'c') return wrap('0 0 160 180', `<path d="M80 6 L150 30 L140 120 L80 174 L20 120 L10 30Z" fill="${a}"/><path d="M80 6 L150 30 L140 120 L80 174Z" fill="#000" opacity=".15"/><path d="M80 40 L118 56 L112 112 L80 140 L48 112 L42 56Z" fill="none" stroke="${b}" stroke-width="8" stroke-linejoin="round"/><text x="80" y="104" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${n.length > 2 ? 26 : 32}" fill="${t}">${n}</text>`);
+    if (c.sty === 'd') return wrap('0 0 160 190', `<path d="M20 20 H140 V110 Q140 160 80 184 Q20 160 20 110Z" fill="#f3e7c9" stroke="#5a4520" stroke-width="4"/><path d="M30 30 H130 V108 Q130 150 80 172 Q30 150 30 108Z" fill="${a}"/><path d="M30 30 H80 V172 Q30 150 30 108Z" fill="${b}"/><circle cx="80" cy="98" r="30" fill="#f3e7c9" stroke="#5a4520" stroke-width="3"/><text x="80" y="110" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${n.length > 2 ? 22 : 30}" fill="#5a4520">${n}</text><path d="M8 40 Q80 6 152 40 L146 58 Q80 28 14 58Z" fill="#7a0019" stroke="#5a4520" stroke-width="2"/><text x="80" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="${nm.length > 12 ? 9 : 12}" font-weight="700" fill="#f3e7c9">${nm}</text>`);
+    /* a: scudo classico */
+    const st = c.pat === 'tinta' ? '' : [0, 1, 2, 3, 4].map(i => `<rect x="${20 + i * 28}" y="0" width="14" height="190" fill="${b}"/>`).join('');
+    return wrap('0 0 160 190', `<defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient><clipPath id="${u}k"><path d="M80 8 L148 26 V92 Q148 150 80 182 Q12 150 12 92 V26Z"/></clipPath></defs><path d="M80 2 L154 22 V92 Q154 156 80 188 Q6 156 6 92 V22Z" fill="#d4a93c"/><g clip-path="url(#${u}k)"><rect width="160" height="190" fill="${a}"/>${st}<rect width="160" height="52" fill="${a}"/><rect width="160" height="190" fill="url(#${u}g)"/></g><text x="80" y="42" text-anchor="middle" font-family="Oswald,Inter" font-weight="800" font-size="${n.length > 2 ? 22 : 26}" fill="${t}">${n}</text><path d="M30 54 H130" stroke="#d4a93c" stroke-width="4"/>`); };
+  /* prezzi e sblocchi (budget del club) */
+  const base = () => { try { return startBudget(TEAMS[ME][6]) || 1e6; } catch { return 1e6; } };
+  const price = f => f ? rndAmt(Math.max(1e4, base() * f)) : 0;
+  const KU = () => { S.kitU = S.kitU || {cla: 1, por: 1}; return S.kitU; }, CU = () => { S.crsU = S.crsU || {a: 1}; return S.crsU; };
+  const unlock = (bag, k, f, nm, then) => { const p = price(f); if (!p || bag[k]) return then(); if ((S.money || 0) < p) return toast(`Servono ${fmtM(p)} di budget per sbloccare «${nm}»`); if (!confirm(`Sbloccare «${nm}» per ${fmtM(p)}? Lo paghi una volta sola con il budget del club e resta tuo.`)) return; S.money -= p; bag[k] = 1; try { bizLog('Altro', -p, 'Sblocco ' + nm); } catch {} save(); toast(`🔓 «${nm}» sbloccato`); then(); };
+  window.kitUnlock = unlock;
+  /* shirtSVG: maglia nuova ovunque (Formazione, diretta…) */
+  const sh0 = shirtSVG; shirtSVG = function(num, col, col2, pat, scud){ try { const K = S && S.kit || {}; let md = 'cla', cl = 'v';
+      if (K.g1 && col === K.g1) { md = K.gmd || 'por'; cl = K.gcl || 'v'; } else if (K.a1 && col === K.a1 && col2 === K.a2) { md = K.amd || 'cla'; cl = K.acl || 'v'; } else if (col === (K.c1 || TEAMS[ME][1])) { md = K.md || 'cla'; cl = K.cl || 'v'; } else if (col === '#1f9d55') md = 'por';
+      return kitSVG2({c1: col, c2: col2 || '#fff', pat: pat || 'tinta', md, cl, num, scud, small: 1}); } catch { return sh0.apply(this, arguments); } };
+  /* pagina Maglie e stemma: tre divise + modelli */
+  const SL = [['h', '🏠 Prima divisa (casa)', 'c1', 'c2', 'pat', 'md', 'cl'], ['a', '✈️ Seconda divisa (trasferta)', 'a1', 'a2', 'apat', 'amd', 'acl'], ['g', '🧤 Divisa del portiere', 'g1', 'g2', 'gpat', 'gmd', 'gcl']];
+  const V0 = VIEWS.kit; VIEWS.kit = v => { V0(v); try { if (!isMgr()) return; const old = v.querySelector('.wrap'); if (!old) return;
+      const K = S.kitDraft = S.kitDraft || {}; const k0 = S.kit || {};
+      const df = {c1: k0.c1 || TEAMS[ME][1], c2: k0.c2 || TEAMS[ME][2], pat: k0.pat || TEAMS[ME][4] || 'tinta', md: k0.md || 'cla', cl: k0.cl || 'v', a1: k0.a1 || '#ffffff', a2: k0.a2 || TEAMS[ME][1], apat: k0.apat || 'tinta', amd: k0.amd || 'cla', acl: k0.acl || 'v', g1: k0.g1 || '#1f2937', g2: k0.g2 || '#00c389', gpat: k0.gpat || 'tinta', gmd: k0.gmd || 'por', gcl: k0.gcl || 'v'};
+      Object.keys(df).forEach(x => { if (K[x] == null) K[x] = df[x]; });
+      const locked = S.kitDone, sc = SCUD(), U = KU(), tab = SUB.kt || 'h', T = SL.find(x => x[0] === tab) || SL[0], crest = (() => { try { return (crestOf(MYN, 100) || '').replace(/^<svg/, '<svg width="100" height="100"'); } catch { return ''; } })();
+      const one = t => kitSVG2({c1: K[t[2]], c2: K[t[3]], pat: K[t[4]], md: K[t[5]], cl: K[t[6]], num: t[0] === 'g' ? 1 : 10, scud: t[0] === 'g' ? null : sc, crest});
+      const mds = KMD.filter(m => tab === 'g' || m[0] !== 'por');
+      const swc = k => `<div style="display:flex;flex-wrap:wrap;gap:6px">${KCOL.map(c => `<button data-kc="${k}" data-v="${c}" aria-label="Colore" style="width:34px;height:34px;border-radius:10px;background:${c};border:3px solid ${K[k] === c ? '#00c389' : '#ffffff33'}"></button>`).join('')}</div>`;
+      const chs = (k, L) => `<div style="display:flex;flex-wrap:wrap;gap:6px">${L.map(([x, n]) => `<button class="btn gr" data-ko="${k}" data-v="${x}" style="height:38px;width:auto;${K[k] === x ? 'outline:3px solid #00c389' : ''}">${n}</button>`).join('')}</div>`;
+      const box = document.createElement('div'); box.className = 'wrap'; box.style.cssText = 'max-width:960px;display:grid;gap:12px';
+      box.innerHTML = `<div class="card"><h3 style="text-align:left">👕 Divise · stagione ${S.season || 1}</h3><p class="k" style="margin:0">Tre divise: prima, seconda e portiere. Si presentano una volta a stagione, prima della prima giornata. Il modello Classica (e Portiere per il portiere) è gratis; gli altri modelli si sbloccano una volta sola con il budget del club e restano tuoi.${sc ? ' 🏆 Siete campioni: sulla maglia c’è ' + (sc === 'it' ? 'lo scudetto tricolore.' : 'la stella dei campioni.') : ''}</p>${locked ? '<p class="chip" style="margin-top:8px">🔒 Divise già presentate per questa stagione</p>' : ''}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${SL.map(t => `<button data-kt="${t[0]}" style="background:radial-gradient(120% 90% at 50% 20%,#24407f,#101c3d);border:2px solid ${t[0] === tab ? '#00c389' : '#2c4580'};border-radius:14px;padding:6px;cursor:pointer;color:#fff;font:800 12px Inter">${one(t)}<div>${t[1].split(' (')[0]}</div></button>`).join('')}</div>
+        <div class="card"><h3 style="text-align:left">${T[1]}</h3><div style="max-width:260px;margin:0 auto 8px;background:radial-gradient(120% 90% at 50% 20%,#24407f,#101c3d);border-radius:18px;padding:10px">${one(T)}</div>
+        ${locked ? '' : `<div class="k">Modello</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:10px">${mds.map(m => { const own = U[m[0]] || !m[3], on = K[T[5]] === m[0]; return `<button data-km="${m[0]}" style="position:relative;background:#0f1b3d;border:2px solid ${on ? '#00c389' : '#2c4580'};border-radius:12px;padding:6px;cursor:pointer;color:#fff;font:700 12px Inter">${kitSVG2({c1: K[T[2]], c2: K[T[3]], pat: K[T[4]], md: m[0], cl: K[T[6]], small: 1})}<div>${m[1]}</div><div style="font:700 11px Inter;color:${own ? '#7ee2b8' : '#fbbf24'}">${own ? (m[3] ? '✅ tuo' : 'Gratis') : '🔒 ' + fmtM(price(m[3]))}</div></button>`; }).join('')}</div>
+        <div class="k">Colore principale</div>${swc(T[2])}<div class="k" style="margin-top:8px">Secondo colore</div>${swc(T[3])}<div class="k" style="margin-top:8px">Disegno</div>${chs(T[4], KPT)}<div class="k" style="margin-top:8px">Colletto</div>${chs(T[6], KCLR)}`}</div>
+        ${locked ? '' : '<div style="text-align:center"><button class="cta" id="kOk2">✅ Presenta le divise della stagione</button></div>'}`;
+      old.replaceWith(box);
+      box.querySelectorAll('[data-kt]').forEach(b => b.onclick = () => { SUB.kt = b.dataset.kt; draw(); });
+      box.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { K[b.dataset.kc] = b.dataset.v; draw(); });
+      box.querySelectorAll('[data-ko]').forEach(b => b.onclick = () => { K[b.dataset.ko] = b.dataset.v; draw(); });
+      box.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { const m = KMD.find(x => x[0] === b.dataset.km); unlock(U, m[0], m[3], m[1], () => { K[T[5]] = m[0]; draw(); }); });
+      const ok = box.querySelector('#kOk2'); if (ok) ok.onclick = () => { const own = ['md', 'amd', 'gmd'].every(x => U[K[x]] || !(KMD.find(m => m[0] === K[x]) || [])[3]); if (!own) return toast('Sblocca prima i modelli scelti'); if (!confirm('Presentare le divise? Potrai cambiarle solo la prossima stagione.')) return;
+        S.kit = {...K}; S.kitDone = true; S.kitDraft = null; TEAMS[ME][1] = K.c1; TEAMS[ME][2] = K.c2; TEAMS[ME][4] = K.pat; news(`👕 ${MYN} presenta le nuove divise della stagione ${S.season || 1}.`); save(); toast('👕 Divise presentate!'); draw(); };
+      /* stemma: riga «Stile» nella card dello stemma */
+      const card = [...v.querySelectorAll('.card')].find(c => /Stemma del club/.test(c.textContent)); const D = S.crsDraft;
+      if (card && D && !card.querySelector('#crSty')){ const C = CU(); D.sty = D.sty || (S.crs && S.crs.sty) || '';
+        const prv = card.querySelector('svg'); if (prv && D.sty){ const h = crestSty(MYN, D, 96); const t = document.createElement('div'); t.innerHTML = h; prv.replaceWith(t.firstElementChild); }
+        const row = document.createElement('div'); row.id = 'crSty'; row.innerHTML = `<div class="k" style="margin-top:8px">Stile dello stemma</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px">${[['', 'Originale', 0], ...CRSTY].map(([k, n, f]) => { const own = !f || C[k], on = (D.sty || '') === k; return `<button data-cy="${k}" style="background:#0f1b3d;border:2px solid ${on ? '#00c389' : '#2c4580'};border-radius:12px;padding:6px;cursor:pointer;color:#fff;font:700 12px Inter">${k ? crestSty(MYN, {...D, sty: k}, 56) : (crestOf(MYN, 56) || '')}<div>${n}</div><div style="font:700 11px Inter;color:${own ? '#7ee2b8' : '#fbbf24'}">${own ? (f ? '✅ tuo' : 'Gratis') : '🔒 ' + fmtM(price(f))}</div></button>`; }).join('')}</div>`;
+        const anchor = [...card.querySelectorAll('.k')].find(x => /Colore principale/.test(x.textContent)); if (anchor) anchor.before(row); else card.appendChild(row);
+        row.querySelectorAll('[data-cy]').forEach(b => b.onclick = () => { const k = b.dataset.cy, m = CRSTY.find(x => x[0] === k); if (!k){ D.sty = ''; return draw(); } unlock(C, k, m[2], 'Stemma ' + m[1], () => { D.sty = k; draw(); }); }); }
+    } catch (e){ console.warn('kit2', e); } };
+}
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
