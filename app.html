@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231m';
+const BUILD = 'b20261231n';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -263,8 +263,8 @@ const isMgr = () => ['man', 'solo'].includes(localStorage.getItem('lm_mode') || 
 'use strict';
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmtM = v => { v = +v || 0; const a = Math.abs(v), sg = v < 0 ? '-' : '', it = (n, d) => { const f = 10 ** d; return String(Math.round(n * f) / f).replace('.', ','); }, dots = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  if (a >= 995e3){ const n = a / 1e6, t = it(n, n >= 100 ? 0 : n >= 10 ? 1 : 2); return sg + (t === '1' ? '1 milione €' : t + ' milioni €'); }
-  if (a >= 1e4){ const n = a / 1e3; return sg + it(n, n >= 100 ? 0 : 1) + ' mila €'; }
+  if (a >= 1e7) return sg + dots(Math.round(a / 1e5) * 1e5) + ' €';
+  if (a >= 1e5) return sg + dots(Math.round(a / 1e3) * 1e3) + ' €';
   return sg + dots(a) + ' €'; };
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DEMO = 0; /* prova: i tempi del mercato sono accorciati */
@@ -1757,7 +1757,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🌙 Mercato di notte', 'Dalle 00 alle 8 il mercato con i club della CPU è fermo: non si aprono trattative con la CPU, non si risponde alle loro offerte e le nuove offerte della CPU per i tuoi giocatori arrivano dopo le 8. Le trattative tra manager restano aperte anche di notte.'],
   ['🎯 Obiettivi personali obbligatori', 'Ogni stagione devi scegliere 3 obiettivi personali (Manager → Merito e obiettivi): finché non li scegli sono nella lista delle cose da fare e la scelta ti viene riproposta in Home; dalla 3ª giornata li sceglie la società per te. Ogni obiettivo raggiunto: premio, merito e +3 di fiducia. A fine stagione ogni obiettivo mancato toglie 8 punti di fiducia per la stagione dopo; se li manchi tutti e 3 e la fiducia è sotto 70, la società non ti conferma (esonero).'],
   ['📄 Contratto e offerte di lavoro', 'In Manager → «Contratto e stipendio» vedi il tuo contratto: stipendio, durata, bonus, buonuscita e ultimi pagamenti. In «Offerte di lavoro» trovi le offerte, i club che ti cercano e quelli in difficoltà: tocca un club per aprire la sua scheda con la posizione in classifica, i punti e com’è andata finora.'],
-  ['💶 Come si leggono le cifre', 'Le cifre sono scritte in breve: «200 mila €» = 200.000 €, «8,5 milioni €» = 8.500.000 €. Sotto i 10.000 € la cifra è intera (es. 4.500 €). Quando scrivi una cifra a mano puoi usare «800 mila», «12,5 milioni» oppure 800K e 12,5M.'],
+  ['💶 Come si leggono le cifre', 'Le cifre sono scritte per intero con il simbolo dell’euro: 1.470.000 €, 250.000 €, 4.500 €. Sopra i 100.000 € sono arrotondate alle migliaia, sopra i 10.000.000 € alle centinaia di migliaia. Quando scrivi una cifra puoi usare il numero intero (1500000 o 1.500.000) oppure le parole (1,5 milioni, 300 mila).'],
   ['🏟️ Stadio in 3D', 'In Stadio & Business → Stadio vedi il tuo stadio in 3D: giralo col dito, metti la notte per vedere le luci. Cambia con i lavori che fai (tribune, copertura, tornelli, tabellone, maxischermi con replay e highlights, luci LED, skybox, parcheggi, bar, museo, centro medico). Uno stadio piccolo di Serie D parte da una tribunetta; skybox e luci LED servono uno stadio da almeno 8.000 posti. I lavori si pagano con il budget del club; biglietti, abbonamenti, parcheggio, bar e museo rientrano nel budget.'],
   ['🌱 Il prato', 'Ogni partita in casa il prato perde il 9% (un concerto il 20%). Curalo prima di ogni partita in casa (Stadio & Business → Stadio): +30%. Il massimo dipende dal livello del prato (70% + 7,5% per livello). Un prato bello porta qualche tifoso in più; sotto il 40% un tuo titolare può farsi male.'],
   ['🩺 Centro medico e piano di recupero', 'Livello 1: gli stop di 4 o più giornate durano 1 giornata in meno. Livello 2: lo stesso dalle 3 giornate. Livello 3: recupero 2 volte più veloce. Livello 4: ancora più veloce sugli stop lunghi. In Infermeria scegli per ogni infortunato: Normale (gratis), Accelerato (si paga, 1 giornata in meno, 15% di ricaduta) o Prudente (più lento, ma torna al 100% di fiato e più sereno).'],
@@ -8746,7 +8746,7 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
   const deco = () => { document.querySelectorAll('.ngr input[type=range][data-k]').forEach(i => { if (i.dataset.pm) return; i.dataset.pm = 1; const row = i.parentElement, b = row.querySelector('b');
       const mk = (t, d) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ngpm'; x.textContent = t; x.onclick = e => { e.preventDefault(); const cur = +i.value * 1e3, st = Math.max(1, Math.round(amtStep(Math.max(cur, 1e4)) / 1e3)); setV(i, +i.value + d * st); }; return x; };
       i.before(mk('−', -1)); i.after(mk('+', 1));
-      if (b){ b.style.cursor = 'pointer'; b.title = 'Tocca per scrivere la cifra'; b.onclick = () => { const t = prompt('Scrivi la cifra (es. 12,5 milioni oppure 800 mila):', b.textContent); if (t == null) return; const n = parseAmt(t); if (isNaN(n) || n < 0) return toast('Cifra non valida'); setV(i, n / 1e3); }; } }); };
+      if (b){ b.style.cursor = 'pointer'; b.title = 'Tocca per scrivere la cifra'; b.onclick = () => { const t = prompt('Scrivi la cifra (es. 12.500.000 oppure 800.000):', b.textContent); if (t == null) return; const n = parseAmt(t); if (isNaN(n) || n < 0) return toast('Cifra non valida'); setV(i, n / 1e3); }; } }); };
   const css = document.createElement('style'); css.textContent = `.ngpm{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:0;background:#1d2a4d;color:#fff;font:900 18px Inter;cursor:pointer}.ngr{gap:6px}.ngr b{text-decoration:underline dotted}`; document.head.appendChild(css);
   new MutationObserver(() => { try { deco(); } catch {} }).observe(document.body, {childList: true, subtree: true});
 
@@ -9894,7 +9894,7 @@ new MutationObserver(() => { clearTimeout(window.__rsT); window.__rsT = setTimeo
     const b = modal('📢 Nuovo annuncio', `<p class="hint" style="margin:0 0 8px">Scrivi cosa ti serve. ${ON() ? 'Lo vedono tutti i manager e ' : ''}i club della CPU ti propongono i loro giocatori.</p>
       <label class="hint">Ruolo che cerchi</label><select id="anR" style="width:100%;height:44px;margin-bottom:8px">${roles.map(r => `<option value="${r}">${RN[r]} (${RL(r)})</option>`).join('')}</select>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="hint">Età massima</label><input id="anA" type="number" min="17" max="40" value="30" style="width:100%;height:44px"></div><div><label class="hint">Forza minima</label><input id="anO" type="number" min="40" max="95" value="${Math.max(45, Math.round((typeof mgSquadAvg === 'function' ? mgSquadAvg() : 65) - 4))}" style="width:100%;height:44px"></div></div>
-      <label class="hint" style="display:block;margin-top:8px">Quanto vuoi spendere al massimo (es. 2 milioni, 500 mila)</label><input id="anM" placeholder="vuoto = nessun limite" style="width:100%;height:44px">
+      <label class="hint" style="display:block;margin-top:8px">Quanto vuoi spendere al massimo (es. 2.000.000)</label><input id="anM" placeholder="vuoto = nessun limite" style="width:100%;height:44px">
       <label class="hint" style="display:block;margin-top:8px">Come</label><select id="anK" style="width:100%;height:44px"><option value="any">Acquisto o prestito</option><option value="buy">Solo acquisto</option><option value="loan">Solo prestito</option></select>
       <label class="hint" style="display:block;margin-top:8px">Quanto dura</label><select id="anD" style="width:100%;height:44px"><option value="24">24 ore</option><option value="48">48 ore</option></select>
       <button class="btn g" id="anOk" style="width:100%;margin-top:12px;height:48px">📢 Pubblica l’annuncio</button>`);
@@ -9910,7 +9910,7 @@ new MutationObserver(() => { clearTimeout(window.__rsT); window.__rsT = setTimeo
     const b = modal(`📢 Proponi a ${E(a.nick)}`, `<p class="hint" style="margin:0 0 8px">${E(a.club)} cerca un <b>${RN[a.role] || a.role}</b> · età fino a ${a.age} · forza almeno ${a.ovr}${a.max ? ' · massimo ' + fmtM(a.max) : ''} · ${KN[a.kind]}. Scegli chi proporre (in verde quelli che vanno bene).</p>
       <select id="apP" style="width:100%;height:44px;margin-bottom:8px">${L.map(p => `<option value="${p.id}">${ok(p) ? '✅ ' : ''}${E(p.nm)} · ${RL(p.role)} · ${p.age} anni · forza ${p.ovr}</option>`).join('')}</select>
       <label class="hint">Come</label><select id="apK" style="width:100%;height:44px;margin-bottom:8px">${a.kind !== 'loan' ? '<option value="buy">Lo vendo</option>' : ''}${a.kind !== 'buy' ? '<option value="loan">Lo do in prestito</option>' : ''}</select>
-      <label class="hint">Quanto chiedi (es. 1,5 milioni, 300 mila)</label><input id="apM" style="width:100%;height:44px" placeholder="cifra">
+      <label class="hint">Quanto chiedi (es. 1.500.000)</label><input id="apM" style="width:100%;height:44px" placeholder="cifra">
       <p class="hint" id="apV" style="margin:6px 0 0"></p>
       <button class="btn g" id="apOk" style="width:100%;margin-top:12px;height:48px">📨 Manda la proposta</button>`);
     const sel = b.querySelector('#apP'), vEl = b.querySelector('#apV'), mEl = b.querySelector('#apM'), kEl = b.querySelector('#apK');
