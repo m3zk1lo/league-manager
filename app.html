@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232o';
+const BUILD = 'b20261232p';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -10464,6 +10464,12 @@ a{color:#7ee2b8}
 [style*="background:#e5e9f2"],[style*="background: #e5e9f2"]{background:#22356a!important}
 /* scritte scure rimaste su sfondi diventati scuri */
 .card b,.box b,.md b{color:inherit}
+
+/* b20261232p: niente scorrimento di lato della pagina */
+html,body{overflow-x:clip!important;max-width:100vw}
+#main,#view{max-width:100vw;overflow-x:clip}
+.fhr .c{white-space:nowrap;overflow:hidden}
+.fhr .rw,.fhr .hd{box-sizing:border-box;max-width:100%}
 </style>
 </body>
 </html>
