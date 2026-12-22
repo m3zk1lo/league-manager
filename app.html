@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230x';
+const BUILD = 'b20261230z';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1754,6 +1754,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['✅ Trattative concluse', 'In Mercato → Trattative attive → «✅ Concluse» vedi acquisti, cessioni e prestiti del tuo club, anche quelli fatti da un altro dispositivo o accettati quando una richiesta della CPU è arrivata (online li legge dal registro ufficiale dei trasferimenti).'],
   ['👕 Divise e stemmi', 'In Maglie e stemma prepari tre divise: prima (casa), seconda (trasferta) e portiere. Per ognuna scegli il modello (Classica, Raglan, Retrò anni 70, Moderna aderente, Manica lunga, Righe sulle spalle; Portiere solo per il portiere), i colori, il disegno e il colletto. Classica e Portiere sono gratis, gli altri modelli si sbloccano una volta sola con il budget del club e restano tuoi. Lo stemma ha 5 stili: Originale e Scudo classico gratis; Tondo con anello, Moderno e Vintage si sbloccano con il budget. Divise e stemma si presentano una volta a stagione.'],
   ['🌙 Mercato di notte', 'Dalle 00 alle 8 il mercato con i club della CPU è fermo: non si aprono trattative con la CPU, non si risponde alle loro offerte e le nuove offerte della CPU per i tuoi giocatori arrivano dopo le 8. Le trattative tra manager restano aperte anche di notte.'],
+  ['🎯 Obiettivi personali obbligatori', 'Ogni stagione devi scegliere 3 obiettivi personali (Manager → Merito e obiettivi): finché non li scegli sono nella lista delle cose da fare e la scelta ti viene riproposta in Home; dalla 3ª giornata li sceglie la società per te. Ogni obiettivo raggiunto: premio, merito e +3 di fiducia. A fine stagione ogni obiettivo mancato toglie 8 punti di fiducia per la stagione dopo; se li manchi tutti e 3 e la fiducia è sotto 70, la società non ti conferma (esonero).'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -8945,7 +8946,7 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
   const poEnd = () => { const P = PO(), M = M0(); if (!P || !M) return; P.c.filter(o => P.k.includes(o.k) && !P.st[o.k]).forEach(o => { if (poOk(o)) poWin(o); else { P.st[o.k] = 'ko'; M.rep = CL(M.rep - 1.5, 3, 100); try { mail('Società', `❌ Obiettivo mancato: ${POK[o.k][1]}`, `${POK[o.k][2](o.t)}: non ci sei riuscito. Reputazione −1,5.`, null); } catch {} } }); mgSave(); };
   const poPick = () => { const P = PO(); if (!P) return; if (P.k.length >= 3) return go('fmer');
     const late = (S.round || 0) > Math.floor(GT() / 3), sel = new Set(P.k);
-    modal('🎯 I tuoi obiettivi della stagione', `<p>Scegli <b>3 obiettivi personali</b>. Ognuno raggiunto vale un premio sui tuoi soldi da manager e merito; ognuno mancato toglie un po' di reputazione. Si scelgono una volta a stagione${late ? ' (stagione già avanti: scegli adesso)' : ''}.</p>
+    modal('🎯 I tuoi obiettivi della stagione', `<p>Scegli <b>3 obiettivi personali</b> (obbligatori). Ognuno raggiunto vale un premio sui tuoi soldi da manager, merito e fiducia della società; ognuno mancato toglie reputazione e a fine stagione <b>−8 di fiducia</b>. Se li manchi tutti e 3 la società può non confermarti. Si scelgono una volta a stagione${late ? ' (stagione già avanti: scegli adesso)' : ''}.</p>
       <div id="poL">${P.c.map(o => `<button class="btn" data-po="${o.k}" style="display:block;width:100%;height:auto;min-height:0;white-space:normal;line-height:1.35;text-align:left;margin:8px 0;padding:12px;border:2px solid ${sel.has(o.k) ? '#22c55e' : '#334155'}"><b>${POK[o.k][0]} ${E(POK[o.k][1])}</b><br><span class="hint">${E(POK[o.k][2](o.t))} · <span style="white-space:nowrap">premio ${fmtM(o.pr)}</span></span></button>`).join('')}</div>
       <button class="btn g" id="poOk" style="width:100%;margin-top:8px">✅ Conferma i 3 obiettivi</button>`);
     const box = document.querySelector('.ov .mb'); if (!box) return;
@@ -9461,6 +9462,27 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
   setInterval(() => { try { if (night() || !S || !(S.inOffQ || []).length) return; S.inOff = [...(S.inOff || []), ...S.inOffQ.map(o => ({...o, ts: Date.now()}))]; S.inOffQ = []; save(); } catch {} }, 20000);
   /* avviso nella pagina del mercato */
   const mv = VIEWS.merc; VIEWS.merc = function(v){ const r = mv.apply(this, arguments); try { if (night() && !v.querySelector('.ntN')){ const d = document.createElement('div'); d.className = 'ntN'; d.style.cssText = 'margin:8px 12px;padding:10px 12px;border-radius:12px;background:#1e1b4b;border:1px solid #6366f1;color:#fff;font:700 13px Inter'; d.textContent = '🌙 Pausa notturna (00-08): con i club della CPU non si tratta. Le trattative tra manager restano aperte.'; v.prepend(d); } } catch {} return r; }; }
+
+/* b20261230y: obiettivi personali OBBLIGATORI e legati alla permanenza: nella lista delle cose da fare finché non sono scelti, finestra di scelta in Home (ogni 3 min), scelti in automatico dalla 3ª giornata; fiducia +3 per ogni obiettivo raggiunto; a fine stagione −8 fiducia per ogni mancato e, se mancati tutti e 3 con fiducia < 70, esonero */
+{ const P = () => { try { return window.mgPO ? mgPO() : null; } catch { return null; } };
+  const td0 = todos; todos = function(){ const t = td0.apply(this, arguments); try { const p = P(); if (p && p.k.length < 3 && !(typeof lmNoClub === 'function' && lmNoClub())) t.unshift(['🎯', 'Obiettivi personali da scegliere', 'Sono obbligatori: scegline 3 (dalla 3ª giornata li sceglie la società per te)', 'fmer']); } catch {} return t; };
+  const fi0 = fiducia; fiducia = function(){ const f = fi0.apply(this, arguments); try { const p = P(); if (!p) return f; const ok = Object.values(p.st || {}).filter(x => x === 'ok').length; return Math.max(0, Math.min(100, f + ok * 3)); } catch { return f; } };
+  let last = 0; setInterval(() => { try { const p = P(); if (!p || p.k.length >= 3 || document.hidden || (typeof lmNoClub === 'function' && lmNoClub()) || localStorage.getItem('lm_mode') === 'adm') return;
+      if ((S.round || 0) >= 3){ p.k = p.c.slice(0, 3).map(o => o.k); p.b = {}; (S.roster || []).forEach(x => { if (x.wid != null) p.b[x.wid] = x.ovr; }); try { mgSave(); } catch {} mail('Società', '🎯 Obiettivi scelti dalla società', 'Non avevi scelto i tuoi 3 obiettivi personali: li abbiamo scelti noi. Li trovi in Manager → Merito e obiettivi. Ricorda che a fine stagione contano per la conferma.', null); save(); return; }
+      if (ROUTE !== 'home' || document.querySelector('.ov') || Date.now() - last < 180e3) return; last = Date.now(); poPick(); } catch {} }, 15e3);
+  const ns0 = newSeason; newSeason = function(){ const p0 = P(), f0 = (() => { try { return fiducia(); } catch { return 60; } })(); const r = ns0.apply(this, arguments);
+    try { if (p0 && p0.k && p0.k.length){ const st = p0.st || {}, ok = p0.k.filter(k => st[k] === 'ok').length, ko = p0.k.length - ok;
+        S.fidAdj = (S.fidAdj || 0) - ko * 8;
+        if (ko === p0.k.length && f0 < 70){ mail('Presidente', '❌ Obiettivi tutti mancati', 'Non hai raggiunto nessuno dei tuoi 3 obiettivi personali e la stagione non è andata abbastanza bene: la società ha deciso di non confermarti.', null); setTimeout(() => { try { sackDo(false); } catch {} }, 4000); }
+        else mail('Presidente', ko ? `📋 Obiettivi personali: ${ok} su ${p0.k.length}` : '🏅 Tutti gli obiettivi raggiunti', ko ? `Ne hai mancati ${ko}: parti la nuova stagione con ${ko * 8} punti di fiducia in meno.` : 'Hai raggiunto tutti i tuoi obiettivi: la società è soddisfatta.', null);
+        save(); } } catch {} return r; }; }
+
+/* b20261230z: dopo «Riparti da zero» (SITE.fresh, giornata 0) azzera anche i record di partita del manager (vittorie di fila, imbattibilità, gol e punti in stagione, scontri diretti) e le partite della stagione nello storico: venivano dalla giornata giocata per errore. Crescita e plusvalenze restano */
+{ const mfx = () => { try { if (!S || !SITE.fresh || S.freshv !== SITE.fresh || (S.round || 0) !== 0) return; const M = mg(); if (!M || M.frv === SITE.fresh) return; M.frv = SITE.fresh;
+      const keep = {}; ['gr', 'pl', 'grN', 'plN', 'grW', 'plW'].forEach(k => { if (M.rec && M.rec[k] != null) keep[k] = M.rec[k]; }); Object.keys(M.rec || {}).forEach(k => { if (/^(gr|pl)/.test(k)) keep[k] = M.rec[k]; }); M.rec = keep; M.h2h = {};
+      const h = M.hist && M.hist[0]; if (h && !h.end){ h.v = 0; h.n = 0; h.p = 0; h.gf = 0; h.gs = 0; h.pos = []; }
+      if (M.sea){ M.sea.pts = M.sea.pts || 0; } mgSave(); try { draw(); } catch {} } catch (e){ console.warn('mfx', e); } };
+  setTimeout(mfx, 3500); setInterval(mfx, 30000); }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
