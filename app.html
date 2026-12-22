@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232l';
+const BUILD = 'b20261232m';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1785,6 +1785,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🏆 Classifica live delle altre partite', 'Se guardi in diretta la partita di un altro campionato, la classifica live è quella di quel campionato (con le due squadre in campo evidenziate), non quella del tuo.'],
   ['📊 Partite finite nel palinsesto', 'Appena una partita del palinsesto ha il risultato ufficiale, compare come finita con il punteggio e il tasto 📊: toccandolo si apre il riepilogo: risultato, cronaca con marcatori, cartellini e cambi, statistiche e voti, senza pagare il biglietto.'],
   ['🔁 Giocatori comprati e club CPU', 'Un giocatore comprato da un manager non gioca più con il suo vecchio club della CPU: nelle partite contro quel club al suo posto entra un altro della rosa. Vale anche per il mercato tra club della CPU: chi cambia club CPU gioca con la squadra nuova (titolare se è più forte, altrimenti in panchina).'],
+  ['🔁 Allenare i giocatori in prestito', 'Puoi allenare con i PA anche i giocatori che hai in prestito. Se il prestito è da un altro manager, a fine prestito tornano da lui con i miglioramenti; se è da un club della CPU, i miglioramenti restano al giocatore.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10061,7 +10062,7 @@ new MutationObserver(() => { clearTimeout(window.__rsT); window.__rsT = setTimeo
   try { gpModal = window.gpModal; } catch {}
   trainModal = id => gpModal(id);
   TTL.fgro = '🏋️ Allenamento giocatori';
-  VIEWS.fgro = v => { const L = S.roster.filter(p => !p.loan).sort((a, b) => rOrd(a.role) - rOrd(b.role) || (b.ovr || 0) - (a.ovr || 0)), c0 = L.length ? null : 0;
+  VIEWS.fgro = v => { const L = S.roster.slice().sort((a, b) => rOrd(a.role) - rOrd(b.role) || (b.ovr || 0) - (a.ovr || 0)), c0 = L.length ? null : 0;
     v.innerHTML = `<div class="tr2" style="max-width:760px;margin:0 auto"><h1 class="h1">🏋️ Allenamento giocatori</h1><div class="trPa"><div><div style="font:600 12px Inter;opacity:.85">⚡ PA da spendere</div><b>${S.pa}</b></div><div style="text-align:right;font:600 12px Inter;max-width:60%">Tocca un giocatore, scegli la statistica e premi +1: i PA scendono subito e il giocatore migliora subito.</div></div>
       ${L.map(p => { const rec = REC(p).slice(0, 3), c = costOf(p); return `<div class="trS" data-trp="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nm)} <small style="color:#b8c4e0">${esc(LBL[p.role] || p.role)} · ${p.age} anni</small></div><div class="d">⭐ ${rec.map(k => NM(k) + ' ' + (p.att[k] || 0)).join(' · ')}</div><div class="d">+1 costa ${c} PA${p.ovr >= (p.pot || 99) ? ' · potenziale raggiunto' : ''}</div></div><div style="text-align:center"><div style="font:900 22px Inter;color:#fff">${p.ovr}</div><small style="color:#b8c4e0">pot ${p.pot || '?'}</small></div></div>`; }).join('')}</div>`;
     v.querySelectorAll('[data-trp]').forEach(x => x.onclick = () => gpModal(+x.dataset.trp)); };
