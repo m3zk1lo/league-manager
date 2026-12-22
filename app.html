@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231c';
+const BUILD = 'b20261231d';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -777,7 +777,7 @@ function applyResult(r){ const nx = nextMatch(); if (!nx || r.round !== S.round 
   S.last = {r: S.round + 1, mine: home ? [ME, opp, gf, ga] : [opp, ME, ga, gf], others}; simWorld(S.round);
   /* statistiche e morale */
   const xi = S.xi.map(P).filter(Boolean), RT = r.ratings || {}; growAfter(RT); xi.forEach(p => { p.gio++; p.vt = Math.round(((p.vt * (p.gio - 1)) + (RT[p.nm] ?? rnd(5.5, 7.5))) / p.gio * 10) / 10; p.mor = clamp(p.mor + (p.ruolo <= 1 ? 3 : 5), 0, 100); p.fit = clamp(p.fit - rnd(8, 20), 40, 100); });
-  S.roster.filter(p => !S.xi.includes(p.id)).forEach(p => { p.mor = clamp(p.mor - (p.ruolo === 0 ? 9 : p.ruolo === 1 ? 6 : p.ruolo === 2 ? 3 : 1), 0, 100); p.fit = clamp(p.fit + 20, 0, 100); if (p.inj) p.inj = Math.max(0, p.inj - (S.stad.med >= 3 ? 2 : 1)); if (p.sus) p.sus--; });
+  S.roster.filter(p => !S.xi.includes(p.id)).forEach(p => { p.mor = clamp(p.mor - (p.ruolo === 0 ? 9 : p.ruolo === 1 ? 6 : p.ruolo === 2 ? 3 : 1), 0, 100); p.fit = clamp(p.fit + 20, 0, 100); if (p.inj) p.inj = Math.max(0, p.inj - (window.injDec ? injDec(p) : (S.stad.med >= 3 ? 2 : 1))); if (p.sus) p.sus--; });
   (r.scorers || []).forEach(nm => { const p = S.roster.find(x => x.nm === nm); if (p){ p.g++; const as = pick(xi.filter(x => x !== p && x.role !== 'POR')); if (as) as.a++; } });
   if (r.ev && r.ev.length) cardsApply(r.ev, home ? 0 : 1, 'r' + S.round); else if (typeof REAL === 'undefined' || !REAL){ const y = pick(xi); if (Math.random() < .6) cardsApply([{k: 'y', s: home ? 0 : 1, p: y.nm}], home ? 0 : 1, 'r' + S.round); }
   if (Math.random() < .22){ const j = pick(xi.filter(p => p.role !== 'POR')); j.inj = Math.ceil(rnd(1, 3)); news(`Infortunio per ${j.nm}: starà fuori ${j.inj} giornata/e.`); }
@@ -1760,6 +1760,11 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🎯 Obiettivi personali obbligatori', 'Ogni stagione devi scegliere 3 obiettivi personali (Manager → Merito e obiettivi): finché non li scegli sono nella lista delle cose da fare e la scelta ti viene riproposta in Home; dalla 3ª giornata li sceglie la società per te. Ogni obiettivo raggiunto: premio, merito e +3 di fiducia. A fine stagione ogni obiettivo mancato toglie 8 punti di fiducia per la stagione dopo; se li manchi tutti e 3 e la fiducia è sotto 70, la società non ti conferma (esonero).'],
   ['📄 Contratto e offerte di lavoro', 'In Manager → «Contratto e stipendio» vedi il tuo contratto: stipendio, durata, bonus, buonuscita e ultimi pagamenti. In «Offerte di lavoro» trovi le offerte, i club che ti cercano e quelli in difficoltà: tocca un club per aprire la sua scheda con la posizione in classifica, i punti e com’è andata finora.'],
   ['💶 Come si leggono le cifre', 'Le cifre sono scritte in breve: «200 mila €» = 200.000 €, «8,5 milioni €» = 8.500.000 €. Sotto i 10.000 € la cifra è intera (es. 4.500 €). Quando scrivi una cifra a mano puoi usare «800 mila», «12,5 milioni» oppure 800K e 12,5M.'],
+  ['🏟️ Stadio in 3D', 'In Stadio & Business → Stadio vedi il tuo stadio in 3D: giralo col dito, metti la notte per vedere le luci. Cambia con i lavori che fai (tribune, copertura, tornelli, tabellone, maxischermi con replay e highlights, luci LED, skybox, parcheggi, bar, museo, centro medico). Uno stadio piccolo di Serie D parte da una tribunetta; skybox e luci LED servono uno stadio da almeno 8.000 posti. I lavori si pagano con il budget del club; biglietti, abbonamenti, parcheggio, bar e museo rientrano nel budget.'],
+  ['🌱 Il prato', 'Ogni partita in casa il prato perde il 9% (un concerto il 20%). Curalo prima di ogni partita in casa (Stadio & Business → Stadio): +30%. Il massimo dipende dal livello del prato (70% + 7,5% per livello). Un prato bello porta qualche tifoso in più; sotto il 40% un tuo titolare può farsi male.'],
+  ['🩺 Centro medico e piano di recupero', 'Livello 1: gli stop di 4 o più giornate durano 1 giornata in meno. Livello 2: lo stesso dalle 3 giornate. Livello 3: recupero 2 volte più veloce. Livello 4: ancora più veloce sugli stop lunghi. In Infermeria scegli per ogni infortunato: Normale (gratis), Accelerato (si paga, 1 giornata in meno, 15% di ricaduta) o Prudente (più lento, ma torna al 100% di fiato e più sereno).'],
+  ['✅ Cose da fare a ogni giornata', 'Nella lista delle cose da fare trovi anche: cura del prato e prezzi dei biglietti prima di ogni partita in casa, la campagna abbonamenti fino alla 3ª giornata e il piano di recupero per ogni infortunato.'],
+  ['🏆 Bacheca dei trofei in 3D', 'Tocca il museo nello stadio 3D (o «🏆 Trofei», o la Sala trofei) per vedere i trofei vinti dal tuo club in 3D: campionati, coppe europee, promozioni e premi di squadra. All’inizio è vuota e si riempie con le tue vittorie. Con il Museo i tifosi pagano per visitarla.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -3833,7 +3838,7 @@ const bizS = () => clamp(Math.log(bizWM() / .4) / Math.log(250), 0, 1);
 const bizRef = () => Math.max(6, Math.round(7 * (bizWM() / .4) ** .27));
 const bizCS = () => .06 + .94 * bizS();
 const fmtE = v => '€ ' + Math.round(v).toLocaleString('it-IT');
-const fmtB = v => Math.abs(v) < 1e5 ? (v < 0 ? '-' : '') + fmtE(Math.abs(v)) : fmtM(v);
+const fmtB = v => fmtM(v);
 /* ======================= REGOLE DI MERCATO PER CAMPIONATO =======================
    Tetto sul costo della rosa (stipendi + ammortamento dei cartellini + commissioni) rispetto ai ricavi più le plusvalenze, come lo Squad Cost Ratio della Premier League.
    Soglia verde: oltre c'è una multa a fine stagione. Soglia rossa (verde + 30%): le firme vengono bloccate.
@@ -3904,7 +3909,7 @@ function bizFans(){ return S.biz.seats * (.8 + 1.6 * bizS()); }
 function bizPos(){ try { const st = standings(); return st.findIndex(x => x.i === ME); } catch { return 9; } }
 function bizVipShare(){ return S.biz.lv.sky ? .07 : .04; }
 /* previsione spettatori di una partita in casa */
-function bizGate(opp, rndOn){ const B = S.biz, r = bizRef(), pos = bizPos(), n = TEAMS.length; let q = econAtt() + .006 * (B.ums - 50) + (pos < 4 ? .1 : pos >= n - 3 ? -.08 : 0) + (B.lv.maxi ? .03 : 0) + (B.bus > 0 ? .05 : 0);
+function bizGate(opp, rndOn){ const B = S.biz, r = bizRef(), pos = bizPos(), n = TEAMS.length; let q = econAtt() + .006 * (B.ums - 50) + (pos < 4 ? .1 : pos >= n - 3 ? -.08 : 0) + (B.lv.maxi ? .03 : 0) + (B.lv.tab && !B.lv.maxi ? .01 : 0) + .02 * (B.lv.tor || 0) + (B.lv.tet ? .02 : 0) + (((B.grass == null ? 80 : B.grass) - 70) * .001) + (B.bus > 0 ? .05 : 0);
   if (opp != null){ const oc = TEAMS[opp] ? TEAMS[opp][6] : null; if (oc != null) q += clamp((clubWage(oc) / clubWage(S.club)) ** .25 - 1, -.1, .3); }
   if (rndOn) q += rnd(-.05, .05); const vs = bizVipShare(), sh = {c: BIZSEC.c[1] * (1 - vs) / .96, t: BIZSEC.t[1] * (1 - vs) / .96, v: vs}, out = {att: 0, inc: 0, sec: {}};
   const abbN = B.abb && B.abb.s === (S.season || 1) ? B.abb.n : 0;
@@ -3930,7 +3935,7 @@ function bizTick(){ if (!S || !S.club && S.club !== 0) return false; bizInit(); 
   B.store.ord = B.store.ord.filter(o => { if (now >= o.at || (o.r != null && (S.round || 0) > o.r)){ B.store.it[o.k].st += o.n; ch = true; return false; } return true; });
   const h = Math.min(168, (now - B.tick) / 36e5); if (h >= 1){ B.tick = now; bizStoreSell(h, 'online'); B.hype = Math.max(0, B.hype - .04 * h / 24); B.ums += (55 - B.ums) * Math.min(1, .01 * h / 24);
     if (B.lv.museo){ const v = Math.round(bizFans() * .00035 * (h / 24) * (10 + 10 * bizS()) * (.6 + B.ums / 120)); if (v > 0){ S.money += v; bizLog('Museo e tour', v, 'Visite allo stadio'); } } ch = true; }
-  if (B.wk && now >= B.wk.end){ const k = B.wk.k; if (k === 'amp'){ B.lv.amp++; B.seats = Math.round(B.seats * 1.1 / 100) * 100; } else if (k === 'park') B.park.lv++; else if (k === 'bar') B.bar.lv++; else if (k === 'campo' || k === 'med') S.stad[k]++; else B.lv[k] = 1;
+  if (B.wk && now >= B.wk.end){ const k = B.wk.k; if (k === 'amp'){ B.lv.amp++; B.seats = Math.round(B.seats * 1.1 / 100) * 100; } else if (k === 'park') B.park.lv++; else if (k === 'bar') B.bar.lv++; else if (k === 'campo' || k === 'med') S.stad[k]++; else B.lv[k] = k === 'tor' ? (B.lv.tor || 0) + 1 : 1;
     news(`🏗️ ${MYN}: finiti i lavori allo stadio (${BIZWK[k][0].replace(/^\S+ /, '')}).`); toast(`🏗️ Lavori finiti: ${BIZWK[k][0]}`); B.wk = null; ch = true; }
   if (B.show && now >= B.show.end){ const e = BIZEV[B.show.k], v = Math.round(e.inc()); if (v){ S.money += v; bizLog('Eventi', v, e.n); } B.ums = clamp(B.ums + e.um, 5, 100); if (e.hy) B.hype = clamp(B.hype + e.hy, 0, 1); if (e.app) B.app = e.app; news(`🎤 ${MYN}: ${e.n} allo stadio, ${v ? 'incasso ' + fmtB(v) : 'grande partecipazione'}.`); toast(`🎉 Evento finito: ${e.n}`); B.show = null; B.showT = now; ch = true; }
   if (!B.ev && now - B.evT > 18 * 36e5){ const L = BIZDE.filter(e => !e.ok || e.ok()); const e = pick(L); B.ev = {k: BIZDE.indexOf(e), ts: now, val: e.val ? e.val() : 0}; B.evT = now; ch = true; }
@@ -5834,7 +5839,7 @@ try { MENU.push(['mwl', '⏳', 'Lista d’attesa']); SECLBL.mwl = 'Lista d’att
 
 /* ======================= b20261223p: infermeria, budget ⇄ ingaggi, confronto giocatori ======================= */
 /* ---- 🚑 Infermeria: infortunati, squalificati, diffidati, stanchi ---- */
-VIEWS.minf = v => { const m = mgHead(v, '🚑 Infermeria e squalifiche', 'Chi non puoi schierare e per quante partite. Le giornate scendono di 1 a ogni partita (gli infortuni di 2 con il centro medico al livello 3).'), R = S.roster || [];
+VIEWS.minf = v => { const m = mgHead(v, '🚑 Infermeria e squalifiche', 'Chi non puoi schierare e per quante partite. Le giornate scendono di 1 a ogni partita; con il centro medico e il piano di recupero (in fondo alla pagina) gli infortunati rientrano prima.'), R = S.roster || [];
   const inj = R.filter(p => p.inj > 0).sort((a, b) => b.inj - a.inj), sus = R.filter(p => p.sus > 0).sort((a, b) => b.sus - a.sus), dif = R.filter(p => !p.sus && typeof ycDiff === 'function' && ycDiff(p.yc || 0)), tired = R.filter(p => !(p.inj > 0) && (p.fit ?? 100) < 70).sort((a, b) => (a.fit ?? 100) - (b.fit ?? 100));
   const g = n => `${n} ${n === 1 ? 'partita' : 'partite'}`, row = (p, right, sub) => `<div class="lgc" style="display:flex;gap:10px;align-items:center;cursor:pointer" data-pm="${p.id}"><div style="flex:1;min-width:0"><b>${esc(p.nm)}</b> <span class="hint">${esc(p.role)} · ${p.ovr}</span>${sub ? `<div class="hint">${sub}</div>` : ''}</div><b style="white-space:nowrap">${right}</b></div>`, sec = (t, L, f, empty) => `<h4 style="margin:12px 2px 6px">${t} (${L.length})</h4>` + (L.length ? L.map(f).join('') : `<p class="hint">${empty}</p>`);
   m.innerHTML = sec('🏠 Assenti (malattia, famiglia, permessi)', inj.filter(p => p.sick), p => row(p, `${absE(p)} salta ${g(p.inj)}`, absL(p) + ': poi torna disponibile'), 'Nessun assente.') + sec('🚑 Infortunati', inj.filter(p => !p.sick), p => row(p, `fuori ${g(p.inj)}`, p.inj === 1 ? 'salta la prossima partita, poi torna' : `torna disponibile tra ${g(p.inj)}`), 'Nessun infortunato.') +
@@ -9507,6 +9512,210 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
   /* clubModal: posizione in classifica */
   const cm0 = clubModal; clubModal = function(ci){ const r = cm0.apply(this, arguments); const put = () => { try { const md = document.querySelector('.ov .md .mb'); if (!md || md.querySelector('.cmPos') || !FCW.clubs[ci]) return; const li = FCW.clubs[ci][1], L = lgTable(li), k = L.findIndex(x => x.ci === ci); if (k < 0) return; const x = L[k], pt = x.pt != null ? x.pt : (x.v || 0) * 3 + (x.n || 0);
         const d = document.createElement('div'); d.className = 'cmPos'; d.style.cssText = 'margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#1e3a8a;color:#fff;font:700 13px Inter'; d.textContent = `📊 ${FCW.leagues[li]}: ${k + 1}° su ${L.length} · ${pt} punti in ${x.g || 0} partite` + (x.g ? ` · ${x.v || 0}V ${x.n || 0}N ${x.p || 0}P · gol ${x.gf || 0}-${x.gs || 0}` : ' · campionato non ancora iniziato'); md.prepend(d); } catch {} }; put(); setTimeout(put, 700); setTimeout(put, 1900); return r; }; }
+
+/* ===== b20261231d: STADIO 3D · prato · tornelli/copertura/tabellone · piani di recupero · cose da fare a ogni giornata · bacheca trofei 3D ===== */
+{
+  /* ---------- nuovi lavori ---------- */
+  try {
+    BIZWK.tab = ['📺 Tabellone', 'Risultato e minuto: +1% spettatori', 1];
+    BIZWK.maxi = ['🎬 Maxischermi con highlights', 'Diretta, replay e highlights: +3% spettatori', 1];
+    BIZWK.tor = ['🚪 Tornelli', 'Si entra prima: +2% spettatori per livello', 2];
+    BIZWK.tet = ['☂️ Copertura delle tribune', 'Tutti i posti coperti: +2% spettatori', 1];
+    BIZWK.led[1] = 'Serve per concerti ed eventi serali (stadio da almeno 8.000 posti)';
+    BIZWK.sky[1] = 'Più posti VIP (dal 4% al 7%) · stadio da almeno 8.000 posti';
+    BIZWK.campo = ['🌱 Prato', 'Più livello = prato che resta bello più a lungo, più tifosi e meno infortuni', 4];
+    BIZWK.med = ['🩺 Centro medico', 'Gli infortunati rientrano prima (vedi Infermeria)', 4];
+    STAD.campo[2] = l => `Prato livello ${l}: condizione massima ${70 + l * 7.5}%`;
+    STAD.med[2] = l => ['Infermeria base: rientro normale', 'Stop di 4+ giornate: 1 giornata in meno', 'Stop di 3+ giornate: 1 giornata in meno', 'Recupero 2 volte più veloce', 'Recupero 2 volte più veloce e stop lunghi ancora più corti'][Math.min(4, l)];
+  } catch (e){ console.warn('stadio lavori', e); }
+  const LIM8 = ['sky', 'led'];
+  { const c0 = bizCost; bizCost = function(k){ if (k === 'tet' || k === 'tor' || k === 'tab'){ const cs = bizCS(), l = bizLvl(k) || 0; return Math.round(({tet: 3.2e6, tor: 6e5 * (l + 1), tab: 4e5})[k] * cs / 1e4) * 1e4; } return c0.apply(this, arguments); }; }
+  { const h0 = bizHours; bizHours = function(k){ if (k === 'tet' || k === 'tor' || k === 'tab') return ({tet: 72, tor: 24, tab: 18})[k] + (bizLvl(k) || 0) * 12; return h0.apply(this, arguments); }; }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wk]'); if (!b || !LIM8.includes(b.dataset.wk)) return; try { if (S.biz.seats < 8000){ e.stopImmediatePropagation(); e.preventDefault(); toast('🔒 Serve uno stadio da almeno 8.000 posti: amplia prima le tribune'); } } catch {} }, true);
+
+  /* ---------- prato ---------- */
+  const gMax = () => 70 + ((S.stad && S.stad.campo) || 0) * 7.5;
+  const grass = () => { const B = S.biz; if (B.grass == null) B.grass = Math.min(80, gMax()); return B.grass; };
+  const gCost = () => Math.round((8e3 + 1.2e5 * bizCS()) / 1e3) * 1e3;
+  window.grassCare = () => { bizInit(); const B = S.biz, c = gCost(); if (B.grassR === S.round) return toast('🌱 Il prato è già stato curato per questa partita'); if (S.money < c) return toast('Budget insufficiente'); S.money -= c; bizLog('Prato', -c, 'Taglio e cura del prato'); B.grass = Math.min(gMax(), grass() + 30); B.grassR = S.round; save(); toast(`🌱 Prato curato: ${Math.round(B.grass)}%`); draw(); };
+  { const m0 = bizMatch; bizMatch = function(home, gf, ga, opp){ const out = m0.apply(this, arguments); try { if (home){ const B = S.biz, g0 = grass(); B.grass = Math.max(5, g0 - 9);
+        if (g0 < 40 && Math.random() < .25){ const L = (S.xi || []).map(P).filter(p => p && !p.inj); const p = L[Math.floor(Math.random() * L.length)]; if (p){ p.inj = 1; mail('Staff medico', `🚑 ${p.nm} si è fatto male sul prato rovinato`, `Il campo era in pessime condizioni (${Math.round(g0)}%): ${p.nm} salta 1 giornata. Cura il prato prima delle partite in casa (Stadio & Business → Stadio).`, null); } } } } catch {} return out; }; }
+  try { const ci0 = BIZEV.conc.inc; BIZEV.conc.inc = function(){ try { S.biz.grass = Math.max(5, grass() - 20); } catch {} return ci0.apply(this, arguments); }; BIZEV.conc.d += ' Il prato perde il 20%.'; } catch {}
+
+  /* ---------- tornelli, copertura, tabellone nel botteghino: patch fatta nel sorgente di bizGate ---------- */
+  /* fine lavori: il livello dei tornelli sale di 1 (patch nel sorgente di bizTick) */
+
+  /* ---------- infermeria: livelli e piani di recupero ---------- */
+  const ipCost = () => Math.round((1e4 + 2.5e5 * bizCS()) / 1e3) * 1e3;
+  window.injDec = p => { const med = (S.stad && S.stad.med) || 0, inj = p.inj || 0; let d = 1;
+    if (!p.sick){ if (med >= 3) d = 2; else if (med === 2 && inj >= 3) d = 2; else if (med === 1 && inj >= 4) d = 2; if (med >= 4 && inj >= 4) d++; }
+    if (p.ipl === 'a') d++; if (p.ipl === 'p') d = 1;
+    if (inj - d <= 0 && p.ipl){ const k = p.ipl; delete p.ipl;
+      if (k === 'a' && Math.random() < .15){ try { mail('Staff medico', `🚑 Ricaduta per ${p.nm}`, `Il recupero accelerato non è andato bene: ${p.nm} resta fuori ancora 1 giornata.`, null); } catch {} return Math.max(0, inj - 1); }
+      if (k === 'p'){ p.fit = 100; p.mor = clamp((p.mor || 50) + 5, 0, 100); } }
+    return d; };
+  const eta = p => { const q = {inj: p.inj, ipl: p.ipl, sick: p.sick}; let n = 0; const sv = Math.random; Math.random = () => 1; try { while (q.inj > 0 && n < 30){ q.inj -= injDec(q); n++; } } finally { Math.random = sv; } return n; };
+  const IPL = {n: ['🩺 Normale', 'Il recupero di sempre, gratis'], a: ['⚡ Accelerato', 'Rientra prima, ma 15% di ricaduta'], p: ['🛡️ Prudente', 'Più lento, ma torna al 100% di fiato e più sereno']};
+  { const v0 = VIEWS.minf; VIEWS.minf = function(v){ const out = v0.apply(this, arguments); try { const L = (S.roster || []).filter(p => p.inj > 0 && !p.sick), med = (S.stad && S.stad.med) || 0;
+      const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'text-align:left;padding:12px;margin-top:10px';
+      box.innerHTML = `<h3 style="text-align:left">🩺 Piano di recupero</h3><p class="hint">Centro medico livello ${med}: ${esc(STAD.med[2](med))}. Il piano accelerato costa ${fmtM(ipCost())} a giocatore. Il centro medico si migliora in Stadio & Business → Lavori.</p>`
+        + (L.length ? L.map(p => `<div class="tr" style="grid-template-columns:1fr;gap:6px"><div><b>🚑 ${esc(p.nm)}</b> <span class="k">${esc(p.role || '')} · fuori ${p.inj} giornata/e · rientra tra ${eta(p)}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(IPL).map(([k, [n, d]]) => `<button class="btn ${(p.ipl || 'n') === k ? 'o' : ''}" data-ipl="${p.id}:${k}" title="${d}" style="height:auto;min-height:44px;white-space:normal">${n}${k === 'a' ? ' · ' + fmtM(ipCost()) : ''}</button>`).join('')}</div></div>`).join('') : '<p class="k">Nessun infortunato: bene così.</p>');
+      v.appendChild(box);
+      box.querySelectorAll('[data-ipl]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.ipl.split(':'), p = P(+id) || (S.roster || []).find(x => String(x.id) === id); if (!p) return; if ((p.ipl || 'n') === k){ p.iplR = S.round; save(); return draw(); }
+        if (k === 'a'){ if (p.iplPaid === S.round + '-' + p.inj) {} else { const c = ipCost(); if (S.money < c) return toast('Budget insufficiente'); S.money -= c; bizLog('Infermeria', -c, 'Recupero accelerato: ' + p.nm); p.iplPaid = S.round + '-' + p.inj; } }
+        p.ipl = k === 'n' ? undefined : k; p.iplR = S.round; save(); toast(`${IPL[k][0]} per ${p.nm}`); draw(); });
+    } catch (e){ console.warn('piano recupero', e); } return out; }; }
+
+  /* ---------- cose da fare a ogni giornata ---------- */
+  { const t0 = todos; todos = function(){ const t = t0.apply(this, arguments); try { if (typeof seasonLocked === 'function' && seasonLocked()) return t; if (typeof lmNoClub === 'function' && lmNoClub()) return t; bizInit(); const B = S.biz, nx = nextMatch(), r = S.round;
+      if (nx && nx.home){ if (B.grassR !== r) t.push(['🌱', 'Cura del prato', `Condizione ${Math.round(grass())}%: taglia e cura il prato prima della partita in casa (${fmtM(gCost())}).`, 'stad:home']);
+        if (B.tkR !== r) t.push(['🎟️', 'Biglietti della partita', `Prossima in casa contro ${TEAMS[nx.opp] ? TEAMS[nx.opp][0] : '…'}: controlla i prezzi di curva, tribuna e VIP.`, 'stad:bot']); }
+      if (!(B.abb && B.abb.s === (S.season || 1)) && (r || 0) < 4) t.push(['🗂️', 'Campagna abbonamenti', 'Lanciala entro la 3ª giornata: soldi subito nel budget e posti sempre pieni.', 'stad:bot']);
+      const inj = (S.roster || []).filter(p => p.inj > 0 && !p.sick && p.iplR !== r); if (inj.length) t.push(['🩺', 'Infermeria', `${inj.length} infortunat${inj.length > 1 ? 'i' : 'o'}: scegli il piano di recupero (normale, accelerato o prudente).`, 'minf']);
+    } catch (e){ console.warn('todos stadio', e); } return t; }; }
+  { const g0 = go; go = function(r){ if (typeof r === 'string' && r.startsWith('stad:')){ const t = r.slice(5), out = g0.call(this, 'stad'); try { SUB.t = t; draw(); } catch {} return out; } return g0.apply(this, arguments); }; }
+
+  /* ---------- three.js su richiesta ---------- */
+  let thrP = null;
+  const needThree = () => thrP || (thrP = new Promise((ok, ko) => { if (window.THREE && THREE.OrbitControls) return ok();
+    const add = (src, cb) => { const s = document.createElement('script'); s.src = src; s.onload = cb; s.onerror = () => { thrP = null; ko(new Error('three')); }; document.head.appendChild(s); };
+    const oc = () => window.THREE && THREE.OrbitControls ? ok() : add('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js', ok);
+    window.THREE ? oc() : add('https://cdnjs.cloudflare.com/ajax/libs/three/r128/three.min.js', oc); }));
+
+  /* stato del gioco → livelli del disegno */
+  const lvOf = () => { const B = S.biz, seats = B.seats, small = seats < 15000, st = S.stad || {};
+    const tri = small ? (seats < 3000 ? 0 : seats < 8000 ? 1 : 2) : (seats < 25000 ? 0 : seats < 38000 ? 1 : seats < 50000 ? 2 : 3);
+    const g = grass(), camp = st.campo || 0;
+    return {small, tri, tet: B.lv.tet ? 1 : 0, tor: B.lv.tor || 0, max: B.lv.maxi ? 2 : B.lv.tab ? 1 : 0, led: B.lv.led ? 1 : 0, sky: B.lv.sky ? 1 : 0,
+      prt: clamp(camp + 1 - (g < 40 ? 2 : g < 65 ? 1 : 0), 0, 4), med: Math.min(3, st.med || 0), prk: Math.min(4, B.park.lv || 0), bar: Math.min(2, Math.max(0, (B.bar.lv || 0) - 0)), mus: B.lv.museo ? 1 : 0,
+      fill: B.lastGate ? clamp(B.lastGate.att / Math.max(1, B.lastGate.seats), .15, .98) : .7}; };
+  const clubCols = () => { try { const c = COLS[MYN]; if (c) return [c[0] || '#1e3a8a', c[1] || '#93c5fd']; } catch {} try { return [TEAMS[ME][1] || '#1e3a8a', TEAMS[ME][2] || '#93c5fd']; } catch { return ['#1e3a8a', '#93c5fd']; } };
+
+  const ST = window.ST3 = {R: null, CAM: null, CT: null, SC: null, G: null, MUS: null, SCR: [], night: false, spin: true, raf: 0};
+  function pitchTex(q){ const c = document.createElement('canvas'); c.width = 1024; c.height = 664; const x = c.getContext('2d');
+    const g1 = ['#6b7f3a','#3f8f3a','#2f9e44','#239b3f','#16a34a'][q], g2 = ['#7a8a45','#4aa344','#3cb553','#2fb34f','#22c55e'][q], n = q >= 3 ? 16 : 10;
+    for (let i = 0; i < n; i++){ x.fillStyle = i % 2 ? g1 : g2; x.fillRect(i * 1024 / n, 0, 1024 / n + 1, 664); }
+    const spots = [70, 18, 0, 0, 0][q]; for (let i = 0; i < spots; i++){ x.fillStyle = q ? 'rgba(140,120,60,.35)' : 'rgba(120,90,50,.55)'; x.beginPath(); x.ellipse(Math.random() * 1024, Math.random() * 664, 8 + Math.random() * 28, 5 + Math.random() * 16, 0, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 4; const m = 30; x.strokeRect(m, m, 1024 - 2 * m, 664 - 2 * m);
+    x.beginPath(); x.moveTo(512, m); x.lineTo(512, 664 - m); x.stroke(); x.beginPath(); x.arc(512, 332, 88, 0, 7); x.stroke();
+    [[m, 1], [1024 - m, -1]].forEach(([s, d]) => { x.strokeRect(d > 0 ? s : s - 160, 332 - 195, 160, 390); x.strokeRect(d > 0 ? s : s - 55, 332 - 90, 55, 180); x.beginPath(); x.arc(s + d * 108, 332, 88, d > 0 ? -.92 : Math.PI - .92, d > 0 ? .92 : Math.PI + .92); x.stroke(); });
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+  let sc = null, sx = null, sTex = null;
+  function drawScreen(t, big, C1){ if (!sc){ sc = document.createElement('canvas'); sc.width = 512; sc.height = 256; sx = sc.getContext('2d'); sTex = new THREE.CanvasTexture(sc); }
+    const ph = big ? Math.floor(t / 4000) % 3 : 0, k = (t % 4000) / 4000, lr = (S.mres || [])[0], txt = (() => { try { const s = standings(), me = s.findIndex(x => x.i === ME); return me >= 0 ? `${me + 1}° · ${s[me].pt} pt` : ''; } catch { return ''; } })();
+    sx.fillStyle = '#020617'; sx.fillRect(0, 0, 512, 256); sx.fillStyle = C1; sx.fillRect(0, 0, 512, 50); sx.fillStyle = '#fff'; sx.font = '700 28px sans-serif'; sx.textAlign = 'center';
+    if (ph === 0){ sx.fillText(String(MYN).toUpperCase().slice(0, 24), 256, 35); sx.font = '800 70px sans-serif'; sx.fillText(txt || 'BENVENUTI', 256, 150); sx.font = '600 28px sans-serif'; sx.fillStyle = '#facc15'; sx.fillText(`Giornata ${(S.round || 0) + 1}`, 256, 220); }
+    else { sx.fillText(ph === 1 ? '⟲ REPLAY' : '★ HIGHLIGHTS', 256, 35); sx.fillStyle = '#15803d'; sx.fillRect(16, 62, 480, 180); sx.strokeStyle = '#fff'; sx.lineWidth = 2; sx.strokeRect(16, 62, 480, 180); sx.strokeRect(420, 112, 76, 80); sx.strokeRect(476, 132, 20, 40);
+      const bx = 120 + k * 360, by = 200 - Math.sin(k * Math.PI) * 110; sx.fillStyle = C1; sx.beginPath(); sx.arc(110 + k * 250, 170, 9, 0, 7); sx.fill(); sx.fillStyle = '#fff'; sx.beginPath(); sx.arc(bx, by, 7, 0, 7); sx.fill();
+      if (k > .85){ sx.fillStyle = '#facc15'; sx.font = '900 64px sans-serif'; sx.fillText('GOL!', 256, 170); } }
+    sTex.needsUpdate = true; }
+
+  const PW = 105, PH = 68;
+  function build(){ const T = THREE, V = lvOf(), [C1, C2] = clubCols(), SC = ST.SC, night = ST.night, small = V.small;
+    const M = c => new T.MeshLambertMaterial({color: c}), mConc = M(0xcfd6e0), mConc2 = M(0xb8c2d0), mDark = M(0x334155), mRoof = new T.MeshLambertMaterial({color: 0xf1f5f9, transparent: true, opacity: .5, side: T.DoubleSide});
+    if (ST.G){ SC.remove(ST.G); ST.G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    const G = ST.G = new T.Group(); SC.add(G); ST.MUS = null; ST.SCR = []; ST.big = V.max >= 2; ST.C1 = C1;
+    const addBox = (g, w, h, d, x, y, z, mat) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
+    const stand = (g, len, rows, r0, y0) => { const step = 1.6, rise = 1.15;
+      for (let i = 0; i < rows; i++) addBox(g, len, rise * (i + 1), step, 0, y0 + rise * (i + 1) / 2, -(r0 + step * i + step / 2), i % 2 ? mConc : mConc2);
+      addBox(g, len, rise * rows, 2, 0, y0 + rise * rows / 2, -(r0 + step * rows + 1), mDark);
+      const per = Math.floor(len / 1.3), im = new T.InstancedMesh(new T.BoxGeometry(.7, .9, .6), new T.MeshLambertMaterial(), per * rows), mt = new T.Matrix4(), col = new T.Color(), pal = [C1, C2, '#ffffff', C1, '#0f172a', '#f8fafc', C2]; let k = 0;
+      for (let i = 0; i < rows; i++) for (let j = 0; j < per; j++){ if (Math.random() > V.fill) continue; mt.makeTranslation(-len / 2 + .65 + j * 1.3, y0 + rise * i + rise + .45, -(r0 + step * i + step / 2)); im.setMatrixAt(k, mt); im.setColorAt(k, col.set(pal[(Math.random() * pal.length) | 0])); k++; }
+      im.count = k; g.add(im); return {h: y0 + rise * rows, d: r0 + step * rows + 2}; };
+    const pt = new T.Mesh(new T.PlaneGeometry(PW + 10, PH + 10), new T.MeshLambertMaterial({map: pitchTex(V.prt)})); pt.rotation.x = -Math.PI / 2; pt.position.y = .05; G.add(pt);
+    [-1, 1].forEach(s => { const gm = M(0xffffff); addBox(G, .3, 2.6, .3, s * (PW / 2 + .2), 1.3, -3.6, gm); addBox(G, .3, 2.6, .3, s * (PW / 2 + .2), 1.3, 3.6, gm); addBox(G, .3, .3, 7.4, s * (PW / 2 + .2), 2.6, 0, gm); });
+    const rowsT = small ? [6, 5, 5] : [12, 10, 10, 10], tiers = V.tri;
+    const sides = [{len: PW + 8, rot: 0, off: PH / 2 + 8}, {len: PW + 8, rot: Math.PI, off: PH / 2 + 8}, {len: PH + 4, rot: Math.PI / 2, off: PW / 2 + 8, curva: 1}, {len: PH + 4, rot: -Math.PI / 2, off: PW / 2 + 8, curva: 1}];
+    let topH = 4;
+    sides.forEach((s, si) => { let nT; if (small) nT = s.curva ? (tiers >= 1 ? 1 : 0) : si === 0 ? 1 + (tiers >= 2 ? 1 : 0) : 1; else nT = s.curva ? (tiers >= 2 ? tiers : 0) + 1 : tiers + 1;
+      const sg = new T.Group(); sg.rotation.y = s.rot; G.add(sg); addBox(sg, s.len - 6, 1, .3, 0, .5, -(s.off - 2.5), M(si % 2 ? C1 : 0xf8fafc)); if (!nT) return;
+      const len = small ? s.len * (s.curva ? .7 : si === 0 ? .8 : .7) : s.len; let y = 0, r = s.off, info;
+      for (let t = 0; t < nT; t++){ const rows = rowsT[Math.min(t, rowsT.length - 1)] * (small && t === 0 && si > 0 ? .7 : 1) | 0; info = stand(sg, len + t * 6, rows, r, y); y = info.h + 2.5; r = info.d - 4; if (t < nT - 1) addBox(sg, len + t * 6, 2.5, 6, 0, info.h + 1.25, -(info.d - 3), M(t % 2 ? C1 : 0x475569)); }
+      topH = Math.max(topH, info.h);
+      if (V.tor){ const n = V.tor * 3; for (let i = 0; i < n; i++){ const xg = (i - (n - 1) / 2) * 2.4; addBox(sg, 1.6, 1.4, .6, xg, .7, -(info.d + 5), M(V.tor > 1 ? 0x22c55e : 0x94a3b8)); addBox(sg, 2, .25, .3, xg, 1.2, -(info.d + 4.4), M(0xe5e7eb)); } addBox(sg, n * 2.4 + 4, 4, .5, 0, 5, -(info.d + 6.5), M(C1)); }
+      if (si === 0 && V.sky){ const gl = new T.MeshLambertMaterial({color: 0x7dd3fc, transparent: true, opacity: .75, emissive: night ? 0x38bdf8 : 0, emissiveIntensity: .6}); addBox(sg, len * .35, 4, 3, 0, info.h * .55 + 3, -(s.off + (info.d - s.off) * .6), gl); }
+      if (V.tet){ const d = info.d - s.off, roof = new T.Mesh(new T.BoxGeometry(len + (nT - 1) * 6, .5, d), mRoof); roof.position.set(0, info.h + 6, -(s.off + d / 2)); roof.rotation.x = -.05; sg.add(roof); for (let i = -2; i <= 2; i++) addBox(sg, .6, info.h + 6, .6, i * (len / 5), (info.h + 6) / 2, -(info.d + 1), mDark); } });
+    if (!small && tiers >= 2) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const cg = new T.Group(); cg.position.set(a * (PW / 2 + 8), 0, b * (PH / 2 + 8)); cg.rotation.y = Math.atan2(-a, -b); G.add(cg); stand(cg, 18, 10 + tiers * 4, 6, 0); });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const x = a * (PW / 2 + (small ? 14 : 30)), z = b * (PH / 2 + (small ? 14 : 30)), h = topH + (small ? 10 : 18);
+      addBox(G, small ? .8 : 1.6, h, small ? .8 : 1.6, x, h / 2, z, mDark);
+      const lamp = new T.MeshLambertMaterial({color: V.led ? 0xffffff : 0xfde68a, emissive: night ? (V.led ? 0xf8fafc : 0xfbbf24) : 0, emissiveIntensity: night ? 1 : 0}); const p = addBox(G, small ? 5 : 9, small ? 3 : 5, 1.2, x, h + 2, z, lamp); p.lookAt(0, h, 0);
+      if (night){ const sp = new T.SpotLight(V.led ? 0xffffff : 0xffd79a, V.led ? 1.3 : .7, 400, .5, .5); sp.position.set(x, h, z); sp.target.position.set(0, 0, 0); G.add(sp, sp.target); } });
+    if (V.max){ drawScreen(0, ST.big, C1); const W = ST.big ? 26 : 14; (ST.big ? [-1, 1] : [1]).forEach(s => { const scr = new T.Mesh(new T.PlaneGeometry(W, W / 2), new T.MeshBasicMaterial({map: sTex})); const dx = PW / 2 + 8 + (small ? 18 : tiers >= 2 ? 26 : 16); scr.position.set(s * dx, topH + W / 4 + 4, 0); scr.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2; G.add(scr); ST.SCR.push(scr); addBox(G, 1, W / 2 + .8, W + 1, scr.position.x + s * .6, scr.position.y, 0, mDark); addBox(G, 1, topH + 4, 1, scr.position.x + s * .6, (topH + 4) / 2, 0, mDark); }); }
+    const outR = PW / 2 + 8 + (small ? 28 : 40) + tiers * 10;
+    if (V.prk){ const n = [0, 2, 4, 6, 9][V.prk], cars = new T.InstancedMesh(new T.BoxGeometry(2, 1.2, 4), new T.MeshLambertMaterial(), n * 60), mt = new T.Matrix4(), col = new T.Color(); let k = 0;
+      for (let i = 0; i < n; i++){ const x0 = -n * 11 + i * 22, z0 = PH / 2 + 50 + tiers * 8; addBox(G, 20, .2, 30, x0 + 10, .1, z0 + 15, M(0x1f2937)); for (let j = 0; j < 60; j++){ if (Math.random() > V.fill) continue; mt.makeTranslation(x0 + 2 + (j % 6) * 3.2, .7, z0 + 3 + Math.floor(j / 6) * 3); cars.setMatrixAt(k, mt); cars.setColorAt(k, col.setHSL(Math.random(), .5, .5)); k++; } }
+      cars.count = k; G.add(cars); }
+    if (V.bar){ const n = [0, 4, 8][V.bar]; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + .2, x = Math.cos(a) * outR, z = Math.sin(a) * (outR * .8); addBox(G, 4, 3, 4, x, 1.5, z, M(0xf97316)); addBox(G, 5, .4, 5, x, 3.2, z, M(0xfef3c7)); } }
+    { const mg = new T.Group(); mg.position.set(-outR - 10, 0, -PH / 2 - 40); G.add(mg); if (V.mus){ addBox(mg, 26, 9, 16, 0, 4.5, 0, M(0xe2e8f0)); addBox(mg, 28, 1, 18, 0, 9.5, 0, M(C1)); for (let i = -1; i <= 1; i++) addBox(mg, 1.2, 8, 1.2, i * 8, 4, 8.6, M(0xffffff)); const cup = trophy('gold', 1.6); cup.position.set(0, 10, 0); mg.add(cup); }
+      else { addBox(mg, 12, 6, 10, 0, 3, 0, M(0xcbd5e1)); addBox(mg, 13, .6, 11, 0, 6.3, 0, M(C1)); const cup = trophy('gold', 1); cup.position.set(0, 6.6, 0); mg.add(cup); } ST.MUS = mg; }
+    { const lv = V.med, w = 10 + lv * 5; addBox(G, w, 5 + lv * 2, 10, outR + 8, (5 + lv * 2) / 2, -PH / 2 - 36, M(0xffffff)); const cr = new T.MeshBasicMaterial({color: 0xdc2626}); addBox(G, 1.2, 4, .3, outR + 8, 5 + lv * 2 + 2.5, -PH / 2 - 30.8, cr); addBox(G, 4, 1.2, .3, outR + 8, 5 + lv * 2 + 2.5, -PH / 2 - 30.8, cr); }
+    SC.background = new T.Color(night ? 0x020617 : 0x93c5fd); ST.HEM.intensity = night ? .5 : .9; ST.SUN.intensity = night ? .1 : .9; SC.fog = new T.Fog(night ? 0x020617 : 0x93c5fd, 450, 1100); }
+
+  let MT = null;
+  function mats(){ if (MT) return MT; const T = THREE; return MT = {gold: new T.MeshPhongMaterial({color: 0xb8860b, specular: 0xfff1b0, shininess: 90, emissive: 0x1a1100}), silver: new T.MeshPhongMaterial({color: 0x9aa3ad, specular: 0xffffff, shininess: 100, emissive: 0x0d0f12}), wood: new T.MeshPhongMaterial({color: 0x4a2c17, shininess: 20})}; }
+  function trophy(kind, s){ const T = THREE, m = mats(), g = new T.Group(), mt = kind === 'silver' ? m.silver : m.gold;
+    if (kind === 'plate'){ const d = new T.Mesh(new T.CylinderGeometry(1.4, 1.4, .15, 48), m.silver); d.rotation.x = Math.PI / 2; d.position.y = 1.9; g.add(d); const st = new T.Mesh(new T.BoxGeometry(1.2, .5, .6), m.wood); st.position.y = .25; g.add(st); const rod = new T.Mesh(new T.CylinderGeometry(.08, .08, .9, 8), m.silver); rod.position.y = .9; g.add(rod); }
+    else { const big = kind === 'big', pts = [[0, 0], [.75, 0], [.75, .35], [.35, .45], [.22, .9], [.18, 1.4], [.35, 1.6], [.75, 2.0], [.95, 2.7], [.98, 3.0], [.9, 3.05]].map(([x, y]) => new T.Vector2(x * (big ? 1.15 : 1), y * (big ? 1.25 : 1)));
+      g.add(new T.Mesh(new T.LatheGeometry(pts, 48), mt)); const base = new T.Mesh(new T.CylinderGeometry(.9, 1, .5, 32), m.wood); base.position.y = -.25; g.add(base);
+      [-1, 1].forEach(sd => { const h = new T.Mesh(new T.TorusGeometry(.45, .08, 12, 32, Math.PI * 1.3), mt); h.position.set(sd * (big ? 1.2 : 1.05), 2.25, 0); h.rotation.z = sd > 0 ? -Math.PI / 2.6 : Math.PI + Math.PI / 2.6; g.add(h); }); }
+    g.scale.setScalar(s || 1); return g; }
+
+  /* trofei veri del club (Sala trofei) */
+  const troList = () => { const K = {lega: 'gold', eu: 'big', prom: 'silver', club: 'plate'}, out = {}; (S.tro || []).filter(t => K[t.k]).forEach(t => { const key = t.n; out[key] = out[key] || {ic: t.ic, n: t.n, k: K[t.k], c: 0, s: []}; out[key].c++; out[key].s.push(t.s); }); return Object.values(out).sort((a, b) => ['big', 'gold', 'silver', 'plate'].indexOf(a.k) - ['big', 'gold', 'silver', 'plate'].indexOf(b.k)); };
+  let MR = null;
+  window.troMuseum = async () => { const L = troList(), mus = S.biz && S.biz.lv && S.biz.lv.museo;
+    const ov = document.createElement('div'); ov.id = 'trM'; ov.style.cssText = 'position:fixed;inset:0;background:#020617f2;z-index:200;display:flex;flex-direction:column;color:#eef2ff';
+    ov.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px"><b style="font-size:20px">${mus ? '🏛️ Museo dei trofei' : '🏆 Bacheca dei trofei'} · ${esc(MYN)}</b><button class="btn" id="trX" style="min-width:44px">✕</button></div><div id="trV" style="flex:1;min-height:0;touch-action:none;position:relative"></div>
+      <div style="padding:8px 16px 16px;display:flex;gap:8px;flex-wrap:wrap">${L.length ? L.map(t => `<span class="chip" style="height:auto;padding:4px 12px">${t.ic} ${esc(t.n)} × ${t.c} <small>(${t.s.map(x => 'stag. ' + x).join(', ')})</small></span>`).join('') : '<span class="k">La bacheca è vuota: vinci un campionato, una coppa europea o una promozione e il trofeo comparirà qui.</span>'}${mus ? '' : '<span class="k">Con il Museo (Stadio & Business → Lavori) i tifosi pagano per visitarla.</span>'}</div>`;
+    document.body.appendChild(ov); const box = ov.querySelector('#trV'); let on = true;
+    const close = () => { on = false; ov.remove(); }; ov.querySelector('#trX').onclick = close;
+    try { await needThree(); } catch { box.innerHTML = '<p class="hint" style="padding:16px">Non riesco a caricare la grafica 3D. Controlla la connessione e riprova.</p>'; return; }
+    const T = THREE; if (!MR){ MR = {R: new T.WebGLRenderer({antialias: true}), C: new T.PerspectiveCamera(40, 1, .1, 200)}; MR.R.setPixelRatio(Math.min(2, devicePixelRatio)); }
+    box.appendChild(MR.R.domElement); MR.R.domElement.style.cssText = 'width:100%;height:100%;display:block'; const CT = new T.OrbitControls(MR.C, MR.R.domElement); CT.enableDamping = true; CT.maxPolarAngle = 1.5; CT.minDistance = 6; CT.maxDistance = 40;
+    const sc2 = new T.Scene(); sc2.background = new T.Color(0x0b1020); sc2.add(new T.HemisphereLight(0xffffff, 0x1e293b, .3)); [[8, 12, 10], [-10, 8, 6], [0, 6, -8]].forEach(p => { const l = new T.PointLight(0xfff3d6, .45, 60); l.position.set(...p); sc2.add(l); });
+    const list = []; L.forEach(t => { for (let i = 0; i < t.c; i++) list.push(t); });
+    const per = Math.min(8, Math.max(4, Math.ceil(list.length / 2))), rows = Math.max(1, Math.ceil(list.length / per)), m = mats(), [C1] = clubCols();
+    for (let r = 0; r < rows; r++){ const sh = new T.Mesh(new T.BoxGeometry(per * 2.6 + 1, .3, 3), m.wood); sh.position.set(0, r * 4.6 - .15, 0); sc2.add(sh); }
+    const back = new T.Mesh(new T.BoxGeometry(per * 2.6 + 2, rows * 4.6 + 2, .3), new T.MeshLambertMaterial({color: new T.Color(C1)})); back.position.set(0, rows * 2.3 - 1, -1.7); sc2.add(back);
+    list.forEach((t, i) => { const r = Math.floor(i / per), c = i % per, n = Math.min(per, list.length - r * per), tr = trophy(t.k, .85); tr.position.set((c - (n - 1) / 2) * 2.6, r * 4.6 + .25, 0); tr.userData.spin = .2 + (i % 3) * .1; sc2.add(tr); });
+    CT.target.set(0, rows * 2.3 - 1, 0);
+    const size = () => { const w = box.clientWidth, h = box.clientHeight, as = w / Math.max(1, h), t = Math.tan(20 * Math.PI / 180), z = Math.max((per * 2.6 / 2 + 2) / (t * as), (rows * 4.6 / 2 + 2) / t); MR.R.setSize(w, h, false); MR.C.aspect = as; MR.C.updateProjectionMatrix(); MR.C.position.set(0, rows * 2.3 + 1, z + 1.5); CT.maxDistance = Math.max(40, z * 1.6); }; size(); addEventListener('resize', size);
+    const loop = () => { if (!on){ removeEventListener('resize', size); CT.dispose(); return; } CT.update(); sc2.children.forEach(o => { if (o.userData.spin) o.rotation.y += o.userData.spin * .02; }); MR.R.render(sc2, MR.C); requestAnimationFrame(loop); }; loop(); };
+
+  /* lo stadio 3D nella pagina Stadio */
+  async function mount(host){ host.innerHTML = '<p class="hint" style="padding:12px">Carico lo stadio in 3D…</p>';
+    try { await needThree(); } catch { host.innerHTML = '<p class="hint" style="padding:12px">Non riesco a caricare la grafica 3D. Controlla la connessione e riprova.</p>'; return; }
+    if (!host.isConnected) return; const T = THREE; host.innerHTML = '';
+    if (!ST.R){ ST.R = new T.WebGLRenderer({antialias: true}); ST.R.setPixelRatio(Math.min(2, devicePixelRatio)); ST.SC = new T.Scene(); ST.CAM = new T.PerspectiveCamera(45, 1, 1, 2000); ST.CAM.position.set(150, 120, 170);
+      ST.HEM = new T.HemisphereLight(0xdbeafe, 0x24361f, .9); ST.SUN = new T.DirectionalLight(0xffffff, .9); ST.SUN.position.set(120, 200, 80); ST.SC.add(ST.HEM, ST.SUN);
+      const gr = new T.Mesh(new T.PlaneGeometry(1400, 1400), new T.MeshLambertMaterial({color: 0x3f5d3a})); gr.rotation.x = -Math.PI / 2; gr.position.y = -.2; ST.SC.add(gr);
+      ST.CT = new T.OrbitControls(ST.CAM, ST.R.domElement); ST.CT.enableDamping = true; ST.CT.maxPolarAngle = 1.45; ST.CT.minDistance = 50; ST.CT.maxDistance = 420; ST.CT.target.set(0, 5, 0); ST.CT.autoRotateSpeed = 1.2;
+      const ray = new T.Raycaster(), pv = new T.Vector2(); let down = null; const cv = ST.R.domElement; cv.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
+      cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; ST.spin = false; });
+      cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || !ST.MUS) return; const r = cv.getBoundingClientRect(); pv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(pv, ST.CAM); if (ray.intersectObject(ST.MUS, true).length) troMuseum(); }); }
+    host.appendChild(ST.R.domElement); build();
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; ST.R.setSize(w, h, false); ST.CAM.aspect = w / h; ST.CAM.updateProjectionMatrix(); }; size(); try { new ResizeObserver(size).observe(host); } catch {}
+    cancelAnimationFrame(ST.raf); let last = 0; const loop = t => { if (!ST.R.domElement.isConnected) return; ST.CT.autoRotate = ST.spin; ST.CT.update(); if (ST.SCR.length && t - last > 120){ drawScreen(t, ST.big, ST.C1); last = t; } ST.R.render(ST.SC, ST.CAM); ST.raf = requestAnimationFrame(loop); }; ST.raf = requestAnimationFrame(loop); }
+
+  const css = document.createElement('style'); css.textContent = `#st3w{position:relative;height:min(58vh,480px);min-height:300px;border-radius:14px;overflow:hidden;background:#060c22;border:1px solid #24376b;margin-bottom:10px}#st3w .st3t{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}#st3w .st3t span{background:#0b1433d9;border:1px solid #24376b;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:#fff}#st3w .st3b{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#st3w .st3b button{background:#0b1433e6;border:1px solid #24376b;border-radius:12px;min-height:44px;padding:0 12px;color:#fff;font-weight:700}#st3h{width:100%;height:100%}.grc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grb{flex:1;min-width:140px;height:12px;border-radius:6px;background:#24376b;overflow:hidden}.grb i{display:block;height:100%}`; document.head.appendChild(css);
+
+  { const v0 = VIEWS.stad; VIEWS.stad = function(v){ const out = v0.apply(this, arguments); try { const B = S.biz, t = ['home', 'bot', 'spo', 'store', 'lav', 'ev', 'bil'].includes(SUB.t) ? SUB.t : 'home', m = v.querySelector('#bz'); if (!m) return out;
+      if (t === 'bot'){ const nx = nextMatch(); if (nx && nx.home && B.tkR !== S.round){ B.tkR = S.round; save(); } }
+      if (t === 'home'){ const g = grass(), gm = gMax(), col = g >= 75 ? '#22c55e' : g >= 50 ? '#eab308' : '#ef4444', done = B.grassR === S.round, L = lvOf();
+        const top = document.createElement('div');
+        top.innerHTML = `<div id="st3w"><div id="st3h"></div><div class="st3t"><span>🏟️ ${B.seats.toLocaleString('it-IT')} posti</span>${B.lastGate ? `<span>👥 ${B.lastGate.att.toLocaleString('it-IT')} all’ultima</span>` : ''}<span>🌱 prato ${Math.round(g)}%</span></div><div class="st3b"><button id="st3n">${ST.night ? '☀️ Giorno' : '🌙 Notte'}</button><button id="st3s">${ST.spin ? '⏸ Ferma' : '⟳ Gira'}</button><button id="st3m">🏆 Trofei</button></div></div>
+          <div class="card" style="text-align:left;padding:12px"><h3 style="text-align:left">🌱 Prato</h3><div class="grc"><div class="grb"><i style="width:${g}%;background:${col}"></i></div><b>${Math.round(g)}%</b><span class="k">massimo ${gm}% (livello ${(S.stad && S.stad.campo) || 0})</span></div>
+          <p class="hint">Ogni partita in casa il prato perde il 9% (un concerto il 20%). Sotto il 40% c’è il rischio che un tuo titolare si faccia male. Curalo prima di ogni partita in casa: +30%.</p><button class="btn g" id="grOk" ${done ? 'disabled' : ''}>${done ? '✅ Curato per questa partita' : `Taglia e cura il prato · ${fmtM(gCost())}`}</button></div>
+          <p class="hint" style="margin:4px 2px 10px">Lo stadio cambia con i lavori: tribune, copertura, tornelli, tabellone e maxischermi, luci, skybox, parcheggi, bar, museo e centro medico. Gira col dito, tocca il museo per vedere i trofei. Tutto si paga con il budget del club e gli incassi tornano nel budget.</p>`;
+        m.prepend(top); mount(top.querySelector('#st3h'));
+        top.querySelector('#st3n').onclick = () => { ST.night = !ST.night; top.querySelector('#st3n').textContent = ST.night ? '☀️ Giorno' : '🌙 Notte'; if (window.THREE && ST.SC) build(); };
+        top.querySelector('#st3s').onclick = () => { ST.spin = !ST.spin; top.querySelector('#st3s').textContent = ST.spin ? '⏸ Ferma' : '⟳ Gira'; };
+        top.querySelector('#st3m').onclick = () => troMuseum(); top.querySelector('#grOk').onclick = () => grassCare(); }
+    } catch (e){ console.warn('stadio 3D', e); } return out; }; }
+
+  /* la Sala trofei apre anche la bacheca 3D */
+  try { const tv0 = VIEWS.tro; VIEWS.tro = function(v){ const out = tv0.apply(this, arguments); try { const b = document.createElement('button'); b.className = 'btn g'; b.style.cssText = 'width:100%;margin:8px 0'; b.textContent = '🏆 Guarda la bacheca in 3D'; b.onclick = () => troMuseum(); v.prepend(b); } catch {} return out; }; } catch {}
+}
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
