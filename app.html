@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233f';
+const BUILD = 'b20261233g';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1791,7 +1791,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['👀 Biglietti e spettatori delle dirette', 'Per guardare in diretta la partita di un altro manager compri il biglietto. I soldi vanno sempre a un manager vero: se giocano due manager, a chi gioca in casa; se un manager gioca contro la CPU, al suo club (anche quando gioca fuori casa). Il manager in campo vede in alto nella diretta chi sta guardando la sua partita.'],
   ['📺 Diretta: formazioni a specchio', 'Durante la partita non c’è più il campo con i pallini che si muovono: le due formazioni sono una accanto all’altra, la tua a sinistra e l’avversaria a destra, divise per reparto (porta, difesa, centrocampo, attacco). Su ogni riga il tuo giocatore sta davanti a quello avversario dello stesso reparto. Per ognuno vedi voto, barra del fiato (verde, gialla, rossa), gol, cartellini, infortuni, ordine dato e cambio in arrivo. Tocca un tuo giocatore per dargli un ordine o cambiarlo. Quando un tuo giocatore è molto stanco il vice ti avvisa in alto: «🔁 Cambia» apre subito il cambio. In alto, sotto il nome della tua squadra, ci sono i tasti «🔀 Modulo» e «🔁 Cambi» (si usano in pausa o all’intervallo).'],
   ['🧑‍💼 Calendario dei manager', 'In Leghe e in Partite in diretta c’è il tasto «🧑‍💼 Calendario dei manager»: solo le partite dei manager veri, di tutti i campionati (prima quelli italiani), giornata per giornata con ‹ ›. Filtri: Tutte, Manager contro manager, La mia squadra, In corso. Tocca una partita: ⏳ non è ancora iniziata, 📺 è in corso e la guardi (con il biglietto se non è la tua), 📊 è finita e vedi risultato, cronaca e statistiche. «Classifica ›» apre il campionato; «📅 Squadra» apre il calendario completo di quella squadra con risultati (V/N/P) e prossime partite, toccabili anche quelle. Con il filtro attivo, in fondo trovi anche gli altri campionati con manager e perché non hanno partite (per esempio «nessuna sfida tra manager in questa giornata»).'],
-  ['💬 Gruppo WhatsApp dei manager', 'L’admin mette in Admin → Sito il link del gruppo WhatsApp. Appena entri nel sito compare la finestra «💬 Gruppo WhatsApp dei manager»: «✅ Entra nel gruppo» apre WhatsApp, «Sono già dentro» non la fa più vedere, «Più tardi» la ripropone il giorno dopo. Finché non entri c’è anche un riquadro verde in Home, e il link resta sempre nel menu ☰.'],
+  ['💬 Gruppi WhatsApp dei manager', 'L’admin mette in Admin → Sito i link dei due gruppi WhatsApp: «📢 Comunicazioni» (avvisi, orari, regole) e «💬 Chat libera». Appena entri nel sito compare la finestra con i due tasti: tocca ognuno per entrare nel gruppo (diventa ✅). «Sono già dentro» non la fa più vedere, «Più tardi» la ripropone il giorno dopo. Finché non sei entrato in tutti e due c’è anche un riquadro verde in Home, e i gruppi restano sempre nel menu ☰ («💬 Gruppi WhatsApp»).'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10455,40 +10455,50 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   try { const c = FCS.find(x => x[0] === 'cmp'); if (c && Array.isArray(c[3])) c[3].push(['Calendario dei manager', () => 'Solo partite dei manager veri', null, 'mcal']); } catch {}
 }
 
-/* ======================= b20261233f: 💬 gruppo WhatsApp dei manager (link messo dall'admin in Sito, avviso all'ingresso + riquadro in Home) ======================= */
+/* ======================= b20261233f/g: 💬 gruppi WhatsApp dei manager (2 link: comunicazioni + chat libera, messi dall'admin in Sito) ======================= */
 (function(){ const st = document.createElement('style'); st.textContent = `
 .waP{position:fixed;inset:0;z-index:2147483000;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px}
 .waP .wb{background:#0f2a1c;border:2px solid #25d366;border-radius:20px;max-width:420px;width:100%;padding:18px;color:#ecfdf5;text-align:center;box-shadow:0 10px 40px #000a}
 .waP .wb .ic{font-size:46px;line-height:1}.waP .wb h3{margin:8px 0 4px;font:900 20px Inter;color:#fff}.waP .wb p{margin:0 0 14px;font:600 14px Inter;color:#bbf7d0}
-.waP .wb button{display:block;width:100%;height:50px;border-radius:14px;border:0;font:800 15px Inter;margin-top:8px}
-.waP .go{background:#25d366;color:#05230f}.waP .lt{background:#1f3b2c;color:#d1fae5;border:1px solid #2f6b4a!important}
-.hmWa{display:flex;align-items:center;gap:10px;background:#0f2a1c;border:1px solid #25d366;border-radius:16px;padding:10px 12px;margin:8px 0}
-.hmWa .t{flex:1;min-width:0;font:800 14px Inter;color:#fff}.hmWa .t small{display:block;font:600 12px Inter;color:#bbf7d0}
-.hmWa button{flex:none;width:auto;height:40px;padding:0 14px;border-radius:12px;border:0;background:#25d366;color:#05230f;font:800 13px Inter}
-.hmWa .x{background:none;color:#86efac;padding:0 6px;height:40px;font-size:18px}`; document.head.appendChild(st); })();
-{ const link = () => { try { const u = (typeof SITE !== 'undefined' && SITE && SITE.wa) || ''; return /^https:\/\//.test(u) ? u : ''; } catch { return ''; } };
-  const on = () => { try { return !SOLO && typeof LMUSER !== 'undefined' && LMUSER && link(); } catch { return false; } };
+.waP .wb button{display:block;width:100%;min-height:50px;border-radius:14px;border:0;font:800 15px Inter;margin-top:8px;padding:6px 10px}
+.waP .wb button small{display:block;font:600 12px Inter;opacity:.85}
+.waP .go{background:#25d366;color:#05230f}.waP .go.dn{background:#14532d;color:#bbf7d0}.waP .lt{background:#1f3b2c;color:#d1fae5;border:1px solid #2f6b4a!important}
+.hmWa{background:#0f2a1c;border:1px solid #25d366;border-radius:16px;padding:10px 12px;margin:8px 0}
+.hmWa .hd{display:flex;align-items:center;gap:8px;font:800 14px Inter;color:#fff}.hmWa .hd span.t{flex:1}
+.hmWa .bt{display:flex;gap:8px;margin-top:8px}.hmWa .bt button{flex:1;width:auto;height:42px;padding:0 8px;border-radius:12px;border:0;background:#25d366;color:#05230f;font:800 13px Inter}
+.hmWa .x{background:none;border:0;color:#86efac;height:30px;font-size:18px;width:auto}`; document.head.appendChild(st); })();
+{ const GR = [['wa2', '📢 Comunicazioni', 'avvisi dell’admin, orari, regole'], ['wa', '💬 Chat libera', 'chiacchiere e trattative tra manager']];
+  const url = k => { try { const u = (typeof SITE !== 'undefined' && SITE && SITE[k]) || ''; return /^https:\/\//.test(u) ? u : ''; } catch { return ''; } };
+  const list = () => GR.filter(g => url(g[0])).map(g => ({k: g[0], t: g[1], d: g[2], u: url(g[0])}));
+  const sig = () => list().map(g => g.u).join('|');
+  const on = () => { try { return !SOLO && typeof LMUSER !== 'undefined' && LMUSER && list().length; } catch { return false; } };
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} };
-  const open = () => { const u = link(); if (!u) return; LS('lm_wa_in', u); try { window.open(u, '_blank', 'noopener'); } catch { location.href = u; } };
+  const done = () => LS('lm_wa_in') === sig();
+  const opened = k => (LS('lm_wa_op') || '').split('|').includes(url(k));
+  const open = k => { const u = url(k) || (list()[0] || {}).u; if (!u) return; const o = new Set((LS('lm_wa_op') || '').split('|').filter(Boolean)); o.add(u); LS('lm_wa_op', [...o].join('|')); if (list().every(g => o.has(g.u))) LS('lm_wa_in', sig()); try { window.open(u, '_blank', 'noopener'); } catch { location.href = u; } };
   window.waOpen = open;
-  const pop = () => { if (document.querySelector('.waP')) return; const d = document.createElement('div'); d.className = 'waP';
-    d.innerHTML = `<div class="wb"><div class="ic">💬</div><h3>Gruppo WhatsApp dei manager</h3><p>Entra nel gruppo: avvisi dell'admin, orari delle partite, trattative e chiacchiere tra manager.</p><button class="go">✅ Entra nel gruppo</button><button class="lt" data-k="in">Sono già dentro</button><button class="lt" data-k="later">Più tardi</button></div>`;
-    document.body.appendChild(d); d.querySelector('.go').onclick = () => { open(); d.remove(); try { draw(); } catch {} };
-    d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (b.dataset.k === 'in') LS('lm_wa_in', link()); else LS('lm_wa_lt', String(Date.now())); d.remove(); try { draw(); } catch {} }); };
-  const check = () => { try { if (!on() || document.hidden) return; if (LS('lm_wa_in') === link()) return; if (+(LS('lm_wa_lt') || 0) > Date.now() - 864e5) return; if (document.querySelector('#hvw.on') || document.querySelector('.waP') || document.querySelector('#candS .ov')) return; pop(); } catch {} };
+  const pop = force => { if (document.querySelector('.waP')) return; const L = list(); if (!L.length) return; const d = document.createElement('div'); d.className = 'waP';
+    const paint = () => { d.innerHTML = `<div class="wb"><div class="ic">💬</div><h3>Gruppi WhatsApp dei manager</h3><p>Entra ${L.length > 1 ? 'in tutti e due i gruppi' : 'nel gruppo'}: così non perdi avvisi, orari delle partite e trattative.</p>${L.map(g => `<button class="go ${opened(g.k) ? 'dn' : ''}" data-g="${g.k}">${opened(g.k) ? '✅ ' : ''}${g.t}<small>${g.d}</small></button>`).join('')}<button class="lt" data-k="in">Sono già dentro${L.length > 1 ? ' a tutti e due' : ''}</button><button class="lt" data-k="later">${force ? 'Chiudi' : 'Più tardi'}</button></div>`;
+      d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { open(b.dataset.g); if (done()){ d.remove(); try { draw(); } catch {} } else paint(); });
+      d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (b.dataset.k === 'in') LS('lm_wa_in', sig()); else if (!force) LS('lm_wa_lt', String(Date.now())); d.remove(); try { draw(); } catch {} }); };
+    paint(); document.body.appendChild(d); };
+  window.waPop = () => pop(true);
+  const check = () => { try { if (!on() || document.hidden || done()) return; if (+(LS('lm_wa_lt') || 0) > Date.now() - 864e5) return; if (document.querySelector('#hvw.on') || document.querySelector('.waP')) return; pop(); } catch {} };
   setTimeout(check, 5000); setInterval(check, 30000);
-  /* riquadro in Home finché non è entrato */
-  const H0 = VIEWS.home; VIEWS.home = function(v){ const out = H0.apply(this, arguments); try { if (on() && LS('lm_wa_in') !== link() && !v.querySelector('.hmWa')){ const c = document.createElement('div'); c.className = 'hmWa'; c.innerHTML = `<span style="font-size:28px">💬</span><span class="t">Gruppo WhatsApp dei manager<small>Avvisi, orari e trattative</small></span><button data-wa>Entra</button><button class="x" data-wax title="Sono già dentro">✕</button>`; const h = v.querySelector('h1'); if (h) h.after(c); else v.prepend(c); c.querySelector('[data-wa]').onclick = () => { open(); c.remove(); }; c.querySelector('[data-wax]').onclick = () => { LS('lm_wa_in', link()); c.remove(); }; } } catch {} return out; };
-  /* nel menu ☰: sempre disponibile */
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wam]'); if (b){ e.preventDefault(); open(); } }, true);
-  new MutationObserver(() => { try { if (!on()) return; document.querySelectorAll('.sgrid').forEach(g => { if (g.querySelector('[data-wam]')) return; const b = document.createElement('button'); b.className = g.firstElementChild ? g.firstElementChild.className : 'btn'; b.dataset.wam = '1'; b.innerHTML = '💬<br>Gruppo WhatsApp'; g.appendChild(b); }); } catch {} }).observe(document.body, {childList: true, subtree: true});
-  /* admin → Sito: campo del link */
+  const H0 = VIEWS.home; VIEWS.home = function(v){ const out = H0.apply(this, arguments); try { if (on() && !done() && !v.querySelector('.hmWa')){ const c = document.createElement('div'); c.className = 'hmWa'; c.innerHTML = `<div class="hd"><span style="font-size:24px">💬</span><span class="t">Gruppi WhatsApp dei manager</span><button class="x" data-wax title="Sono già dentro">✕</button></div><div class="bt">${list().map(g => `<button data-wg="${g.k}">${opened(g.k) ? '✅ ' : ''}${g.t}</button>`).join('')}</div>`; const h = v.querySelector('h1'); if (h) h.after(c); else v.prepend(c); c.querySelectorAll('[data-wg]').forEach(b => b.onclick = () => { open(b.dataset.wg); try { draw(); } catch {} }); c.querySelector('[data-wax]').onclick = () => { LS('lm_wa_in', sig()); c.remove(); }; } } catch {} return out; };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wam]'); if (b){ e.preventDefault(); pop(true); } }, true);
+  new MutationObserver(() => { try { if (!on()) return; document.querySelectorAll('.sgrid').forEach(g => { if (g.querySelector('[data-wam]')) return; const b = document.createElement('button'); b.className = g.firstElementChild ? g.firstElementChild.className : 'btn'; b.dataset.wam = '1'; b.innerHTML = '💬<br>Gruppi WhatsApp'; g.appendChild(b); }); } catch {} }).observe(document.body, {childList: true, subtree: true});
+  /* admin → Sito: i due link */
   const s0 = admSite; admSite = function(m){ const out = s0.apply(this, arguments); try { if (m.querySelector('#waL')) return out; const box = document.createElement('div'); box.className = 'pnl'; box.style.marginTop = '10px';
-      box.innerHTML = `<h4>💬 GRUPPO WHATSAPP</h4><p class="hint">Incolla il link d'invito del gruppo (WhatsApp → gruppo → Invita tramite link → Copia link). I manager lo vedono appena entrano nel sito e in Home finché non entrano.</p><input id="waL" type="url" placeholder="https://chat.whatsapp.com/…" value="${esc(SITE.wa || '')}" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 14px Inter"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn o" id="waS" style="flex:1">💾 Salva il link</button><button class="btn gr" id="waT">👁️ Prova</button><button class="btn gr" id="waD">🗑️</button></div>`;
+      const inp = (id, v, ph) => `<input id="${id}" type="url" placeholder="${ph}" value="${esc(v || '')}" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 14px Inter;margin-top:4px">`;
+      box.innerHTML = `<h4>💬 GRUPPI WHATSAPP</h4><p class="hint">Incolla i link d'invito (WhatsApp → gruppo → nome in alto → Invita tramite link → Copia link). I manager li vedono appena entrano nel sito e in Home finché non entrano. Puoi lasciarne vuoto uno.</p>
+        <b style="display:block;margin-top:8px">📢 Comunicazioni</b>${inp('waL2', SITE.wa2, 'https://chat.whatsapp.com/…')}
+        <b style="display:block;margin-top:10px">💬 Chat libera</b>${inp('waL', SITE.wa, 'https://chat.whatsapp.com/…')}
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn o" id="waS" style="flex:1">💾 Salva i link</button><button class="btn gr" id="waT">👁️ Prova</button></div>`;
       m.appendChild(box);
-      box.querySelector('#waS').onclick = async () => { const u = box.querySelector('#waL').value.trim(); if (u && !/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(u)) return toast('Il link deve iniziare con https://chat.whatsapp.com/'); if (await siteSave({wa: u})){ SITE.wa = u; toast(u ? '💬 Link del gruppo salvato: i manager lo vedranno entrando' : 'Link tolto'); } };
-      box.querySelector('#waD').onclick = async () => { if (await siteSave({wa: ''})){ SITE.wa = ''; box.querySelector('#waL').value = ''; toast('Link tolto'); } };
-      box.querySelector('#waT').onclick = () => { if (!link()) return toast('Prima salva il link'); pop(); }; } catch (e){ console.warn('wa', e); } return out; };
+      const ok = u => !u || /^https:\/\/(chat\.whatsapp\.com|wa\.me|(www\.)?whatsapp\.com)\//i.test(u);
+      box.querySelector('#waS').onclick = async () => { const u1 = box.querySelector('#waL').value.trim(), u2 = box.querySelector('#waL2').value.trim(); if (!ok(u1) || !ok(u2)) return toast('I link devono iniziare con https://chat.whatsapp.com/'); if (await siteSave({wa: u1, wa2: u2})){ SITE.wa = u1; SITE.wa2 = u2; toast(u1 || u2 ? '💬 Link salvati: i manager li vedranno entrando' : 'Link tolti'); } };
+      box.querySelector('#waT').onclick = () => { if (!list().length) return toast('Prima salva i link'); pop(true); }; } catch (e){ console.warn('wa', e); } return out; };
 }
 
 </script>
