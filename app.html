@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231f';
+const BUILD = 'b20261231g';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1769,6 +1769,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📅 Calendario: manager veri e CPU', 'Nel calendario (il tuo, la giornata e gli altri campionati) accanto a ogni club allenato da un manager vero c’è la pillola gialla 🧑‍💼 con il suo nome; i club della CPU hanno 🤖. Sotto ogni partita c’è scritto se è manager contro manager, manager contro CPU o CPU contro CPU.'],
   ['🏗️ Lavori allo stadio dal vivo', 'In Stadio & Business → Lavori ogni lavoro ha «👁️ Guarda come diventa»: lo stadio in 3D ti mostra subito il risultato finito. Quando avvii i lavori li vedi crescere con il tempo: il trattore che stende il prato nuovo, l’anello che sale con le impalcature e la gru, la copertura che avanza, i tornelli che arrivano uno alla volta, il maxischermo montato pezzo per pezzo, i fari sollevati, il museo e il centro medico che si alzano, il parcheggio asfaltato. In alto vedi la percentuale e quanto manca.'],
   ['👥 Rosa dei manager dalla chat', 'Accanto a ogni «✉️ Scrivi» (Chi è online, Messaggi, liste dei manager) c’è «👥 Rosa»: apre la rosa di quel manager, tocchi un giocatore e gli fai una proposta (acquisto, prestito, scambio), come dal Mercato. Lo stesso tasto c’è nella finestra dei messaggi in arrivo e quando scrivi a un manager.'],
+  ['🆓 Svincolati per ruolo', 'In Mercato → Svincolati trovi giocatori di tutti i ruoli (portieri, difensori, centrocampisti, esterni, attaccanti), divisi per reparto e in ordine di ruolo e forza. In alto puoi scegliere il reparto che ti serve.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -9806,6 +9807,28 @@ const rsScan = () => { try { document.querySelectorAll('[data-dq]').forEach(b =>
 new MutationObserver(() => { clearTimeout(window.__rsT); window.__rsT = setTimeout(rsScan, 60); }).observe(document.documentElement, {childList: true, subtree: true});
 { const a0 = admPop; admPop = function(L){ const out = a0.apply(this, arguments); try { const el = document.getElementById('admPop'), last = L[L.length - 1]; if (el && last && !last.adm && !el.querySelector('.rsB') && mgrCiOf(last.from) != null){ const x = el.querySelector('#apX'); if (x) x.before(rsBtn(last.from, last.nm, 'background:#fff3;color:#fff;border-radius:10px;height:30px;padding:0 10px;font:800 13px Inter;width:auto;border:0')); } } catch {} return out; }; }
 { const d0 = dmQuick; dmQuick = function(uid, name){ const out = d0.apply(this, arguments); try { if (mgrCiOf(uid) != null && MOD && MOD.o){ const b = MOD.o.querySelector('.mb'); if (b && !b.querySelector('.rsB')){ const r = rsBtn(uid, name, 'width:100%;margin:0 0 10px'); r.textContent = `👥 Vedi la rosa di ${name || 'questo manager'} e fai una proposta`; b.prepend(r); } } } catch {} return out; }; }
+
+/* ===== b20261231g: SVINCOLATI con tutti i ruoli (lista bilanciata) e divisi per ruolo già nel disegno ===== */
+{ const RB = ['POR', 'DC', 'TD', 'CDC', 'CC', 'ED', 'AD', 'ATT', 'DC', 'TS', 'COC', 'ES', 'AS', 'ATT', 'CC', 'POR', 'DC', 'TD', 'CDC', 'ED', 'ES', 'AD', 'ATT', 'TS', 'CC', 'COC', 'DC', 'AS', 'ATT', 'CDC'];
+  const GR = [['POR', '🧤 Portieri', ['POR']], ['DIF', '🛡️ Difensori', ['DC', 'TD', 'TS']], ['CEN', '⚙️ Centrocampisti', ['CDC', 'REG', 'CC', 'COC']], ['EST', '⚡ Esterni', ['ED', 'ES']], ['ATT', '🎯 Attaccanti', ['AD', 'AS', 'ATT']]];
+  const grOf = r => (GR.find(g => g[2].includes(r)) || ['ALT', 'Altri'])[0];
+  window.faPool = () => { const ci = MYCI(), li = FCW.clubs[ci] ? FCW.clubs[ci][1] : 0, s = SEA(), n = [14, 24, 30][CFG('free')] ?? 24, av = lgAvg(li), L = [];
+    for (let k = 0; k < n; k++){ const r = seedR('fa-' + s + '-' + li + '-' + k), y = r() < .3, age = y ? 18 + Math.floor(r() * 4) : 28 + Math.floor(r() * 8), ovr = Math.round(clamp(av - (y ? 13 : 9) + r() * 11, 40, 88)); r();
+      L.push({k, wid: 970000000 + (s % 100) * 10000 + li * 30 + k, nm: genName(r), role: RB[k % RB.length], age, ovr, pot: y ? Math.min(92, ovr + 6 + Math.floor(r() * 12)) : ovr, aw: .95 + r() * .25, cm: .4 + r() * .5}); }
+    const mine = new Set((S.roster || []).map(p => p.wid)), tk = (S.faT || {})[s] || {}; return L.filter(x => !mine.has(x.wid) && !tk[x.wid] && !(FA.gone || {})[x.wid]); };
+  const fp = x => mkP(x.nm, x.role, x.ovr, 0, x.age, '', {wid: x.wid, pot: x.pot, ruolo: 2});
+  const V0 = VIEWS.fsvi;
+  VIEWS.fsvi = v => { try { V0(document.createElement('div')); } catch {} const P0 = faPool(); FA.last = {}; FA.lastCi = (() => { try { return MYCI(); } catch { return null; } })(); P0.forEach(x => FA.last[x.wid] = x);
+    const f = SUB.fg || 'all', L = P0.filter(x => f === 'all' || grOf(x.role) === f).sort((a, b) => rOrd(a.role) - rOrd(b.role) || b.ovr - a.ovr);
+    const cnt = k => P0.filter(x => grOf(x.role) === k).length;
+    const card = x => { const t = fp(x); return `<div class="card" style="display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:10px 12px;cursor:pointer" data-fa="${x.wid}"><div style="min-width:46px;text-align:center;font:900 20px Inter">${x.ovr}<div style="font:700 11px Inter;color:#9fb0d0">${x.role}</div></div><div style="flex:1;min-width:0"><b>${esc(x.nm)}</b><div class="hint">${x.age} anni${x.pot > x.ovr ? ' · pot. ' + x.pot : ''} · chiede circa ${fmtM(Math.round(wage(t) * x.aw / 1e4) * 1e4)} all’anno</div></div><span class="btn o" style="width:auto;flex:0 0 auto;padding:8px 14px;height:auto">Tratta</span></div>`; };
+    let body = ''; GR.forEach(g => { const G = L.filter(x => grOf(x.role) === g[0]); if (!G.length) return; body += `<div style="font:800 13px Inter;color:#9fb0d6;letter-spacing:.04em;margin:14px 2px 6px">${g[1].toUpperCase()} · ${G.length}</div>` + G.map(card).join(''); });
+    v.innerHTML = `<div style="padding:0 12px"><div class="card" style="margin:0 0 10px;padding:12px"><p class="hint" style="margin:0">Giocatori senza squadra: non costano cartellino, paghi solo la commissione al procuratore e l’ingaggio. Si possono prendere anche a mercato chiuso. Ogni stagione arrivano nuovi svincolati, di tutti i ruoli.${SOLO ? '' : ' Chi viene preso da un altro manager sparisce dalla lista.'}</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px">${[['all', 'Tutti', P0.length]].concat(GR.map(g => [g[0], g[1], cnt(g[0])])).map(([k, n, c]) => `<button class="chip" data-fg="${k}" ${f === k ? 'aria-current="true"' : ''} style="height:auto;min-height:40px;padding:6px 12px">${n} · ${c}</button>`).join('')}</div>
+      <div style="padding:0 0 20px">${body || '<p class="hint">Nessuno svincolato disponibile in questo ruolo adesso.</p>'}</div></div>`;
+    v.querySelectorAll('[data-fg]').forEach(b => b.onclick = () => { SUB.fg = b.dataset.fg; draw(); });
+    v.querySelectorAll('[data-fa]').forEach(d => d.onclick = () => faModal(+d.dataset.fa)); };
+}
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
