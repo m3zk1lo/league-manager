@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233l';
+const BUILD = 'b20261233m';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1794,6 +1794,8 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['💬 Gruppi WhatsApp dei manager', 'L’admin mette in Admin → Sito i link dei due gruppi WhatsApp: «📢 Comunicazioni» (avvisi, orari, regole) e «💬 Chat libera». Appena entri nel sito compare la finestra con i due tasti: tocca ognuno per entrare nel gruppo (diventa ✅). «Sono già dentro» non la fa più vedere, «Più tardi» la ripropone il giorno dopo. Finché non sei entrato in tutti e due c’è anche un riquadro verde in Home, e i gruppi restano sempre nel menu ☰ («💬 Gruppi WhatsApp»).'],
   ['🌱 Prato dello stadio', 'Ogni partita in casa rovina un po’ il prato (−9%, solo −6% se l’hai curato). La cura del prato (Stadio & Business → Stadio, una volta per giornata) lo porta almeno al 90% del massimo. Ogni giornata il prato ricresce da solo del 4%. Il massimo sale con i lavori al campo. Sotto il 40% c’è il rischio che un titolare si faccia male.'],
   ['🏁 Risultati delle partite contro la CPU', 'Se un manager non apre il gioco, la sua partita contro la CPU viene giocata lo stesso all’orario (gioca il vice con la formazione salvata) e il risultato viene registrato appena qualcuno apre il palinsesto. Il risultato è lo stesso per tutti.'],
+  ['📋 Prepartita', 'Formazione e modulo, tattica e specialisti ora sono in un solo posto: 📋 Prepartita (in Home e nella sezione Rosa). Puoi prepararla quando vuoi, anche il giorno prima: resta salvata. Prima di entrare in partita, se non hai ancora confermato la squadra per quella giornata, il gioco ti porta al Prepartita. Se non entri, gioca il vice con le scelte salvate.'],
+  ['⚡ Momenti decisivi in partita', 'In ogni partita arrivano 3-4 momenti decisivi (calcio d’angolo, punizione, contropiede, a volte un rigore) e il discorso all’intervallo. Quando arriva un momento la partita si ferma per tutti fino a 30 secondi e scegli tu cosa fare; se non scegli, decide il vice. La scelta giusta dipende dall’avversario: nel prepartita il vice ti dà una relazione (terzini, centrali lenti o veloci, forza di testa, da che parte si butta il portiere). Se ripeti sempre la stessa scelta, gli avversari ti «studiano» e rende meno. Il discorso dell’intervallo vale per tutto il secondo tempo. I rigori: si segna circa 3 volte su 4; se il portiere indovina l’angolo è molto più difficile.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -4296,6 +4298,7 @@ function hvSim(D, ords, upto){ const side = (P, s) => { const fm = FORMS[P.form]
     const r = seedR(D.id + '|' + m);
     /* decisioni lampo: la scelta del manager vale per 6 minuti */
     decs.forEach((L, k) => L.forEach(x => { if (m !== x.m + 4) return; const o = decO.find(y => y.s === k && y.m === x.m); if (!o) return; const op = HVDEC[x.sc].o[o.c]; if (!op) return; S2[k].dx = {a: op[1], d: op[2], until: m + 6}; st.ev.push({m, k: 'd', s: k, t: op[0].replace(/^\S+ /, '')}); }));
+    try { if (typeof hvMomRun === 'function') hvMomRun(D, ords, S2, st, m); } catch (e){ }
     /* CPU e vice allenatore reagiscono al risultato: se perdono attaccano, se vincono nel finale si chiudono */
     if (m === 55 || m === 70 || m === 80) S2.forEach(T => { if (T.human) return; const d = st.g[T.s] - st.g[1 - T.s];
       if (d < 0){ T.ment = 2; if (m >= 70) T.press = 2; if (m === 70 && !['4-3-3', '3-4-3', '4-2-4'].includes(T.form)) doForm(T, '4-3-3'); if (m === 80 && d <= -1) doForm(T, '4-2-4'); }
@@ -4398,7 +4401,7 @@ async function hvLoop(){ const C = HV.cur; if (!C) return; if (C.D.preview && Da
   hvPaint(); }
 const hvFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function hvPaint(full){ const C = HV.cur, D = C.D, o = document.getElementById('hvw'); if (!o) return; const now = Date.now(), ck = hvClock(D, C.ords, now), lag = (D.pu && D.pu.length && ck.ph !== 'end' && ck.ph !== 'ht') ? Math.ceil(HV.W / (D.sec || HV.SEC)) : 0, RF = hvSimC(D, C.ords, Math.floor(ck.min)), R0 = lag ? hvSimC(D, C.ords, Math.max(0, Math.floor(ck.min) - lag)) : RF, st = R0.st, TH = D.hn || TEAMS[D.hi], TA = D.an || TEAMS[D.ai], my = C.me >= 0 ? RF.S2[C.me] : null;
-  const tp = (st.pos[0] + st.pos[1]) || 1, ph = {pre: '⏳ Prepartita', '1t': '1° tempo', ht: '⏸️ Intervallo', '2t': '2° tempo', pz: ck.hold ? `⏸️ ${esc(ck.hold.pn || 'Un calciatore')} sta decidendo…` : `⏸️ Pausa tattica (${ck.by === 0 ? TH[0] : TA[0]})`, end: '🏁 Finale'}[ck.ph], clock = ck.ph === 'pre' ? (ck.left > 3600000 ? 'calcio d’inizio ' + fmtDL(Date.now() + ck.left) + ' (' + leftDL(Date.now() + ck.left) + ')' : 'inizio tra ' + hvFmt(ck.left)) : ck.ph === 'ht' || ck.ph === 'pz' ? 'riprende tra ' + hvFmt(ck.left) : ck.ph === 'end' ? 'fischio finale' : Math.floor(ck.min) + "'" + (ck.min > 90 ? ` (+${ck.rec})` : '');
+  const tp = (st.pos[0] + st.pos[1]) || 1, ph = {pre: '⏳ Prepartita', '1t': '1° tempo', ht: '⏸️ Intervallo', '2t': '2° tempo', pz: ck.hold ? (ck.hold.ask === 'mo' ? `⏸️ Momento decisivo: il mister ${ck.hold.s === 0 ? 'di casa' : 'ospite'} sta decidendo…` : `⏸️ ${esc(ck.hold.pn || 'Un calciatore')} sta decidendo…`) : `⏸️ Pausa tattica (${ck.by === 0 ? TH[0] : TA[0]})`, end: '🏁 Finale'}[ck.ph], clock = ck.ph === 'pre' ? (ck.left > 3600000 ? 'calcio d’inizio ' + fmtDL(Date.now() + ck.left) + ' (' + leftDL(Date.now() + ck.left) + ')' : 'inizio tra ' + hvFmt(ck.left)) : ck.ph === 'ht' || ck.ph === 'pz' ? 'riprende tra ' + hvFmt(ck.left) : ck.ph === 'end' ? 'fischio finale' : Math.floor(ck.min) + "'" + (ck.min > 90 ? ` (+${ck.rec})` : '');
   const nm = s => s === 0 ? TH[0] : TA[0], ic = {g: '⚽', c: '🎯', y: '🟨', r: '🟥', s: '🔁', i: '🚑', m: '📐', t: '💬', w: '🥅', v: '📺', d: '⚡'}, evTxt = e => hvTxt(e, nm);
   if (full || !o.querySelector('#hvTop')){ o.innerHTML = `<div class="pmin"><div class="pmt" id="hvTop"></div><canvas id="hvC" width="640" height="260" style="width:100%;border-radius:14px;display:block"></canvas><div id="hvCtl"></div><div id="hvSt" class="pmt" style="font:600 13px Inter"></div><div style="display:flex;gap:6px;margin:8px 0 6px"><button class="btn" data-hvt="cr" style="flex:1;height:38px">📜 Cronaca</button><button class="btn" data-hvt="vt" style="flex:1;height:38px">📊 Voti e statistiche</button></div><div id="hvL"></div><div id="hvV" style="display:none;background:#111a2b;border-radius:14px;padding:8px 10px;max-height:52vh;overflow:auto"></div><button class="btn gr" id="hvX" style="width:100%">Esci dalla diretta (la partita continua)</button></div>`; o.querySelector('#hvX').onclick = hvClose; o.querySelectorAll('[data-hvt]').forEach(b => b.onclick = () => { C.tab = b.dataset.hvt; C.vk = null; hvPaint(); }); }
   const cH = COLS[TH[0]] || [TH[1], TH[2]], cA = COLS[TA[0]] || [TA[1], TA[2]];
@@ -10519,6 +10522,132 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
       let o = null; try { o = await lmResPost(id, d); } catch {} WRES = WRES || {}; WRES[id] = {hg: o ? o.hg : hg, ag: o ? o.ag : ag}; return true; } catch (e){ console.warn('resHeal', e); return false; } };
 })();
 </script>
+<script>
+/* b20261233m: MOMENTI DECISIVI in diretta (partita ferma mentre il manager decide) + relazione del vice + PREPARTITA unico */
+(() => {
+  HV.HOLD = 30000;
+  try { hvDecAt = () => []; } catch {}
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pos = p => p.sl || p.r;
+  const isG = (p, re) => re.test(pos(p));
+  /* relazione del vice: com'è l'avversario della squadra k (uguale per tutti) */
+  window.hvScout = (D, k) => { const r = seedR(D.id + '|scout|' + k); const x = {air: r() < .45, slow: r() < .4, fb: r() < .5 ? 'destra' : 'sinistra', gk: r() < .5 ? 0 : 2, gkRel: 55 + Math.floor(r() * 26), tired: r() < .35}; return x; };
+  /* calendario dei momenti per la squadra k (solo se ha un manager) */
+  window.hvMomAt = (D, k) => { const u = k ? D.ua : D.uh, P0 = k ? D.a : D.h; if (!u || !P0 || P0.cpu) return []; const rd = seedR(D.id + '|mom|' + k), L = [];
+    L.push({t: 'ang', m: 9 + Math.floor(rd() * 24)}); L.push({t: 'ht', m: 46}); const t2 = rd() < .5 ? 'pun' : 'con'; L.push({t: t2, m: 52 + Math.floor(rd() * 16)}); L.push({t: t2 === 'pun' ? 'con' : 'pun', m: 72 + Math.floor(rd() * 14)});
+    if (rd() < .25){ let m = 25 + Math.floor(rd() * 60); while (L.some(x => Math.abs(x.m - m) < 3) || (m >= 43 && m <= 47)) m += 4; if (m < 89) L.push({t: 'rig', m}); }
+    return L.sort((a, b) => a.m - b.m); };
+  const best = (T, re, not) => T.xi.filter(p => !p.out && !p.inj && pos(p) !== 'POR' && (!re || isG(p, re)) && p.n !== not).sort((a, b) => b.o - a.o)[0] || T.xi.filter(p => !p.out && pos(p) !== 'POR').sort((a, b) => b.o - a.o)[0];
+  const takers = (T, first) => { const L = T.xi.filter(p => !p.out && !p.inj && pos(p) !== 'POR').sort((a, b) => b.o - a.o); const f = first && L.find(p => p.n === first); return (f ? [f, ...L.filter(p => p !== f)] : L).slice(0, 3); };
+  /* opzioni di un momento: [chiave, etichetta, probabilità gol, marcatore, tipo] */
+  window.hvMomOpts = (D, k, T, t, sc, g, pn) => { sc = sc || hvScout(D, k); const O = [];
+    if (t === 'ang'){ const h = best(T, /DC|ATT/), a = best(T, /ATT|AS|AD|ES|ED/), c = best(T, /CC|COC|CDC/);
+      O.push(['sp', `🎯 Sul secondo palo, di testa (${h ? h.n : '—'})`, sc.air ? .05 : .2, h, 'testa'], ['pp', `📍 Sul primo palo, spizzata (${a ? a.n : '—'})`, .1, a, ''], ['co', `🔄 Schema corto e cross basso (${c ? c.n : '—'})`, sc.air ? .16 : .08, c, ''], ['tp', '🧱 Tieni palla e riparti', .03, a, '']); }
+    if (t === 'pun'){ takers(T, pn).forEach(p => O.push(['tk:' + p.n, `🎯 La batte ${p.n} (forza ${Math.round(p.o)})`, clampN(.05 + (p.o - 60) / 220, .04, .2), p, 'pun'])); const h = best(T, /DC|ATT/); O.push(['cr', `📐 Cross in area per ${h ? h.n : 'il più alto'}`, sc.air ? .05 : .14, h, 'testa']); }
+    if (t === 'con'){ const dx = best(T, /AD|ED|TD/) || best(T, /ATT/), cn = best(T, /ATT|COC/), sx = best(T, /AS|ES|TS/) || best(T, /ATT/, cn && cn.n);
+      O.push(['dx', `➡️ Apri a destra su ${dx ? dx.n : '—'}`, sc.fb === 'sinistra' ? .3 : .12, dx, ''], ['ti', `🎯 ${cn ? cn.n : 'La punta'} tira subito`, .15, cn, ''], ['fs', `↖️ Filtrante su ${sx ? sx.n : '—'} alle spalle del centrale`, sc.slow ? .36 : sc.fb === 'destra' ? .26 : .12, sx, '']); }
+    if (t === 'rig') takers(T, pn).forEach(p => O.push(['tk:' + p.n, `⚽ Lo tira ${p.n} (forza ${Math.round(p.o)})`, clampN(.62 + (p.o - 65) / 150, .5, .86), p, 'rig']));
+    if (t === 'ht'){ const d = g ? g[k] - g[1 - k] : 0;
+      (d < 0 ? [['st', '😡 Strigliata: «Così non va!»', 1.15, 1.05], ['ca', '🤝 «Calma, siamo dentro la partita»', 1.06, .95], ['of', '🔀 Tutti avanti: 4-2-4', 1.3, 1.22], ['no', '😶 Nessun discorso', 1, 1]]
+        : d > 0 ? [['br', '👏 «Bravi, continuiamo così»', 1.05, .96], ['cn', '⚠️ «Non è finita, restate concentrati»', 1, .86], ['ch', '🧱 Coperti: 5 dietro', .82, .84], ['no', '😶 Nessun discorso', 1, 1]]
+        : [['ns', '🔥 «Il secondo tempo è nostro!»', 1.14, 1.02], ['as', sc.tired ? '🧠 «Aspettiamo il loro calo»' : '🧠 «Restiamo ordinati»', sc.tired ? 1.1 : 1.03, .9], ['of', '🔀 Più punte: 4-2-4', 1.26, 1.2], ['no', '😶 Nessun discorso', 1, 1]]).forEach(x => O.push(x)); }
+    return O; };
+  const VICE = {ang: 'pp', con: 'ti', ht: 'no'};
+  /* applicato da hvSim al minuto del momento */
+  window.hvMomRun = (D, ords, S2, st, m) => { [0, 1].forEach(k => { const x = hvMomAt(D, k).find(y => y.m === m); if (!x) return; const T = S2[k], u = k ? D.ua : D.uh, sc = hvScout(D, k);
+      const hold = ords.find(o => o.k === 'hold' && o.ask === 'mo' && o.m === m && o.s === k && o.by === u);
+      const tEnd = D.ko + 45 * (D.sec || HV.SEC) + (D.ht || HV.HT) + 60000;
+      const o = ords.find(y => y.k === 'act' && y.ask === 'mo' && y.m === m && y.s === k && y.by === u && (x.t === 'ht' ? y.ts <= tEnd : hold && y.ts <= hold.at + HV.HOLD + 1500));
+      const O = hvMomOpts(D, k, T, x.t, sc, st.g, o && o.pn); if (!O.length) return;
+      let opt = o && O.find(z => z[0] === o.c); if (!opt) opt = O.find(z => z[0] === VICE[x.t]) || O[0];
+      if (x.t === 'ht'){ T.dx = {a: opt[2], d: opt[3], until: 90 + 10}; st.ev.push({m: 45, k: 'mo', s: k, t: 'ht', c: opt[0], txt: opt[1], vice: o ? 0 : 1}); return; }
+      const rr = seedR(D.id + '|mo|' + k + '|' + m); let p = opt[2]; if (o && o.st >= 2) p *= .55; let ok, extra = {};
+      if (x.t === 'rig'){ const d = o && o.d != null ? +o.d : Math.floor(rr() * 3); let dive = rr() * 100 < sc.gkRel ? sc.gk : (rr() < .15 ? 1 : 2 - sc.gk); if (o && o.st >= 2 && rr() < .6) dive = d; const R = rr(); ok = d === dive ? R < (d === 1 ? .12 : p * .5) : R < Math.min(.95, p + .2); extra = {d, dive}; }
+      else ok = rr() < p * (T.red ? .8 : 1);
+      const who = opt[3]; st.sh[k] = (st.sh[k] || 0) + 1; if (ok || rr() < .45) st.sot[k] = (st.sot[k] || 0) + 1;
+      if (ok){ st.g[k]++; st.ev.push({m, k: 'g', s: k, p: who ? who.n : '', ty: opt[4] || undefined, pen: x.t === 'rig' ? 1 : undefined}); }
+      st.ev.push({m, k: 'mo', s: k, t: x.t, c: opt[0], txt: opt[1], ok: ok ? 1 : 0, vice: o ? 0 : 1, p: who ? who.n : '', ...extra}); }); };
+
+  /* ---------- interfaccia in diretta ---------- */
+  const st0 = document.createElement('style'); st0.textContent = `#hvMom{position:fixed;inset:0;z-index:2147482000;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px}
+#hvMom .mb{background:#101d3f;border:2px solid #facc15;border-radius:18px;max-width:460px;width:100%;padding:14px;max-height:92vh;overflow:auto;color:#e8eefc}
+#hvMom .tt{font:900 13px Inter,system-ui;color:#facc15;letter-spacing:.5px}#hvMom h3{font:800 18px Inter,system-ui;margin:4px 0 6px;color:#fff}
+#hvMom .ds{font:500 13.5px/1.4 Inter,system-ui;color:#cbd6f2}#hvMom .tm{height:6px;background:#24345e;border-radius:4px;overflow:hidden;margin:8px 0 4px}#hvMom .tm i{display:block;height:100%;background:#facc15}
+#hvMom .ob{display:block;width:100%;border:1px solid #2c3f6e;background:#1b2d5a;color:#fff;border-radius:12px;padding:12px;font:700 14px Inter,system-ui;margin-top:7px;text-align:left}
+#hvMom .gl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#hvMom .gl button{height:62px;border-radius:10px;border:1px solid #2c3f6e;background:#1b2d5a;color:#fff;font:800 13px Inter,system-ui}
+#hvMom .wr{background:#3b2f0b;border:1px solid #a16207;border-radius:10px;padding:7px 9px;font-size:12.5px;margin-top:8px;color:#fde68a}
+#hvRep{background:#0f1d3d;border:1px solid #2c3f6e;border-radius:14px;padding:10px 12px;margin:8px 0;color:#e8eefc;font:500 13px/1.45 Inter,system-ui}#hvRep b.h{display:block;font:800 14px Inter,system-ui;margin-bottom:4px;color:#facc15}`;
+  document.head.appendChild(st0);
+  const HK = 'lm_mom_hist'; const hist = () => { try { return JSON.parse(localStorage.getItem(HK)) || {}; } catch { return {}; } };
+  const studied = (t, c) => (hist()[t] || []).slice(-3).filter(v => v === c).length;
+  const rem = (t, c) => { const H = hist(); (H[t] = H[t] || []).push(c); H[t] = H[t].slice(-4); try { localStorage.setItem(HK, JSON.stringify(H)); } catch {} };
+  const TT = {ang: ['🚩', 'Calcio d’angolo'], pun: ['🎯', 'Punizione dal limite'], con: ['🏃', 'Contropiede!'], rig: ['⚽', 'Rigore per noi!'], ht: ['⏸️', 'Intervallo: spogliatoio']};
+  const uidMe = () => LMUSER ? LMUSER.id : 'solo';
+  const repTxt = (sc, on) => [`⚡ Il loro terzino di <b>${sc.fb}</b> spinge e lascia spazio`, sc.slow ? '🐢 I loro centrali sono <b>lenti</b>: palla alle spalle' : '🐆 I loro centrali sono veloci', sc.air ? '🗼 Sono <b>forti di testa</b>: meglio palla bassa' : '📉 Soffrono i <b>palloni alti</b>', sc.tired ? '😮‍💨 Hanno giocato da poco: <b>calano nel finale</b>' : '💪 Sono riposati', `🧤 Il portiere si butta spesso alla <b>tua ${sc.gk ? 'destra' : 'sinistra'}</b> (${sc.gkRel}% delle volte)`];
+  let MO = {k: null, step: 0, pn: null, shown: {}};
+  const close = () => { const b = document.getElementById('hvMom'); if (b) b.remove(); MO.k = null; MO.step = 0; MO.pn = null; };
+  { const hp = hvPaint; hvPaint = function(){ const r = hp.apply(this, arguments); try { const C = HV.cur, w = document.getElementById('hvw'); if (!C || !w || C.me == null || C.me < 0){ close(); return r; } const D = C.D, uid = uidMe(); if ((C.me ? D.ua : D.uh) !== uid){ close(); return r; }
+      const now = Date.now(), ck = hvClock(D, C.ords, now), sc = hvScout(D, C.me);
+      /* relazione del vice nel prepartita */
+      let rp = w.querySelector('#hvRep'); if (ck.ph === 'pre'){ if (!rp){ rp = document.createElement('div'); rp.id = 'hvRep'; const tgt = w.querySelector('#hvK') || w.firstElementChild; if (tgt && tgt.parentNode) tgt.parentNode.insertBefore(rp, tgt); else w.prepend(rp); } rp.innerHTML = `<b class="h">🔎 Relazione del vice sull’avversario</b>${repTxt(sc).map(t => `<div>${t}</div>`).join('')}<div style="color:#9fb0d6;font-size:12px;margin-top:4px">Durante la partita arriveranno dei momenti decisivi: la partita si ferma e scegli tu. Queste informazioni ti aiutano a scegliere bene.</div>`; } else if (rp) rp.remove();
+      /* risultato dei momenti appena giocati */
+      try { const R = hvSimC(D, C.ords, ck.min); if (!C.moInit){ C.moInit = 1; (R.st.ev || []).forEach(e => { if (e.k === 'mo') MO.shown[e.m] = 1; }); } (R.st.ev || []).filter(e => e.k === 'mo' && e.s === C.me && e.t !== 'ht' && !MO.shown[e.m]).forEach(e => { MO.shown[e.m] = 1; toast((e.ok ? '⚽ GOL! ' : '❌ Niente gol: ') + e.txt.replace(/^\S+ /, '') + (e.t === 'rig' && !e.ok ? ` · il portiere è andato ${['a sinistra', 'al centro', 'a destra'][e.dive] || ''}` : '') + (e.vice ? ' (ha deciso il vice)' : ''), 4500); }); } catch {}
+      const L = hvMomAt(D, C.me), acted = x => C.ords.some(o => o.k === 'act' && o.ask === 'mo' && o.m === x.m && o.s === C.me);
+      let x = null;
+      if (ck.ph === 'ht') x = L.find(y => y.t === 'ht' && !acted(y));
+      else if (ck.ph === '1t' || ck.ph === '2t') x = L.find(y => y.t !== 'ht' && !acted(y) && ck.min >= y.m - 1.3 && ck.min < y.m);
+      else if (ck.ph === 'pz' && ck.hold && ck.hold.ask === 'mo') x = L.find(y => y.m === ck.hold.m && !acted(y));
+      if (!x){ close(); return r; }
+      C.moHold = C.moHold || {};
+      if (x.t !== 'ht' && !C.moHold[x.m]){ C.moHold[x.m] = 1; const od = {k: 'hold', u: uid, m: x.m, ask: 'mo', s: C.me, at: now}; hvSend(D.id, od).then(ok => { if (ok && !C.ords.some(o => o.k === 'hold' && o.ask === 'mo' && o.m === x.m && o.s === C.me)) C.ords.push({...od, by: uid}); }); try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch {} }
+      const hold = C.ords.find(o => o.k === 'hold' && o.ask === 'mo' && o.m === x.m && o.s === C.me);
+      const left = x.t === 'ht' ? (ck.left || 0) : hold ? Math.max(0, hold.at + HV.HOLD - now) : HV.HOLD, tot = x.t === 'ht' ? (D.ht || HV.HT) : HV.HOLD;
+      const key = x.m + '|' + MO.step + '|' + (MO.pn || '');
+      let box = document.getElementById('hvMom');
+      if (box && box.dataset.k === key){ const i = box.querySelector('.tm i'), s = box.querySelector('.tl'); if (i) i.style.width = (left / tot * 100) + '%'; if (s) s.textContent = Math.ceil(left / 1000) + ' secondi, poi decide il vice'; return r; }
+      if (box) box.remove(); MO.k = x.m; box = document.createElement('div'); box.id = 'hvMom'; box.dataset.k = key;
+      const RS = hvSimC(D, C.ords, ck.min), T = (RS.S2 || RS.T || [])[C.me];
+      let Tx = T; if (!Tx || !Tx.xi){ const P0 = C.me ? D.a : D.h; Tx = {xi: (P0.xi || []).map(p => ({n: p.n, o: p.o || 70, r: p.r, sl: p.r}))}; }
+      const spec = (S && S.spec) || {}, pnF = x.t === 'rig' ? (P(spec.rig) || {}).nm : x.t === 'pun' ? (P(spec.pun) || {}).nm : null;
+      const O = hvMomOpts(D, C.me, Tx, x.t, sc, RS.st && RS.st.g, pnF);
+      const stud = O.filter(o => studied(x.t, o[0].split(':')[0] === 'tk' ? x.t + 'tk' : o[0]) >= 2);
+      const ds = x.t === 'ang' ? (sc.air ? 'Il vice: «Sono forti di testa, meglio palla bassa o schema».' : 'Il vice: «Soffrono i palloni alti: cerchiamo la testa».') : x.t === 'pun' ? 'Chi la batte? Conta la forza del tiratore. ' + (sc.air ? 'In area sono forti di testa.' : 'In area soffrono i cross.') : x.t === 'con' ? `Il loro terzino di ${sc.fb} è fuori posizione. ${sc.slow ? 'I centrali sono lenti.' : 'I centrali sono veloci.'}` : x.t === 'rig' ? `Il portiere si butta spesso alla tua ${sc.gk ? 'destra' : 'sinistra'} (${sc.gkRel}% delle volte).` : `Risultato ${RS.st ? RS.st.g[C.me] + '-' + RS.st.g[1 - C.me] : ''}. Cosa dici alla squadra? Vale per tutto il secondo tempo.`;
+      const send = async (c, extra) => { const stv = studied(x.t, c.startsWith('tk:') ? x.t + (extra && extra.d != null ? 'd' + extra.d : 'tk') : c); rem(x.t, c.startsWith('tk:') ? x.t + (extra && extra.d != null ? 'd' + extra.d : 'tk') : c); const od = {k: 'act', u: uid, m: x.m, ask: 'mo', s: C.me, c, st: stv, ...(extra || {})}; close(); if (await hvSend(D.id, od)){ C.ords.push({...od, by: uid}); toast(x.t === 'ht' ? '🗣️ Discorso fatto: vale per il secondo tempo' : '✅ Scelta fatta: la partita riprende', 2500); try { hvPaint(); } catch {} } };
+      let body;
+      if (x.t === 'rig' && MO.step === 1) body = `<div class="ds">Dove tira <b>${esc(MO.pn.split(':')[1])}</b>? (lato di chi tira)</div><div class="gl"><button data-gd="0">↖️ Sinistra</button><button data-gd="1">⬆️ Centro</button><button data-gd="2">↗️ Destra</button></div>`;
+      else body = O.map(o => `<button class="ob" data-mo="${esc(o[0])}">${esc(o[1])}</button>`).join('');
+      box.innerHTML = `<div class="mb"><div class="tt">⚡ MOMENTO DECISIVO · ${x.t === 'ht' ? 'INTERVALLO' : x.m + "'"}</div><h3>${TT[x.t][0]} ${TT[x.t][1]}</h3><div class="ds">${esc(ds)}</div><div class="tm"><i style="width:${left / tot * 100}%"></i></div><div class="ds tl" style="font-size:12px">${Math.ceil(left / 1000)} secondi, poi decide il vice</div>${x.t !== 'ht' ? '<div class="ds" style="font-size:12px">⏸️ La partita è ferma mentre decidi.</div>' : ''}${stud.length && MO.step === 0 ? `<div class="wr">🕵️ Il vice: «Questa l’abbiamo fatta troppe volte, ormai ci conoscono»</div>` : ''}${body}</div>`;
+      document.body.appendChild(box);
+      box.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { const c = b.dataset.mo; if (x.t === 'rig'){ MO.step = 1; MO.pn = c; box.dataset.k = ''; hvPaint(); return; } send(c, c.startsWith('tk:') ? {pn: c.slice(3)} : null); });
+      box.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => send(MO.pn, {pn: MO.pn.slice(3), d: +b.dataset.gd}));
+    } catch (e){ console.warn('momenti', e); } return r; }; }
+  setInterval(() => { try { if (HV.cur && document.getElementById('hvw') && (document.getElementById('hvMom') || HV.cur.moHold)) hvPaint(); } catch {} }, 1000);
+
+  /* ---------- PREPARTITA: formazione, tattica e specialisti in un posto solo ---------- */
+  const PT = [['xi', '👕 Formazione e modulo', 'form'], ['tac', '🧠 Tattica', 'tat'], ['spe', '🎗️ Specialisti', 'spec']];
+  TTL.prep = '📋 Prepartita';
+  VIEWS.prep = v => { const t = SUB.pt || 'xi', nx = typeof nextMatch === 'function' ? nextMatch() : null, ok = S.prepOK === S.round;
+    v.innerHTML = `<div class="h1">📋 Prepartita</div><div class="wrap"><div class="card" style="text-align:left;padding:12px"><div style="font:700 14px Inter">${nx ? `Prossima: ${nx.home ? '🏠' : '✈️'} ${esc(TEAMS[nx.opp][0])} · ${(S.round || 0) + 1}ª giornata` : 'Prossima partita'}</div><div class="hint" style="margin-top:4px">Puoi preparare la squadra quando vuoi, anche il giorno prima: tutto resta salvato. Se non entri in partita, gioca il vice con queste scelte.</div>${ok ? '<div style="margin-top:6px;color:#4ade80;font-weight:800">✅ Formazione confermata per questa giornata</div>' : ''}</div>
+      <div class="prTabs">${PT.map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-ptb="${k}">${l}</button>`).join('')}</div><div id="prepIn"></div>
+      <button class="btn g playbtn" id="prOk" style="margin-top:12px">✅ Confermo la squadra${SUB.go ? ' e vado in campo' : ''}</button></div>`;
+    const inn = v.querySelector('#prepIn'); try { VIEWS[PT.find(x => x[0] === t)[2]](inn); } catch (e){ inn.innerHTML = '<p class="hint">Non riesco a mostrare questa parte: ' + esc(e.message || e) + '</p>'; }
+    inn.querySelectorAll('.h1').forEach(h => h.remove());
+    const ts = inn.querySelector('#tsave'); if (ts) ts.onclick = () => { S.tac.set = true; try { S.miss.d.tat = 1; } catch {} save(); toast('✔ Tattica salvata'); };
+    v.querySelectorAll('[data-ptb]').forEach(b => b.onclick = () => { SUB.pt = b.dataset.ptb; draw(); });
+    v.querySelector('#prOk').onclick = () => { try { if (S.tac) S.tac.set = true; } catch {} try { const xi = (S.xi || []).map(P).filter(p => p && avail(p)); if (xi.length < 11 && typeof autoXI === 'function') autoXI(); S.spec = S.spec || {}; const X = (S.xi || []).map(P).filter(Boolean).filter(p => p.role !== 'POR'); ['cap', 'rig', 'pun', 'ang'].forEach(k => { if (!S.spec[k] || !(S.xi || []).includes(S.spec[k])){ const b = X.slice().sort((a, b) => (k === 'cap' ? (b.age + b.ovr / 4) - (a.age + a.ovr / 4) : b.ovr - a.ovr))[0]; if (b) S.spec[k] = b.id; } }); } catch {} S.prepOK = S.round; save(); try { if (typeof prepPublish === 'function') prepPublish(); } catch {} toast('✅ Squadra confermata'); const gogo = SUB.go; go('home'); if (gogo) setTimeout(() => { const b = document.querySelector('#play'); if (b) b.click(); }, 350); }; };
+  const st1 = document.createElement('style'); st1.textContent = `.prTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.prTabs button{border:1px solid var(--line,#2c3f6e);background:#0f1d3d;color:#cbd6f2;border-radius:12px;padding:10px 4px;font:700 13px Inter,system-ui}.prTabs button.on{background:#2563eb;color:#fff;border-color:#60a5fa}.hmPrep{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#13224a;border:2px solid #2563eb;border-radius:16px;padding:12px 14px;margin:0 0 10px;color:#e8eefc;font:600 14px Inter,system-ui}.hmPrep button{border:0;background:#2563eb;color:#fff;border-radius:10px;padding:10px 12px;font:800 13px Inter,system-ui;white-space:nowrap}`;
+  document.head.appendChild(st1);
+  /* le vecchie pagine portano al prepartita */
+  { const g0 = go; go = function(r, sub, nh){ const M = {form: 'xi', tat: 'tac', spec: 'spe'}; if (M[r] && !(sub && sub.raw)) return g0.call(this, 'prep', {pt: M[r]}, nh); return g0.apply(this, arguments); }; }
+  /* Rosa: un solo riquadro «Prepartita» al posto di Gestione squadra / Tattiche / Incarichi */
+  try { const R = (window.FCS || []).find(x => x[0] === 'ros'); if (R){ const L = R[3]; for (let i = L.length - 1; i >= 0; i--){ if (['tat', 'spec'].includes(L[i][3])) L.splice(i, 1); else if (L[i][3] === 'form'){ L[i] = ['📋 Prepartita', () => 'Formazione, modulo, tattica e specialisti', () => [['Titolari pronti', ((S && S.xi) || []).filter(id => { try { return avail(P(id)); } catch { return true; } }).length + '/11'], ['Confermata', S && S.prepOK === S.round ? '✅' : '—']], 'prep']; } } } } catch (e){ console.warn('fcs prep', e); }
+  /* Home: riquadro «Prepara la prossima partita» */
+  { const H = VIEWS.home; VIEWS.home = v => { H(v); try { if (!S || !S.roster || (typeof lmNoClub === 'function' && lmNoClub())) return; const nx = typeof nextMatch === 'function' ? nextMatch() : null; if (!nx || v.querySelector('.hmPrep')) return; const ok = S.prepOK === S.round, d = document.createElement('div'); d.className = 'hmPrep'; d.innerHTML = `<span>📋 ${ok ? '✅ Squadra pronta per la prossima partita' : 'Prepara la prossima partita: formazione, tattica e specialisti'}</span><button>${ok ? 'Modifica' : 'Prepara'}</button>`; d.querySelector('button').onclick = () => go('prep', {pt: 'xi'}); const pb = v.querySelector('#play'); const card = pb && pb.closest('.card, .pnl, .fpri, div'); if (card && card.parentNode) card.parentNode.insertBefore(d, card); else { const w = v.querySelector('.wrap') || v; w.prepend(d); } } catch (e){ console.warn('hmPrep', e); } }; }
+  /* prima di entrare in partita: se la squadra non è confermata per questa giornata, passa dal prepartita */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#play'); if (!b || b.disabled) return; try { if (!S || S.prepOK === S.round) return; if (/diretta|risultato|Torna/i.test(b.textContent)) return; e.preventDefault(); e.stopImmediatePropagation(); go('prep', {pt: 'xi', go: 1}); } catch {} }, true);
+})();
+</script>
+
 
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
