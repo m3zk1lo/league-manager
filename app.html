@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233b';
+const BUILD = 'b20261233c';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1789,6 +1789,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🔁 Giocatori in prestito da te', 'Un giocatore che hai in prestito da un altro club o da un altro manager non è tuo: non riceve offerte dalla CPU, non riceve proposte dagli altri manager e non lo puoi vendere.'],
   ['📊 Partite finite', 'Nel palinsesto e negli Incontri dei campionati, tocca una partita finita: vedi risultato, marcatori, assist, cartellini, cambi, statistiche e voti. Per le partite tra squadre della CPU i dettagli sono generati dal gioco, uguali per tutti.'],
   ['👀 Biglietti e spettatori delle dirette', 'Per guardare in diretta la partita di un altro manager compri il biglietto. I soldi vanno sempre a un manager vero: se giocano due manager, a chi gioca in casa; se un manager gioca contro la CPU, al suo club (anche quando gioca fuori casa). Il manager in campo vede in alto nella diretta chi sta guardando la sua partita.'],
+  ['📺 Diretta: formazioni a specchio', 'Durante la partita non c’è più il campo con i pallini che si muovono: le due formazioni sono una accanto all’altra, la tua a sinistra e l’avversaria a destra, divise per reparto (porta, difesa, centrocampo, attacco). Su ogni riga il tuo giocatore sta davanti a quello avversario dello stesso reparto. Per ognuno vedi voto, barra del fiato (verde, gialla, rossa), gol, cartellini, infortuni, ordine dato e cambio in arrivo. Tocca un tuo giocatore per dargli un ordine o cambiarlo. Quando un tuo giocatore è molto stanco il vice ti avvisa in alto: «🔁 Cambia» apre subito il cambio.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -10339,6 +10340,51 @@ window.cpuRecap = (fx, r, a, b, ko) => { const L = cpuLive(fx, r, a, b, ko), hc 
         SP.list = (data || []).map(x => x.data).filter(x => x && x.uid !== LMUSER.id && now - (x.ts || 0) < 120000);
         SP.list.forEach(x => { const k = D.id + x.uid; if (!SP.seen[k]){ SP.seen[k] = 1; try { toast('👀 ' + (x.nick || 'Un manager') + ' sta guardando la tua partita'); } catch {} } }); }
       bar(); } catch (e){ console.warn('spec', e); } }, 4000); }
+/* ======================= b20261233c: diretta «classica a specchio» (al posto del campo con i pallini) ======================= */
+(function(){ const st = document.createElement('style'); st.textContent = `
+#hvw .fpsw,#hvw .fpw > .fpi{display:none!important}
+.mrw{background:#13224a;border:1px solid #23355f;border-radius:14px;overflow:hidden;margin:4px 0 8px}
+.mrh{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;background:#0f1d3d;padding:7px 8px;font:800 13px Inter;color:#fff}
+.mrh .b{text-align:right}.mrh small{display:block;font:600 10.5px Inter;color:#9fb0d6}
+.mrg{background:#0b1730;color:#9fb0d6;font:800 10.5px Inter;letter-spacing:.6px;text-align:center;padding:3px}
+.mrr{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:stretch;border-top:1px solid #1f305a}
+.mrr .ro{display:flex;align-items:center;justify-content:center;font:800 10px Inter;color:#9fb0d6}
+.mrk{display:block;width:100%;min-width:0;background:none;border:0;color:#e8eefc;text-align:left;padding:5px 7px;font:inherit;touch-action:pan-y!important;-webkit-tap-highlight-color:transparent;position:relative}
+.mrk.mine{cursor:pointer}.mrk.mine:active{background:#1d3270}
+.mrk.r{text-align:right}.mrk.out{opacity:.35}.mrk.hi{background:#facc1533}.mrk.sel{outline:2px solid #facc15;outline-offset:-2px;border-radius:8px}
+.mrk .l1{display:flex;align-items:center;gap:5px;min-width:0}.mrk.r .l1{flex-direction:row-reverse}
+.mrk .nm{flex:0 1 auto;min-width:0;font:700 12.5px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrk .vt{font:800 11px Inter;color:#fff;border-radius:5px;padding:1px 4px;min-width:28px;text-align:center;flex:none}
+.mrk .ic{flex:none;order:3;font-size:11px}.mrk .cd{display:inline-block;width:8px;height:11px;border-radius:2px;vertical-align:-1px;margin:0 1px}.mrk .cd.y{background:#facc15}.mrk .cd.r{background:#ef4444}
+.mrk .l2{display:flex!important;flex-wrap:nowrap;align-items:center;gap:5px;margin-top:4px}.mrk.r .l2{flex-direction:row-reverse}
+.mrk .mrft{flex:1;height:6px;border-radius:4px;background:#24345e;overflow:hidden;display:flex}.mrk.r .mrft{justify-content:flex-end}.mrk .mrft i{display:block;height:100%;border-radius:4px}
+.mrk .mrfp{display:inline-block;font:700 10.5px Inter;width:44px;flex:none;text-align:right;white-space:nowrap}.mrk.r .mrfp{text-align:left}
+.mrk .tg{display:inline-block;font:800 9.5px Inter;background:#f97316;color:#fff;border-radius:6px;padding:0 5px;margin-top:3px;white-space:nowrap}.mrk .tg.s{background:#22c55e;color:#04210f}
+.mrk .poB{display:inline-block!important;margin-top:3px!important}
+.mrv{display:flex;align-items:center;gap:8px;background:#3b2f0b;border:1px solid #a16207;border-radius:12px;padding:8px 10px;margin:0 0 8px;font:600 13px Inter;color:#fef3c7}
+.mrv b{color:#fde68a}.mrv button{margin-left:auto;flex:none;width:auto;height:auto;background:#f59e0b;color:#111;border:0;border-radius:9px;padding:7px 10px;font:800 12.5px Inter}
+.mri{text-align:center;color:#9fb0d6;font-size:12px;margin:2px 0 6px}`; document.head.appendChild(st); })();
+fpPitch = function(X, sides){ const {C, st, S2, RV, me, dm, TT} = X, op = 1 - me, only = sides.length === 1 && sides[0] !== me ? sides[0] : null;
+  const pend = C.ords.filter(x => x.k === 'sub' && x.s === me && x.m > dm), mineOk = C.me >= 0;
+  const ordOf = n => { const L = C.ords.filter(x => x.k === 'shout' && x.pn === n && x.s === me && x.m <= dm + 1 && dm <= x.m + 5); return L[L.length - 1]; };
+  const grp = s => { const T = S2[s], F = FORMS[T.form] || FORMS['4-3-3'], G = [[], [], [], []]; (T.xi || []).forEach((p, i) => { const c = F[i] || ['CC', 50, 50], y = c[2], g = i === 0 || c[0] === 'POR' ? 0 : y >= 60 ? 1 : y >= 34 ? 2 : 3; G[g].push({p, i, x: c[1], ro: c[0]}); }); G.forEach(L => L.sort((a, b) => a.x - b.x)); return G; };
+  const card = (s, o, right) => { if (!o) return '<div></div>'; const {p, i} = o, v = RV[s + '|' + p.n], f = Math.round((p.f ?? 1) * 100), fc = f >= 70 ? '#22c55e' : f >= 45 ? '#eab308' : '#ef4444', vc = v == null ? '#64748b' : v >= 7 ? '#16a34a' : v >= 6.3 ? '#65a30d' : v >= 5.8 ? '#ca8a04' : '#dc2626';
+    const E = st.ev.filter(e => e.s === s && e.p === p.n), g = E.filter(e => e.k === 'g').length, y2 = E.some(e => e.k === 'y'), r = E.some(e => e.k === 'r'), inj = E.some(e => e.k === 'i'), fresh = E.some(e => (e.k === 'g' || e.k === 'r') && dm - e.m < 3);
+    const ps = s === me ? pend.find(q => q.out === p.n) : null, od = s === me ? ordOf(p.n) : null, mine = s === me && mineOk;
+    const ic = `${g ? '⚽'.repeat(g) : ''}${r ? '<span class="cd r"></span>' : y2 ? '<span class="cd y"></span>' : ''}${inj ? '🚑' : ''}`;
+    return `<button class="mrk ${right ? 'r' : ''} ${mine ? 'mine' : ''} ${p.out ? 'out' : ''} ${fresh ? 'hi' : ''} ${C.kSel === p.n && s === me ? 'sel' : ''}" data-hk="${s}|${i}"><div class="l1"><span class="vt" style="background:${vc}">${v != null && !p.out ? v.toFixed(1) : '—'}</span><span class="nm">${esc(hkSn(p.n))}</span>${ic ? `<span class="ic">${ic}</span>` : ''}</div><div class="l2"><span class="mrft"><i style="width:${f}%;background:${fc}"></i></span><span class="mrfp" style="color:${fc}">💨${f}%</span></div>${ps ? `<span class="tg">🔁 entra ${esc(hkSn(ps.in))}</span>` : od ? `<span class="tg s">${od.v === 'calma' ? '🧊 Calma' : od.v === 'tempo' ? '⏱️ Perdi tempo' : '🔥 Carica'}</span>` : ''}</button>`; };
+  const GN = ['PORTA', 'DIFESA', 'CENTROCAMPO', 'ATTACCO'], tn = s => esc(TT(s)[0] || ''), fm = s => esc(S2[s].form || '');
+  if (only != null){ const G = grp(only); return `<div class="mrw"><div class="mrh" style="grid-template-columns:1fr"><div>${tn(only)} <small>${fm(only)}</small></div></div>${G.map((L, k) => L.length ? `<div class="mrg">${GN[k]}</div>` + L.map(o => `<div class="mrr" style="grid-template-columns:34px minmax(0,1fr)"><div class="ro">${esc(o.ro)}</div>${card(only, o, false)}</div>`).join('') : '').join('')}</div>`; }
+  const A = grp(me), B = grp(op); let h = '';
+  if (mineOk){ const L = (S2[me].xi || []).map((p, i) => ({p, i})).filter(o => o.i > 0 && !o.p.out && !pend.some(q => q.out === o.p.n) && (o.p.f ?? 1) < .45).sort((a, b) => (a.p.f ?? 1) - (b.p.f ?? 1)); if (L[0]) h += `<div class="mrv"><span>🧑‍🏫</span><span><b>${esc(hkSn(L[0].p.n))}</b> è stanco (💨${Math.round((L[0].p.f ?? 1) * 100)}%). Lo cambi?</span><button data-mrv="${me}|${L[0].i}">🔁 Cambia</button></div>`; }
+  h += `<div class="mrw"><div class="mrh"><div>${tn(me)} <small>${fm(me)}</small></div><div></div><div class="b">${tn(op)} <small>${fm(op)}</small></div></div>`;
+  for (let k = 0; k < 4; k++){ const a = A[k], b = B[k].slice().reverse(), n = Math.max(a.length, b.length); if (!n) continue; h += `<div class="mrg">${GN[k]}</div>`;
+    for (let j = 0; j < n; j++) h += `<div class="mrr">${card(me, a[j], false)}<div class="ro">${esc((a[j] || b[j]).ro)}</div>${card(op, b[j], true)}</div>`; }
+  h += '</div>';
+  if (mineOk) h += '<div class="mri">Tocca un tuo giocatore: ordini, cambio e scheda</div>';
+  return h; };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hvw [data-mrv]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { const K = document.querySelector('#hvw #hvK'); hvCardsAct({hk: b.dataset.mrv}, K); } catch (x){ console.warn(x); } }, true);
+
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
