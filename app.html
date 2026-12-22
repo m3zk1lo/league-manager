@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261230z';
+const BUILD = 'b20261231a';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1755,6 +1755,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['👕 Divise e stemmi', 'In Maglie e stemma prepari tre divise: prima (casa), seconda (trasferta) e portiere. Per ognuna scegli il modello (Classica, Raglan, Retrò anni 70, Moderna aderente, Manica lunga, Righe sulle spalle; Portiere solo per il portiere), i colori, il disegno e il colletto. Classica e Portiere sono gratis, gli altri modelli si sbloccano una volta sola con il budget del club e restano tuoi. Lo stemma ha 5 stili: Originale e Scudo classico gratis; Tondo con anello, Moderno e Vintage si sbloccano con il budget. Divise e stemma si presentano una volta a stagione.'],
   ['🌙 Mercato di notte', 'Dalle 00 alle 8 il mercato con i club della CPU è fermo: non si aprono trattative con la CPU, non si risponde alle loro offerte e le nuove offerte della CPU per i tuoi giocatori arrivano dopo le 8. Le trattative tra manager restano aperte anche di notte.'],
   ['🎯 Obiettivi personali obbligatori', 'Ogni stagione devi scegliere 3 obiettivi personali (Manager → Merito e obiettivi): finché non li scegli sono nella lista delle cose da fare e la scelta ti viene riproposta in Home; dalla 3ª giornata li sceglie la società per te. Ogni obiettivo raggiunto: premio, merito e +3 di fiducia. A fine stagione ogni obiettivo mancato toglie 8 punti di fiducia per la stagione dopo; se li manchi tutti e 3 e la fiducia è sotto 70, la società non ti conferma (esonero).'],
+  ['📄 Contratto e offerte di lavoro', 'In Manager → «Contratto e stipendio» vedi il tuo contratto: stipendio, durata, bonus, buonuscita e ultimi pagamenti. In «Offerte di lavoro» trovi le offerte, i club che ti cercano e quelli in difficoltà: tocca un club per aprire la sua scheda con la posizione in classifica, i punti e com’è andata finora.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7267,7 +7268,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
       ['Profilo manager', () => mgRepName(N(() => mg().rep, 0)) + ' · ' + Math.round(N(() => mg().rep, 0)) + '/100', () => { const t = tot(); return [['Partite', t.v + t.n + t.p], ['Trofei', t.t]]; }, 'mgr', {t: 'pro'}],
       ['Patentino e corsi', licS, () => SOLO || !LIC || LIC.lv >= 3 ? [] : [['Giornate', Math.min(LIC.gl | 0, LICGL) + '/' + LICGL], ['Punti carriera', (LIC.pts | 0) + '/' + LICPTS[LIC.lv]]], 'lic'],
       ['Storico carriera', () => N(() => mg().hist.length, 0) + ' panchine', null, 'mgr', {t: 'sto'}],
-      ['Contratto e stipendio', () => fmtM(N(() => mg().hist[0].wage, 0)) + ' all’anno', null, 'mgr', {t: 'pan'}],
+      ['Contratto e stipendio', () => fmtM(N(() => mg().hist[0].wage, 0)) + ' all’anno', null, 'mctr2'],
       ['Obiettivi e fiducia', () => 'Posto sicuro al ' + N(() => fiducia(), 0) + '%', null, 'dir'],
       ['Offerte di lavoro', () => 'Altri club ti cercano', null, 'mwl'],
       ['Mercato tecnici', () => 'Manager veri e dove allenano', null, 'mrose', null, 1],
@@ -9483,6 +9484,25 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
       const h = M.hist && M.hist[0]; if (h && !h.end){ h.v = 0; h.n = 0; h.p = 0; h.gf = 0; h.gs = 0; h.pos = []; }
       if (M.sea){ M.sea.pts = M.sea.pts || 0; } mgSave(); try { draw(); } catch {} } catch (e){ console.warn('mfx', e); } };
   setTimeout(mfx, 3500); setInterval(mfx, 30000); }
+
+/* b20261231a: Manager → «Contratto e stipendio» apriva la pagina dei club che ti cercano: ora pagina mctr2 con il contratto vero; «Offerte di lavoro» (mwl) mostra anche «Ti cercano» e i club in difficoltà (presi da mgr t:'pan'); ogni club in queste liste si apre (clubModal) e clubModal mostra in cima posizione in classifica, punti e partite */
+{ const E3 = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  TTL.mctr2 = '📄 Contratto e stipendio';
+  VIEWS.mctr2 = v => { const M = mg(); if (!M){ v.innerHTML = '<p class="hint" style="padding:14px">Serve un club.</p>'; return; } const st = M.hist[0] || {}, c = st.ctr || {}, left = st.yrs ? Math.max(0, (st.s0 || 1) + st.yrs - (S.season || 1)) : null;
+    const R = (k, x) => `<div class="tr" style="grid-template-columns:1fr auto;gap:8px"><span>${k}</span><b>${x}</b></div>`;
+    v.innerHTML = `<div style="padding:0 12px 20px"><div class="card" style="text-align:left;padding:14px"><div style="display:flex;gap:10px;align-items:center">${crestOf(st.club || MYN, 44)}<div><b style="font-size:18px">${E3(st.club || MYN)}</b><div class="hint">${E3(st.lg || LEGA)} · dalla ${st.s0 || 1}ª stagione</div></div></div></div>
+      <div class="card" style="text-align:left;padding:14px"><h3 style="text-align:left">📄 Il tuo contratto</h3>${R('💶 Stipendio', fmtM(st.wage || 0) + ' all’anno')}${R('📅 Durata', st.yrs ? st.yrs + (st.yrs === 1 ? ' stagione' : ' stagioni') : '—')}${left != null ? R('⏳ Stagioni rimaste', left) : ''}${c.bo ? R('🎯 Bonus obiettivo (fiducia ≥ 60)', c.bo + '% dello stipendio') : ''}${c.bt ? R('🏆 Bonus trofeo o promozione', c.bt + '% dello stipendio') : ''}${c.ex ? R('🧾 Buonuscita se esonerato', c.ex + '% degli stipendi restanti') : ''}${c.mk ? R('💼 Budget mercato extra (alla firma)', c.mk + '% del budget') : ''}${c.sg ? R('✍️ Premio alla firma', c.sg + '% dello stipendio') : ''}
+      ${R('💼 Soldi da manager adesso', fmtM(M.cash || 0))}${R('🏦 Guadagnati in carriera', fmtM(M.earned || 0))}<p class="hint" style="margin:8px 0 0">Lo stipendio arriva un po’ alla volta, a ogni giornata giocata. Il contratto si tratta quando firmi con un club (candidature, offerte di lavoro, dopo un esonero).</p></div>
+      ${(M.log || []).length ? `<div class="card" style="text-align:left;padding:14px"><h3 style="text-align:left">🧾 Ultimi pagamenti</h3>${M.log.slice(0, 10).map(l => R(E3(l.d || ''), fmtM(l.v || 0))).join('')}</div>` : ''}</div>`; };
+  try { const s0 = FCS.find(x => x[0] === 'man'); if (s0) s0[3].forEach(c => { if (c[0] === 'Contratto e stipendio'){ c[3] = 'mctr2'; c[4] = null; } }); } catch {}
+  /* Offerte di lavoro: aggiunge Ti cercano + club in difficoltà */
+  const W0 = VIEWS.mwl; VIEWS.mwl = function(v){ const r = W0.apply(this, arguments); try { if (!mg()) return r; const tmp = document.createElement('div'), t0 = SUB.t; SUB.t = 'pan'; try { VIEWS.mgr(tmp); } finally { SUB.t = t0; }
+      const cards = [...tmp.querySelectorAll('.card')].filter(c => /Ti cercano|Club in difficoltà/.test(c.textContent)); const host = v.querySelector('.wrap') || v; cards.forEach(c => { c.style.margin = '10px 12px'; host.appendChild(c); }); } catch (e){ console.warn('mwl+', e); } return r; };
+  /* tocco su un club nelle liste del manager → scheda del club */
+  document.addEventListener('click', e => { try { if (!['mwl', 'mgr'].includes(ROUTE)) return; const b = e.target.closest('[data-mn]'); if (b) return; const row = e.target.closest('.tr'); if (!row) return; const btn = row.querySelector('[data-mn]'); if (!btn) return; e.preventDefault(); clubModal(+btn.dataset.mn); } catch {} }, true);
+  /* clubModal: posizione in classifica */
+  const cm0 = clubModal; clubModal = function(ci){ const r = cm0.apply(this, arguments); const put = () => { try { const md = document.querySelector('.ov .md .mb'); if (!md || md.querySelector('.cmPos') || !FCW.clubs[ci]) return; const li = FCW.clubs[ci][1], L = lgTable(li), k = L.findIndex(x => x.ci === ci); if (k < 0) return; const x = L[k], pt = x.pt != null ? x.pt : (x.v || 0) * 3 + (x.n || 0);
+        const d = document.createElement('div'); d.className = 'cmPos'; d.style.cssText = 'margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#1e3a8a;color:#fff;font:700 13px Inter'; d.textContent = `📊 ${FCW.leagues[li]}: ${k + 1}° su ${L.length} · ${pt} punti in ${x.g || 0} partite` + (x.g ? ` · ${x.v || 0}V ${x.n || 0}N ${x.p || 0}P · gol ${x.gf || 0}-${x.gs || 0}` : ' · campionato non ancora iniziato'); md.prepend(d); } catch {} }; put(); setTimeout(put, 700); setTimeout(put, 1900); return r; }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
