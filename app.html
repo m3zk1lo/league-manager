@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231b';
+const BUILD = 'b20261231c';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -262,7 +262,10 @@ const isMgr = () => ['man', 'solo'].includes(localStorage.getItem('lm_mode') || 
 <script>
 'use strict';
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const fmtM = v => { v = +v || 0; const a = Math.abs(v), r = a >= 1e7 ? Math.round(a / 1e5) * 1e5 : a >= 1e5 ? Math.round(a / 1e3) * 1e3 : Math.round(a); return (v < 0 ? '-' : '') + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; };
+const fmtM = v => { v = +v || 0; const a = Math.abs(v), sg = v < 0 ? '-' : '', it = (n, d) => { const f = 10 ** d; return String(Math.round(n * f) / f).replace('.', ','); }, dots = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (a >= 995e3){ const n = a / 1e6, t = it(n, n >= 100 ? 0 : n >= 10 ? 1 : 2); return sg + (t === '1' ? '1 milione €' : t + ' milioni €'); }
+  if (a >= 1e4){ const n = a / 1e3; return sg + it(n, n >= 100 ? 0 : 1) + ' mila €'; }
+  return sg + dots(a) + ' €'; };
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const DEMO = 0; /* prova: i tempi del mercato sono accorciati */
 /* ======================= DATI ======================= */
@@ -1756,6 +1759,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🌙 Mercato di notte', 'Dalle 00 alle 8 il mercato con i club della CPU è fermo: non si aprono trattative con la CPU, non si risponde alle loro offerte e le nuove offerte della CPU per i tuoi giocatori arrivano dopo le 8. Le trattative tra manager restano aperte anche di notte.'],
   ['🎯 Obiettivi personali obbligatori', 'Ogni stagione devi scegliere 3 obiettivi personali (Manager → Merito e obiettivi): finché non li scegli sono nella lista delle cose da fare e la scelta ti viene riproposta in Home; dalla 3ª giornata li sceglie la società per te. Ogni obiettivo raggiunto: premio, merito e +3 di fiducia. A fine stagione ogni obiettivo mancato toglie 8 punti di fiducia per la stagione dopo; se li manchi tutti e 3 e la fiducia è sotto 70, la società non ti conferma (esonero).'],
   ['📄 Contratto e offerte di lavoro', 'In Manager → «Contratto e stipendio» vedi il tuo contratto: stipendio, durata, bonus, buonuscita e ultimi pagamenti. In «Offerte di lavoro» trovi le offerte, i club che ti cercano e quelli in difficoltà: tocca un club per aprire la sua scheda con la posizione in classifica, i punti e com’è andata finora.'],
+  ['💶 Come si leggono le cifre', 'Le cifre sono scritte in breve: «200 mila €» = 200.000 €, «8,5 milioni €» = 8.500.000 €. Sotto i 10.000 € la cifra è intera (es. 4.500 €). Quando scrivi una cifra a mano puoi usare «800 mila», «12,5 milioni» oppure 800K e 12,5M.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7161,7 +7165,7 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
         b.querySelector('#rrX').onclick = closeModal; b.querySelector('#rrV').onclick = () => { closeModal(); go('merc', {m4: 'vendi'}); }; return; } } } catch (e){ console.warn('rnRefuse', e); }
     const r = rm0.apply(this, arguments);
     try { const b = MOD && MOD.o; if (p && b && b.querySelector('#rnOk') && CFG('bonus') && !b.querySelector('#rnB')){ const at = b.querySelector('#rnC') ? b.querySelector('#rnC').closest('label') : b.querySelector('#rnY').closest('label'); at.insertAdjacentHTML('afterend', bonSel('rnB', p.bon ? p.bon.k : 0));
-        const lb = () => { const t = (b.querySelector('.lgc b') || {}).textContent || '', m = /([\d.,]+)\s*(M|K)/.exec(t); return m ? parseFloat(m[1].replace(',', '.')) * (m[2] === 'M' ? 1e6 : 1e3) : wage(p); };
+        const lb = () => { const t = (b.querySelector('.lgc b') || {}).textContent || '', m = /([\d.,]+)\s*(milion[ei]|mila|M|K)/.exec(t); return m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) * (/^(M|milion)/.test(m[2]) ? 1e6 : 1e3) : wage(p); };
         const up = () => { b.querySelector('#rnBT').textContent = bonTxt(+b.querySelector('#rnB').value, lb()); }; b.querySelector('#rnB').onchange = up; b.addEventListener('change', up); up();
         const hook = e => { const k = +b.querySelector('#rnB').value, w0 = p.wsh, full = lb() * (e.target.id === 'rnLo' ? .9 : 1); setTimeout(() => { if (p.wsh !== w0 && P(p.id)){ const x = BON[k]; if (x && x[1]) p.wsh = (p.wsh || 1) * (1 - x[1]); bonSet(p, k, full); save(); draw(); } }, 0); };
         ['#rnOk', '#rnLo'].forEach(s => { const bt = b.querySelector(s); if (bt) bt.addEventListener('click', hook, true); }); } } catch (e){ console.warn('rnBon', e); }
@@ -8725,12 +8729,12 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
 /* ===== b20261229g: mercato più semplice e vero (prezzi, limiti) · cifre libere nelle trattative · scheda «Concluse» · movimenti di ogni club ===== */
 {
   /* 1) cifre libere: − / + accanto a ogni barra dei soldi, tocco sulla cifra per scriverla */
-  const parseAmt = t => { t = String(t || '').trim().toUpperCase().replace(/\s/g, '').replace(/€/g, ''); if (!t) return NaN; let m = 1; if (/M$/.test(t)){ m = 1e6; t = t.slice(0, -1); } else if (/K$/.test(t)){ m = 1e3; t = t.slice(0, -1); } else { m = 1; } t = t.replace(/\./g, '').replace(',', '.'); const n = parseFloat(t); if (isNaN(n)) return NaN; return m === 1 && n < 1000 ? n * 1e6 : n * m; };
+  const parseAmt = t => { t = String(t || '').trim().toUpperCase().replace(/\s/g, '').replace(/€/g, ''); if (!t) return NaN; let m = 1; if (/(MILIONI|MILIONE|MLN|M)$/.test(t)){ m = 1e6; t = t.replace(/(MILIONI|MILIONE|MLN|M)$/, ''); } else if (/(MILA|K)$/.test(t)){ m = 1e3; t = t.replace(/(MILA|K)$/, ''); } else { m = 1; } t = t.replace(/\./g, '').replace(',', '.'); const n = parseFloat(t); if (isNaN(n)) return NaN; return m === 1 && n < 1000 ? n * 1e6 : n * m; };
   const setV = (i, kv) => { const mx = +i.max; if (kv > mx) i.max = String(Math.ceil(kv * 1.5)); if (kv < +i.min) i.min = '0'; i.value = String(Math.max(0, Math.round(kv))); i.dispatchEvent(new Event('input', {bubbles: true})); };
   const deco = () => { document.querySelectorAll('.ngr input[type=range][data-k]').forEach(i => { if (i.dataset.pm) return; i.dataset.pm = 1; const row = i.parentElement, b = row.querySelector('b');
       const mk = (t, d) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ngpm'; x.textContent = t; x.onclick = e => { e.preventDefault(); const cur = +i.value * 1e3, st = Math.max(1, Math.round(amtStep(Math.max(cur, 1e4)) / 1e3)); setV(i, +i.value + d * st); }; return x; };
       i.before(mk('−', -1)); i.after(mk('+', 1));
-      if (b){ b.style.cursor = 'pointer'; b.title = 'Tocca per scrivere la cifra'; b.onclick = () => { const t = prompt('Scrivi la cifra (es. 12,5M oppure 800K):', b.textContent); if (t == null) return; const n = parseAmt(t); if (isNaN(n) || n < 0) return toast('Cifra non valida'); setV(i, n / 1e3); }; } }); };
+      if (b){ b.style.cursor = 'pointer'; b.title = 'Tocca per scrivere la cifra'; b.onclick = () => { const t = prompt('Scrivi la cifra (es. 12,5 milioni oppure 800 mila):', b.textContent); if (t == null) return; const n = parseAmt(t); if (isNaN(n) || n < 0) return toast('Cifra non valida'); setV(i, n / 1e3); }; } }); };
   const css = document.createElement('style'); css.textContent = `.ngpm{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:0;background:#1d2a4d;color:#fff;font:900 18px Inter;cursor:pointer}.ngr{gap:6px}.ngr b{text-decoration:underline dotted}`; document.head.appendChild(css);
   new MutationObserver(() => { try { deco(); } catch {} }).observe(document.body, {childList: true, subtree: true});
 
