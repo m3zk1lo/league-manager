@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231q';
+const BUILD = 'b20261231r';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -9591,9 +9591,9 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
   /* ---------- three.js su richiesta ---------- */
   let thrP = null;
   const needThree = () => thrP || (thrP = new Promise((ok, ko) => { if (window.THREE && THREE.OrbitControls) return ok();
-    const add = (src, cb) => { const s = document.createElement('script'); s.src = src; s.onload = cb; s.onerror = () => { thrP = null; ko(new Error('three')); }; document.head.appendChild(s); };
-    const oc = () => window.THREE && THREE.OrbitControls ? ok() : add('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js', ok);
-    window.THREE ? oc() : add('https://cdnjs.cloudflare.com/ajax/libs/three/r128/three.min.js', oc); }));
+    const add = (L, cb) => { const src = L[0]; if (!src){ thrP = null; return ko(new Error('three')); } const s = document.createElement('script'); s.src = src; s.onload = cb; s.onerror = () => { s.remove(); add(L.slice(1), cb); }; document.head.appendChild(s); };
+    const oc = () => window.THREE && THREE.OrbitControls ? ok() : add(['lib/OrbitControls-r128.js?v=1', 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js', 'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'], () => window.THREE && THREE.OrbitControls ? ok() : (thrP = null, ko(new Error('oc'))));
+    window.THREE ? oc() : add(['lib/three-r128.min.js?v=1', 'https://cdnjs.cloudflare.com/ajax/libs/three/r128/three.min.js', 'https://unpkg.com/three@0.128.0/build/three.min.js'], oc); }));
 
   /* stato del gioco → livelli del disegno */
   let lvOf = () => { const B = S.biz, seats = B.seats, small = seats < 15000, st = S.stad || {};
@@ -9740,7 +9740,7 @@ window.fatMerge = R => { try { if (SOLO || typeof sb === 'undefined' || !sb) ret
 
   /* lo stadio 3D nella pagina Stadio */
   async function mount(host){ host.innerHTML = '<p class="hint" style="padding:12px">Carico lo stadio in 3D…</p>';
-    try { await needThree(); } catch { host.innerHTML = '<p class="hint" style="padding:12px">Non riesco a caricare la grafica 3D. Controlla la connessione e riprova.</p>'; return; }
+    try { await needThree(); } catch { host.innerHTML = '<div style="padding:12px"><p class="hint">Non riesco a caricare la grafica 3D.</p><button class="btn" data-st3r="1" style="width:auto;padding:0 16px">🔄 Riprova</button></div>'; const rb = host.querySelector('[data-st3r]'); if (rb) rb.onclick = () => mount(host); return; }
     if (!host.isConnected) return; const T = THREE; host.innerHTML = '';
     if (!ST.R){ ST.R = new T.WebGLRenderer({antialias: true}); ST.R.setPixelRatio(Math.min(2, devicePixelRatio)); ST.SC = new T.Scene(); ST.CAM = new T.PerspectiveCamera(45, 1, 1, 2000); ST.CAM.position.set(150, 120, 170);
       ST.HEM = new T.HemisphereLight(0xdbeafe, 0x24361f, .9); ST.SUN = new T.DirectionalLight(0xffffff, .9); ST.SUN.position.set(120, 200, 80); ST.SC.add(ST.HEM, ST.SUN);
