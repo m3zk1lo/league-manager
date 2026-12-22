@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261232u';
+const BUILD = 'b20261232v';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -2580,9 +2580,9 @@ function matchModal(hc, ac, x, y, key, ta, tb){ const r = seedR('mr' + key + '-'
       <div>${crestOf(N[0], 46)}<div style="font:800 14px Inter;margin-top:4px">${esc(N[0])}</div><div class="hint" style="font-size:12px;margin-top:4px;text-align:left">${goals(0)}</div></div>
       <div style="font:900 34px Inter;padding-top:6px">${x} - ${y}<div class="hint" style="font:700 11px Inter">FINALE</div></div>
       <div>${crestOf(N[1], 46)}<div style="font:800 14px Inter;margin-top:4px">${esc(N[1])}</div><div class="hint" style="font-size:12px;margin-top:4px;text-align:left">${goals(1)}</div></div></div>
-    <div style="background:#fff7e0;border-radius:10px;padding:8px 10px;margin:12px 0;font:700 13px Inter">⭐ Migliore in campo: ${esc(mvp)}</div>
+    <div style="background:#3b3412;color:#fde68a;border-radius:10px;padding:8px 10px;margin:12px 0;font:700 13px Inter">⭐ Migliore in campo: ${esc(mvp)}</div>
     ${st ? `<h4 style="margin:10px 0 6px">STATISTICHE</h4>${st.map(([l, a, b]) => { const na = parseFloat(a), nb = parseFloat(b), t = (na + nb) || 1; return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font:700 13px Inter"><span>${a}</span><span class="hint">${l}</span><span>${b}</span></div><div style="display:flex;gap:3px;height:6px;margin-top:3px"><div style="flex:${na / t};background:#1e5aa8;border-radius:3px"></div><div style="flex:${nb / t};background:#e8590c;border-radius:3px"></div></div></div>`; }).join('')}` : ''}
-    <h4 style="margin:14px 0 6px">CRONACA</h4>${ev.length ? ev.map(e => `<div style="display:grid;grid-template-columns:34px 22px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line);${e.side ? 'background:#fff6ef' : ''}"><b>${e.m}'</b><span>${e.ic}</span><span style="font-size:13px">${esc(e.t)} <span class="hint">· ${esc(N[e.side])}</span></span></div>`).join('') : '<p class="hint">Nessun episodio importante.</p>'}
+    <h4 style="margin:14px 0 6px">CRONACA</h4>${ev.length ? ev.map(e => `<div style="display:grid;grid-template-columns:34px 22px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line);${e.side ? 'background:#22345c' : ''}"><b>${e.m}'</b><span>${e.ic}</span><span style="font-size:13px">${esc(e.t)} <span class="hint">· ${esc(N[e.side])}</span></span></div>`).join('') : '<p class="hint">Nessun episodio importante.</p>'}
     <p class="hint" style="margin-top:8px">${mine ? 'Cronaca della tua partita.' : 'Partita giocata dal motore del gioco: i dettagli sono uguali per tutti.'}</p>`); }
 /* ======================= CHI È ONLINE ======================= */
 let ONLINE = {}, ONCH = null;
