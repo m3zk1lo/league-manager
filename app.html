@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261233z';
+const BUILD = 'b20261234a';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -11087,7 +11087,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
   /* dopo la mia partita: posta + avviso (esce a diretta chiusa) */
   { const AR0 = applyResult; applyResult = function(r){ let nx = null, rd = S.round, before = S.doneRound; try { nx = nextMatch(); } catch {} const out = AR0.apply(this, arguments);
-      try { if (nx && S.doneRound === rd && before !== rd){ const {opp, home} = nx, ta = home ? ME : opp, tb = home ? opp : ME, x = home ? r.gf : r.ga, y = home ? r.ga : r.gf, A = {t: 'hl', h: TEAMS[ta][6], a: TEAMS[tb][6], x, y, key: 'm' + rd, ta, tb}, ttl = `${TEAMS[ta][0]} ${x}-${y} ${TEAMS[tb][0]}`;
+      try { if (nx && ((S.doneRound === rd && before !== rd) || (S.round !== rd && r && r.round === rd))){ const {opp, home} = nx, ta = home ? ME : opp, tb = home ? opp : ME, x = home ? r.gf : r.ga, y = home ? r.ga : r.gf, A = {t: 'hl', h: TEAMS[ta][6], a: TEAMS[tb][6], x, y, key: 'm' + rd, ta, tb}, ttl = `${TEAMS[ta][0]} ${x}-${y} ${TEAMS[tb][0]}`;
         mail('🎬 LM Sport', '🎬 Sintesi: ' + ttl, 'Rivedi le azioni salienti della partita e salva l’immagine del tabellino da mandare nel gruppo.', A);
         try { npPop('hl' + rd, '🎬 Sintesi pronta', E(ttl) + ' · azioni salienti e tabellino', [['🎬 Guarda', 'g', () => hlMail(A)]]); } catch {} save(); } } catch (e){ console.warn('hl mail', e); } return out; }; }
   window.hlMail = A => { try { matchModal(A.h, A.a, A.x, A.y, A.key, A.ta, A.tb); const D = window.__hlD; if (D){ try { closeModal(); } catch {} hlOpen(D); } } catch (e){ console.warn(e); } };
