@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231r';
+const BUILD = 'b20261231s';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1774,6 +1774,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['📢 Annunci in Home', 'Gli annunci di mercato aperti dagli altri manager compaiono anche nella pagina iniziale (Home), in un riquadro giallo «📢 Annunci dei manager»: club, ruolo cercato, età, forza, spesa massima e da quanto tempo è uscito. Con «📨 Proponi» proponi subito un tuo giocatore, con «Vedi tutti» vai in Mercato → Annunci.'],
   ['🤝 Trattative di acquisto sempre visibili', 'Quando tratti con il presidente di un club per comprare (o prendere in prestito) un giocatore, la trattativa viene salvata subito: la trovi in Mercato → Trattative attive → Acquisto (o Prestiti in arrivo) con lo stato «Trattativa con la società», l’ultima richiesta del club e i tasti «Riprendi la trattativa» e «Lascia perdere». Se chiudi la finestra non perdi niente: riprendi da dove eri, con le proposte già fatte. Resta aperta 48 ore.'],
   ['📋 Storico delle trattative', 'In Mercato → Trattative attive l’ultima scheda è «📋 Storico»: dentro trovi le tue trattative con i club della CPU (in corso, firmate e saltate), quelle con i manager e le proposte ricevute. Non c’è più il tasto «Vista completa».'],
+  ['🃏 Annuncio ufficiale', 'Dopo ogni trasferimento (cessione, acquisto, prestito, svincolato, recompra) compare la carta del giocatore: si gira, lo stemma del nuovo club la «timbra», sotto c’è la cifra dell’affare, i club coinvolti e il sondaggio dei tifosi (👍/👎) con un paio di commenti. Il budget aggiornato è in alto a destra.'],
   ['🎮 Offline come online', 'La carriera offline funziona come quella online: stesse regole, stessa diretta stile FIFA (pause, cambi, cronaca), stesso mercato. La differenza è che offline giochi da solo e tutto risponde subito: società, giocatori, procuratori e osservatori. Le partite partono quando tocchi Gioca, senza orari.'],
 ['🤖 Mercato tra club CPU (anche offline)', 'Con il mercato aperto anche i club della CPU comprano e vendono tra loro: rinforzano il reparto più debole prendendo da club di livello simile o più piccolo, quasi sempre dello stesso paese. Online un affare resta aperto 2 ore e un manager può superarlo; offline a ogni giornata si chiudono subito 2-4 affari. Li trovi in Mercato → Movimenti e nelle notizie.'],
 ['📨 Offerte di lavoro (anche offline)', 'Se fai bene (parte alta della classifica o buona reputazione), a metà stagione e verso la fine due club più forti possono offrirti la panchina. Hai 48 ore per decidere da Manager → Offerte di lavoro. Accettando cambi club senza penalità, una volta a stagione; la tua carriera da manager resta. Offline non serve il patentino e riparti con la rosa del nuovo club.'],
@@ -7388,18 +7389,40 @@ try { Object.defineProperty(TTL, 'home', {get(){ return '🏠 Principale'; }, co
   /* annuncio a schermo intero dopo ogni trasferimento */
   const Q = []; let on = false;
   const QT = {out: [['Tifoso', 'C’è dietro un piano preciso, fidiamoci.'], ['Tifoso', 'Mi dispiace vederlo partire.'], ['Giornalista', 'Cessione che fa discutere.'], ['LM Sport', 'Ora bisogna sostituirlo bene.']], loan: [['Tifoso', 'Dipende da quanto ci metterà ad ambientarsi.'], ['LM Sport', 'Trattativa chiusa. Ora aspettiamo i fatti.'], ['Giornalista', 'Un prestito che può far crescere tutti.']], in: [['Tifoso', 'Finalmente un colpo vero!'], ['LM Sport', 'Speriamo si riveli all’altezza del prezzo.'], ['Giornalista', 'Il club sembra fare sul serio.'], ['Tifoso', 'Vediamolo in campo prima di giudicare.']]};
-  const show = () => { if (on || !Q.length) return; on = true; const a = Q.shift(), sd = seedR('ann' + a.nm + a.ts), qs = QT[a.k].slice().sort(() => sd() - .5).slice(0, 3);
-    const lb = a.k === 'out' ? 'CEDUTO' : a.k === 'loan' ? (a.out ? 'PRESTATO' : 'IN PRESTITO') : a.lbl || 'ACQUISTATO', big = a.k === 'loan' ? 'FINO A FINE STAGIONE' + (a.price ? '<div style="font-size:18px">' + fmtM(a.price) + '</div>' : '') : a.price ? fmtM(a.price) : 'A PARAMETRO ZERO';
-    const nm = String(a.nm).split(' '), first = nm.length > 1 ? nm.slice(0, -1).join(' ') : '', last = nm[nm.length - 1];
-    const d = document.createElement('div'); d.className = 'fann'; d.innerHTML = `<div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:800 12px Inter;opacity:.85">UFFICIALE</b><div style="text-align:right"><div style="font:600 11px Inter;color:#e0f2fe">Budget</div><b>${fmtM(S.money)}</b></div></div>
-      ${qs.map((q, i) => `<div class="q" style="align-self:${i === 2 ? 'flex-end' : 'flex-start'}"><b>${q[0]}</b>${esc(q[1])}</div>`).join('')}
-      <div class="av">${esc(ini(a.nm))}</div><div class="cr">${cr(a.from, 40) || '<b>' + esc(ini(a.from)) + '</b>'}<b style="font-size:22px">▶</b>${cr(a.to, 40) || '<b>' + esc(ini(a.to)) + '</b>'}</div>
-      <div class="lb">${lb}</div><div class="nm"><span style="font-size:17px">${esc(first)}</span> <b>${esc(last)}</b></div><div class="big">${big}</div><div style="text-align:center;font:600 12px Inter;opacity:.85">${esc(a.from)} → ${esc(a.to)}</div><button class="btn g" id="fanOk" style="width:100%">Avanti</button></div>`;
+  const css2 = document.createElement('style'); css2.textContent = `
+  .fan2{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(3,8,20,.88);font-family:Inter,sans-serif;color:#fff}
+  .fan2 .in{width:min(420px,94vw);max-height:94vh;overflow:auto;border-radius:22px;padding:18px;background:linear-gradient(180deg,#121a36,#070d1f);display:flex;flex-direction:column;align-items:center;gap:6px;animation:fanin .4s ease-out}
+  .fan2 .tt{align-self:stretch;display:flex;justify-content:space-between;align-items:center}.fan2 .tt b{font:900 20px Inter;letter-spacing:1px}
+  .fan2 .xcd{position:relative;margin-top:10px;width:220px;height:300px;border-radius:18px 18px 40px 40px;padding:14px;box-shadow:0 18px 40px #000a;animation:fan2f .9s both;color:#14203d}
+  @keyframes fan2f{from{transform:perspective(600px) rotateY(90deg)}}
+  .fan2 .xcd.g{background:linear-gradient(150deg,#fff1b8,#e3b341 55%,#fff5cc)}.fan2 .xcd.s{background:linear-gradient(150deg,#eef2f8,#b8c2d6 60%,#f4f6fb)}.fan2 .xcd.b{background:linear-gradient(150deg,#f3d1b0,#c27a45 60%,#f6dcc3)}
+  .fan2 .xov{font:900 46px/1 Inter}.fan2 .xrl{font:800 16px Inter}
+  .fan2 .xfc{position:absolute;right:14px;top:16px;width:112px;height:122px;border-radius:50% 50% 40% 40%;background:#14203d33;display:grid;place-items:center;font:900 38px Inter;color:#fff;text-shadow:0 2px 6px #0006}
+  .fan2 .xcn{position:absolute;left:8px;right:8px;top:150px;text-align:center;font:900 20px Inter;text-transform:uppercase;border-top:2px solid #14203d33;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fan2 .stt{position:absolute;left:18px;right:18px;top:188px;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font:800 14px Inter}
+  .fan2 .stp{position:absolute;right:-16px;bottom:-16px;animation:fan2h .45s .85s both;filter:drop-shadow(0 6px 10px #0008)}@keyframes fan2h{from{transform:scale(3) rotate(-30deg);opacity:0}}
+  .fan2 .fee{font:900 34px Inter;margin-top:18px;text-align:center}.fan2 .rt{color:#c9d4f2;font:700 13px Inter;text-align:center}
+  .fan2 .vt{align-self:stretch;margin-top:10px;background:#111b38;border-radius:14px;padding:12px}.fan2 .vt p{margin:0 0 8px;font:800 13px Inter}
+  .fan2 .br{display:flex;height:30px;border-radius:8px;overflow:hidden;font:800 13px Inter}.fan2 .br div{display:grid;place-items:center;min-width:0}
+  .fan2 .qq{margin:8px 0 0;font:600 12px/1.4 Inter;color:#c9d4f2}`; document.head.appendChild(css2);
+  const plOf = a => { try { return (S.roster || []).find(p => (a.w && p.wid === a.w) || p.nm === a.nm) || (WORLD || []).find(p => (a.w && p.wid === a.w) || p.nm === a.nm) || null; } catch { return null; } };
+  const show = () => { if (on || !Q.length) return; on = true; const a = Q.shift(), sd = seedR('ann' + a.nm + a.ts), qs = QT[a.k].slice().sort(() => sd() - .5).slice(0, 2);
+    const lb = a.k === 'out' ? 'CEDUTO' : a.k === 'loan' ? (a.out ? 'PRESTATO' : 'IN PRESTITO') : a.lbl || 'ACQUISTATO', col = a.k === 'out' || (a.k === 'loan' && a.out) ? '#ff6b7a' : '#4ade80';
+    const fee = a.k === 'loan' ? (a.price ? fmtM(a.price) : 'Prestito gratuito') : a.price ? fmtM(a.price) : 'A parametro zero';
+    const p = plOf(a) || {}, ovr = p.ovr || a.ovr || '', role = p.role || a.role || '', at = p.att || {}, K = role === 'POR' ? ['POR', 'VEL', 'PAS', 'DRI', 'DIF', 'FIS'] : ['VEL', 'TIR', 'PAS', 'DRI', 'DIF', 'FIS'];
+    const tier = ovr >= 80 ? 'g' : ovr >= 70 ? 's' : 'b', nm = String(a.nm).split(' '), last = nm[nm.length - 1];
+    const yes = Math.round((a.k === 'in' ? 50 : a.k === 'loan' ? 45 : 30) + sd() * 40), dest = a.k === 'out' || (a.k === 'loan' && a.out) ? a.to : a.to;
+    const d = document.createElement('div'); d.className = 'fan2'; d.innerHTML = `<div class="in"><div class="tt"><b style="color:${col}">${lb} <span style="color:#fff">· UFFICIALE</span></b><div style="text-align:right"><div style="font:600 11px Inter;color:#9fb0d6">Budget</div><b style="font-size:15px;white-space:nowrap">${fmtM(S.money)}</b></div></div>
+      <div class="xcd ${tier}"><div class="xov">${ovr}</div><div class="xrl">${esc(role)}</div><div class="xfc">${esc(ini(a.nm))}</div><div class="xcn">${esc(last)}</div>
+        <div class="stt">${K.map(k => `<span>${at[k] != null ? at[k] : '–'} ${k === 'POR' ? 'PAR' : k}</span>`).join('')}</div><div class="stp">${cr(dest, 64) || ''}</div></div>
+      <div class="fee">${fee}</div><div class="rt">${esc(String(nm.slice(0, -1).join(' ')) + ' ' + last)}${p.age || a.age ? ' · ' + (p.age || a.age) + ' anni' : ''}<br>${esc(a.from)} ➜ ${esc(a.to)}</div>
+      <div class="vt"><p>Cosa ne pensano i tifosi</p><div class="br"><div style="width:${yes}%;background:#4ade80;color:#0b1430">👍 ${yes}%</div><div style="width:${100 - yes}%;background:#ef4444">👎 ${100 - yes}%</div></div><p class="qq">${qs.map(q => `«${esc(q[1])}» <i>(${esc(q[0].toLowerCase())})</i>`).join(' · ')}</p></div>
+      <button class="btn g" id="fanOk" style="width:100%;margin-top:8px">Avanti</button></div>`;
     document.body.appendChild(d); d.querySelector('#fanOk').onclick = () => { d.remove(); on = false; setTimeout(show, 200); }; };
   const SKIP = /rientr|fine contratto|contropartita|assegnato|fine prestito/i;
   const ra = regAdd; regAdd = function(e){ const r = ra.apply(this, arguments); try { if (e && !SKIP.test(e.kind || '') && document.visibilityState === 'visible' && (!e.ts || Date.now() - e.ts < 15000)){ const loan = /prestito/i.test(e.kind || ''), price = e.price || 0;
-        if (e.from === MYN && e.to && e.to !== 'Svincolato') Q.push({k: loan ? 'loan' : 'out', out: 1, nm: e.nm, from: MYN, to: e.to, price, ts: Date.now()});
-        else if (e.to === MYN && e.from !== MYN) Q.push({k: loan ? 'loan' : 'in', nm: e.nm, from: e.from || 'Svincolato', to: MYN, price, lbl: /svincol/i.test(e.kind || e.from || '') ? 'FIRMATO' : /recompra/i.test(e.kind || '') ? 'RIPRESO' : 'ACQUISTATO', ts: Date.now()});
+        if (e.from === MYN && e.to && e.to !== 'Svincolato') Q.push({k: loan ? 'loan' : 'out', out: 1, nm: e.nm, w: e.wid, role: e.role, ovr: e.ovr, age: e.age, from: MYN, to: e.to, price, ts: Date.now()});
+        else if (e.to === MYN && e.from !== MYN) Q.push({k: loan ? 'loan' : 'in', nm: e.nm, w: e.wid, role: e.role, ovr: e.ovr, age: e.age, from: e.from || 'Svincolato', to: MYN, price, lbl: /svincol/i.test(e.kind || e.from || '') ? 'FIRMATO' : /recompra/i.test(e.kind || '') ? 'RIPRESO' : 'ACQUISTATO', ts: Date.now()});
         setTimeout(show, 400); } } catch (x){ console.warn('ann', x); } return r; };
 }
 
