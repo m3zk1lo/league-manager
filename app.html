@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261231x';
+const BUILD = 'b20261231y';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -10154,9 +10154,9 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
       <ellipse id="tgMo" cx="80" cy="102" rx="7" ry="${mo}" fill="#7a3030"/>${mic}${desk}</svg>`; };
   const clean = t => String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').replace(/[«»“”"]/g, '').replace(/\s*·\s*/g, ', ').replace(/\s*[–—-]\s+/g, ', ').replace(/\s{2,}/g, ' ').trim();
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const pickVoice = () => { try { const vs = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang)), fem = /elsa|alice|federica|paola|female|donna|isabella|carla|emma|bianca|google italiano/i, k = (TGA[TG.who] || TGA[0]).k; return k === 'f' ? (vs.find(x => fem.test(x.name)) || vs[0]) : (vs.find(x => !fem.test(x.name)) || vs[0]); } catch { return null; } };
+  const pickVoice = () => { try { const vs = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang)), fem = /elsa|alice|federica|paola|female|donna|isabella|carla|emma|bianca|google italiano/i, mal = /luca|diego|cosimo|paolo|giorgio|daniele|male|uomo/i, k = (TGA[TG.who] || TGA[0]).k; return k === 'f' ? (vs.find(x => fem.test(x.name)) || vs[0]) : (vs.find(x => mal.test(x.name) && !/female/i.test(x.name)) || vs.find(x => !fem.test(x.name)) || null); } catch { return null; } };
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch {}
-  const S0 = tgShow; tgShow = function(){ const prevAudio = TG.audio; TG.audio = false; try { S0.apply(this, arguments); } finally { TG.audio = prevAudio; }
+  const S0 = tgShow; tgShow = function(){ const prevAudio = TG.audio; TG.audio = false; const si0 = window.setInterval, ids = []; window.setInterval = function(){ const id = si0.apply(this, arguments); ids.push(id); return id; }; try { S0.apply(this, arguments); } finally { TG.audio = prevAudio; window.setInterval = si0; ids.forEach(id => clearInterval(id)); }
     try { const au = document.getElementById('tgAu'); if (au) au.textContent = TG.audio ? '🔊 Audio sì' : '🔇 Audio no'; } catch {}
     const sg = TG.segs && TG.segs[TG.i]; if (!sg || !TG.audio || !('speechSynthesis' in window)) return;
     /* S0 ha messo il timer del giro senza audio: lo sostituiamo con quello della voce */
@@ -10167,7 +10167,7 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
     const parts = (clean(sg.say).match(/[^.!?;:]+[.!?;:]*/g) || [clean(sg.say)]).map(x => x.trim()).filter(Boolean), chunks = []; parts.forEach(x => { if (chunks.length && (chunks[chunks.length - 1] + ' ' + x).length < 140) chunks[chunks.length - 1] += ' ' + x; else chunks.push(x); });
     const voice = pickVoice(), k = (TGA[TG.who] || TGA[0]).k;
     try { clearInterval(TG.ka); } catch {} if (!iOS) TG.ka = setInterval(() => { try { if (speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); speechSynthesis.resume(); } } catch {} }, 10000);
-    let i = 0; const next = () => { if (tok !== TG.tok) return; if (i >= chunks.length) return fin(); const c = chunks[i++], w = new SpeechSynthesisUtterance(c); w.lang = 'it-IT'; w.rate = iOS ? 1 : 1.03; w.pitch = k === 'f' ? 1.1 : .95; if (voice) w.voice = voice;
+    let i = 0; const next = () => { if (tok !== TG.tok) return; if (i >= chunks.length) return fin(); const c = chunks[i++], w = new SpeechSynthesisUtterance(c); w.lang = 'it-IT'; w.rate = iOS ? 1 : 1.03; const vc = pickVoice() || voice; w.pitch = k === 'f' ? 1.1 : (vc ? .9 : .6); if (vc) w.voice = vc;
       let done = false; const go = () => { if (done) return; done = true; clearTimeout(w._g); next(); }; w.onend = go; w.onerror = ev => { if (ev && (ev.error === 'interrupted' || ev.error === 'canceled') && tok !== TG.tok) return; go(); };
       w._g = setTimeout(go, 2500 + c.length * 95); /* se il telefono non avvisa la fine della frase, passa comunque alla successiva */
       try { speechSynthesis.speak(w); } catch { go(); } };
@@ -10180,6 +10180,9 @@ window.fatSum = e => { if (!e) return; const inn = e.to === MYN, other = inn ? e
   const g0 = genInOffer; genInOffer = function(p){ if (isLn(p)) return null; return g0.apply(this, arguments); };
   const clean = () => { try { if (!S || !S.inOff || !S.inOff.length) return; const n0 = S.inOff.length; S.inOff = S.inOff.filter(o => { const p = P(o.pid); return !isLn(p); }); if (S.inOffQ) S.inOffQ = S.inOffQ.filter(o => !isLn(P(o.pid))); if (S.mine) Object.keys(S.mine).forEach(k => { if (isLn(P(+k))) delete S.mine[k]; }); if (S.inOff.length !== n0){ save(); try { if (ROUTE === 'merc' || ROUTE === 'home') draw(); } catch {} } } catch {} };
   setTimeout(clean, 2000); setInterval(clean, 5000); }
+
+/* b20261231y: LM Sport — cambiando conduttore la voce cambia subito (riparte la notizia con la voce giusta) */
+{ const V0 = VIEWS.tg; VIEWS.tg = function(v){ const r = V0.apply(this, arguments); try { const b = v.querySelector('#tgWho'); if (b) b.addEventListener('click', () => { try { speechSynthesis.cancel(); } catch {} TG.tok = (TG.tok || 0) + 1; setTimeout(() => tgShow(), 120); }); } catch {} return r; }; }
 </script>
 <style id="fcTheme">
 /* sfondi chiari delle classi del gioco → scuri (generato) */
