@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261234j';
+const BUILD = 'b20261234k';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1814,6 +1814,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🗳️ Finestra delle candidature', 'L’admin sceglie giorno e ora di apertura e di chiusura delle candidature, anche su più giorni (per esempio da stasera a domani pomeriggio). L’orario di chiusura lo vedi in cima alla pagina delle candidature.'],
   ['🗳️ Info sui club nelle candidature', 'Nella pagina delle candidature ogni club ha il bottone «👁️ Rosa e info del club»: campionato, forza e posizione, budget di partenza, monte ingaggi, patentino richiesto, cosa chiede la società e la rosa attuale con ruoli, età e forza.'],
   ['🛡️ Stemmi e maglie', 'Gli stemmi dei club hanno sempre i colori della squadra vera e non cambiano. Le maglie invece ognuno se le sceglie come vuole: cambiano in campo e nella diretta, ma lo stemma resta quello.'],
+  ['🚫 Offerte rifiutate', 'Se rifiuti un’offerta della CPU (anche con «Rifiuta» nella chiamata), quel club non ti contatta più per lo stesso giocatore, e per quel giocatore non arrivano offerte da altri club per almeno 20 minuti.'],
   ['💪 Forza della squadra nel mercato', 'Quando un giocatore decide se venire da te guarda la forza della tua rosa: la media dei tuoi 11 giocatori migliori, senza contare i giocatori schierati fuori ruolo. La forza «in campo» della Formazione può essere più bassa se metti qualcuno fuori ruolo, ma non conta per il mercato.'],
   ['🤝 Rilanci nelle cessioni alla CPU', 'Quando un club CPU ti fa un’offerta e tu rilanci, non accetta subito: accetta al volo solo se chiedi quasi la sua cifra. Altrimenti ti fa una controproposta a metà strada, e solo dalla seconda o terza volta può dire di sì. Ogni club ha un tetto massimo diverso (che non vedi): se chiedi di più, alla fine si ritira. Se chiedi una cifra fuori mercato chiude subito la trattativa.'],
   ['🔁 Giocatori in prestito nella rosa', 'Nella Rosa (e nell’Hub rosa) i giocatori presi in prestito hanno l’etichetta gialla «🔁 In prestito dal …» con il club che te li ha prestati. In alto puoi filtrare: Tutti, ✅ Di proprietà (i tuoi effettivi) e 🔁 In prestito, con il numero di giocatori di ciascun gruppo.'],
@@ -4687,7 +4688,7 @@ async function cpuRefill(force){ if (!sb || !LMUSER || SOLO || !REALD || !REAL) 
 async function crSync(){ if (!sb || !LMUSER || SOLO || !S) return; try { if (!CRD.length) await crLoad(); let ch = 0; const mine = new Set((S.roster || []).map(p => String(p.wid)));
     CRD.filter(o => !o.viaM).forEach(o => { if (mine.has(String(o.src))) return; if (WORLD.some(w => w.wid === o.src)){ goneW(o.src); ch++; } else if (!(S.gone || {})[o.src]){ S.gone = S.gone || {}; S.gone[o.src] = 1; ch++; } if (!(S.gone || {})[o.w.wid] && !mine.has(o.w.wid) && !WORLD.some(w => w.wid === o.w.wid) && o.w.club !== MYN){ S.wadd = [...(S.wadd || []), o.w]; WORLD.push(o.w); ch++; } });
     /* offerte della CPU per i miei giocatori */
-    S.inOff = S.inOff || []; CRQ.filter(q => q.mode === 'm' && q.uid === LMUSER.id && q.st === 'p' && Date.now() < q.ends && !mktNight()).forEach(q => { const p = S.roster.find(x => String(x.wid) === String(q.src)); if (!p || p.loan || p.mloan || S.inOff.some(o => o.cro === q.id)) return; const fv = (() => { try { const v0 = value(p) || 0; return v0 ? Math.min(Math.max(q.price || 0, v0 * .85), v0 * 1.15) : q.price; } catch { return q.price; } })(); q.price = rndAmt(fv); S.inOff.push({id: 'cro' + q.lost, pid: p.id, club: q.club, type: 'v', amt: q.price, r: S.round, cro: q.id, ends: q.ends}); ch++; try { mail('Direttore sportivo', `📩 La ${q.club} vuole ${p.nm}`, `La ${q.club} (CPU) offre ${fmtM(q.price)} per ${p.nm}. Trovi l’offerta in Mercato → Offerte ricevute: hai 24 ore per rispondere.`, null); } catch {} });
+    S.inOff = S.inOff || []; CRQ.filter(q => q.mode === 'm' && q.uid === LMUSER.id && q.st === 'p' && Date.now() < q.ends && !mktNight()).forEach(q => { const p = S.roster.find(x => String(x.wid) === String(q.src)); if (!p || p.loan || p.mloan || S.inOff.some(o => o.cro === q.id) || (S.croNo || {})[q.id]) return; const fv = (() => { try { const v0 = value(p) || 0; return v0 ? Math.min(Math.max(q.price || 0, v0 * .85), v0 * 1.15) : q.price; } catch { return q.price; } })(); q.price = rndAmt(fv); S.inOff.push({id: 'cro' + q.lost, pid: p.id, club: q.club, type: 'v', amt: q.price, r: S.round, cro: q.id, ends: q.ends}); ch++; try { mail('Direttore sportivo', `📩 La ${q.club} vuole ${p.nm}`, `La ${q.club} (CPU) offre ${fmtM(q.price)} per ${p.nm}. Trovi l’offerta in Mercato → Offerte ricevute: hai 24 ore per rispondere.`, null); } catch {} });
     S.inOff = S.inOff.filter(o => !o.cro || (o.ends || 0) > Date.now());
     if (ch){ save(); if (ROUTE === 'merc' && !MOD) draw(); } } catch {} }
 async function croAnswer(o, acc){ try { const q = CRQ.find(k => k.id === o.cro); if (q) await crPut(o.cro, {...q, id: undefined, st: acc ? 'acc' : 'rej', at: Date.now()}); } catch {} }
@@ -11473,6 +11474,22 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 <script>
 /* b20261234j: per il mercato conta la forza della ROSA (media dei migliori 11 per forza, senza penalità di ruolo), non quella della formazione schierata: con giocatori fuori ruolo teamOvr scendeva (Atalanta 71 con giocatori da 76) e i giocatori forti rifiutavano */
 window.mktOvr = () => { try { const L = (S.roster || []).filter(p => !p.mout && !p.lout).map(p => p.ovr || 0).sort((a, b) => b - a).slice(0, 11); const sq = L.length ? Math.round(L.reduce((a, b) => a + b, 0) / L.length) : 0; return Math.max(sq, teamOvr()); } catch { return teamOvr(); } };
+</script>
+<script>
+/* b20261234k: offerta CPU rifiutata che tornava ogni 30 secondi (Cremonese): ogni offerta sparita da S.inOff senza cessione = rifiutata/scaduta → pausa per quel giocatore (20 min online, 1 giornata offline), stesso club non ricontatta più per quel giocatore, richieste dal server (cro) chiuse come rifiutate */
+(function(){
+  let prev = {};
+  const tick = () => { try { if (!S || !S.roster) return; const now = Date.now(), cur = {}; (S.inOff || []).forEach(o => { cur[o.id] = o; });
+    Object.keys(prev).forEach(id => { if (cur[id]) return; const o = prev[id], p = P(o.pid); if (!p || p.mout || p.lout || (o.type === 'p' && (S.loansOut || []).some(l => l.pid === p.id))) return;
+      S.offNo = S.offNo || {}; S.offNo[p.id + '|' + o.club] = now; S.mineT = S.mineT || {}; S.mineT[p.id] = Math.max(S.mineT[p.id] || 0, now + (SOLO ? 3 : 20) * 6e4);
+      if (o.cro){ S.croNo = S.croNo || {}; S.croNo[o.cro] = now; try { croAnswer(o, false); } catch {} }
+      try { save(); } catch {} });
+    prev = cur;
+    if (S.offNo){ Object.keys(S.offNo).forEach(k => { if (now - S.offNo[k] > 30 * 864e5) delete S.offNo[k]; }); }
+  } catch {} };
+  setInterval(tick, 1000);
+  const g0 = genInOffer; genInOffer = function(p, k){ const o = g0.apply(this, arguments); try { if (o && p && (S.offNo || {})[p.id + '|' + o.club] && Date.now() - S.offNo[p.id + '|' + o.club] < 30 * 864e5){ S.inOff = (S.inOff || []).filter(x => x !== o); } } catch {} return o; };
+})();
 </script>
 
 
