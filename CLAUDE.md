@@ -16,3 +16,9 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Cifre in euro per intero (es. 1.470.000 €).
 - Chiavi segrete (Stripe, API) mai nel codice o nei docs.
 - Il server decide partite, aste, soldi e Talenti; i telefoni mostrano e basta.
+
+## Avanzamento (24/12 notte)
+- Pezzo 1 (account e club) e Pezzo 2 (il mondo) decisi e approvati nel banco di prova; riassunto nel doc delle decisioni.
+- Banchi di prova: Pezzo 1 https://claude.ai/artifact/L1nUSb5yZxemm8QW1MA6HE · Pezzo 2 https://claude.ai/artifact/Kk6eYdCT3pVvBZLs95b8D6 · stili https://claude.ai/artifact/U26cxZsqNsUk7R5zyxkWxe · simboli https://claude.ai/artifact/GxWDyXDsvXSsg6PPVHWfft
+- Grafica scelta: stile FotMob (nero #0f0f0f, card #1d1d1d, verde #00985f/#00c46a, Inter) con i menu di Top Eleven; Talenti = moneta d'oro con la T; fiato batteria, morale cuore, guarigione croce, soldi banconota.
+- Prossimo: Pezzo 3 la partita del giorno (calendario, orari, risultato calcolato dal server, diretta campo 2D + schede FotMob).
