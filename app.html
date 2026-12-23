@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261234d';
+const BUILD = 'b20261234e';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1814,6 +1814,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🗳️ Finestra delle candidature', 'L’admin sceglie giorno e ora di apertura e di chiusura delle candidature, anche su più giorni (per esempio da stasera a domani pomeriggio). L’orario di chiusura lo vedi in cima alla pagina delle candidature.'],
   ['🗳️ Info sui club nelle candidature', 'Nella pagina delle candidature ogni club ha il bottone «👁️ Rosa e info del club»: campionato, forza e posizione, budget di partenza, monte ingaggi, patentino richiesto, cosa chiede la società e la rosa attuale con ruoli, età e forza.'],
   ['🛡️ Stemmi e maglie', 'Gli stemmi dei club hanno sempre i colori della squadra vera e non cambiano. Le maglie invece ognuno se le sceglie come vuole: cambiano in campo e nella diretta, ma lo stemma resta quello.'],
+  ['🕐 Orari fissi uguali per tutti', 'Come in Top Eleven tutti giocano alla stessa ora: il campionato alle 13:00 in tutti i campionati insieme, una giornata al giorno. Le coppe nazionali si giocheranno alle 11:00 (lunedì e venerdì) e le coppe europee alle 16:00 (martedì, mercoledì e giovedì, dalla 2ª stagione). Gli orari li decide l’admin e valgono per tutti; un cambio dell’orario del campionato vale dalla giornata del giorno dopo. Se non entri, gioca il vice con il prepartita salvato.'],
   ['🕗 Orario delle partite', 'In campionato tutte le partite si giocano all’orario del calendario, sia contro la CPU sia contro un manager vero: prima del calcio d’inizio «Gioca la partita» apre il prepartita con il conto alla rovescia, al calcio d’inizio parte la diretta per tutti. Se non entri, gioca il vice con la formazione e la tattica salvate. In Centrale il bottone della partita ti dice a che punto è: «⏳ Entra nel prepartita» prima, «🔴 Torna in diretta» durante (anche se eri uscito dall’app), «🏁 Vedi il risultato» alla fine; chiusa la giornata compare già la successiva. Le coppe europee e la modalità offline restano come prima.'],
   ['🧪 Prova orario (admin)', 'In Admin, sotto ⏰ GIORNATE, il bottone «🧪 Prossima partita tra 5 minuti» fissa il calcio d’inizio della prossima partita contro la CPU tra 5 minuti, solo per l’admin e per chi ha il permesso di manutenzione. Serve a provare prepartita, diretta e «Torna in diretta» prima del via: la partita è di prova e non tocca il calendario né i risultati ufficiali.'],
   ['⏱️ Uscire durante una partita', 'Se durante una tua partita (offline o di coppa) esci dall’app, la partita va avanti lo stesso con il tempo vero: quando rientri compare «⚽ Partita in corso → Torna in diretta» (o tocchi di nuovo «Gioca la partita») e riprendi dal minuto in cui si trova, con i tuoi cambi e ordini. Non riparte da zero. Se nel frattempo è finita, il risultato viene registrato appena rientri.'],
@@ -10908,6 +10909,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     {k: 'ntf1', d: '22/12', t: '🔔 Scegli le tue notifiche', img: 'nov/notifiche.jpg', li: ['Menu ☰ → «🔔 Notifiche».', 'Accendi o spegni: Partite, Trattative, Offerte CPU, Aste, Annunci, Messaggi.', 'Puoi chiedere «niente notifiche di notte» (dalle 23 alle 8).', 'Gli avvisi dell’admin arrivano sempre.']},
     {k: 'crq1', d: '22/12', t: '📝 Nuovi manager: richiesta del club', img: 'nov/richiesta-club.jpg', li: ['Chi entra adesso sceglie tra i club liberi permessi dal suo patentino.', 'Manda la richiesta all’admin, con due righe se vuole.', 'L’admin accetta o rifiuta: arriva una notifica.', 'Se accetta, il club è suo e il gioco si apre da solo.']},
     {k: 'inj2', d: '22/12', t: '🚑 Due tipi di infortunio', img: '', li: ['🩹 Acciacco: la partita si ferma 30 secondi, decidi tu se lasciarlo in campo (rende di meno) o cambiarlo.', '🚑 Infortunio grave: esce in ambulanza, la partita si ferma 60 secondi e devi scegliere chi entra.', 'Se non scegli, il cambio lo fa il vice.', 'Le pause per infortunio non contano tra le 3 pause tattiche.']},
+    {k: 'ko1', d: '23/12', t: '🕐 Orari fissi: tutti in campo insieme', img: '', li: ['Come Top Eleven: il campionato si gioca alle 13:00 in tutti i campionati, una giornata al giorno.', 'Si parte dalla giornata di domani; oggi restano gli orari di prima.', 'In arrivo: coppe nazionali vere alle 11:00 (lunedì e venerdì) e coppe europee alle 16:00 dalla 2ª stagione.']},
     {k: 'val1', d: '23/12', t: '💶 Valori più realistici nelle leghe minori', img: '', li: ['In Serie B, C, D e negli altri campionati minori i giocatori valgono di più: in Serie C un giocatore medio vale circa 200.000 €, i migliori fino a 800.000 €.', 'Le offerte che ricevi non cambiano più quando apri la trattativa.']},
     {k: 'sl1', d: '22/12', t: '🎮 Offline: mercato libero', img: '', li: ['Nella carriera offline puoi comprare e vendere senza limiti: niente tetto di acquisti e niente minimo o massimo di giocatori.', 'Tutte le novità della partita valgono anche offline.']},
     {k: 'pm1', d: '22/12', t: '✉️ Posta più chiara', img: '', li: ['Filtri in alto: Da leggere, ⚡ Da fare, Mercato, Squadra, Società, Partite.', 'Niente doppioni: lo stesso messaggio è una riga sola con «×2».', 'I messaggi letti vanno nell’Archivio dopo 2 giornate. Tasto «✓ Segna tutto letto».']},
@@ -11173,6 +11175,47 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
       if (p.role === 'POR') v *= .8; return v; } catch { return 0; } };
   const V0 = valueN; valueN = function(p){ const v = V0.apply(this, arguments); if (!p) return v; const f = lgFloor(p); return f > v ? (f >= 1e5 ? Math.round(f / 1e3) * 1e3 : Math.round(f / 500) * 500) : v; };
 })();
+</script>
+<script>
+/* ===== b20261234e: ORARI FISSI UGUALI PER TUTTI (stile Top Eleven) =====
+   campionato alle SITE.koL (13:00) in tutti i campionati insieme, coppe nazionali SITE.koC (11:00), coppe europee SITE.koE (16:00).
+   Il cambio vale dalla prima giornata che si gioca da domani: le giornate prima restano con il calendario vecchio (SCHED.prev). */
+{
+  const koL = () => (SITE && /^\d\d:\d\d$/.test(SITE.koL || '') ? SITE.koL : '13:00');
+  window.koL = koL;
+  window.koC = () => (SITE && /^\d\d:\d\d$/.test(SITE.koC || '') ? SITE.koC : '11:00');
+  window.koE = () => (SITE && /^\d\d:\d\d$/.test(SITE.koE || '') ? SITE.koE : '16:00');
+  /* giornate prima del cambio: si leggono dal calendario precedente */
+  const D0 = deadlineS, K0 = koM;
+  deadlineS = function(r){ if (SCHED && SCHED.prev && r < SCHED.r0){ const c = SCHED; SCHED = c.prev; try { return deadlineS(r); } finally { SCHED = c; } } return D0.apply(this, arguments); };
+  koM = function(r){ if (SCHED && SCHED.prev && r < SCHED.r0){ const c = SCHED; SCHED = c.prev; try { return koM.apply(this, arguments); } finally { SCHED = c; } } return K0.apply(this, arguments); };
+  /* giornata in corso: finché non arriva il primo giorno con l'orario nuovo vale il calendario precedente */
+  const G0 = curGR; curGR = function(){ if (SCHED && SCHED.prev && Date.now() < SCHED.t0){ const c = SCHED; SCHED = c.prev; try { const g = curGR(); if (g && g.r < c.r0) return g; } finally { SCHED = c; } } return G0.apply(this, arguments); };
+  const endToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
+  let BUSY = false;
+  window.schedFixed = async function(){ if (BUSY || !ISADMIN || !sb || !SCHED || !SCHED.auto || !SCHED.days || !SCHED.days.length) return; const T = koL(); if (SCHED.ver === 3 && SCHED.time === T) return; BUSY = true;
+    try { let r = SCHED.r0, t = deadlineS(r), g = 0; const lim = endToday(); while (t != null && t <= lim && g++ < 400){ r++; t = deadlineS(r); } if (t == null) return;
+      const [h, m] = T.split(':').map(Number), d0 = new Date(t); d0.setHours(h, m, 0, 0);
+      const prev = JSON.parse(JSON.stringify(SCHED)); if (prev.prev && prev.prev.prev) delete prev.prev.prev;
+      const d = {days: [0, 1, 2, 3, 4, 5, 6], time: T, slots: [{t: T, n: 0}], dur: SCHED.dur || AUTO_DUR, r0: r, t0: d0.getTime(), auto: 1, ver: 3, fixed: 1, prev, by: (LMUSER && LMUSER.id) || '', ts: Date.now()};
+      const {error} = await sb.from('docs').upsert({col: 'gioco_cfg', id: 'sched', data: d}, {onConflict: 'col,id'}); if (error){ SCHEDWHY = 'salvataggio non riuscito: ' + error.message; return; }
+      SCHED = d; localStorage.setItem('lm_sched', JSON.stringify(d));
+      try { pushTo(Object.values(TAKEN), '🕐 Orari fissi per tutti', `Dalla ${r + 1}ª giornata (${fmtDL(d.t0)}) il campionato si gioca alle ${T} in tutti i campionati insieme: tutti in campo alla stessa ora.`, './'); } catch {}
+      try { news(`🕐 Orari fissi: dalla ${r + 1}ª giornata tutte le partite di campionato alle ${T}.`); } catch {} try { draw(); } catch {}
+    } catch (e){ console.warn('schedFixed', e); } finally { BUSY = false; } };
+  /* il vecchio schedEnsure non deve ricreare gli orari a fasce */
+  const E0 = schedEnsure; schedEnsure = async function(){ if (SCHED && SCHED.auto && SCHED.ver === 3){ await window.schedFixed(); return; } const out = await E0.apply(this, arguments); try { await window.schedFixed(); } catch {} return out; };
+  setInterval(() => { try { if (ISADMIN && !document.hidden) window.schedFixed(); } catch {} }, 60000); setTimeout(() => { try { if (ISADMIN) window.schedFixed(); } catch {} }, 9000);
+  /* admin → GIORNATE: pannello con i 3 orari */
+  const SA0 = schedAdmin; schedAdmin = function(m){ if (!(SCHED && SCHED.ver === 3) || seasonLocked()) { const o = SA0.apply(this, arguments); addTimes(m); return o; }
+    const c = SCHED; m.insertAdjacentHTML('beforeend', `<div class="pnl" style="margin-top:12px"><h4>🕐 ORARI FISSI (UGUALI PER TUTTI)</h4><p style="margin:8px 0">✅ Una giornata al giorno. Il campionato si gioca alle <b>${c.time}</b> in tutti i campionati insieme.${c.prev ? ` Attivo dalla <b>${c.r0 + 1}ª giornata</b> (${fmtDL(c.t0)}); le giornate prima restano con gli orari vecchi.` : ''}</p></div>`); addTimes(m); };
+  function addTimes(m){ if (m.querySelector('#koLi')) return; const b = document.createElement('div'); b.className = 'pnl'; b.style.marginTop = '10px';
+    const inp = (id, v) => `<input id="${id}" type="time" value="${v}" style="height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:700 15px Inter">`;
+    b.innerHTML = `<h4>🕐 ORARI DELLE PARTITE</h4><p class="hint">Valgono per tutti i manager e tutti i campionati. Un cambio dell'orario del campionato vale dalla giornata di domani.</p>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:6px"><span>⚽ Campionato (tutti i giorni)</span>${inp('koLi', koL())}<span>🏆 Coppe nazionali (lunedì e venerdì)</span>${inp('koCi', window.koC())}<span>🌟 Coppe europee (mar, mer, gio · dalla 2ª stagione)</span>${inp('koEi', window.koE())}</div>
+      <button class="btn g" id="koS" style="margin-top:10px;width:100%">💾 Salva gli orari</button>`;
+    m.appendChild(b); b.querySelector('#koS').onclick = async () => { const L = b.querySelector('#koLi').value, C = b.querySelector('#koCi').value, E = b.querySelector('#koEi').value; if (![L, C, E].every(x => /^\d\d:\d\d$/.test(x))) return toast('Orari non validi'); if (await siteSave({koL: L, koC: C, koE: E})){ SITE.koL = L; SITE.koC = C; SITE.koE = E; toast('🕐 Orari salvati: valgono per tutti'); window.schedFixed(); } }; }
+}
 </script>
 
 
