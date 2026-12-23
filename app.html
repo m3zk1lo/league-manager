@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261234e';
+const BUILD = 'b20261234f';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1814,6 +1814,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🗳️ Finestra delle candidature', 'L’admin sceglie giorno e ora di apertura e di chiusura delle candidature, anche su più giorni (per esempio da stasera a domani pomeriggio). L’orario di chiusura lo vedi in cima alla pagina delle candidature.'],
   ['🗳️ Info sui club nelle candidature', 'Nella pagina delle candidature ogni club ha il bottone «👁️ Rosa e info del club»: campionato, forza e posizione, budget di partenza, monte ingaggi, patentino richiesto, cosa chiede la società e la rosa attuale con ruoli, età e forza.'],
   ['🛡️ Stemmi e maglie', 'Gli stemmi dei club hanno sempre i colori della squadra vera e non cambiano. Le maglie invece ognuno se le sceglie come vuole: cambiano in campo e nella diretta, ma lo stemma resta quello.'],
+  ['🏆 Coppe nazionali', 'Ogni paese ha le sue coppe con le regole vere: Coppa Italia (Serie A, B e 4 di C; le prime 8 di A entrano agli ottavi, gare secche in casa della migliore, semifinali andata e ritorno, finale in campo neutro), Coppa Italia Serie C (la vincitrice va ai playoff), Coppa Italia Serie D, FA Cup (Premier e Championship dal terzo turno, semifinali e finale a Wembley), Carabao Cup, EFL Trophy (con i gironi), Copa del Rey e DFB-Pokal (in casa la squadra di categoria più bassa), Coupe de France, Taça de Portugal, KNVB Beker, Scottish Cup e League Cup (con i gironi), Türkiye Kupası (con i gironi), Svenska Cupen e una coppa per gli altri paesi. Si giocano alle 11:00, di solito il lunedì e il venerdì (in Inghilterra anche martedì, mercoledì e nel fine settimana). Sorteggi, tabelloni e risultati sono uguali per tutti. La tua partita la giochi in diretta: il prepartita si apre 3 ore prima; se non giochi, 40 minuti dopo il calcio d’inizio vale il risultato del vice. In parità si va subito ai rigori. Ogni turno passato porta un premio in soldi, la coppa vale molto di più e, dalla 2ª stagione, la vincitrice della coppa principale va in Europa League. In offline la partita di coppa si gioca prima della giornata indicata. Le trovi in Leghe → Coppe nazionali e in Home quando tocca a te.'],
   ['🕐 Orari fissi uguali per tutti', 'Come in Top Eleven tutti giocano alla stessa ora: il campionato alle 13:00 in tutti i campionati insieme, una giornata al giorno. Le coppe nazionali si giocheranno alle 11:00 (lunedì e venerdì) e le coppe europee alle 16:00 (martedì, mercoledì e giovedì, dalla 2ª stagione). Gli orari li decide l’admin e valgono per tutti; un cambio dell’orario del campionato vale dalla giornata del giorno dopo. Se non entri, gioca il vice con il prepartita salvato.'],
   ['🕗 Orario delle partite', 'In campionato tutte le partite si giocano all’orario del calendario, sia contro la CPU sia contro un manager vero: prima del calcio d’inizio «Gioca la partita» apre il prepartita con il conto alla rovescia, al calcio d’inizio parte la diretta per tutti. Se non entri, gioca il vice con la formazione e la tattica salvate. In Centrale il bottone della partita ti dice a che punto è: «⏳ Entra nel prepartita» prima, «🔴 Torna in diretta» durante (anche se eri uscito dall’app), «🏁 Vedi il risultato» alla fine; chiusa la giornata compare già la successiva. Le coppe europee e la modalità offline restano come prima.'],
   ['🧪 Prova orario (admin)', 'In Admin, sotto ⏰ GIORNATE, il bottone «🧪 Prossima partita tra 5 minuti» fissa il calcio d’inizio della prossima partita contro la CPU tra 5 minuti, solo per l’admin e per chi ha il permesso di manutenzione. Serve a provare prepartita, diretta e «Torna in diretta» prima del via: la partita è di prova e non tocca il calendario né i risultati ufficiali.'],
@@ -2157,7 +2158,7 @@ function euQualify(){ const dir = {cl: [], el: [], ecl: []}, q = {cl: [], el: []
   const put = (ci, st) => { if (ci == null || used.has(ci)) return; used.add(ci); (st.endsWith('q') ? q : dir)[st.replace('q', '')].push(ci); };
   EURANK.forEach(l => { if (!FCW.leagues.includes(l)) return; const A = euAccess(l), T = tableOf(l); if (!T.length) return; let k = 0;
     A.pos.forEach(st => { if (k < T.length) put(T[k++], st); });
-    const cw = T.slice().sort((a, b) => strC(b) - strC(a))[Math.min(T.length - 1, Math.floor(Math.random() * Math.random() * 10))]; S.cupW[l] = cw; log.push(`${CUPN[l] || 'Coppa nazionale'} (${l}): vince ${FCW.clubs[cw][0]}`);
+    const cw0 = typeof window.ncWinner === 'function' ? window.ncWinner(l) : null, cw = cw0 != null ? cw0 : T.slice().sort((a, b) => strC(b) - strC(a))[Math.min(T.length - 1, Math.floor(Math.random() * Math.random() * 10))]; S.cupW[l] = cw; log.push(`${CUPN[l] || 'Coppa nazionale'} (${l}): vince ${FCW.clubs[cw][0]}`);
     if (!used.has(cw)) put(cw, A.cup); else { while (k < T.length && used.has(T[k])) k++; if (k < T.length) put(T[k++], A.cup); }
     A.tail.forEach(st => { while (k < T.length && used.has(T[k])) k++; if (k < T.length) put(T[k++], st); }); });
   /* detentori: chi vince Champions o Europa League va in Champions, chi vince la Conference va in Europa League */
@@ -10909,6 +10910,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     {k: 'ntf1', d: '22/12', t: '🔔 Scegli le tue notifiche', img: 'nov/notifiche.jpg', li: ['Menu ☰ → «🔔 Notifiche».', 'Accendi o spegni: Partite, Trattative, Offerte CPU, Aste, Annunci, Messaggi.', 'Puoi chiedere «niente notifiche di notte» (dalle 23 alle 8).', 'Gli avvisi dell’admin arrivano sempre.']},
     {k: 'crq1', d: '22/12', t: '📝 Nuovi manager: richiesta del club', img: 'nov/richiesta-club.jpg', li: ['Chi entra adesso sceglie tra i club liberi permessi dal suo patentino.', 'Manda la richiesta all’admin, con due righe se vuole.', 'L’admin accetta o rifiuta: arriva una notifica.', 'Se accetta, il club è suo e il gioco si apre da solo.']},
     {k: 'inj2', d: '22/12', t: '🚑 Due tipi di infortunio', img: '', li: ['🩹 Acciacco: la partita si ferma 30 secondi, decidi tu se lasciarlo in campo (rende di meno) o cambiarlo.', '🚑 Infortunio grave: esce in ambulanza, la partita si ferma 60 secondi e devi scegliere chi entra.', 'Se non scegli, il cambio lo fa il vice.', 'Le pause per infortunio non contano tra le 3 pause tattiche.']},
+    {k: 'nc1', d: '23/12', t: '🏆 Coppe nazionali con le regole vere', img: '', li: ['Coppa Italia, Coppa Italia Serie C e Serie D, FA Cup, Carabao Cup, Copa del Rey, DFB-Pokal, Coupe de France e le coppe di tutti gli altri paesi.', 'Chi entra in quale turno, gironi e andata e ritorno come nella realtà. Tabelloni uguali per tutti.', 'Si gioca alle 11:00 (di solito lunedì e venerdì): la tua partita la giochi in diretta, se non ci sei gioca il vice.', 'Le trovi in Leghe → Coppe nazionali e in Home quando tocca a te.']},
     {k: 'ko1', d: '23/12', t: '🕐 Orari fissi: tutti in campo insieme', img: '', li: ['Come Top Eleven: il campionato si gioca alle 13:00 in tutti i campionati, una giornata al giorno.', 'Si parte dalla giornata di domani; oggi restano gli orari di prima.', 'In arrivo: coppe nazionali vere alle 11:00 (lunedì e venerdì) e coppe europee alle 16:00 dalla 2ª stagione.']},
     {k: 'val1', d: '23/12', t: '💶 Valori più realistici nelle leghe minori', img: '', li: ['In Serie B, C, D e negli altri campionati minori i giocatori valgono di più: in Serie C un giocatore medio vale circa 200.000 €, i migliori fino a 800.000 €.', 'Le offerte che ricevi non cambiano più quando apri la trattativa.']},
     {k: 'sl1', d: '22/12', t: '🎮 Offline: mercato libero', img: '', li: ['Nella carriera offline puoi comprare e vendere senza limiti: niente tetto di acquisti e niente minimo o massimo di giocatori.', 'Tutte le novità della partita valgono anche offline.']},
@@ -11215,6 +11217,214 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
       <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:6px"><span>⚽ Campionato (tutti i giorni)</span>${inp('koLi', koL())}<span>🏆 Coppe nazionali (lunedì e venerdì)</span>${inp('koCi', window.koC())}<span>🌟 Coppe europee (mar, mer, gio · dalla 2ª stagione)</span>${inp('koEi', window.koE())}</div>
       <button class="btn g" id="koS" style="margin-top:10px;width:100%">💾 Salva gli orari</button>`;
     m.appendChild(b); b.querySelector('#koS').onclick = async () => { const L = b.querySelector('#koLi').value, C = b.querySelector('#koCi').value, E = b.querySelector('#koEi').value; if (![L, C, E].every(x => /^\d\d:\d\d$/.test(x))) return toast('Orari non validi'); if (await siteSave({koL: L, koC: C, koE: E})){ SITE.koL = L; SITE.koC = C; SITE.koE = E; toast('🕐 Orari salvati: valgono per tutti'); window.schedFixed(); } }; }
+}
+</script>
+<script>
+/* ===== b20261234f: COPPE NAZIONALI CON LE REGOLE VERE =====
+   Tabelloni, sorteggi e risultati uguali per tutti: tutto dipende solo da stagione, coppa, turno e forza di base dei club (CLUBAVG).
+   Le partite dei manager si giocano in diretta all'orario delle coppe (koC, lunedì e venerdì; EFL Trophy mercoledì);
+   il risultato ufficiale va sul server (gioco_res id nc-…, vince il primo). Senza risultato, 40 minuti dopo il calcio d'inizio vale quello del vice (seme fisso). */
+{
+  const LGS = () => FCW.leagues;
+  const lgOf = ci => FCW.leagues[FCW.clubs[ci][1]];
+  const stB = ci => (typeof CLUBAVG !== 'undefined' && CLUBAVG[ci] != null ? CLUBAVG[ci] : (typeof BASE !== 'undefined' ? BASE : 60));
+  const lvOf = l => (LV[l] != null ? LV[l] : /^Serie C/.test(l) ? 60 : /^Serie D/.test(l) ? 53 : 58);
+  const clubsOf = l => { const li = FCW.leagues.indexOf(l); if (li < 0) return []; const o = []; FCW.clubs.forEach((c, ci) => { if (c[1] === li) o.push(ci); }); return o.sort((a, b) => stB(b) - stB(a) || a - b); };
+  const pick = (re, from, to) => { const L = LGS().filter(l => typeof re === 'string' ? l === re : re.test(l)); let all = []; L.forEach(l => all = all.concat(clubsOf(l))); all.sort((a, b) => stB(b) - stB(a) || a - b); return all.slice(from || 0, to == null ? 9999 : to); };
+  /* st: [nome, gare (1/2), opzioni {grp, q, best, neu}] · src: [[squadre, turno d'ingresso]] · home: hi = in casa la migliore, lo = in casa la squadra di categoria più bassa, dr = sorteggio */
+  const KO = (n, legs, o) => [n, legs || 1, o || {}];
+  const CUPS = [
+    {k: 'ci', p: '🇮🇹 Italia', nm: 'Coppa Italia', e: '🇮🇹', w: 'Serie A', home: 'hi', d: [1, 5], st: [KO('Turno preliminare'), KO('Trentaduesimi'), KO('Sedicesimi'), KO('Ottavi'), KO('Quarti'), KO('Semifinali', 2), KO('Finale', 1, {neu: 1})],
+      src: () => { const A = clubsOf('Serie A'), B = clubsOf('Serie B'), C = pick(/^Serie C/, 0, 4); return [[A.slice(0, 8), 3], [A.slice(8).concat(B.slice(0, 16)), 1], [B.slice(16).concat(C), 0]]; },
+      txt: 'Serie A, Serie B e le 4 migliori di Serie C (44 squadre). Le ultime 4 di B e le 4 di C giocano il turno preliminare; le altre di B e le ultime 12 di A entrano ai trentaduesimi; le prime 8 di A (teste di serie) entrano agli ottavi. Gare secche in casa della squadra con il ranking più alto, semifinali andata e ritorno (ritorno in casa della migliore), finale secca in campo neutro.'},
+    {k: 'cic', p: '🇮🇹 Italia', nm: 'Coppa Italia Serie C', e: '🔵', home: 'dr', d: [1, 5], st: [KO('Primo turno'), KO('Secondo turno'), KO('Ottavi'), KO('Quarti'), KO('Semifinali', 2), KO('Finale', 2)],
+      src: () => { const C = pick(/^Serie C/).slice(4); return [[C.slice(0, 4), 1], [C.slice(4), 0]]; },
+      txt: 'Le squadre di Serie C che non giocano la Coppa Italia. Le 4 teste di serie entrano al secondo turno. Gare secche fino ai quarti, semifinali e finale andata e ritorno. Chi vince va ai playoff di Serie C.'},
+    {k: 'cid', p: '🇮🇹 Italia', nm: 'Coppa Italia Serie D', e: '🟢', home: 'dr', d: [1, 5], st: [KO('Turno preliminare'), KO('Primo turno'), KO('Trentaduesimi'), KO('Sedicesimi'), KO('Ottavi'), KO('Quarti'), KO('Semifinali', 2), KO('Finale', 2)],
+      src: () => { const D = pick(/^Serie D/); return [[D.slice(0, 94), 1], [D.slice(94), 0]]; },
+      txt: 'Tutte le 162 squadre di Serie D: 68 giocano il turno preliminare, le altre 94 entrano al primo turno. Gare secche con i rigori subito in caso di pareggio, semifinali e finale andata e ritorno.'},
+    {k: 'fa', p: '🏴 Inghilterra', nm: 'FA Cup', e: '🏴', w: 'Premier League', home: 'dr', d: [1, 5], st: [KO('Primo turno'), KO('Secondo turno'), KO('Terzo turno'), KO('Quarto turno'), KO('Quinto turno'), KO('Quarti'), KO('Semifinali', 1, {neu: 1}), KO('Finale', 1, {neu: 1})],
+      src: () => [[clubsOf('Premier League').concat(clubsOf('EFL Championship')), 2], [clubsOf('EFL League One').concat(clubsOf('EFL League Two')), 0]],
+      txt: 'Tutte le 92 squadre. League One e League Two entrano al primo turno, Premier League e Championship al terzo turno. Sorteggio libero, gare secche senza replay, semifinali e finale a Wembley (campo neutro). Si gioca il lunedì e il venerdì.'},
+    {k: 'efl', p: '🏴 Inghilterra', nm: 'Carabao Cup', e: '🏆', home: 'dr', d: [6, 0], st: [KO('Primo turno'), KO('Secondo turno'), KO('Terzo turno'), KO('Quarto turno'), KO('Quarti'), KO('Semifinali', 2), KO('Finale', 1, {neu: 1})],
+      src: () => { const P = clubsOf('Premier League'); return [[P.slice(0, 8), 2], [P.slice(8), 1], [clubsOf('EFL Championship').concat(clubsOf('EFL League One'), clubsOf('EFL League Two')), 0]]; },
+      txt: 'Tutte le 92 squadre. Championship, League One e League Two dal primo turno, le squadre di Premier dal secondo, le 8 impegnate in Europa dal terzo. Gare secche, semifinali andata e ritorno, finale a Wembley. Si gioca il sabato e la domenica.'},
+    {k: 'eflt', p: '🏴 Inghilterra', nm: 'EFL Trophy', e: '🥉', home: 'dr', d: [2, 3], st: [KO('Fase a gironi', 1, {grp: 4, q: 2, best: 8}), KO('Secondo turno'), KO('Terzo turno'), KO('Quarti'), KO('Semifinali'), KO('Finale', 1, {neu: 1})],
+      src: () => [[clubsOf('EFL League One').concat(clubsOf('EFL League Two')), 0]],
+      txt: 'Le 48 squadre di League One e League Two. Fase a gironi da 4 (passano le prime 2 di ogni girone e le 8 migliori terze), poi gare secche fino alla finale a Wembley. Si gioca il martedì e il mercoledì (League One e League Two non giocano in Europa).'},
+    {k: 'cdr', p: '🇪🇸 Spagna', nm: 'Copa del Rey', e: '🇪🇸', w: 'LaLiga', home: 'lo', d: [1, 5], st: [KO('Primo turno'), KO('Secondo turno'), KO('Sedicesimi'), KO('Ottavi'), KO('Quarti'), KO('Semifinali', 2), KO('Finale', 1, {neu: 1})],
+      src: () => { const L = clubsOf('LaLiga'); return [[L.slice(0, 4), 2], [L.slice(4).concat(clubsOf('LaLiga 2')), 0]]; },
+      txt: 'LaLiga e LaLiga 2. Le 4 squadre della Supercopa entrano ai sedicesimi. Gare secche in casa della squadra di categoria più bassa, semifinali andata e ritorno, finale in campo neutro.'},
+    {k: 'dfb', p: '🇩🇪 Germania', nm: 'DFB-Pokal', e: '🇩🇪', w: 'Bundesliga', home: 'lo', d: [1, 5], st: [KO('Primo turno'), KO('Secondo turno'), KO('Ottavi'), KO('Quarti'), KO('Semifinali'), KO('Finale', 1, {neu: 1})],
+      src: () => [[clubsOf('Bundesliga').concat(clubsOf('Bundesliga 2'), clubsOf('3. Liga')), 0]],
+      txt: 'Bundesliga, 2. Bundesliga e 3. Liga. Tutte gare secche: in casa gioca la squadra di categoria più bassa. Finale a Berlino.'},
+    {k: 'cdf', p: '🇫🇷 Francia', nm: 'Coupe de France', e: '🇫🇷', w: 'Ligue 1', home: 'lo', d: [1, 5], st: [KO('Settimo turno'), KO('Trentaduesimi'), KO('Sedicesimi'), KO('Ottavi'), KO('Quarti'), KO('Semifinali'), KO('Finale', 1, {neu: 1})],
+      src: () => [[clubsOf('Ligue 1'), 1], [clubsOf('Ligue 2'), 0]],
+      txt: 'Ligue 2 entra al settimo turno, Ligue 1 ai trentaduesimi. Tutte gare secche in casa della squadra di categoria più bassa, finale allo Stade de France.'},
+    {k: 'tdp', p: '🇵🇹 Portogallo', nm: 'Taça de Portugal', e: '🇵🇹', w: 'Liga Portugal', home: 'lo', d: [1, 5], st: [KO('Quarto turno'), KO('Ottavi'), KO('Quarti'), KO('Semifinali', 2), KO('Finale', 1, {neu: 1})], src: () => [[clubsOf('Liga Portugal'), 0]],
+      txt: 'Gare secche, semifinali andata e ritorno, finale al Jamor.'},
+    {k: 'knvb', p: '🇳🇱 Olanda', nm: 'KNVB Beker', e: '🇳🇱', w: 'Eredivisie', home: 'dr', d: [1, 5], st: [KO('Primo turno'), KO('Ottavi'), KO('Quarti'), KO('Semifinali'), KO('Finale', 1, {neu: 1})], src: () => [[clubsOf('Eredivisie'), 0]], txt: 'Tutte gare secche, finale al De Kuip.'},
+    {k: 'scc', p: '🏴 Scozia', nm: 'Scottish Cup', e: '🏴', w: 'Scottish Premiership', home: 'dr', d: [1], st: [KO('Quarto turno'), KO('Quinto turno'), KO('Quarti'), KO('Semifinali', 1, {neu: 1}), KO('Finale', 1, {neu: 1})], src: () => [[clubsOf('Scottish Premiership'), 0]], txt: 'Gare secche, semifinali e finale a Hampden Park. Si gioca il lunedì.'},
+    {k: 'slc', p: '🏴 Scozia', nm: 'Scottish League Cup', e: '🥈', home: 'dr', d: [5], st: [KO('Fase a gironi', 1, {grp: 4, q: 2}), KO('Quarti'), KO('Semifinali', 1, {neu: 1}), KO('Finale', 1, {neu: 1})],
+      src: () => { const S2 = clubsOf('Scottish Premiership'); return [[S2.slice(0, 4), 1], [S2.slice(4), 0]]; }, txt: 'Fase a gironi (passano le prime 2), le 4 squadre impegnate in Europa entrano ai quarti. Semifinali e finale a Hampden Park. Si gioca il venerdì.'},
+    {k: 'tkc', p: '🇹🇷 Turchia', nm: 'Türkiye Kupası', e: '🇹🇷', w: 'Trendyol Süper Lig', home: 'dr', d: [1, 5], st: [KO('Fase a gironi', 1, {grp: 4, q: 2}), KO('Quarti'), KO('Semifinali'), KO('Finale', 1, {neu: 1})],
+      src: () => [[clubsOf('Trendyol Süper Lig').slice(0, 16), 0]], txt: 'Fase a gironi da 4 squadre (passano le prime 2), poi quarti, semifinali e finale secca.'}
+  ];
+  /* una coppa nazionale per gli altri paesi */
+  [['🇧🇪 Belgio', '1A Pro League', 'Croky Cup'], ['🇦🇹 Austria', 'Ö. Bundesliga', 'ÖFB-Cup'], ['🇨🇭 Svizzera', 'Brack Super League', 'Coppa Svizzera'], ['🇩🇰 Danimarca', 'SUPERLIGA', 'DBU Pokalen'], ['🇳🇴 Norvegia', 'Eliteserien', 'NM Cupen'], ['🇵🇱 Polonia', 'Ekstraklasa', 'Puchar Polski'], ['🇸🇦 Arabia Saudita', 'ROSHN Saudi League', 'King’s Cup'], ['🇺🇸 Stati Uniti', 'MLS', 'US Open Cup'], ['🇦🇷 Argentina', 'LPF', 'Copa Argentina'], ['🇰🇷 Corea del Sud', 'K League 1', 'Korea Cup'], ['🇨🇳 Cina', 'CSL', 'Chinese FA Cup'], ['🇦🇺 Australia', 'Isuzu UTE A League', 'Australia Cup'], ['🇮🇪 Irlanda', "SSE Airtricity Men's Premier Division", 'FAI Cup'], ['🇮🇳 India', 'ISL', 'Super Cup']].forEach(([p, l, nm], j) => {
+    CUPS.push({k: 'x' + j, p, nm, e: '🏆', w: l, home: 'dr', d: [1, 5], st: [KO('Primo turno'), KO('Ottavi'), KO('Quarti'), KO('Semifinali'), KO('Finale', 1, {neu: l === 'LPF' ? 0 : 1})], src: () => [[clubsOf(l), 0]], txt: l === 'LPF' ? 'Tutte gare secche in campo neutro, come la Copa Argentina vera.' : 'Gare secche a sorteggio, finale in campo neutro.'}); });
+  CUPS.push({k: 'svc', p: '🇸🇪 Svezia', nm: 'Svenska Cupen', e: '🇸🇪', w: 'Allsvenskan', home: 'dr', d: [1, 5], st: [KO('Fase a gironi', 1, {grp: 4, q: 1}), KO('Semifinali'), KO('Finale', 1, {neu: 1})], src: () => [[clubsOf('Allsvenskan'), 0]], txt: 'Fase a gironi da 4 squadre (passano le vincitrici), poi semifinali e finale secca.'});
+  window.NCUPS = CUPS;
+  const live = () => CUPS.filter(c => { try { return c.src().reduce((a, x) => a + x[0].length, 0) >= 4; } catch { return false; } });
+
+  /* ---------- giorni delle coppe ---------- */
+  const SEA = () => (S && S.season) || 1;
+  const NR = () => (S && S.fix && S.fix.length) || 38;
+  const onlineCal = () => !SOLO && typeof SCHED !== 'undefined' && SCHED && SCHED.days && SCHED.days.length && typeof REAL !== 'undefined' && REAL;
+  const koCt = () => (typeof window.koC === 'function' ? window.koC() : '11:00');
+  /* giornata da cui partono le coppe: 1ª stagione online dal 25/12/2026, poi dalla 2ª giornata */
+  const r0Of = () => { if (onlineCal()){ if (SITE && SITE.ncR0 != null && SITE.ncS === REAL.s) return +SITE.ncR0; if (SEA() === 1){ const t0 = new Date(2026, 11, 25).getTime(); for (let r = 0; r < NR(); r++){ const t = dayTs(r); if (t && t >= t0) return r; } } return 1; }
+    S.ncR0 = S.ncR0 || {}; if (S.ncR0[SEA()] == null){ S.ncR0[SEA()] = Math.max(1, (S.round || 0) + 1); try { save(); } catch {} } return S.ncR0[SEA()]; };
+  const wdOf = r => onlineCal() ? new Date(dayTs(r)).getDay() : (r % 7 + 1) % 7; /* offline: giornata 0 = lunedì */
+  const koOf = r => { if (!onlineCal()) return null; const [h, m] = koCt().split(':').map(Number), d = new Date(dayTs(r)); d.setHours(h, m, 0, 0); return d.getTime(); };
+  window.ncKoOf = koOf;
+  function dateList(c){ const r0 = r0Of(), last = NR() - 2, A = [], B = []; for (let r = r0; r <= last; r++){ (c.d.includes(wdOf(r)) ? A : B).push(r); } return {A, B}; }
+
+  /* ---------- risultati: ufficiali dal server o con seme fisso ---------- */
+  const NCR = window.NCR = window.NCR || {}; /* id → {hg, ag, pen} */
+  const loc = () => (S.ncr = S.ncr || {});
+  const resOf = id => NCR[id] || loc()[id] || null;
+  const isMg = ci => { try { if (SOLO) return ci === MYCI(); return !!TAKEN[ci]; } catch { return false; } };
+  const goals = (id, a, b, neu) => { const r = seedR('ncg' + id), g = (x, y, h) => { const lam = Math.max(.25, 1.3 + (x - y) * .065 + (h ? .22 : 0)); let k = 0, p = Math.exp(-lam), s = p; const u = r(); while (u > s && k < 7){ k++; p *= lam / k; s += p; } return k; }; return [g(stB(a), stB(b), !neu), g(stB(b), stB(a), 0)]; };
+  const penW = (id, a, b) => (seedR('ncp' + id)() < .5 + (stB(a) - stB(b)) * .012 ? a : b);
+  const mid = (c, s, j, a, b) => `nc-${SEA()}-${c.k}-${s}-${j}-${a}-${b}`;
+  /* stato di una gara: 0 da giocare, 1 in corso, 2 finita */
+  const GR = 40 * 6e4;
+  function when(r){ if (onlineCal()){ const ko = koOf(r), now = Date.now(); if (now < ko) return 0; if (now < ko + 15 * 6e4) return 1; return 2; } return (S.round || 0) > r ? 2 : (S.round || 0) === r ? 1 : 0; }
+  function scoreOf(c, s, j, a, b, r, neu, force){ const id = mid(c, s, j, a, b), R = resOf(id); if (R) return {id, x: R.hg, y: R.ag, off: 1, pen: R.pen};
+    const w = force ? 2 : when(r), mg = isMg(a) || isMg(b);
+    if (!mg){ if (w < 2 && !(w === 1 && !onlineCal())) return {id, live: w === 1}; const [x, y] = goals(id, a, b, neu); return {id, x, y}; }
+    /* partita di un manager senza risultato: dopo 40 minuti (offline: giornata passata) gioca il vice */
+    const late = force || (onlineCal() ? Date.now() > koOf(r) + GR : (S.round || 0) > r);
+    if (!late) return {id, live: w === 1, mg: 1}; const [x, y] = goals(id, a, b, neu); return {id, x, y, vice: 1}; }
+
+  /* ---------- costruzione del tabellone (stessa per tutti) ---------- */
+  const CACHE = {};
+  function build(c, force){ const key = c.k + '|' + SEA() + '|' + (force ? 1 : 0) + '|' + Object.keys(NCR).length + '|' + Object.keys(loc()).length + '|' + (S.round || 0) + '|' + Math.floor(Date.now() / 30000) + '|' + r0Of();
+    if (CACHE[c.k] && CACHE[c.k].key === key) return CACHE[c.k].v;
+    const src = c.src(), E = c.st.map(() => []); src.forEach(([L, at]) => L.forEach(ci => E[at].push(ci)));
+    /* quante squadre servono a ogni turno, dalla finale indietro */
+    const n = c.st.length, T = Array(n).fill(0); T[n - 1] = 2; for (let s = n - 2; s >= 0; s--){ const o = c.st[s][2]; T[s] = o.grp ? 0 : 2 * (T[s + 1] - E[s + 1].length); }
+    const dl = dateList(c); let lastD = -1; const nextDate = () => { let r = dl.A.find(x => x > lastD); if (r == null) r = dl.B.find(x => x > lastD); if (r == null) r = Math.min(NR() - 1, lastD + 1); lastD = r; return r; };
+    const out = {c, st: [], win: null, done: false}; let alive = [], ok = true;
+    for (let s = 0; s < n; s++){ const [nm, legs, o] = c.st[s], pool = alive.concat(E[s]).sort((a, b) => stB(b) - stB(a) || a - b), S1 = {s, nm, legs, o, M: [], byes: [], dates: [], done: false, groups: null};
+      out.st.push(S1); if (!ok){ continue; }
+      if (s === n - 1 && pool.length < 2){ out.win = pool[0] ?? null; S1.done = true; break; }
+      const rr = seedR('ncd' + SEA() + c.k + s);
+      if (o.grp){ /* fase a gironi: fasce per forza, girone all'italiana di sola andata */
+        const g = Math.max(1, Math.round(pool.length / o.grp)), G = [...Array(g)].map(() => []); pool.forEach((ci, k) => { const row = Math.floor(k / g), col = row % 2 ? g - 1 - (k % g) : k % g; G[col].push(ci); });
+        const md = Math.max(...G.map(x => x.length)) - 1 + (G.some(x => x.length % 2) ? 1 : 0); for (let k = 0; k < md; k++) S1.dates.push(nextDate());
+        S1.groups = G.map((L, gi) => { const tm = L.length % 2 ? L.concat([null]) : L.slice(), nn = tm.length, rounds = []; for (let k = 0; k < nn - 1; k++){ const ro = [tm[0], ...tm.slice(1).map((_, z) => tm[1 + ((z + k) % (nn - 1))])], P = []; for (let z = 0; z < nn / 2; z++){ const a = ro[z], b = ro[nn - 1 - z]; if (a != null && b != null) P.push(k % 2 ? [b, a] : [a, b]); } rounds.push(P); }
+          const res = [], tab = {}; L.forEach(ci => tab[ci] = {ci, g: 0, pt: 0, gf: 0, gs: 0}); let gd = true;
+          rounds.forEach((P, k) => P.forEach(([a, b], z) => { const r = S1.dates[k], sc = scoreOf(c, s, k * 1000 + gi * 10 + z, a, b, r, false, force); const m = {a, b, r, ...sc}; res.push(m); S1.M.push(m); if (sc.x == null){ gd = false; return; } const A = tab[a], B = tab[b]; A.g++; B.g++; A.gf += sc.x; A.gs += sc.y; B.gf += sc.y; B.gs += sc.x; if (sc.x > sc.y) A.pt += 3; else if (sc.x < sc.y) B.pt += 3; else { A.pt++; B.pt++; } }));
+          const rk = Object.values(tab).sort((x, y) => y.pt - x.pt || (y.gf - y.gs) - (x.gf - x.gs) || y.gf - x.gf || stB(y.ci) - stB(x.ci)); return {L, rk, done: gd}; });
+        if (S1.groups.every(x => x.done)){ let q = []; S1.groups.forEach(x => q = q.concat(x.rk.slice(0, o.q).map(z => z.ci))); if (o.best){ const th = S1.groups.map(x => x.rk[o.q]).filter(Boolean).sort((x, y) => y.pt - x.pt || (y.gf - y.gs) - (x.gf - x.gs) || y.gf - x.gf); q = q.concat(th.slice(0, o.best).map(z => z.ci)); } alive = q; S1.done = true; } else ok = false;
+        continue; }
+      const A = T[s + 1] != null && s < n - 1 ? T[s + 1] - E[s + 1].length : 1; let m = Math.max(0, Math.min(Math.floor(pool.length / 2), pool.length - A)); if (s === n - 1) m = 1;
+      if (!m){ alive = pool.slice(); S1.done = true; S1.byes = pool.slice(); continue; }
+      const byes = pool.slice(0, pool.length - 2 * m), play = pool.slice(pool.length - 2 * m); S1.byes = byes;
+      let pairs = []; if (c.home === 'hi'){ for (let k = 0; k < m; k++) pairs.push([play[k], play[2 * m - 1 - k]]); }
+      else { const sh = play.map(ci => [ci, rr()]).sort((x, y) => x[1] - y[1]).map(x => x[0]); for (let k = 0; k < m; k++){ let a = sh[2 * k], b = sh[2 * k + 1]; if (c.home === 'lo'){ const la = lvOf(lgOf(a)), lb = lvOf(lgOf(b)); if (lb < la) [a, b] = [b, a]; } pairs.push([a, b]); } }
+      for (let k = 0; k < legs; k++) S1.dates.push(nextDate());
+      let all = true; const W = [];
+      pairs.forEach(([a, b], j) => { if (legs === 2){ /* andata in casa della più debole (per il ranking), ritorno della più forte */ const hi = stB(a) >= stB(b) ? a : b, lo = hi === a ? b : a; const m1 = {a: lo, b: hi, r: S1.dates[0], ...scoreOf(c, s, j, lo, hi, S1.dates[0], false, force)}, m2 = {a: hi, b: lo, r: S1.dates[1], leg2: 1, ...scoreOf(c, s, j + 500, hi, lo, S1.dates[1], false, force)}; S1.M.push(m1, m2);
+          if (m1.x == null || m2.x == null){ all = false; return; } const ta = m1.y + m2.x, tb = m1.x + m2.y; let w = ta > tb ? hi : tb > ta ? lo : (m2.pen != null ? m2.pen : penW(m2.id, hi, lo)); if (ta === tb) m2.pw = w; m2.agg = [ta, tb]; m2.w = w; W.push(w); }
+        else { const mm = {a, b, r: S1.dates[0], neu: !!o.neu, ...scoreOf(c, s, j, a, b, S1.dates[0], !!o.neu, force)}; S1.M.push(mm); if (mm.x == null){ all = false; return; } let w = mm.x > mm.y ? a : mm.y > mm.x ? b : (mm.pen != null ? mm.pen : penW(mm.id, a, b)); if (mm.x === mm.y) mm.pw = w; mm.w = w; W.push(w); } });
+      if (!all){ ok = false; continue; } S1.done = true; alive = byes.concat(W); if (s === n - 1){ out.win = W[0]; } }
+    out.done = out.win != null; CACHE[c.k] = {key, v: out}; return out; }
+  window.ncBuild = build;
+  window.ncWinner = l => { const c = CUPS.find(x => x.w === l); if (!c) return null; try { return build(c, true).win; } catch { return null; } };
+
+  /* ---------- le mie coppe ---------- */
+  const myCups = () => { let me; try { me = MYCI(); } catch { return []; } return live().filter(c => c.src().some(([L]) => L.includes(me))); };
+  /* prossima gara mia: {c, s, m} */
+  function myNext(){ let me; try { me = MYCI(); if (lmNoClub && lmNoClub() && !SOLO) return null; } catch { return null; } let best = null;
+    myCups().forEach(c => { const B = build(c); B.st.forEach(S1 => S1.M.forEach(m => { if ((m.a === me || m.b === me) && m.x == null){ if (!best || m.r < best.m.r) best = {c, S1, m}; } })); }); return best; }
+  window.ncMyNext = myNext;
+  function myState(c){ const me = MYCI(), B = build(c); if (B.win === me) return '🏆 Vincitore'; for (const S1 of B.st){ if (S1.M.some(m => (m.a === me || m.b === me) && m.x == null)) return `In corsa · ${S1.nm}`; } for (let k = B.st.length - 1; k >= 0; k--){ const S1 = B.st[k]; const L = S1.M.filter(m => (m.a === me || m.b === me) && m.x != null); if (!L.length) continue; if (S1.groups){ if (!S1.done) return `In corsa · ${S1.nm}`; } const last = L[L.length - 1]; if (S1.groups) return `Eliminato nella ${S1.nm}`; if (last.w != null && last.w !== me) return `Eliminato: ${S1.nm}`; return `In corsa · ${S1.nm}`; } const ent = c.src().find(([L]) => L.includes(me)); return ent ? `Entra al turno: ${c.st[ent[1]][0]}` : 'In attesa'; }
+
+  /* ---------- effetti sulla mia squadra (una volta per gara) ---------- */
+  const prize = (c, s) => { const l = lgOf(MYCI()), f = Math.exp((lvOf(l) - 53) * .14); return rndAmt(25000 * f * (1 + s * .6)); };
+  function settle(){ try { if (!S || !S.roster) return; if (!SOLO){ try { if (lmNoClub()) return; } catch {} } const me = MYCI(), D = (S.ncDone = S.ncDone || {}); let ch = 0;
+      myCups().forEach(c => { const B = build(c); B.st.forEach(S1 => S1.M.forEach(m => { if ((m.a !== me && m.b !== me) || m.x == null || D[m.id]) return; D[m.id] = 1; ch = 1; const home = m.a === me, gf = home ? m.x : m.y, ga = home ? m.y : m.x, opp = home ? m.b : m.a, on = FCW.clubs[opp][0];
+        if (m.vice){ try { S.xi.map(P).filter(Boolean).forEach(p => { p.fit = clamp((p.fit ?? 100) - 10, 40, 100); p.gio = (p.gio || 0) + 1; }); } catch {} }
+        let t = `${c.e} ${c.nm} · ${S1.nm}${S1.legs === 2 ? (m.leg2 ? ' (ritorno)' : ' (andata)') : ''}: ${home ? MYN : on} ${m.x}-${m.y} ${home ? on : MYN}${m.pw != null ? ` · rigori: passa ${m.pw === me ? MYN : on}` : ''}${m.vice ? ' (giocata dal vice)' : ''}`;
+        if (m.w != null && !S1.groups){ if (m.w === me){ const pz = prize(c, S1.s) * (B.win === me ? 4 : 1); S.money += pz; t += ` · ${B.win === me ? '🏆 COPPA VINTA!' : 'Passiamo il turno!'} +${fmtM(pz)}`; if (B.win === me){ try { troAdd(c.e, c.nm, {k: 'club'}); } catch {} try { mail('Presidente', `🏆 Abbiamo vinto la ${c.nm}!`, `Mister, che giornata! Premio di ${fmtM(pz)} incassato.${c.w ? ' La prossima stagione giochiamo in Europa (se il nostro campionato ha posti).' : ''}`, null); } catch {} } } else t += ' · Siamo eliminati.'; }
+        try { news(t); } catch {} try { if (!document.querySelector('#hvw.on')) toast(t, 5000); } catch {} })); });
+      if (ch) save(); } catch (e){ console.warn('ncSettle', e); } }
+  window.ncSettle = settle;
+
+  /* ---------- server: risultati ufficiali ---------- */
+  let LDT = 0; async function load(){ if (SOLO || typeof sb === 'undefined' || !sb || Date.now() - LDT < 45000) return; LDT = Date.now(); try { const {data} = await sb.from('docs').select('id,data').eq('col', 'gioco_res').like('id', `nc-${SEA()}-%`).limit(1000); let ch = 0; (data || []).forEach(x => { const d = x.data || {}; if (!NCR[x.id] && d.hg != null){ NCR[x.id] = {hg: +d.hg, ag: +d.ag, pen: d.pen ?? null}; ch = 1; } }); if (ch){ settle(); if (/^(ncup|home|fs_cmp)$/.test(ROUTE)) draw(); } } catch {} }
+  window.ncLoad = load;
+  async function post(id, hg, ag, pen){ loc()[id] = {hg, ag, pen: pen ?? null}; try { save(); } catch {} if (SOLO || !sb || !LMUSER) return; try { await sb.from('docs').upsert({col: 'gioco_res', id, data: {hg, ag, pen: pen ?? null, by: LMUSER.id, ts: Date.now(), nc: 1}}, {onConflict: 'col,id', ignoreDuplicates: true}); LDT = 0; await load(); } catch {} }
+  window.ncPost = post;
+  /* risultato del vice per le partite dei manager senza risultato: lo scrive il primo che lo vede */
+  async function heal(){ if (SOLO || !sb || !LMUSER) return; try { let n = 0; for (const c of live()){ const B = build(c); for (const S1 of B.st) for (const m of S1.M){ if (m.vice && !NCR[m.id] && n < 6){ n++; await post(m.id, m.x, m.y, m.pw ?? null); } } } } catch {} }
+
+  /* ---------- giocare la mia partita di coppa (diretta, come le altre) ---------- */
+  function ncPlay(){ const N = myNext(); if (!N) return toast('Nessuna partita di coppa da giocare'); const {c, S1, m} = N, me = MYCI(), home = m.a === me, opp = home ? m.b : m.a;
+    if (onlineCal()){ const ko = koOf(m.r); if (Date.now() > ko + GR) return toast('Partita già chiusa: l’ha giocata il vice'); if (Date.now() < ko - 3 * 36e5) return toast(`${c.nm}: calcio d’inizio ${fmtDL(ko)}. Il prepartita si apre 3 ore prima.`, 5000); }
+    else if ((S.round || 0) < m.r) return toast(`${c.nm}: si gioca prima della ${m.r + 1}ª giornata`, 4000);
+    if (isMg(opp) && !SOLO) return ncShared(N);
+    if (S.xi.filter(id => avail(P(id))).length < 11){ try { autoXI(); } catch {} }
+    S.next = {...oppSquad(-1, euRow(opp)), home, oi: -1, eu: {k: 'nc', i: S1.s}, comp: `${c.e} ${c.nm} · ${S1.nm}`}; save();
+    const mm = {k: 'nc', i: S1.s}; if (!hvLocalEu(mm, home, opp)) return toast('Non riesco ad aprire la partita');
+    const D = HV.cur && HV.cur.D; if (D){ D.nc = {id: m.id, c: c.k, s: S1.s, a: m.a, b: m.b, neu: !!m.neu, leg2: !!m.leg2}; if (onlineCal()){ const ko = koOf(m.r); if (ko > Date.now()) D.ko = ko; } try { hvPaint(true); } catch {} } }
+  window.ncPlay = ncPlay;
+  /* manager contro manager: partita condivisa sul server (la crea il primo che entra) */
+  async function ncShared(N){ const {c, S1, m} = N, did = 'ncl-' + m.id; try { toast('Preparo la partita di coppa…'); let D = null; try { const {data} = await sb.from('docs').select('data').eq('col', 'gioco_hvh').eq('id', did).maybeSingle(); D = data && data.data; } catch {}
+      if (!D){ try { LASTPREP = ''; window.PREPD = null; await prepPublish(); } catch {} const uh = TAKEN[m.a], ua = TAKEN[m.b], [ph, pa] = await Promise.all([uh === LMUSER.id && window.PREPD ? window.PREPD : prepOf(uh), ua === LMUSER.id && window.PREPD ? window.PREPD : prepOf(ua)]);
+        const row = ci => { const n = FCW.clubs[ci][0], k = COLS[n] || ['#1e5aa8', '#ffffff']; return [n, k[0], k[1], '', '']; }, ko = koOf(m.r) || Date.now() + 60000;
+        D = {r: 0, hi: -1, ai: -1, ko: Math.max(ko, Date.now() + 30000), sec: HV.SEC, ht: HV.HT, hn: row(m.a), an: row(m.b), uh, ua, h: hvPrepSnap(ph && ph.xi ? ph : null, ph && ph.xi ? -1 : 'eu', {sq: {eu: oppSquad(-1, euRow(m.a))}, sv: {eu: Math.round(stB(m.a))}}), a: hvPrepSnap(pa && pa.xi ? pa : null, pa && pa.xi ? -1 : 'eu', {sq: {eu: oppSquad(-1, euRow(m.b))}, sv: {eu: Math.round(stB(m.b))}}), pu: [], ts: Date.now(), ncs: {id: m.id, c: c.k, s: S1.s, a: m.a, b: m.b, neu: !!m.neu}};
+        await sb.from('docs').upsert({col: 'gioco_hvh', id: did, data: D}, {onConflict: 'col,id', ignoreDuplicates: true}); const {data} = await sb.from('docs').select('data').eq('col', 'gioco_hvh').eq('id', did).maybeSingle(); D = (data && data.data) || D; }
+      hvOpenDoc({id: did, ...D}); } catch (e){ console.warn('ncShared', e); toast('Non riesco ad aprire la partita di coppa, riprova'); } }
+  { const s1 = hvSettle; hvSettle = function(D){ if (D && (D.ncs || D.nc)) return; return s1.apply(this, arguments); }; }
+  { const p1 = hvPost; hvPost = async function(D, st){ const N = D && (D.nc || D.ncs); if (N && st && st.g){ if (D.local){ if (D.done) return; D.done = 1; }
+        const pen = st.g[0] === st.g[1] && !N.leg2 ? (seedR('ncp' + N.id)() < .5 + (stB(N.a) - stB(N.b)) * .012 ? N.a : N.b) : null; await post(N.id, st.g[0], st.g[1], pen);
+        if (D.local){ try { const meS = D.me != null ? D.me : 0; S.xi.map(P).filter(Boolean).forEach(p => { p.fit = clamp((p.fit ?? 100) - 12, 40, 100); p.gio = (p.gio || 0) + 1; }); } catch {} S.next = null; try { const x = hvLocGet(); if (x && x.D.id === D.id) localStorage.removeItem(hvLocKey()); } catch {} }
+        CACHE[N.c] = null; settle(); save(); try { draw(); } catch {} return; } return p1.apply(this, arguments); }; }
+
+  /* ---------- vista 🏆 Coppe nazionali ---------- */
+  const nmC = ci => { const n = esc(FCW.clubs[ci][0]); return isMg(ci) && !SOLO ? `${n} <span class="ncMg">🧑‍💼</span>` : ci === (() => { try { return MYCI(); } catch { return -1; } })() ? `<b>${n}</b>` : n; };
+  const dtx = r => { if (onlineCal()){ const t = koOf(r); return new Date(t).toLocaleDateString('it-IT', {weekday: 'short', day: 'numeric', month: 'numeric'}) + ' ' + koCt(); } return `prima della ${r + 1}ª giornata`; };
+  function mRow(m, me){ const sc = m.x != null ? `${m.x}-${m.y}` : m.live ? '🔴' : 'vs', mine = m.a === me || m.b === me;
+    return `<div class="ncm${mine ? ' me' : ''}"><div class="h ${m.w === m.a && m.x != null ? 'w' : ''}">${nmC(m.a)}</div><div class="s">${sc}${m.pw != null ? `<small>rig. ${esc(FCW.clubs[m.pw][0].slice(0, 10))}</small>` : ''}${m.agg ? `<small>tot. ${m.agg[0]}-${m.agg[1]}</small>` : ''}${m.vice ? '<small>vice</small>' : ''}</div><div class="${m.w === m.b && m.x != null ? 'w' : ''}">${nmC(m.b)}</div></div>`; }
+  VIEWS.ncup = v => { const me = (() => { try { return MYCI(); } catch { return -1; } })(), L = live(), P = [...new Set(L.map(c => c.p))]; load();
+    const mine = myCups(); if (SUB.ncp == null || !P.includes(SUB.ncp)) SUB.ncp = mine.length ? mine[0].p : P[0]; const CC = L.filter(c => c.p === SUB.ncp); if (!CC.some(c => c.k === SUB.ncc)) SUB.ncc = (CC.find(c => mine.includes(c)) || CC[0] || {}).k;
+    const c = L.find(x => x.k === SUB.ncc), B = c ? build(c) : null, N = myNext();
+    const nextH = N ? (() => { const {c: c2, S1, m} = N, home = m.a === me, opp = home ? m.b : m.a, ko = onlineCal() ? koOf(m.r) : null, canPlay = onlineCal() ? (Date.now() >= ko - 3 * 36e5 && Date.now() < ko + GR) : (S.round || 0) >= m.r;
+      return `<div class="ncN"><div class="t">${c2.e} ${esc(c2.nm)} · ${esc(S1.nm)}${S1.legs === 2 ? (m.leg2 ? ' · ritorno' : ' · andata') : ''}</div><div class="v">${home ? esc(MYN) + ' - ' + esc(FCW.clubs[opp][0]) : esc(FCW.clubs[opp][0]) + ' - ' + esc(MYN)}${m.neu ? ' <small>(campo neutro)</small>' : ''}</div><div class="d">🗓️ ${dtx(m.r)}</div>${canPlay ? '<button class="btn g" id="ncGo">⚽ Gioca la partita di coppa</button>' : `<div class="hint">${onlineCal() ? 'Il prepartita si apre 3 ore prima del calcio d’inizio.' : 'Si gioca quando arrivi a quella giornata.'} Se non giochi, gioca il vice.</div>`}</div>`; })() : '';
+    const myH = mine.length ? `<div class="card ncBox"><h3>🏆 Le tue coppe</h3>${mine.map(c2 => `<div class="ncMy" data-ncc="${c2.k}" data-ncp="${esc(c2.p)}"><span>${c2.e} ${esc(c2.nm)}</span><b>${esc(myState(c2))}</b></div>`).join('')}${nextH}</div>` : '';
+    const stH = B ? B.st.map(S1 => { if (!S1.M.length && !S1.byes.length && !S1.groups) return ''; const dd = S1.dates.length ? S1.dates.map(dtx).join(' · ') : '';
+      if (S1.groups) return `<div class="card ncBox"><h3>${esc(S1.nm)}</h3><div class="hint">${dd}</div>${S1.groups.map((g, gi) => `<div class="ncG"><b>Girone ${String.fromCharCode(65 + gi)}</b><table>${g.rk.map((x, k) => `<tr class="${k < S1.o.q ? 'q' : ''}"><td>${k + 1}</td><td>${nmC(x.ci)}</td><td>${x.g}</td><td>${x.gf}-${x.gs}</td><td><b>${x.pt}</b></td></tr>`).join('')}</table></div>`).join('')}<details><summary>Tutte le partite dei gironi</summary>${S1.M.map(m => mRow(m, me)).join('')}</details></div>`;
+      const mm = S1.M.slice().sort((x, y) => ((y.a === me || y.b === me) ? 1 : 0) - ((x.a === me || x.b === me) ? 1 : 0) || ((isMg(y.a) || isMg(y.b)) ? 1 : 0) - ((isMg(x.a) || isMg(x.b)) ? 1 : 0)), many = mm.length > 24;
+      return `<div class="card ncBox"><h3>${esc(S1.nm)}${S1.legs === 2 ? ' · andata e ritorno' : ''}${S1.o.neu ? ' · campo neutro' : ''}</h3><div class="hint">${dd}${S1.byes.length && S1.M.length ? ` · ${S1.byes.length} squadre entrano al turno dopo` : ''}</div>${(many ? mm.slice(0, 16) : mm).map(m => mRow(m, me)).join('')}${many ? `<details><summary>Altre ${mm.length - 16} partite</summary>${mm.slice(16).map(m => mRow(m, me)).join('')}</details>` : ''}${!S1.M.length && S1.byes.length ? '<div class="hint">Nessuna partita: tutte passano al turno dopo.</div>' : ''}</div>`; }).join('') : '';
+    v.innerHTML = `<h1>🏆 Coppe nazionali</h1>${myH}<div class="ncChips">${P.map(p => `<button class="${p === SUB.ncp ? 'on' : ''}" data-ncp2="${esc(p)}">${esc(p)}</button>`).join('')}</div><div class="ncChips">${CC.map(x => `<button class="${x.k === SUB.ncc ? 'on' : ''}" data-ncc2="${x.k}">${x.e} ${esc(x.nm)}</button>`).join('')}</div>
+      ${c ? `<div class="card ncBox"><div class="hint" style="margin:0">${esc(c.txt)}</div>${B && B.win != null ? `<div class="ncWin">🏆 Vince la ${esc(c.nm)}: <b>${nmC(B.win)}</b></div>` : ''}</div>` : ''}${stH}`;
+    v.querySelectorAll('[data-ncp2]').forEach(b => b.onclick = () => { SUB.ncp = b.dataset.ncp2; SUB.ncc = null; draw(); });
+    v.querySelectorAll('[data-ncc2]').forEach(b => b.onclick = () => { SUB.ncc = b.dataset.ncc2; draw(); });
+    v.querySelectorAll('[data-ncc]').forEach(b => b.onclick = () => { SUB.ncp = b.dataset.ncp; SUB.ncc = b.dataset.ncc; draw(); });
+    const g = v.querySelector('#ncGo'); if (g) g.onclick = ncPlay; };
+  try { const cm = FCS.find(x => x[0] === 'cmp'); if (cm && !cm[3].some(x => x[3] === 'ncup')) cm[3].splice(1, 0, ['Coppe nazionali', () => { const N = myNext(); return N ? `${N.c.nm}: ${N.S1.nm}` : 'Coppa Italia, FA Cup, Copa del Rey e le altre'; }, null, 'ncup']); } catch {}
+  /* Home: la prossima partita di coppa */
+  const H0 = VIEWS.home; VIEWS.home = function(v){ const out = H0.apply(this, arguments); try { if (!SOLO && lmNoClub()) return out; const N = myNext(); if (!N || v.querySelector('.hmNc')) return out; const {c, S1, m} = N, me = MYCI(), home = m.a === me, opp = home ? m.b : m.a, ko = onlineCal() ? koOf(m.r) : null;
+      const soon = onlineCal() ? Date.now() >= ko - 864e5 : (S.round || 0) >= m.r - 1; if (!soon) return out; const canPlay = onlineCal() ? (Date.now() >= ko - 3 * 36e5 && Date.now() < ko + GR) : (S.round || 0) >= m.r;
+      const d = document.createElement('div'); d.className = 'hmNc'; d.innerHTML = `<div class="t">${c.e} ${esc(c.nm)} · ${esc(S1.nm)}</div><div class="v">${home ? esc(MYN) : esc(FCW.clubs[opp][0])} - ${home ? esc(FCW.clubs[opp][0]) : esc(MYN)}</div><div class="d">🗓️ ${dtx(m.r)}</div><div class="b">${canPlay ? '<button class="btn g" data-ncgo>⚽ Gioca la coppa</button>' : ''}<button class="btn" data-ncv>🏆 Tabellone</button></div>`;
+      const h = v.querySelector('.hmPrep') || v.querySelector('h1'); if (h) h.after(d); else v.prepend(d); d.querySelector('[data-ncv]').onclick = () => go('ncup'); const gb = d.querySelector('[data-ncgo]'); if (gb) gb.onclick = ncPlay; } catch (e){ console.warn('hmNc', e); } return out; };
+  /* offline: la partita di coppa non giocata prima della giornata la gioca il vice (settle a ogni giornata) */
+  setInterval(() => { try { if (document.hidden) return; load(); settle(); heal(); } catch {} }, 30000); setTimeout(() => { try { load(); settle(); } catch {} }, 6000);
+  const CSS = document.createElement('style'); CSS.textContent = `.ncBox{padding:12px!important}.ncBox h3{margin:0 0 6px;font-size:15px}.ncMy span{min-width:0}.ncm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}.ncm:last-child{border:0}.ncm .h{text-align:right}.ncm .s{min-width:54px;text-align:center;font-weight:900;background:#1d2f5e;border-radius:7px;padding:2px 5px;line-height:1.15}.ncm .s small{display:block;font-size:10px;font-weight:600;color:#9fb2dd}.ncm .w{color:#4ade80;font-weight:800}.ncm.me{background:rgba(255,213,74,.08);border-radius:8px}.ncMg{font-size:11px}.ncChips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.ncChips button{flex:none;border:0;border-radius:99px;padding:7px 11px;background:#1d2f5e;color:#cfe0ff;font-weight:800;font-size:12.5px}.ncChips button.on{background:#fff;color:#0b1a3a}.ncMy{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12);cursor:pointer}.ncMy b{color:#ffd54a;text-align:right}.ncN,.hmNc{background:#0f1d40;border:1px solid #7c3aed;border-radius:14px;padding:12px;margin-top:10px}.hmNc{margin:0 0 10px}.ncN .t,.hmNc .t{font-weight:900;color:#c4b5fd;font-size:13px}.ncN .v,.hmNc .v{font-weight:900;font-size:17px;margin:3px 0}.ncN .d,.hmNc .d{color:#9fb2dd;font-size:13px;margin-bottom:6px}.hmNc .b{display:flex;gap:8px}.hmNc .b .btn{flex:1}.ncG{margin:6px 0}.ncG table{width:100%;border-collapse:collapse;font-size:12.5px}.ncG td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06)}.ncG tr.q td{color:#4ade80}.ncWin{margin-top:8px;font-size:15px;color:#ffd54a}`; document.head.appendChild(CSS);
 }
 </script>
 
