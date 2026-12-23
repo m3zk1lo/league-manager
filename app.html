@@ -243,7 +243,7 @@ function rOrd(r){ const o = {POR: 0, TD: 1, TS: 2, DC: 3, CDC: 4, REG: 5, CC: 6,
 (function(){ const si = window.setInterval.bind(window); window.setInterval = function(fn, ms, ...a){ if (typeof fn !== 'function' || !(ms >= 10000)) return si(fn, ms, ...a); const d = ms >= 15000 ? ms * 2 : ms; return si(function(){ if (document.hidden) return; return fn.apply(this, a); }, d); }; })();
 
 /* ===== ACCESSO: stesso account del sito League Manager ===== */
-const BUILD = 'b20261234o';
+const BUILD = 'b20261234p';
 const SB_URL = 'https://kqltgtdnuklvvlacqbka.supabase.co', SB_KEY = 'sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
 const LMKEYS = ['lm_osm', 'lm_mode', 'lm_lega', 'lm_club2', 'lm_clubn', 'lm_nick', 'lm_pl', 'lm_ref', 'lm_tut', 'lm_game', 'lm_osm_solo', 'lm_solo_lega', 'lm_solo_clubn', 'lm_welcome', 'lm_off', 'lm_pl_solo', 'lm_ref_solo', 'lm_orole', 'lm_mig1', 'lm_rstdone', 'lm_mgr', 'lm_mgr_solo'];
 /* le carriere da calciatore/arbitro iniziate prima diventano offline; quelle online ripartono da zero */
@@ -1815,6 +1815,7 @@ VIEWS.reg = v => { const R = [['🎮 Il gioco', `League Manager è il gioco dell
   ['🗳️ Info sui club nelle candidature', 'Nella pagina delle candidature ogni club ha il bottone «👁️ Rosa e info del club»: campionato, forza e posizione, budget di partenza, monte ingaggi, patentino richiesto, cosa chiede la società e la rosa attuale con ruoli, età e forza.'],
   ['🛡️ Stemmi e maglie', 'Gli stemmi dei club hanno sempre i colori della squadra vera e non cambiano. Le maglie invece ognuno se le sceglie come vuole: cambiano in campo e nella diretta, ma lo stemma resta quello.'],
   ['📋 Stato dei giocatori (come Football Manager)', 'Come si fa: 👥 Rosa → tocca il giocatore → nella sua scheda, sotto il nome, «📋 Che cosa vuoi fare con lui?». Nella scheda di ogni tuo giocatore scegli che cosa vuoi fare con lui: 🔒 Incedibile (nessun club ti chiama), ⭐ Chiave (chiamano solo i club grandi, con offerte da 2 volte il valore), 🟢 Titolare (devono offrire di più), 🔵 Riserva (prezzo normale), 🏷️ In lista (vuoi venderlo). Se non scegli, chi gioca titolare è 🟢 e gli altri 🔵. Quando ti chiama un club puoi anche dire «🔒 Non è in vendita»: per 30 giorni nessuno chiama per quel giocatore.'],
+  ['⚖️ Note legali', 'LM League Manager è un gioco di fantasia gratuito, fatto da appassionati. Non è affiliato, approvato o sponsorizzato da club, leghe, federazioni, calciatori o produttori di videogiochi. Nomi di squadre e giocatori sono modificati o inventati; stemmi e maglie sono disegnati dal gioco. Ogni somiglianza con persone, società o marchi reali è da intendersi come semplice richiamo di fantasia. Per segnalazioni o richieste di rimozione scrivi all’amministratore dal gioco (Messaggi) o nel gruppo Comunicazioni.'],
   ['🤖 Anche i club CPU decidono come un manager', 'Ogni giocatore dei club CPU ha uno stato, come i tuoi: 🔒 Incedibile (non si vende per nessuna cifra), ⭐ Chiave (costa quasi il doppio del valore e si vende solo a club del suo livello), 🟢 Titolare (circa 1,4 volte), 🔵 Riserva (circa 1,1 volte), 🏷️ In lista (il club vuole venderlo, circa 0,9 volte). Il migliore di ogni club è incedibile o chiave, i primi 3 sono chiave, i titolari restano titolari; se al club mancano almeno 2 giocatori in quel reparto, anche un titolare diventa chiave. Lo stato si vede nelle liste e nella trattativa, è uguale per tutti i manager e vale anche quando i club CPU comprano tra loro. Cambia a ogni stagione.'],
   ['📞 Perché un club ti chiama', 'Un club CPU ti chiama solo se gli serve quel ruolo (ha pochi giocatori buoni in quel reparto, oppure il tuo è più forte del suo migliore), se ha i soldi e se il giocatore è del suo livello. Il presidente te lo dice. Se rifiuti e il club ne ha molto bisogno, può richiamare UNA volta con un’offerta più alta; poi non chiama più.'],
   ['👤 Il giocatore decide (come Football Manager)', 'Quando le società sono d’accordo, il giocatore decide guardando: il prestigio del tuo club (forza della rosa e campionato) rispetto al suo, quanto spazio avrebbe da te (titolare, rotazione, riserva) e il suo carattere (ambizioso, ai soldi, fedele, equilibrato). I giovani che vogliono crescere accettano più volentieri. Nella trattativa vedi in anticipo la probabilità che dica sì. Dopo l’acquisto, se gli avevi dato spazio da titolare e in 6 partite gioca meno della metà, si arrabbia (morale −12).'],
@@ -11610,6 +11611,12 @@ window.mktOvr = () => { try { const L = (S.roster || []).filter(p => !p.mout && 
         const nm = el.querySelector('.nm small, small, b'); (nm || el).appendChild(sp); }); } catch {} };
   new MutationObserver(() => { clearTimeout(tag.t); tag.t = setTimeout(tag, 120); }).observe(document.body, {childList: true, subtree: true});
 })();
+</script>
+<script>
+/* b20261234p: note legali in fondo al menu ☰ e sulla schermata di accesso */
+(function(){ const T = 'Gioco di fantasia gratuito, non affiliato a club, leghe, calciatori o produttori di videogiochi. Nomi modificati o inventati, stemmi disegnati dal gioco.';
+  const add = () => { try { document.querySelectorAll('.sgrid, #gate').forEach(el => { const host = el.id === 'gate' ? el : el.parentNode; if (!host || host.querySelector('.lgNote')) return; const d = document.createElement('div'); d.className = 'lgNote'; d.style.cssText = 'font:500 11.5px/1.4 Inter,sans-serif;color:#9fb0d6;opacity:.85;margin:14px 6px 6px;text-align:center'; d.textContent = '⚖️ ' + T; host.appendChild(d); }); } catch {} };
+  new MutationObserver(() => { clearTimeout(add.t); add.t = setTimeout(add, 150); }).observe(document.documentElement, {childList: true, subtree: true}); add(); })();
 </script>
 
 
