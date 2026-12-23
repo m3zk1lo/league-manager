@@ -4,7 +4,7 @@ Sito: https://manager.ivpl.it (GitHub Pages da questo repo, ramo `main`, file CN
 Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 
 ## Stato (23/12/2026)
-- Il vecchio League Manager è stato CANCELLATO su richiesta di Luca (codice tolto dal repo, resta solo nella storia git; dati e account Supabase da cancellare/cancellati, senza copia).
+- Il vecchio League Manager è stato CANCELLATO su richiesta di Luca (codice tolto dal repo, resta solo nella storia git; dati (tabelle, viste, funzioni dello schema public) e tutti gli account auth.users cancellati il 23/12 sera, senza copia: Supabase è vuoto).
 - index.html = pagina «in arrivo» che toglie service worker, cache e chiavi lm_* vecchie dai telefoni. sw.js = service worker che si auto-disattiva.
 - Il gioco nuovo si costruisce da zero. Decisioni del progetto (29 passi): doc https://claude.ai/artifact/Hzoor8hQ67AayBtmMa3rKz
 
