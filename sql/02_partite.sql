@@ -132,7 +132,8 @@ begin
     for r in 1..(n - 1) loop
       for i in 1..(n / 2) loop
         a := rot[i]; b := rot[n + 1 - i];
-        if (r + i) % 2 = 0 then a := rot[n + 1 - i]; b := rot[i]; end if;
+        -- metodo di Berger: casa e trasferta si alternano giornata dopo giornata
+        if (i = 1 and r % 2 = 0) or (i > 1 and i % 2 = 0) then a := rot[n + 1 - i]; b := rot[i]; end if;
         insert into public.partite (stagione_id, girone_id, giornata, casa, trasferta, inizio)
           values (p_stagione, g.id, r, a, b, public.lm_orario(g.livello, g.id, r, st.inizio + (r - 1))),
                  (p_stagione, g.id, r + n - 1, b, a, public.lm_orario(g.livello, g.id, r + n - 1, st.inizio + (r + n - 2)));
