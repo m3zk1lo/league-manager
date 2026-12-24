@@ -55,6 +55,8 @@ input[type=text],input[type=email]{width:100%;background:#1d1d1d;border:1px soli
 .chip{display:inline-block;background:#262626;border-radius:16px;padding:7px 12px;margin:0 6px 6px 0;font-size:13px;font-weight:600;cursor:pointer}.chip.on{background:#00985f}
 .load{text-align:center;color:#9a9a9a;padding:30px}
 .err{background:#3a1414;border-radius:10px;padding:10px;font-size:13px;color:#ffb4b4;margin-top:8px}
+.mt{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #2a2a2a;cursor:pointer}.mt:first-child{border:0}.mt .tm{flex:1;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mt .rs{min-width:44px;text-align:center;font-weight:800;background:#262626;border-radius:8px;padding:4px 6px;font-size:13px}
+.lv{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.5}}
 </style></head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
 <script>
 // ===== League Manager: La Scalata · il gioco vero =====
@@ -173,15 +175,16 @@ document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeSh()};
 function topBar(){return `<div class="cb"><span class="cu" onclick="premio()" style="cursor:pointer">${coin(20)} ${S.me.talenti} <b>+</b></span><span class="cu">${CI.fit(20)} 3</span><span class="cu">${CI.mor(20)} 3</span><span class="cu">${CI.inj(20)} 1</span><span class="cu">${CI.cash(20)} ${eur(S.club.soldi)}</span></div>`}
 function nav(){return `<div class="nav">${[['home','Home'],['sq','Squadra'],['auc','Aste'],['cup','Gare'],['lg','Leghe']].map(([k,n])=>`<div class="${S.tab===k?'on':''}" onclick="go('${k}')" style="cursor:pointer">${ic(k)}${n}</div>`).join('')}</div>`}
 function frame(inner){_b=0;$(topBar()+`<div class="pg">${inner}</div>`+nav())}
-function go(k){S.tab=k;({home,sq:squadra,auc:()=>presto('Aste'),cup:()=>presto('Gare'),lg:leghe})[k]()}
+function go(k){S.tab=k;stopLive();({home,sq:squadra,auc:()=>presto('Aste'),cup:gare,lg:leghe})[k]()}
 function presto(n){frame(`<div class="hd"><h1>${n}</h1></div><div class="card sub" style="text-align:center;padding:30px">Questa parte arriva nei prossimi passi della costruzione.</div>`)}
 const oggiIt=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 async function home(){S.tab='home';const presoOggi=S.me.premio_giorno===oggiIt();
  frame(`<div class="hd">${clubCrest(S.club,40)}<div><h1>${esc(S.club.nome)}</h1><div class="sub">${esc(S.me.nick)} · livello ${S.me.livello}</div></div></div>
  ${presoOggi?'':`<div class="card" style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid #f5c518"><span><b>Premio di oggi</b><br><span class="sub" style="font-size:12px">1 Talento per ogni giorno che entri</span></span><button class="btn s" onclick="premio()">Prendi ${coin(14)}</button></div>`}
- <div class="card"><b>La partita del giorno</b><div class="sub" style="margin-top:4px">Calendario e partite partono con il prossimo passo della costruzione. Intanto guarda la tua rosa e le classifiche.</div></div>
+ <div class="card" id="hp"><div class="load" style="padding:10px">Carico la partita del giorno…</div></div>
  <div class="card" id="hg"><div class="load" style="padding:10px">Carico il girone…</div></div>
  <button class="btn g" onclick="esci()" style="margin-top:20px">Esci</button>`);
+ cardOggi();
  try{const g=await girone(S.club.girone_id);const e=document.getElementById('hg');if(e)e.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(g.titolo)}</b><span class="sub" style="font-size:12px;cursor:pointer" onclick="apriGirone(${S.club.girone_id})">tutto ›</span></div>${tabella(g.righe)}`}catch(e){toast(errMsg(e),1)}}
 async function premio(){if(S.me.premio_giorno===oggiIt())return toast('Premio di oggi già preso: torna domani');const {data,error}=await sb.rpc('lm_premio_giorno');if(error)return toast(errMsg(error),1);S.me.talenti=data;S.me.premio_giorno=oggiIt();toast('+1 Talento!');if(S.tab==='home')home()}
 async function squadra(){frame(`<div class="hd"><h1>Squadra</h1></div><div class="load">Carico la rosa…</div>`);try{const L=await rosa(S.club.id);L.forEach(p=>_rosa[p.id]=p);const avg=Math.round(L.reduce((a,p)=>a+p.gen,0)/L.length);
@@ -200,6 +203,77 @@ async function apriCat(cid){const [c,g]=await Promise.all([sb.from('categorie').
 async function apriGirone(gid){S.lg.gid=gid;frame(`<div class="load">Carico la classifica…</div>`);try{const g=await girone(gid);
  frame(`<div class="hd"><button class="bk" onclick="${g.cat.n_gironi>1?`apriCatByGirone(${gid})`:'leghe()'}">‹</button><h1 style="font-size:18px">${esc(g.titolo)}</h1></div><div class="card">${tabella(g.righe)}</div><div class="sub" style="font-size:12px;text-align:center">Tocca una squadra per vedere la rosa.</div>`)}catch(e){toast(errMsg(e),1)}}
 async function apriCatByGirone(gid){const r=await sb.from('gironi').select('categoria_id').eq('id',gid).single();if(!r.error)apriCat(r.data.categoria_id)}
+// ---------- partite ----------
+const fmtOra=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
+const fmtGiorno=t=>new Date(t).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'});
+const giornoRoma=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+function minutoDi(inizio){const s=(Date.now()-new Date(inizio))/1000;if(s<0)return -1;if(s<300)return Math.max(1,Math.ceil(s*45/300));if(s<420)return 45.5;if(s<720)return Math.min(90,45+Math.ceil((s-420)*45/300));return 91}
+async function stagioneAttiva(){if(S.stag)return S.stag;const r=await sb.from('stagioni').select('*').eq('stato','attiva').order('numero',{ascending:false}).limit(1).maybeSingle();S.stag=r.data;return S.stag}
+async function clubMap(ids){const need=[...new Set(ids)].filter(i=>!S.cm?.[i]);S.cm=S.cm||{};if(need.length){const r=await sb.from('club').select('id,nome,colore1,colore2,stemma_disegno,manager_id').in('id',need);(r.data||[]).forEach(c=>S.cm[c.id]=c)}return S.cm}
+async function mieiMatch(){const st=await stagioneAttiva();if(!st)return [];const r=await sb.from('partite').select('*').eq('stagione_id',st.id).or(`casa.eq.${S.club.id},trasferta.eq.${S.club.id}`).order('inizio');if(r.error)throw r.error;await clubMap(r.data.flatMap(m=>[m.casa,m.trasferta]));return r.data}
+function riga(m,opt={}){const c=S.cm[m.casa],t=S.cm[m.trasferta],live=m.stato!=='finita'&&minutoDi(m.inizio)>=0&&minutoDi(m.inizio)<=90;const me=id=>id===S.club?.id?'color:#00c46a;font-weight:700':'';
+ return `<div class="mt" onclick="partita(${m.id})"><div class="sub" style="width:56px;font-size:11px;text-align:center">${opt.g?'G'+m.giornata+'<br>':''}${m.stato==='finita'?fmtGiorno(m.inizio):fmtOra(m.inizio)}</div><div class="tm" style="text-align:right;${me(m.casa)}">${esc(c?.nome)} ${c?clubCrest(c,14):''}</div><div class="rs">${m.stato==='finita'?m.gol_casa+' - '+m.gol_trasferta:live?'<span class="lv">LIVE</span>':'–'}</div><div class="tm" style="${me(m.trasferta)}">${t?clubCrest(t,14):''} ${esc(t?.nome)}</div></div>`}
+async function cardOggi(){const e=()=>document.getElementById('hp');try{const L=await mieiMatch();const oggi=giornoRoma(Date.now());
+ const T=L.filter(x=>giornoRoma(x.inizio)===oggi);let m=T.find(x=>x.stato!=='finita'&&minutoDi(x.inizio)>=0)||T.find(x=>x.stato!=='finita')||T[T.length-1]||L.find(x=>new Date(x.inizio)>Date.now());if(!e())return;
+ if(!m){e().innerHTML='<b>La partita del giorno</b><div class="sub" style="margin-top:4px">Nessuna partita in programma.</div>';return}
+ const c=S.cm[m.casa],t=S.cm[m.trasferta],mn=minutoDi(m.inizio),live=m.stato!=='finita'&&mn>=0&&mn<=90;
+ e().innerHTML=`<div style="display:flex;justify-content:space-between"><b>${giornoRoma(m.inizio)===oggi?'La partita di oggi':'La prossima partita'}</b><span class="sub" style="font-size:12px">Giornata ${m.giornata}</span></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0"><div style="width:38%;text-align:center">${clubCrest(c,40)}<div style="font-size:13px;font-weight:600;margin-top:4px">${esc(c.nome)}</div></div><div style="text-align:center">${m.stato==='finita'?`<b style="font-size:26px">${m.gol_casa} - ${m.gol_trasferta}</b>`:live?'<span class="lv">LIVE</span>':`<b style="font-size:20px">${fmtOra(m.inizio)}</b><div class="sub" style="font-size:11px">${fmtGiorno(m.inizio)}</div>`}</div><div style="width:38%;text-align:center">${clubCrest(t,40)}<div style="font-size:13px;font-weight:600;margin-top:4px">${esc(t.nome)}</div></div></div>
+ <button class="btn" onclick="partita(${m.id})">${m.stato==='finita'?'Vedi com\'è andata':live?'Guarda la diretta':'Dettagli della partita'}</button>`}catch(x){if(e())e().innerHTML='<div class="sub">'+esc(errMsg(x))+'</div>'}}
+async function gare(view){S.tab='cup';S.gv=view||S.gv||'cal';frame(`<div class="hd"><h1>Gare</h1></div><div class="load">Carico…</div>`);
+ try{let body='';
+ if(S.gv==='cal'){const L=await mieiMatch();const st=S.stag;body=`<div class="sub" style="margin-bottom:6px">${esc(st?.nome||'')}</div><div class="card" style="padding:2px 10px">${L.map(m=>riga(m,{g:1})).join('')||'<div class="sub" style="padding:12px">Nessuna partita.</div>'}</div>`}
+ else{const st=await stagioneAttiva();S.gg=S.gg||1;const r=await sb.from('partite').select('*').eq('stagione_id',st.id).eq('girone_id',S.club.girone_id).eq('giornata',S.gg).order('inizio');await clubMap(r.data.flatMap(m=>[m.casa,m.trasferta]));
+  body=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><button class="bk" onclick="S.gg=Math.max(1,S.gg-1);gare('ris')">‹</button><b>Giornata ${S.gg}</b><button class="bk" onclick="S.gg=Math.min(26,S.gg+1);gare('ris')">›</button></div><div class="card" style="padding:2px 10px">${r.data.map(m=>riga(m)).join('')}</div>`}
+ frame(`<div class="hd"><h1>Gare</h1></div><div class="tabs">${[['cal','Il mio calendario'],['ris','Risultati del girone']].map(([k,n])=>`<button class="${S.gv===k?'on':''}" onclick="gare('${k}')">${n}</button>`).join('')}</div>${body}<div class="sub" style="font-size:12px;text-align:center">Coppe e amichevoli arrivano nei prossimi passi.</div>`)}catch(x){toast(errMsg(x),1)}}
+// ---------- la diretta ----------
+const L={};let liveT=null,drawT=null;
+function stopLive(){clearInterval(liveT);clearInterval(drawT);liveT=drawT=null}
+const REP=[['PORTA',['POR']],['DIFESA',['DC','TD','TS']],['CENTROCAMPO',['CDC','CC','COC','ED','ES']],['ATTACCO',['AD','AS','ATT']]];
+async function partita(id){stopLive();frame(`<div class="load">Carico la partita…</div>`);
+ try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.tab_=null;L.seen=0;L.goal=0;
+ await clubMap([L.p.casa,L.p.trasferta]);await aggiornaLive(true);
+ liveT=setInterval(()=>aggiornaLive(),4000);drawT=setInterval(()=>disegnaLive(),1000)}catch(x){toast(errMsg(x),1)}}
+async function aggiornaLive(first){const p=L.p;const mn=minutoDi(p.inizio);
+ if(mn>=0&&(first||p.stato!=='finita')){
+  if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,ruolo,gen').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
+  const e=await sb.from('eventi').select('*').eq('partita_id',p.id).order('minuto').order('id');if(!e.error){const nG=e.data.filter(x=>x.tipo==='gol').length;if(!first&&nG>L.ev.filter(x=>x.tipo==='gol').length)L.goal=Date.now();L.ev=e.data}
+  if(p.stato!=='finita'&&mn>90){const r=await sb.from('partite').select('*').eq('id',p.id).single();if(!r.error)L.p=r.data}
+  if(L.p.stato==='finita'&&!L.tab_){const t=await sb.from('tabellino').select('*').eq('partita_id',p.id);L.tab_=t.data||[]}}
+ if(L.p.stato==='finita')clearInterval(liveT);
+ disegnaLive()}
+function disegnaLive(){if(!L.p)return;const p=L.p,c=S.cm[p.casa],t=S.cm[p.trasferta],mn=minutoDi(p.inizio),fin=p.stato==='finita';
+ const gh=fin?p.gol_casa:L.ev.filter(e=>e.tipo==='gol'&&e.club_id===p.casa).length,ga=fin?p.gol_trasferta:L.ev.filter(e=>e.tipo==='gol'&&e.club_id===p.trasferta).length;
+ const stato=fin?'Finita':mn<0?`Inizia alle ${fmtOra(p.inizio)}`:mn===45.5?'Intervallo':mn>90?'Fine: arriva il risultato…':`${mn}'`;
+ const last=L.ev[L.ev.length-1];const goalOn=Date.now()-L.goal<3500;
+ let body='';
+ if(mn<0&&!fin){body=`<div class="card sub" style="text-align:center;padding:24px">La partita inizia ${fmtGiorno(p.inizio)} alle <b style="color:#fff">${fmtOra(p.inizio)}</b>.<br>Le formazioni si vedono dal fischio d'inizio.<br><br>Il prepartita (formazione e tattica) arriva con il prossimo passo: per ora schiera il server i migliori.</div>`}
+ else{const field=fin?'':`<div class="fld" style="margin-bottom:8px"><div class="ln" style="left:50%;top:-2px;bottom:-2px;border-width:0 0 0 2px"></div><div class="ln" style="left:50%;top:50%;width:22%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)"></div><div class="ln" style="left:-2px;top:28%;bottom:28%;width:14%"></div><div class="ln" style="right:-2px;top:28%;bottom:28%;width:14%"></div>${mn===45.5||mn>90?'':campo(p,last,goalOn)}${goalOn?'<div class="bigg">GOL!</div>':''}<div class="cap">${last?`<span class="sub">${last.minuto}'</span> ${esc(last.testo)}`:'Calcio d\'inizio!'}</div></div>`;
+  const tabs=[['sq','Squadre'],['cr','Cronaca'],['st','Statistiche']].concat(fin?[['pg','Pagelle']]:[]);
+  body=field+`<div class="tabs">${tabs.map(([k,n])=>`<button class="${L.tab===k?'on':''}" onclick="L.tab='${k}';disegnaLive()">${n}</button>`).join('')}</div>`+
+  (L.tab==='sq'?specchio(p):L.tab==='cr'?`<div class="card" style="padding:2px 12px">${L.ev.slice().reverse().map(e=>`<div class="row" style="justify-content:flex-start;gap:10px;font-size:13px;${e.tipo==='gol'?'color:#00c46a;font-weight:700':''}"><span class="sub" style="width:28px">${e.minuto}'</span><span>${e.tipo==='gol'?'⚽ ':''}${esc(e.testo)}${e.club_id?` <span class="sub" style="font-size:11px">· ${esc(S.cm[e.club_id]?.nome)}</span>`:''}</span></div>`).join('')}</div>`:L.tab==='st'?statistiche(p):pagelle(p))}
+ morph(document.getElementById('app'),topBar()+`<div class="pg"><div class="hd"><button class="bk" onclick="stopLive();go(S.tab==='cup'?'cup':'home')">‹</button><div class="sub">Giornata ${p.giornata}</div></div>
+ <div class="sc"><div class="r"><div class="t">${clubCrest(c,40)}<div>${esc(c.nome)}</div></div><div style="text-align:center"><div class="res">${mn<0&&!fin?'– : –':gh+' - '+ga}</div><div style="font-size:12px;font-weight:700;color:${fin?'#9a9a9a':'#00c46a'}">${stato}</div></div><div class="t">${clubCrest(t,40)}<div>${esc(t.nome)}</div></div></div></div>${body}</div>`+nav())}
+function campo(p,last,goalOn){const big=goalOn||(last&&last.tipo==='gol');const side=Math.random()<.5?0:1,n=2+Math.floor(Math.random()*3);const pts=[[side?60:40,20+Math.random()*60]];
+ for(let i=1;i<n;i++){const l=pts[i-1][0];pts.push([side?Math.max(12,l-(8+Math.random()*14)):Math.min(88,l+(8+Math.random()*14)),15+Math.random()*70])}
+ const path=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' '),col=side?'#7da0ff':'#ff8a8a',dot=side?S.cm[p.trasferta].colore1:S.cm[p.casa].colore1;
+ return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="300" stroke-dashoffset="300" vector-effect="non-scaling-stroke"><animate attributeName="stroke-dashoffset" from="300" to="0" dur=".8s" fill="freeze"/></path>${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="1.6" fill="${dot}" stroke="#fff" stroke-width=".4"/>`).join('')}<circle r="1.3" fill="#fff"><animateMotion dur=".8s" fill="freeze" path="${path}"/></circle></svg>`}
+function votoLive(id){if(L.tab_){const r=L.tab_.find(x=>x.giocatore_id===id);if(r)return +r.voto}let v=6;L.ev.forEach(e=>{if(e.giocatore_id===id){if(e.tipo==='gol')v+=1;if(e.tipo==='giallo')v-=.3;if(e.tipo==='rosso')v-=1.5}if(e.assist_id===id)v+=.5});return Math.max(4,Math.min(10,v))}
+const vcls=r=>r>=8?'ratb':r>=7?'ratg':r>=6?'raty':'ratr';
+function specchio(p){const fc=L.form[p.casa],ft=L.form[p.trasferta];if(!fc||!ft)return '<div class="sub">Formazioni in arrivo…</div>';const last=L.ev[L.ev.length-1];
+ const cell=(f,i,right)=>{if(i==null)return '<div class="mr" style="opacity:0">.</div>';const id=f.titolari[i],g=L.gi?.[id],ro=f.ruoli[i],v=votoLive(id),fl=last&&(last.giocatore_id===id||last.assist_id===id);const grp=REP.findIndex(r=>r[1].includes(ro));
+  return `<div class="mr ${fl?'flash':''}" style="${right?'flex-direction:row-reverse;text-align:right':''}"><span class="rl" style="background:${['#4fb3ff','#00c46a','#f5c518','#ff6b6b'][grp]}">${ro}</span><span class="n">${esc(g?.cognome||'')}</span><span class="rt ${vcls(v)}">${v.toFixed(1).replace('.',',')}</span></div>`};
+ return `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px"><span>${esc(S.cm[p.casa].nome)} · ${fc.modulo}</span><span>${ft.modulo} · ${esc(S.cm[p.trasferta].nome)}</span></div>`+REP.map(([nm,rr])=>{const A=fc.ruoli.map((r,i)=>rr.includes(r)?i:null).filter(x=>x!=null),B=ft.ruoli.map((r,i)=>rr.includes(r)?i:null).filter(x=>x!=null),n=Math.max(A.length,B.length);if(!n)return '';return `<div class="sub" style="text-align:center;margin:8px 0 4px;letter-spacing:1px;font-weight:600;font-size:11px">${nm}</div><div class="mir"><div>${Array.from({length:n},(_,k)=>cell(fc,A[k])).join('')}</div><div>${Array.from({length:n},(_,k)=>cell(ft,B[k],1)).join('')}</div></div>`}).join('')}
+function statistiche(p){const cnt=(t,c)=>L.ev.filter(e=>(t?e.tipo===t:['gol','occasione'].includes(e.tipo))&&e.club_id===c).length;const s=p.statistiche;
+ const R=s?[['Possesso palla',s.possesso[0]+'%',s.possesso[1]+'%'],['Tiri',s.tiri[0],s.tiri[1]],['Tiri in porta',s.in_porta[0],s.in_porta[1]],['Calci d\'angolo',s.angoli[0],s.angoli[1]],['Falli',s.falli[0],s.falli[1]],['Ammoniti',s.ammoniti[0],s.ammoniti[1]]]:[['Occasioni',cnt(null,p.casa),cnt(null,p.trasferta)],['Gol',cnt('gol',p.casa),cnt('gol',p.trasferta)],['Ammoniti',cnt('giallo',p.casa),cnt('giallo',p.trasferta)],['Espulsi',cnt('rosso',p.casa),cnt('rosso',p.trasferta)]];
+ return `<div class="card">${R.map(([n,a,b])=>`<div class="row"><b>${a}</b><span class="sub">${n}</span><b>${b}</b></div>`).join('')}</div>${s?'':'<div class="sub" style="text-align:center;font-size:12px">Le statistiche complete arrivano a fine partita.</div>'}`}
+function pagelle(p){const T=L.tab_||[];const col=c=>T.filter(x=>x.club_id===c).sort((a,b)=>b.voto-a.voto).map(x=>{const g=L.gi?.[x.giocatore_id];return `<div class="row" style="font-size:13px"><span>${g?rb(g.ruolo):''} ${esc(g?.cognome||'')}${x.gol?' ⚽'.repeat(x.gol):''}${x.assist?' 👟':''}</span><span class="rt ${vcls(+x.voto)}">${(+x.voto).toFixed(1).replace('.',',')}</span></div>`}).join('');
+ return `<div class="mir"><div class="card" style="padding:4px 10px"><b style="font-size:12px">${esc(S.cm[p.casa].nome)}</b>${col(p.casa)}</div><div class="card" style="padding:4px 10px"><b style="font-size:12px">${esc(S.cm[p.trasferta].nome)}</b>${col(p.trasferta)}</div></div>`}
+// aggiorna solo i pezzi cambiati (i tasti restano fermi e si possono toccare)
+function morph(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;pc(el,t)}
+function pc(a,b){const X=[...a.childNodes],Y=[...b.childNodes];if(X.length!==Y.length||!Y.length){if(a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML;return}
+ for(let i=0;i<Y.length;i++){const x=X[i],y=Y[i];if(x.nodeType!==y.nodeType||x.nodeType!==1){if(x.nodeType===y.nodeType&&x.nodeType===3){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue}else if(!x.isEqualNode(y))x.replaceWith(y.cloneNode(true));continue}
+  if(x.outerHTML===y.outerHTML)continue;if(x.tagName!==y.tagName||x.attributes.length!==y.attributes.length||[...y.attributes].some(at=>x.getAttribute(at.name)!==at.value)){x.replaceWith(y.cloneNode(true));continue}pc(x,y)}}
 async function esci(){await sb.auth.signOut();S.user=S.me=S.club=null;login()}
 boot();
 </script></body></html>
