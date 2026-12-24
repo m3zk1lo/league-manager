@@ -32,4 +32,12 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Pezzo 8 (social) approvato: chat girone con Segnala/filtro/5 msg al minuto/Silenzia, privati aperti con opzione solo amici e Blocca, amici con richiesta, amichevoli subito o a orario (metà fatica, niente infortuni gravi/cartellini, max 2/giorno), associazioni 20 membri con capo, chat, classifica e torneo interno. Banco: https://claude.ai/artifact/5Eu2ryGuDwAfo72HGxmCPw
 - Pezzo 9 (Talenti) approvato: lista usi con prezzi e tetti, gratis (1/giorno accesso…), pacchetti 60/130/280/600/1.600 a 2,99/4,99/9,99/19,99/49,99 € con primo acquisto doppio, Pass 4,99 € 30 gradini, carte premio Bronzo/Argento/Oro (solo giocando, mai in vendita, probabilità pubbliche). Banchi: https://claude.ai/artifact/2BSNjJ5FeXf2FH9disFcuu · carte https://claude.ai/artifact/1sHcXUWnGQmfD8dyQGqgZ1
 - Nei banchi: eur() con punto delle migliaia via regex (toLocaleString it-IT non mette il punto a 4 cifre).
-- TUTTI I 9 PEZZI DECISI (24/12). Prossimo: Luca sceglie da cosa iniziare a costruire il gioco vero.
+- TUTTI I 9 PEZZI DECISI (24/12).
+
+## Costruzione del gioco vero (dal 24/12)
+- Ordine: 1 fondamenta (Pezzi 1-2) → 2 partita del giorno (Pezzo 3) → 3 allenamento e club → 4 aste → 5 coppe e social → 6 Talenti e pagamenti.
+- Passo 1 FATTO su Supabase (24/12 sera): URL di accesso (Site URL https://manager.ivpl.it, redirect /**), sql/01_fondamenta.sql eseguito, mondo generato (it 1.778 club, en/es/de/fr 210 ciascuno). Pagina guida con tasti Copia: https://claude.ai/artifact/5pzvdA8EVyS5ZRs77kg8Hz
+- Sicurezza: RLS ovunque, i ruoli anon/authenticated hanno solo SELECT; si scrive solo con funzioni lm_* security definer (lm_crea_manager, lm_offerte_star, lm_crea_club, lm_premio_giorno). lm_genera_paese e le funzioni interne non sono chiamabili dai telefoni.
+- Gioco su https://manager.ivpl.it/gioco/ (gioco/index.html, supabase-js 2.49.4 da jsdelivr, chiave publishable). La pagina principale resta «in arrivo».
+- Test in locale: Postgres 16 + PostgREST 12 (/tmp/postgrest, conf in /home/claude/sqltest) + Playwright con le chiamate a Supabase dirottate (sqltest/e2e.js). Il sandbox non raggiunge supabase.co né manager.ivpl.it.
+- Da fare: accesso con Google (serve configurare il provider), SMTP proprio per le email (quello di Supabase ne manda poche all'ora), poi Passo 2 la partita del giorno.
