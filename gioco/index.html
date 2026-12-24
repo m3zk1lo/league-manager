@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f0f0f">
+<title>League Manager: La Scalata</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f0f0f;color:#f2f2f2;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif}
+#app{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.cb{position:sticky;top:0;z-index:5;display:flex;gap:5px;padding:7px 8px;background:#1a1a1a;border-bottom:1px solid #2a2a2a;justify-content:space-between}
+.cu{display:flex;align-items:center;gap:4px;background:#262626;border-radius:16px;padding:3px 8px 3px 4px;font-weight:600;font-size:13px;white-space:nowrap}.cu b{color:#00c46a}
+.pg{flex:1;padding:12px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hd h1{margin:0;font-size:21px}.bk{background:#262626;border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;flex:none}
+.sub{color:#9a9a9a;font-size:13px}
+.card{background:#1d1d1d;border-radius:14px;padding:12px;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;border-radius:22px;padding:12px;font:600 15px inherit;font-family:inherit;background:#00985f;color:#fff;cursor:pointer;margin-top:8px}.btn.g{background:#262626;color:#f2f2f2}.btn.s{display:inline-block;width:auto;padding:7px 12px;font-size:13px;margin:0}
+.tabs{display:flex;border-bottom:1px solid #2a2a2a;margin:0 -12px 10px;overflow-x:auto}.tabs button{flex:1;background:none;border:0;color:#9a9a9a;padding:10px 6px;font:600 13px inherit;font-family:inherit;white-space:nowrap}.tabs button.on{color:#fff;box-shadow:inset 0 -3px 0 #00c46a}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #2a2a2a;font-size:14px}.row:first-child{border:0}
+.seg{display:flex;background:#262626;border-radius:10px;padding:3px;margin-top:6px}.seg button{flex:1;border:0;background:none;color:#bbb;padding:7px 2px;border-radius:8px;font:600 12px inherit;font-family:inherit}.seg button.on{background:#00985f;color:#fff}
+.day{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #2a2a2a}.day:first-child{border:0}.day .d{width:44px;text-align:center}.day .d b{display:block;font-size:18px}.day .f{font-size:20px}
+.pitch{position:relative;border-radius:12px;background:repeating-linear-gradient(#11643a 0 10%,#0f5c35 10% 20%);aspect-ratio:.68;overflow:hidden;border:1px solid #1f7a48}
+.pitch .ln{position:absolute;border:2px solid #ffffff55}
+.pl{position:absolute;transform:translate(-50%,-50%);text-align:center;width:66px;cursor:pointer}
+.pl .c{width:30px;height:30px;margin:auto;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;border:2px solid #fff;color:#fff}
+.pl .n{display:inline-block;background:#000b;border-radius:4px;padding:0 4px;font-size:10px;font-weight:600;margin-top:2px;white-space:nowrap}
+.dot{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);transition:left .9s linear,top .9s linear;border:1.5px solid #fff}
+.ball{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;box-shadow:0 0 6px #fff;z-index:3}
+.sc{background:#1a1a1a;border-radius:14px;padding:12px;margin-bottom:8px}.sc .r{display:flex;align-items:center;justify-content:space-between}.sc .t{width:36%;text-align:center;font-weight:600;font-size:13px}.sc .res{font-size:32px;font-weight:800;letter-spacing:2px;text-align:center}
+.min{display:inline-block;background:#00985f;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}.min.ht{background:#c58a00}.min.ft{background:#444}
+.ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #262626;font-size:14px}.ev .m{width:30px;color:#9a9a9a;font-weight:700}.ev.r{flex-direction:row-reverse;text-align:right}
+.srow{margin:9px 0;font-size:13px}.srow .l{display:flex;justify-content:space-between;margin-bottom:4px}.srow .b{display:flex;gap:4px;height:6px}.srow .b i{border-radius:3px}
+.rt{display:inline-block;min-width:30px;text-align:center;border-radius:5px;font-weight:700;font-size:12px;padding:1px 4px;color:#fff}.ratb{background:#1e88e5}.ratg{background:#00985f}.raty{background:#c58a00}.ratr{background:#c0392b}
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.ctrl button{border:0;border-radius:12px;background:#262626;color:#fff;padding:10px 2px;font:600 13px inherit;font-family:inherit}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#1a1a1a;width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:14px;max-height:88vh;overflow:auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#00985f;color:#fff;border-radius:12px;padding:9px 14px;font-weight:600;z-index:40;display:none;max-width:90%}
+.gol{position:absolute;left:0;right:0;top:40%;background:linear-gradient(90deg,#00985f,#00c46a);color:#fff;text-align:center;padding:12px;font-size:22px;font-weight:800;z-index:6;animation:sl .4s}@keyframes sl{from{transform:translateX(-100%)}to{transform:none}}
+.lock{opacity:.55}
+.nav{display:flex;background:#1a1a1a;border-top:1px solid #2a2a2a;position:sticky;bottom:0}.nav div{flex:1;text-align:center;padding:8px 0;font-size:11px;font-weight:600;color:#8a8a8a}.nav .on{color:#00c46a}.nav svg{display:block;margin:0 auto 2px}
+select{background:#262626;color:#fff;border:1px solid #333;border-radius:8px;padding:6px;font:500 13px inherit;font-family:inherit}
+.fld{position:relative;aspect-ratio:1.6;border-radius:12px;background:linear-gradient(90deg,#0f5c35,#11643a 50%,#0f5c35);overflow:hidden;border:1px solid #1f7a48}
+.fld .ln{position:absolute;border:2px solid #ffffff44}.fld svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:8px;bottom:8px;right:8px;background:#000a;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.bigg{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;background:#00985fcc}
+@keyframes inb{from{opacity:0}to{opacity:1}}
+.mir{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mr{display:flex;align-items:center;gap:6px;background:#262626;border-radius:8px;padding:6px 7px;font-size:12px;margin-bottom:4px}.mr.flash{background:#00985f66}.mr .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl{border-radius:4px;padding:1px 4px;font-size:10px;font-weight:700;min-width:30px;text-align:center;color:#111}
+
+label{display:block;font-size:13px;color:#9a9a9a;margin:12px 0 5px}
+input[type=text],input[type=email]{width:100%;background:#1d1d1d;border:1px solid #333;border-radius:12px;padding:12px;color:#fff;font:500 16px inherit;font-family:inherit;outline:none}input:focus{border-color:#00985f}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw div{width:32px;height:32px;border-radius:50%;border:2px solid #333;cursor:pointer}.sw div.on{border-color:#00c46a;box-shadow:0 0 0 2px #00c46a}
+.opt{display:flex;gap:6px;flex-wrap:wrap}.opt div{flex:1;min-width:70px;background:#1d1d1d;border:1.5px solid #333;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px}.opt div.on{border-color:#00c46a}
+.stw{position:sticky;top:0;z-index:4;background:#0f0f0f;padding:10px 12px 8px}.stl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.stl span{color:#9a9a9a}.steps{display:flex;gap:5px}.steps i{flex:1;height:8px;border-radius:4px;background:#2a2a2a}.steps i.on{background:#00c46a}
+.slot{flex:1;background:#1d1d1d;border:1.5px dashed #444;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer}.slot.on{border:1.5px solid #00c46a}.slot .r{font-size:11px;color:#9a9a9a}
+.pc{display:flex;gap:10px;align-items:center;background:#262626;border:1.5px solid transparent;border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}.pc.on{border-color:#00c46a}.gen{width:44px;height:44px;border-radius:10px;background:#1a1a1a;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{color:#9a9a9a;font-weight:600;text-align:center;padding:6px 2px;font-size:11px}.tbl td{padding:8px 2px;border-top:1px solid #2a2a2a;text-align:center}.tbl td.l,.tbl th.l{text-align:left}.tbl tr.me td{color:#00c46a;font-weight:700}
+.chip{display:inline-block;background:#262626;border-radius:16px;padding:7px 12px;margin:0 6px 6px 0;font-size:13px;font-weight:600;cursor:pointer}.chip.on{background:#00985f}
+.load{text-align:center;color:#9a9a9a;padding:30px}
+.err{background:#3a1414;border-radius:10px;padding:10px;font-size:13px;color:#ffb4b4;margin-top:8px}
+</style></head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
+<script>
+// ===== League Manager: La Scalata · il gioco vero =====
+// Il telefono legge e chiede al server (funzioni lm_*): le regole le controlla il server.
+const SB_URL='https://kqltgtdnuklvvlacqbka.supabase.co',SB_KEY='sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
+const $=h=>{document.getElementById('app').innerHTML=h;scrollTo(0,0)};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const num=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const toast=(t,bad)=>{const e=document.getElementById('toast');e.textContent=t;e.style.background=bad?'#c0392b':'#00985f';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
+const errMsg=e=>{const m=(e&&(e.message||e.error_description||e.msg))||String(e);return /fetch|network/i.test(m)?'Connessione assente: riprova':m};
+let _b=0;const bdg=(c1,c2,inner,w)=>{const id='b'+(_b++);return `<svg width="${w}" height="${w}" viewBox="0 0 32 32" style="flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="8" fill="url(#${id})"/>${inner}</svg>`};
+const coin=w=>{const id='c'+(_b++);return `<svg width="${w}" height="${w}" viewBox="0 0 32 32" style="flex:none;vertical-align:-3px"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#a8740c"/></radialGradient></defs><circle cx="16" cy="16" r="15" fill="#7a5206"/><circle cx="16" cy="15.2" r="14.2" fill="url(#${id})"/><circle cx="16" cy="15.2" r="11" fill="none" stroke="#a8740c" stroke-width="1.2" stroke-dasharray="1.4 1.6"/><path d="M10.5 9.6h11v2.8h-4v9h-3v-9h-4z" fill="#fff1a8"/></svg>`};
+const CI={fit:w=>bdg('#4ade80','#15803d','<rect x="7" y="10" width="16" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2.4"/><rect x="24" y="13.5" width="2.5" height="5" rx="1" fill="#fff"/><rect x="9.5" y="12.5" width="8" height="7" rx="1" fill="#fff"/>',w),mor:w=>bdg('#f472b6','#be185d','<path d="M16 25s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12z" fill="#fff"/>',w),inj:w=>bdg('#f87171','#b91c1c','<path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/>',w),cash:w=>bdg('#4ade80','#166534','<rect x="5" y="10" width="22" height="13" rx="2" fill="#fff"/><circle cx="16" cy="16.5" r="3.6" fill="#16a34a"/>',w)};
+const I={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',sq:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3h-2a2 2 0 0 1-4 0z"/>',auc:'<path d="m14 4 6 6-3 3-6-6zM11 7l-7 7 3 3 7-7M3 21h10"/>',cup:'<path d="M7 4h10v4a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 4 3M19 5h2v2a3 3 0 0 1-4 3M12 13v4M8 21h8l-1-4H9z"/>',lg:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'};
+const ic=(k,w=22)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const SHIELD='M20 2 L37 8 L35 30 Q30 40 20 44 Q10 40 5 30 L3 8Z';
+function crest(c1,c2,dis,w=40){const id='k'+(_b++);const D={pieno:'',diviso:`<rect x="20" y="0" width="20" height="46" fill="${c2}"/>`,strisce:`<path d="M12 0v46M20 0v46M28 0v46" stroke="${c2}" stroke-width="4"/>`,banda:`<path d="M0 34L40 8" stroke="${c2}" stroke-width="8"/>`}[dis]??'';
+ return `<svg viewBox="0 0 40 46" width="${w}" height="${w*1.15}" style="flex:none"><defs><clipPath id="${id}"><path d="${SHIELD}"/></clipPath></defs><path d="${SHIELD}" fill="${c1}"/><g clip-path="url(#${id})">${D}</g><path d="${SHIELD}" fill="none" stroke="#0009" stroke-width="1.5"/></svg>`}
+const clubCrest=(c,w)=>crest(c.colore1,c.colore2,c.stemma_disegno,w);
+function stars(v){v=+v;let s='';const col=v>5,x=col?Math.min(5,v-5):v;for(let i=1;i<=5;i++){const f=x>=i?1:x>=i-.5?.5:0;s+=`<span style="position:relative;display:inline-block;color:${col?'#f5c518':'#4a4a4a'}">★${f?`<span style="position:absolute;left:0;top:0;overflow:hidden;width:${f*100}%;color:${col?'#00c46a':'#f5c518'}">★</span>`:''}</span>`}return `<span style="font-size:13px;letter-spacing:-1px">${s}</span>`}
+const GR=r=>r==='POR'?'POR':['DC','TD','TS'].includes(r)?'DIF':['CDC','CC','COC','ED','ES'].includes(r)?'CEN':'ATT';
+const GC={POR:'#4fb3ff',DIF:'#00c46a',CEN:'#f5c518',ATT:'#ff6b6b'};
+const RO=['POR','DC','TD','TS','CDC','CC','COC','ED','ES','AD','AS','ATT'];
+const rb=r=>`<span class="rl" style="background:${GC[GR(r)]}">${r}</span>`;
+const COLS=['#1f3f9e','#b91c1c','#f8fafc','#15803d','#7c3aed','#f97316','#0ea5e9','#facc15','#111827','#be185d','#7f1d1d','#14b8a6'];
+const DIS=[['pieno','Pieno'],['diviso','Metà'],['strisce','Strisce'],['banda','Banda']];
+const S={user:null,me:null,club:null,nat:{},paesi:[],ob:{nick:'',paese:'it',nome:'',c1:'#1f3f9e',c2:'#f8fafc',dis:'diviso',stars:{},stadio:''},tab:'home',offers:null,lg:{}};
+
+// ---------- avvio ----------
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();S.user=session?.user||null;
+ if(!S.user)return login();
+ try{
+  const [n,p,m]=await Promise.all([sb.from('nazioni').select('*'),sb.from('paesi').select('*').order('ordine'),sb.from('manager').select('*').eq('id',S.user.id).maybeSingle()]);
+  if(n.error||p.error||m.error)throw(n.error||p.error||m.error);
+  n.data.forEach(x=>S.nat[x.code]=x);S.paesi=p.data;S.me=m.data;
+  if(!S.me)return stepProfilo();
+  const c=await sb.from('club').select('*').eq('manager_id',S.user.id).maybeSingle();if(c.error)throw c.error;S.club=c.data;
+  if(!S.club)return stepClub();
+  home();
+ }catch(e){$(`<div class="pg"><div class="err">${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button></div>`)}
+}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!S.user)boot();if(ev==='SIGNED_OUT'){S.user=S.me=S.club=null;login()}});
+
+// ---------- accesso ----------
+function login(sent){$(`<div class="pg" style="display:flex;flex-direction:column;justify-content:center;min-height:90vh"><div style="text-align:center;margin-bottom:26px"><div style="font-size:46px">⚽</div><h1 style="font-size:28px;margin:6px 0 0">League Manager</h1><div style="color:#00c46a;font-weight:800;letter-spacing:3px">LA SCALATA</div><div class="sub" style="margin-top:8px">Parti dal basso e scala fino alla vetta.</div></div>
+ ${sent?`<div class="card" style="text-align:center"><div style="font-size:30px">📩</div><b>Controlla la tua email</b><div class="sub" style="margin-top:6px">Ti abbiamo mandato un link a <b style="color:#fff">${esc(sent)}</b>. Aprilo da questo telefono per entrare. Guarda anche nello spam.</div></div><button class="btn g" onclick="login()">Usa un'altra email</button>`:
+ `<label>La tua email</label><input type="email" id="em" placeholder="nome@email.it" autocomplete="email"><button class="btn" id="go" onclick="sendLink()">Entra con un link via email</button><div class="sub" style="text-align:center;margin-top:10px">Niente password: ti mandiamo un link per entrare.</div>
+ <button class="btn g" style="margin-top:16px;opacity:.5" onclick="toast('Accesso con Google: arriva presto')">Entra con Google · presto</button>`}</div>`)}
+async function sendLink(){const em=document.getElementById('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Scrivi una email valida',1);const b=document.getElementById('go');b.disabled=true;b.textContent='Invio…';
+ const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+ if(error){b.disabled=false;b.textContent='Entra con un link via email';return toast(/rate|limit|security/i.test(error.message)?'Troppi tentativi: aspetta qualche minuto':errMsg(error),1)}login(em)}
+
+// ---------- creazione: passi ----------
+const SN=['Profilo','Club','Star','Stadio','Girone'];
+const steps=n=>`<div class="stw"><div class="stl"><b>Passo ${n+1} di ${SN.length}</b><span>${SN[n]}</span></div><div class="steps">${SN.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
+function stepProfilo(){const o=S.ob;$(`${steps(0)}<div class="pg"><h1 style="margin:4px 0">Il tuo profilo</h1><div class="sub">Il nome con cui ti vedranno gli altri manager, e il paese dove inizi la scalata.</div>
+ <label>Nome da manager</label><input type="text" id="nk" maxlength="16" value="${esc(o.nick)}" placeholder="Es. MisterRossi">
+ <label>Paese</label>${S.paesi.map(p=>`<div class="pc ${o.paese===p.code?'on':''}" onclick="S.ob.nick=document.getElementById('nk').value;S.ob.paese='${p.code}';stepProfilo()"><div style="font-size:28px">${S.nat[p.code]?.bandiera||''}</div><div style="flex:1"><b>${esc(p.nome)}</b><div class="sub" style="font-size:12px">${p.code==='it'?'7 categorie: si parte dalla Prima Categoria':'4 categorie: si parte dalla quarta serie'}</div></div></div>`).join('')}
+ <button class="btn" id="go" onclick="saveProfilo()">Avanti</button></div>`)}
+async function saveProfilo(){const nk=document.getElementById('nk').value.trim();S.ob.nick=nk;if(!/^[A-Za-z0-9_.À-ÿ ]{3,16}$/.test(nk))return toast('Il nome deve avere da 3 a 16 lettere o numeri',1);
+ const b=document.getElementById('go');b.disabled=true;const {data,error}=await sb.rpc('lm_crea_manager',{p_nick:nk,p_paese:S.ob.paese});b.disabled=false;if(error)return toast(errMsg(error),1);S.me=data;stepClub()}
+function stepClub(){const o=S.ob;$(`${steps(1)}<div class="pg"><h1 style="margin:4px 0">Il tuo club</h1><div class="sub">Nome, colori e stemma li scegli tu. I nomi di club veri non sono ammessi.</div>
+ <div style="display:flex;justify-content:center;margin:10px 0" id="cr">${crest(o.c1,o.c2,o.dis,80)}</div>
+ <label>Nome del club</label><input type="text" id="cn" maxlength="22" value="${esc(o.nome)}" placeholder="Es. Atletico Valdora" oninput="S.ob.nome=this.value">
+ <label>Colore principale</label><div class="sw">${COLS.map(c=>`<div class="${o.c1===c?'on':''}" style="background:${c}" onclick="S.ob.c1='${c}';stepClub()"></div>`).join('')}</div>
+ <label>Secondo colore</label><div class="sw">${COLS.map(c=>`<div class="${o.c2===c?'on':''}" style="background:${c}" onclick="S.ob.c2='${c}';stepClub()"></div>`).join('')}</div>
+ <label>Disegno dello stemma</label><div class="opt">${DIS.map(([k,n])=>`<div class="${o.dis===k?'on':''}" onclick="S.ob.dis='${k}';stepClub()">${crest(o.c1,o.c2,k,28)}<div>${n}</div></div>`).join('')}</div>
+ <button class="btn" onclick="const v=document.getElementById('cn').value.trim();if(v.length<3)return toast('Scrivi il nome del club (almeno 3 lettere)',1);S.ob.nome=v;stepStar()">Avanti</button></div>`)}
+async function stepStar(){if(!S.offers){$(`${steps(2)}<div class="load">Il server prepara le tue offerte…</div>`);
+  const r=await sb.rpc('lm_offerte_star');if(r.error){$(`<div class="pg"><div class="err">${esc(errMsg(r.error))}</div><button class="btn" onclick="stepStar()">Riprova</button></div>`);return}
+  const g=await sb.from('giocatori').select('*').in('id',r.data.map(x=>x.giocatore_id));if(g.error)return toast(errMsg(g.error),1);
+  S.offers={A:[],C:[],D:[]};r.data.forEach(o=>S.offers[o.slot].push({...g.data.find(x=>x.id===o.giocatore_id),prezzo:o.prezzo}))}
+ const o=S.ob,tot=Object.values(o.stars).reduce((a,p)=>a+p.prezzo,0),bud=S.me.talenti;
+ $(`${steps(2)}<div class="pg"><h1 style="margin:4px 0">Le tue 3 star</h1><div class="sub">Scegli un attaccante, un centrocampista e un difensore. Il resto della rosa lo crea il gioco.</div>
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span>Talenti</span><b style="font-size:18px">${coin(20)} ${bud-tot} <span class="sub" style="font-weight:500">di ${bud}</span></b></div>
+ <div style="display:flex;gap:8px">${[['A','Attaccante'],['C','Centrocampista'],['D','Difensore']].map(([k,l])=>{const p=o.stars[k];return `<div class="slot ${p?'on':''}" onclick="pickStar('${k}')"><div class="r">${l}</div>${p?`<div style="font-size:24px;font-weight:800;margin:6px 0 0">${p.gen}</div>${stars(p.stelle)}<div style="font-size:12px;font-weight:600;margin-top:3px">${esc(p.cognome)}</div><div class="sub" style="font-size:12px">${coin(13)} ${p.prezzo}</div>`:`<div style="font-size:28px;color:#555;margin:8px 0">+</div><div class="sub" style="font-size:12px">Scegli</div>`}</div>`}).join('')}</div>
+ <button class="btn" ${Object.keys(o.stars).length<3||tot>bud?'disabled style="opacity:.5"':''} onclick="stepStadio()">Avanti · ${coin(16)} ${tot}</button>
+ <button class="btn g" onclick="stepClub()">Indietro</button></div>`)}
+function pickStar(k){const o=S.ob,others=Object.entries(o.stars).filter(e=>e[0]!==k).reduce((a,e)=>a+e[1].prezzo,0);
+ sheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${({A:'Attaccante',C:'Centrocampista',D:'Difensore'})[k]}</b><span onclick="closeSh()" style="font-size:22px;color:#9a9a9a;cursor:pointer">✕</span></div><div class="sub" style="margin:4px 0 10px">Ti restano ${S.me.talenti-others} Talenti per questa star.</div>
+ ${S.offers[k].map((p,i)=>{const no=p.prezzo+others>S.me.talenti;return `<div class="pc ${o.stars[k]?.id===p.id?'on':''}" style="${no?'opacity:.45':''}" onclick="${no?"toast('Non bastano i Talenti',1)":`S.ob.stars['${k}']=S.offers['${k}'][${i}];closeSh();stepStar()`}"><div class="gen">${p.gen}</div><div style="flex:1"><b>${S.nat[p.nazione]?.bandiera||''} ${esc(p.nome)} ${esc(p.cognome)}</b> ${rb(p.ruolo)}<div>${stars(p.stelle)} <span class="sub" style="font-size:12px">${p.eta} anni</span></div></div><b>${coin(16)} ${p.prezzo}</b></div>`}).join('')}`)}
+function stepStadio(){$(`${steps(3)}<div class="pg"><h1 style="margin:4px 0">Il tuo stadio</h1><div class="sub">Il club parte con tutte le strutture al livello 1: lo stadio ha 500 posti. Dagli un nome.</div>
+ <div class="card" style="text-align:center;margin-top:12px;font-size:40px">🏟️<div class="sub" style="font-size:13px">500 posti · livello 1</div></div>
+ <label>Nome dello stadio</label><input type="text" id="sn" maxlength="30" value="${esc(S.ob.stadio)}" placeholder="Es. Stadio dei Pini">
+ <button class="btn" id="go" onclick="createClub()">Crea il club</button><button class="btn g" onclick="stepStar()">Indietro</button></div>`)}
+async function createClub(){const v=document.getElementById('sn').value.trim();if(v.length<3)return toast('Scrivi il nome dello stadio',1);S.ob.stadio=v;const o=S.ob,b=document.getElementById('go');b.disabled=true;b.textContent='Creo il club…';
+ const {data,error}=await sb.rpc('lm_crea_club',{p_nome:o.nome,p_colore1:o.c1,p_colore2:o.c2,p_disegno:o.dis,p_stadio:o.stadio,p_star_a:o.stars.A.id,p_star_c:o.stars.C.id,p_star_d:o.stars.D.id});
+ if(error){b.disabled=false;b.textContent='Crea il club';const m=errMsg(error);toast(m,1);if(/nome/i.test(m)&&/club/i.test(m))stepClub();return}
+ S.club=data;const m=await sb.from('manager').select('*').eq('id',S.user.id).single();if(!m.error)S.me=m.data;S.offers=null;stepGirone()}
+async function stepGirone(){$(`${steps(4)}<div class="load">Carico il tuo girone…</div>`);const g=await girone(S.club.girone_id);
+ $(`${steps(4)}<div class="pg"><h1 style="margin:4px 0">Il tuo girone</h1><div class="sub">Hai preso il posto di una squadra della CPU: ne erediti punti e partite giocate.</div>
+ <div class="card" style="display:flex;gap:12px;align-items:center;margin-top:10px">${clubCrest(S.club,48)}<div><b style="font-size:17px">${esc(S.club.nome)}</b><div class="sub">${esc(g.titolo)} · ${esc(S.club.stadio_nome)}</div></div></div>
+ <div class="card">${tabella(g.righe)}</div><button class="btn" onclick="home()">Vai alla Home</button></div>`)}
+
+// ---------- dati ----------
+async function girone(gid){const [gi,cl]=await Promise.all([sb.from('gironi').select('id,numero,categorie(nome,livello,paese,n_gironi)').eq('id',gid).single(),sb.from('classifica').select('*,club(id,nome,colore1,colore2,stemma_disegno,manager_id)').eq('girone_id',gid)]);
+ if(gi.error||cl.error)throw(gi.error||cl.error);const c=gi.data.categorie;
+ const righe=cl.data.sort((a,b)=>b.punti-a.punti||(b.gol_fatti-b.gol_subiti)-(a.gol_fatti-a.gol_subiti)||b.gol_fatti-a.gol_fatti||a.club.nome.localeCompare(b.club.nome));
+ return {titolo:`${S.nat[c.paese]?.bandiera||''} ${c.nome}${c.n_gironi>1?' · girone '+gi.data.numero:''}`,cat:c,righe}}
+function tabella(R){const n=R.length;return `<table class="tbl"><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DR</th><th>Pt</th></tr>${R.map((r,i)=>`<tr class="${r.club.id===S.club?.id?'me':''}" onclick="vediClub(${r.club.id})" style="cursor:pointer"><td><span style="display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;background:${i<2?'#00c46a':i>=n-4?'#c0392b':'transparent'}"></span> ${i+1}</td><td class="l" style="max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${clubCrest(r.club,14)} ${esc(r.club.nome)}${r.club.manager_id?' <span style="color:#00c46a">●</span>':''}</td><td>${r.giocate}</td><td>${r.vinte}</td><td>${r.pari}</td><td>${r.perse}</td><td>${r.gol_fatti-r.gol_subiti}</td><td><b>${r.punti}</b></td></tr>`).join('')}</table><div class="sub" style="font-size:11px;margin-top:8px"><span style="color:#00c46a">▍</span> salgono · <span style="color:#c0392b">▍</span> scendono · <span style="color:#00c46a">●</span> manager vero</div>`}
+async function rosa(cid){const r=await sb.from('giocatori').select('*').eq('club_id',cid);if(r.error)throw r.error;return r.data.sort((a,b)=>RO.indexOf(a.ruolo)-RO.indexOf(b.ruolo)||b.gen-a.gen)}
+function listaRosa(L){return L.map(p=>`<div class="row" onclick='schedaGioc(${JSON.stringify(p.id)})' style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center">${rb(p.ruolo)}<span><b>${esc(p.cognome)}</b> <span class="sub" style="font-size:12px">${esc(p.nome)}</span>${p.star?' <span style="color:#f5c518;font-size:11px">★ STAR</span>':''}<br>${stars(p.stelle)} <span class="sub" style="font-size:11px">${S.nat[p.nazione]?.bandiera||''} ${p.eta} anni</span></span></span><b style="font-size:17px">${p.gen}</b></div>`).join('')}
+let _rosa={};
+const QN=[['Difesa',['Contrasto','Marcatura','Posizionamento','Colpo di testa','Coraggio']],['Attacco',['Passaggio','Dribbling','Cross','Tiro','Finalizzazione']],['Fisico e mente',['Forma','Forza','Aggressività','Velocità','Creatività']]];
+function schedaGioc(id){const p=_rosa[id];if(!p)return;sheet(`<div style="display:flex;justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><div class="gen" style="width:52px;height:52px;font-size:20px">${p.gen}</div><div><b style="font-size:17px">${S.nat[p.nazione]?.bandiera||''} ${esc(p.nome)} ${esc(p.cognome)}</b><div>${rb(p.ruolo)} <span class="sub">${p.eta} anni</span></div><div>${stars(p.stelle)}</div></div></div><span onclick="closeSh()" style="font-size:22px;color:#9a9a9a;cursor:pointer">✕</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">${QN.map(([g,ns],gi)=>`<div><div class="sub" style="font-size:11px;font-weight:700;margin-bottom:4px">${g}</div>${ns.map((n,k)=>`<div style="display:flex;justify-content:space-between;font-size:11px;margin:3px 0"><span class="sub" style="font-size:11px">${n}</span><b>${p.qualita[gi*5+k]}</b></div>`).join('')}</div>`).join('')}</div>
+ <div class="card" style="background:#262626;margin-top:12px">${[['Valore',eur(p.valore)],['Stipendio',eur(p.stipendio)+' a giornata'],['Contratto','fino alla stagione '+p.contratto_fino],['Fiato',p.fiato+'%']].map(([a,v])=>`<div class="row"><span class="sub">${a}</span><b>${v}</b></div>`).join('')}</div>`)}
+function sheet(h){document.getElementById('sh').innerHTML=h;document.getElementById('ov').style.display='flex'}
+function closeSh(){document.getElementById('ov').style.display='none'}
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeSh()};
+
+// ---------- gioco ----------
+function topBar(){return `<div class="cb"><span class="cu" onclick="premio()" style="cursor:pointer">${coin(20)} ${S.me.talenti} <b>+</b></span><span class="cu">${CI.fit(20)} 3</span><span class="cu">${CI.mor(20)} 3</span><span class="cu">${CI.inj(20)} 1</span><span class="cu">${CI.cash(20)} ${eur(S.club.soldi)}</span></div>`}
+function nav(){return `<div class="nav">${[['home','Home'],['sq','Squadra'],['auc','Aste'],['cup','Gare'],['lg','Leghe']].map(([k,n])=>`<div class="${S.tab===k?'on':''}" onclick="go('${k}')" style="cursor:pointer">${ic(k)}${n}</div>`).join('')}</div>`}
+function frame(inner){_b=0;$(topBar()+`<div class="pg">${inner}</div>`+nav())}
+function go(k){S.tab=k;({home,sq:squadra,auc:()=>presto('Aste'),cup:()=>presto('Gare'),lg:leghe})[k]()}
+function presto(n){frame(`<div class="hd"><h1>${n}</h1></div><div class="card sub" style="text-align:center;padding:30px">Questa parte arriva nei prossimi passi della costruzione.</div>`)}
+const oggiIt=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+async function home(){S.tab='home';const presoOggi=S.me.premio_giorno===oggiIt();
+ frame(`<div class="hd">${clubCrest(S.club,40)}<div><h1>${esc(S.club.nome)}</h1><div class="sub">${esc(S.me.nick)} · livello ${S.me.livello}</div></div></div>
+ ${presoOggi?'':`<div class="card" style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid #f5c518"><span><b>Premio di oggi</b><br><span class="sub" style="font-size:12px">1 Talento per ogni giorno che entri</span></span><button class="btn s" onclick="premio()">Prendi ${coin(14)}</button></div>`}
+ <div class="card"><b>La partita del giorno</b><div class="sub" style="margin-top:4px">Calendario e partite partono con il prossimo passo della costruzione. Intanto guarda la tua rosa e le classifiche.</div></div>
+ <div class="card" id="hg"><div class="load" style="padding:10px">Carico il girone…</div></div>
+ <button class="btn g" onclick="esci()" style="margin-top:20px">Esci</button>`);
+ try{const g=await girone(S.club.girone_id);const e=document.getElementById('hg');if(e)e.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(g.titolo)}</b><span class="sub" style="font-size:12px;cursor:pointer" onclick="apriGirone(${S.club.girone_id})">tutto ›</span></div>${tabella(g.righe)}`}catch(e){toast(errMsg(e),1)}}
+async function premio(){if(S.me.premio_giorno===oggiIt())return toast('Premio di oggi già preso: torna domani');const {data,error}=await sb.rpc('lm_premio_giorno');if(error)return toast(errMsg(error),1);S.me.talenti=data;S.me.premio_giorno=oggiIt();toast('+1 Talento!');if(S.tab==='home')home()}
+async function squadra(){frame(`<div class="hd"><h1>Squadra</h1></div><div class="load">Carico la rosa…</div>`);try{const L=await rosa(S.club.id);L.forEach(p=>_rosa[p.id]=p);const avg=Math.round(L.reduce((a,p)=>a+p.gen,0)/L.length);
+ frame(`<div class="hd">${clubCrest(S.club,36)}<div><h1>Squadra</h1><div class="sub">${L.length} giocatori · GEN medio ${avg} · stipendi ${eur(L.reduce((a,p)=>a+p.stipendio,0))} a giornata</div></div></div><div class="card" style="padding:2px 12px">${listaRosa(L)}</div>`)}catch(e){toast(errMsg(e),1)}}
+async function vediClub(cid){if(S.club&&cid===S.club.id&&S.tab!=='lg')return squadra();frame(`<div class="load">Carico il club…</div>`);
+ try{const [c,L]=await Promise.all([sb.from('club').select('*,manager(nick)').eq('id',cid).single(),rosa(cid)]);if(c.error)throw c.error;L.forEach(p=>_rosa[p.id]=p);const k=c.data;
+ frame(`<div class="hd"><button class="bk" onclick="history.length&&S.lg.gid?apriGirone(S.lg.gid):leghe()">‹</button>${clubCrest(k,40)}<div><h1 style="font-size:18px">${esc(k.nome)}</h1><div class="sub">${k.manager?'Manager: <b style="color:#00c46a">'+esc(k.manager.nick)+'</b>':'Guidato dalla CPU'} · ${esc(k.stadio_nome)} · ${num(k.posti)} posti</div></div></div><div class="card" style="padding:2px 12px">${listaRosa(L)}</div>`)}catch(e){toast(errMsg(e),1)}}
+async function leghe(){S.tab='lg';const p=S.lg.paese||S.me.paese;frame(`<div class="hd"><h1>Leghe</h1></div><div class="load">Carico…</div>`);
+ const c=await sb.from('categorie').select('*').eq('paese',p).order('livello');if(c.error)return toast(errMsg(c.error),1);
+ frame(`<div class="hd"><h1>Leghe</h1></div><div style="margin-bottom:8px">${S.paesi.map(x=>`<span class="chip ${x.code===p?'on':''}" onclick="S.lg.paese='${x.code}';leghe()">${S.nat[x.code]?.bandiera||''} ${esc(x.nome)}</span>`).join('')}</div>
+ <div class="card" style="padding:2px 12px">${c.data.map(k=>`<div class="row" style="cursor:pointer" onclick="apriCat(${k.id})"><span><b>${esc(k.nome)}</b><br><span class="sub" style="font-size:12px">${k.n_gironi} ${k.n_gironi>1?'gironi':'girone'} · ${num(k.n_gironi*14)} squadre</span></span><span class="sub">›</span></div>`).join('')}</div>
+ <div class="sub" style="font-size:12px;text-align:center">In ogni girone salgono le prime 2 e scendono le ultime 4.</div>`)}
+async function apriCat(cid){const [c,g]=await Promise.all([sb.from('categorie').select('*').eq('id',cid).single(),sb.from('gironi').select('id,numero').eq('categoria_id',cid).order('numero')]);if(c.error||g.error)return toast(errMsg(c.error||g.error),1);
+ if(g.data.length===1)return apriGirone(g.data[0].id);
+ frame(`<div class="hd"><button class="bk" onclick="leghe()">‹</button><h1>${esc(c.data.nome)}</h1></div><div class="sub" style="margin-bottom:8px">${g.data.length} gironi: scegline uno.</div><div>${g.data.map(x=>`<span class="chip ${x.id===S.club.girone_id?'on':''}" onclick="apriGirone(${x.id})">Girone ${x.numero}</span>`).join('')}</div>`)}
+async function apriGirone(gid){S.lg.gid=gid;frame(`<div class="load">Carico la classifica…</div>`);try{const g=await girone(gid);
+ frame(`<div class="hd"><button class="bk" onclick="${g.cat.n_gironi>1?`apriCatByGirone(${gid})`:'leghe()'}">‹</button><h1 style="font-size:18px">${esc(g.titolo)}</h1></div><div class="card">${tabella(g.righe)}</div><div class="sub" style="font-size:12px;text-align:center">Tocca una squadra per vedere la rosa.</div>`)}catch(e){toast(errMsg(e),1)}}
+async function apriCatByGirone(gid){const r=await sb.from('gironi').select('categoria_id').eq('id',gid).single();if(!r.error)apriCat(r.data.categoria_id)}
+async function esci(){await sb.auth.signOut();S.user=S.me=S.club=null;login()}
+boot();
+</script></body></html>
