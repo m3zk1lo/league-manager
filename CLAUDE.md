@@ -25,4 +25,6 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Nota tecnica: la diretta NON deve rifare tutto l'HTML ogni tick (i tocchi si perdono sul telefono): aggiornare solo i pezzi cambiati (funzione morph).
 - Prepartita: carte piccole in campo e panchina a griglia (https://claude.ai/artifact/LowYkWCfxm8wLMY7No24Pg).
 - Pezzo 4 (le aste) approvato: +5% e 1 Talento a rilancio, se perdi torna metà Talenti (per difetto), soldi messi da parte, posti = rosa + in vendita + aste da primo ≤ 25, gioca dalla partita dopo, limite stelle categoria sopra +½, tassa 10%, partenza 50-200% del valore, «Vendi subito» a metà valore. Banco: https://claude.ai/artifact/LLQAYdRJzye9FYNCzKit5J
-- Prossimo: Pezzo 5 l'allenamento.
+- Pezzo 5 (allenamento) approvato: 4 esercizi di squadra (affiatamento + barra progresso), intensità Riposo/Normale/Forte, limite = fiato (sotto 60% rischio infortuni), punto a barra piena da mettere in qualità (+1) o abilità (5/10/15), fiato +4%/h (Riposo 8%), partita -20% circa, ricariche a Talenti max 3/giorno. Banco: https://claude.ai/artifact/RvbmW7Ss2L1NyMkcw6Gdjz
+- Regola Talenti (prezzi da fare nella parte Talenti): chi paga va più veloce e comodo, non più in alto; tetti giornalieri; estetica; pass stagione.
+- Prossimo: Pezzo 6 club e strutture.
