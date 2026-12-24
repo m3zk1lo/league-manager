@@ -23,4 +23,6 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - Grafica scelta: stile FotMob (nero #0f0f0f, card #1d1d1d, verde #00985f/#00c46a, Inter) con i menu di Top Eleven; Talenti = moneta d'oro con la T; fiato batteria, morale cuore, guarigione croce, soldi banconota.
 - Pezzo 3 (la partita del giorno) approvato: orari a fasce, prepartita, diretta «campo con azioni disegnate + squadre a specchio per reparto», 5 cambi toccando il giocatore, 3 pause da 90 s, dopo-partita. Banchi: Pezzo 3 https://claude.ai/artifact/3CgJvmoaE2AYFti1VSZPSJ · diretta https://claude.ai/artifact/4DCUA3dW7SfYmb443WB7iT
 - Nota tecnica: la diretta NON deve rifare tutto l'HTML ogni tick (i tocchi si perdono sul telefono): aggiornare solo i pezzi cambiati (funzione morph).
-- Prossimo: Pezzo 4 le aste con i Talenti.
+- Prepartita: carte piccole in campo e panchina a griglia (https://claude.ai/artifact/LowYkWCfxm8wLMY7No24Pg).
+- Pezzo 4 (le aste) approvato: +5% e 1 Talento a rilancio, se perdi torna metà Talenti (per difetto), soldi messi da parte, posti = rosa + in vendita + aste da primo ≤ 25, gioca dalla partita dopo, limite stelle categoria sopra +½, tassa 10%, partenza 50-200% del valore, «Vendi subito» a metà valore. Banco: https://claude.ai/artifact/LLQAYdRJzye9FYNCzKit5J
+- Prossimo: Pezzo 5 l'allenamento.
