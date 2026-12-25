@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f0f0f">
 <title>League Manager: La Scalata</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="campo.js?v=4"></script>
+<script src="campo.js?v=5"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#0f0f0f;color:#f2f2f2;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif}
@@ -245,19 +245,20 @@ const L={};let liveT=null,drawT=null;
 function stopLive(){clearInterval(liveT);clearInterval(drawT);liveT=drawT=null;if(window.CV)CV.stop();L.cvFor=null}
 const REP=[['PORTA',['POR']],['DIFESA',['DC','TD','TS']],['CENTROCAMPO',['CDC','CC','COC','ED','ES']],['ATTACCO',['AD','AS','ATT']]];
 async function partita(id){stopLive();frame(`<div class="load">Carico la partita…</div>`);
- try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.tab_=null;L.seen=0;L.goal=0;L.maxId=null;try{L.view=+localStorage.getItem('lm_vista')||0}catch(e){L.view=0}
+ try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.tab_=null;L.seen=0;L.goal=0;L.maxId=null;L.newAt={};L.shownIds=new Set();try{L.view=+localStorage.getItem('lm_vista')||0}catch(e){L.view=0}
  await clubMap([L.p.casa,L.p.trasferta]);await aggiornaLive(true);
  liveT=setInterval(()=>aggiornaLive(),4000);drawT=setInterval(()=>disegnaLive(),1000)}catch(x){toast(errMsg(x),1)}}
 async function aggiornaLive(first){const p=L.p;const mn=minutoP(p);
  if(mn>=0&&(first||p.stato!=='finita')){
   if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,ruolo,gen').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
-  const e=await sb.from('eventi').select('*').eq('partita_id',p.id).order('minuto').order('id');if(!e.error){const mx=Math.max(0,...e.data.map(x=>x.id));if(L.maxId==null)L.maxId=mx;else if(L.cvFor===p.id){e.data.filter(x=>x.id>L.maxId).sort((a,b)=>a.id-b.id).forEach(x=>{if(x.tipo==='cambio')x._nome=L.gi?.[x.giocatore_id]?.cognome;CV.event(x)});L.maxId=Math.max(L.maxId,mx)}const nG=e.data.filter(x=>x.tipo==='gol').length;if(!first&&nG>L.ev.filter(x=>x.tipo==='gol').length)L.goal=Date.now();L.ev=e.data}
+  const e=await sb.from('eventi').select('*').eq('partita_id',p.id).order('minuto').order('id');if(!e.error){const mx=Math.max(0,...e.data.map(x=>x.id));if(L.maxId==null)L.maxId=mx;else if(L.cvFor===p.id){e.data.filter(x=>x.id>L.maxId).sort((a,b)=>a.id-b.id).forEach(x=>{if(x.tipo==='cambio')x._nome=L.gi?.[x.giocatore_id]?.cognome;L.newAt[x.id]=Date.now();CV.event(x)});L.maxId=Math.max(L.maxId,mx)}const nG=e.data.filter(x=>x.tipo==='gol').length;if(!first&&nG>L.ev.filter(x=>x.tipo==='gol').length)L.goal=Date.now();L.ev=e.data}
   if(p.stato!=='finita'&&!first){const r=await sb.from('partite').select('*').eq('id',p.id).single();if(!r.error)L.p=r.data}
   if(L.p.stato==='finita'&&!L.tab_){const t=await sb.from('tabellino').select('*').eq('partita_id',p.id);L.tab_=t.data||[]}}
  if(L.p.stato==='finita')clearInterval(liveT);
  disegnaLive()}
-function disegnaLive(){if(!L.p)return;const p=L.p,c=S.cm[p.casa],t=S.cm[p.trasferta],mn=minutoP(p),fin=p.stato==='finita',pz=fin?null:pausaOra(p);
- const gh=fin?p.gol_casa:L.ev.filter(e=>e.tipo==='gol'&&e.club_id===p.casa).length,ga=fin?p.gol_trasferta:L.ev.filter(e=>e.tipo==='gol'&&e.club_id===p.trasferta).length;
+const visto=e=>!(L.newAt&&e.id in L.newAt)||L.shownIds.has(e.id)||Date.now()-L.newAt[e.id]>30000||L.p.stato==='finita';
+function disegnaLive(){if(!L.p)return;const EV=L.ev.filter(visto),p=L.p,c=S.cm[p.casa],t=S.cm[p.trasferta],mn=minutoP(p),fin=p.stato==='finita',pz=fin?null:pausaOra(p);
+ const gh=fin?p.gol_casa:EV.filter(e=>e.tipo==='gol'&&e.club_id===p.casa).length,ga=fin?p.gol_trasferta:EV.filter(e=>e.tipo==='gol'&&e.club_id===p.trasferta).length;
  const stato=fin?'Finita':pz?`⏸ Pausa · ${pz.resta}s`:mn<0?`Inizia alle ${fmtOra(p.inizio)}`:mn===45.5?'Intervallo':mn>90?'Fine: arriva il risultato…':`${mn}'`;
  const last=L.ev[L.ev.length-1];const goalOn=Date.now()-L.goal<3500;
  let body='';
@@ -270,7 +271,7 @@ function disegnaLive(){if(!L.p)return;const p=L.p,c=S.cm[p.casa],t=S.cm[p.trasfe
   const ctrl=puo?`<div class="ctrl" style="grid-template-columns:repeat(4,1fr)"><button ${pauseR<=0||pz?'disabled style="opacity:.4"':''} onclick="cmd('pausa')">⏸ Pausa (${pauseR})</button><button ${cambiR<=0?'disabled style="opacity:.4"':''} onclick="cambioEsce()">🔁 Cambi (${cambiR})</button><button onclick="liveModulo()">📐 Modulo</button><button onclick="liveUrla()">📣 Urla</button></div>`:'';
   const tabs=[['sq','Squadre'],['cr','Cronaca'],['st','Statistiche']].concat(fin?[['pg','Pagelle']]:[]);
   body=field+ctrl+`<div class="tabs">${tabs.map(([k,n])=>`<button class="${L.tab===k?'on':''}" onclick="L.tab='${k}';disegnaLive()">${n}</button>`).join('')}</div>`+
-  (L.tab==='sq'?specchio(p):L.tab==='cr'?`<div class="card" style="padding:2px 12px">${L.ev.slice().reverse().map(e=>`<div class="row" style="justify-content:flex-start;gap:10px;font-size:13px;${e.tipo==='gol'?'color:#00c46a;font-weight:700':''}"><span class="sub" style="width:28px">${e.minuto}'</span><span>${e.tipo==='gol'?'⚽ ':''}${esc(e.testo)}${e.club_id?` <span class="sub" style="font-size:11px">· ${esc(S.cm[e.club_id]?.nome)}</span>`:''}</span></div>`).join('')}</div>`:L.tab==='st'?statistiche(p):pagelle(p))}
+  (L.tab==='sq'?specchio(p):L.tab==='cr'?`<div class="card" style="padding:2px 12px">${EV.slice().reverse().map(e=>`<div class="row" style="justify-content:flex-start;gap:10px;font-size:13px;${e.tipo==='gol'?'color:#00c46a;font-weight:700':''}"><span class="sub" style="width:28px">${e.minuto}'</span><span>${e.tipo==='gol'?'⚽ ':''}${esc(e.testo)}${e.club_id?` <span class="sub" style="font-size:11px">· ${esc(S.cm[e.club_id]?.nome)}</span>`:''}</span></div>`).join('')}</div>`:L.tab==='st'?statistiche(p):pagelle(p))}
  setTimeout(campoVivo,0);
  morph(document.getElementById('app'),topBar()+`<div class="pg"><div class="hd"><button class="bk" onclick="stopLive();go(S.tab==='cup'?'cup':'home')">‹</button><div class="sub">Giornata ${p.giornata}</div></div>
  <div class="sc"><div class="r"><div class="t">${clubCrest(c,40)}<div>${esc(c.nome)}</div></div><div style="text-align:center"><div class="res">${mn<0&&!fin?'– : –':gh+' - '+ga}</div><div style="font-size:12px;font-weight:700;color:${fin?'#9a9a9a':'#00c46a'}">${stato}</div></div><div class="t">${clubCrest(t,40)}<div>${esc(t.nome)}</div></div></div></div>${body}</div>`+nav())}
@@ -279,7 +280,7 @@ function campoVivo(){const p=L.p;if(!p||!window.CV)return;const slot=document.ge
  if(L.cvFor!==p.id){const fc=L.form[p.casa],ft=L.form[p.trasferta];if(!fc||!ft||!L.gi)return;
   const rossi=L.ev.filter(e=>e.tipo==='rosso').map(e=>e.giocatore_id);
   const team=(f,cid)=>{const g=inCampo(f),c=S.cm[cid]||{};const fo=FORMS[g.modulo]||FORMS['4-4-2'];return {id:cid,name:c.nome||'',c:c.colore1||'#1f4fd6',c2:c.colore2||'#ffffff',players:g.titolari.map((id,i)=>({id,name:L.gi[id]?.cognome||'',num:i+1,pos:[5+(93-fo[i][1])*.73,fo[i][0]*.68],out:rossi.includes(id)}))}};
-  CV.start(slot,{teams:[team(fc,p.casa),team(ft,p.trasferta)],view:L.view||0});L.cvFor=p.id}
+  CV.start(slot,{teams:[team(fc,p.casa),team(ft,p.trasferta)],view:L.view||0});CV.onShow(e=>{L.shownIds.add(e.id);disegnaLive()});L.cvFor=p.id}
  else if(CV.el()&&CV.el().parentNode!==slot){slot.appendChild(CV.el());CV.resize()}
  const pz=pausaOra(p);CV.pause(!!pz||mn===45.5||mn>90)}
 function campo(p,last,goalOn){const big=goalOn||(last&&last.tipo==='gol');const side=Math.random()<.5?0:1,n=2+Math.floor(Math.random()*3);const pts=[[side?60:40,20+Math.random()*60]];
