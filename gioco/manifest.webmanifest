@@ -1,0 +1,18 @@
+{
+  "name": "La Scalata · League Manager",
+  "short_name": "La Scalata",
+  "description": "Gioco manageriale di calcio online: parti dal basso e scala fino alla vetta.",
+  "id": "/gioco/",
+  "start_url": "/gioco/",
+  "scope": "/gioco/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
+  "lang": "it",
+  "icons": [
+    {"src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -77,7 +77,9 @@ input[type=text],input[type=email]{width:100%;background:#1d1d1d;border:1px soli
 .bars .bar .t{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:16px}.bars .bar .t span{font-size:8px;padding:0 3px;color:#9a9a9a;letter-spacing:1px}
 .bars .bar .b{display:flex;gap:3px;margin-top:4px}.bars .bar .b i{display:block;height:4px;border-radius:2px;transition:width .8s}
 @media (min-width:0px){.dcst{grid-template-columns:70px 1fr 70px;grid-template-areas:'a t b' 'p p p';gap:4px;align-items:center}#dcap0{grid-area:a}#dcap1{grid-area:b}.dcst .cen{display:contents}.dcst .tk{grid-area:t;white-space:normal;font-size:12px;margin:0}.dcst .pitch{grid-area:p;aspect-ratio:1.08;transform:none;background:repeating-linear-gradient(90deg,#1c5a31 0 6.25%,#1a5330 6.25% 12.5%)}.dcst .cap svg{max-height:110px}.dcst .cap .cn{font-size:10px}.dcst .cap .cs{display:none}.dcst .pl{width:50px}.dcst .pl .nm{font-size:8px;max-width:50px;padding:0 3px}.dcst .pl .vt{font-size:8px;right:-16px}.dcst .pl .num{font-size:8px;left:-10px}.dcst .pl .ab,.dcst .pl .av{width:24px;height:24px}.dcst .pl .fi{width:22px}.bars .bar .t{font-size:13px}}
-</style></head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
+</style><link rel="manifest" href="manifest.webmanifest">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'/gioco/'}).catch(()=>{}))</script>
+</head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
 <script>
 // ===== League Manager: La Scalata · il gioco vero =====
 // Il telefono legge e chiede al server (funzioni lm_*): le regole le controlla il server.
