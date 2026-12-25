@@ -7,7 +7,7 @@ let TEAM=[],P=[],IDS={};
 const REF={x:50,y:40,tx:50,ty:40,ph:0,sk:'#e0b088',sp:6.5,ref:1,pose:null,card:null,whistle:0},AS=[{x:30,y:-1.2,tx:30,ty:-1.2,ph:0,sk:'#c99a70',sp:6,ref:2,side:0},{x:75,y:69.2,tx:75,ty:69.2,ph:0,sk:'#f1c9a5',sp:6,ref:2,side:1}];
 const ball={x:52.5,y:34,z:0,own:null,fly:null};
 let fc=0,lastPass=null,handFlag=null,silT=0,silTxt='',poss=0,dec=0,score=[0,0],clock=0,V=0,camx=52.5,lastTxt='',tackleCd=0,SP=null,HIST=[],histT=0,REPLAY=null,varOn=false,banT=0,varMode='',celP=null,zm=30;
-let Q=[],EVB=false,EVBt=0,paused=false,running=false,wrap=null,cv=null,cx=null,tickEl=null,banEl=null,CW=400,CH=250,DPR=1,raf=0;
+let HEADLESS=false,Q=[],EVB=false,EVBt=0,paused=false,running=false,wrap=null,cv=null,cx=null,tickEl=null,banEl=null,CW=400,CH=250,DPR=1,raf=0;
 const gx=t=>t?0:105,dirOf=t=>t?-1:1,d2=(a,b,c,d)=>Math.hypot(a-c,b-d),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const inBox=(t,x,y)=>Math.abs(x-gx(t))<16.5&&y>13.8&&y<54.2;
 
@@ -350,7 +350,7 @@ function penFlow(t,p,res,v,o){const G=gx(t),dir=dirOf(t);const base=Object.assig
  attack(t,null,p,()=>fallInArea(t,p,d=>{const f0=fc-8;foul(d,p,{then:()=>penalty(t,Object.assign(base,{var:v,fr:fromId(f0,f0+20),focus:idx(p)}))})}),{dist:13,dist2:10})}
 function fkFlow(t,p,res,o){const G=gx(t),dir=dirOf(t),y=22+R()*24;buildUp(t,G-dir*(22+R()*4),y,{r:4,then:h=>{const [d]=nearest(1-t,h.x,h.y,gkOf(1-t));d.tx=h.x;d.ty=h.y;script([{until:s=>d2(d.x,d.y,h.x,h.y)<1.5||s>1.2},{d:.1,enter(){foul(d,h,{then:()=>freeKick(t,h.x,h.y,Object.assign({taker:p,res},o))})}}])}})}
 // ===== interfaccia =====
-function loop(t0){let last=performance.now();const L=t=>{if(!running)return;const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused)update(dt);try{draw()}catch(x){}raf=requestAnimationFrame(L)};raf=requestAnimationFrame(L)}
+function loop(t0){let last=performance.now();const L=t=>{if(!running)return;const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused)update(dt);if(!HEADLESS)try{draw()}catch(x){}raf=requestAnimationFrame(L)};raf=requestAnimationFrame(L)}
 function kit(c,c2){const n=parseInt(c.slice(1),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;const k=.55;return '#'+[r,g,b].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
 function dist(c1,c2){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);return Math.abs((a>>16)-(b>>16))+Math.abs(((a>>8)&255)-((b>>8)&255))+Math.abs((a&255)-(b&255))}
 function start(el,cfg){stop();wrap=document.createElement('div');wrap.style.cssText='position:relative;border-radius:12px;overflow:hidden;background:#0b3d22';
@@ -359,7 +359,7 @@ function start(el,cfg){stop();wrap=document.createElement('div');wrap.style.cssT
  TEAM=cfg.teams.map((T,k)=>({id:T.id,n:T.name,c:T.c,c2:T.c2,sh:kit(T.c)}));
  if(dist(TEAM[0].c,TEAM[1].c)<150){const x=TEAM[1];[x.c,x.c2]=[x.c2,x.c];x.sh=kit(x.c)}
  P=[];cfg.teams.forEach((T,t)=>T.players.forEach((q,i)=>{const bx=t?W0-q.pos[0]:q.pos[0],by=t?H0-q.pos[1]:q.pos[1];P.push({id:q.id,t,i,bx,by,x:bx,y:by,tx:bx,ty:by,ph:R()*6,sk:SKIN[Math.floor(R()*5)],num:q.num||i+1,name:q.name,sp:5.5+R()*1.5,pose:null,out:!!q.out})}));
- Q=[];EVB=false;SP=null;REPLAY=null;varOn=false;celP=null;HIST=[];V=cfg.view||0;resize();say('In campo');kickoff(cfg.palla||0);running=true;loop()}
+ HEADLESS=!!cfg.headless;Q=[];EVB=false;SP=null;REPLAY=null;varOn=false;celP=null;HIST=[];V=cfg.view||0;resize();say('In campo');kickoff(cfg.palla||0);running=true;loop()}
 function stop(){running=false;cancelAnimationFrame(raf);if(wrap&&wrap.parentNode)wrap.parentNode.removeChild(wrap);wrap=null;cv=null}
-return {busy:()=>EVB||!!SP||!!AT||Q.length>0||!!REPLAY,start,stop,el:()=>wrap,view(v){V=v;resize()},pause(b){paused=!!b},event(e){Q.push(e);if(Q.length>4){Q=Q.filter((x,k)=>k>=Q.length-4||x.tipo==='gol'||x.tipo==='var'||x.tipo==='rosso')}},resize,running:()=>running};
+return {state:()=>({P,ball,REF,AS,TEAM,celP,REPLAY,varOn,camx,poss,banT,SP:!!SP}),busy:()=>EVB||!!SP||!!AT||Q.length>0||!!REPLAY,start,stop,el:()=>wrap,view(v){V=v;resize()},pause(b){paused=!!b},event(e){Q.push(e);if(Q.length>4){Q=Q.filter((x,k)=>k>=Q.length-4||x.tipo==='gol'||x.tipo==='var'||x.tipo==='rosso')}},resize,running:()=>running};
 })();
