@@ -27,9 +27,10 @@ function script(steps,end){SP={steps,i:0,t:0,st:false,end}}
 function runSP(dt){const cur=SP,s=cur.steps[cur.i];if(!cur.st){cur.st=true;cur.t=0;s.enter&&s.enter();if(SP!==cur)return}s.tick&&s.tick(dt);cur.t+=dt;if(SP!==cur)return;
  const done=s.until?s.until(cur.t):cur.t>=(s.d||0);if(done){cur.i++;cur.st=false;if(cur.i>=cur.steps.length){SP=null;cur.end&&cur.end()}}}
 function hold(){live().forEach(p=>{p.tx=p.x;p.ty=p.y})}
-function place(x,y){ball.own=null;ball.fly=null;ball.x=x;ball.y=y;ball.z=0}
+function place(x,y){ball.own=null;const dd=d2(ball.x,ball.y,x,y);if(dd>1.5){ball.fly={fx:ball.x,fy:ball.y,tx:x,ty:y,t:0,dur:cl(dd/22,.5,1.4),h:dd>20?1.5:.2,cb:null,kind:'posa',z0:ball.z,z1:0}}else{ball.fly=null;ball.x=x;ball.y=y;ball.z=0}}
 function fly(tx,ty,dur,h,cb,kind,ex={}){ball.own=null;ball.fly=Object.assign({fx:ball.x,fy:ball.y,tx,ty,t:0,dur,h,cb,kind,z0:ball.z,z1:0},ex)}
-function give(p){SP=null;ball.fly=null;ball.own=p;poss=p.t;dec=p.i===0?1.4:.5;if(lastPass&&lastPass.team!==p.t)lastPass=null;if(handFlag&&handFlag.team!==p.t)handFlag=null}
+function take(q){if(d2(q.x,q.y,ball.x,ball.y)<1.6||ball.own){ball.own=q;ball.pend=null}else{ball.own=null;ball.pend=q}poss=q.t}
+function give(p){SP=null;ball.fly=null;take(p);poss=p.t;dec=p.i===0?1.4:.5;if(lastPass&&lastPass.team!==p.t)lastPass=null;if(handFlag&&handFlag.team!==p.t)handFlag=null}
 function shape(att,bx,by){for(const p of live()){if(p.i===0){p.tx=p.t?101:4;p.ty=34+(by-34)*.35;continue}const a=p.t===att;const sh=(bx-52.5)*.6+(a?(p.t?-7:7):(p.t?4:-4));p.tx=cl(p.bx+sh+(a&&p.i>=9?dirOf(p.t)*4:0),2,103);p.ty=cl(p.by+(by-34)*.28,2,66)}}
 const idx=p=>P.indexOf(p),fromId=(id,to=1e9)=>HIST.filter(f=>f.id>=id&&f.id<=to).slice(0,35);
 // linea del fuorigioco: penultimo difensore (o palla, o metà campo)
@@ -119,7 +120,7 @@ function varCheck(o,then){const L={fuorigioco:'possibile fuorigioco di '+o.name,
  script(steps,()=>{varOn=false;REF.tx=52.5;REF.ty=36;then(res)})}
 
 function foul(by,on,o={}){const c=o.card||null;script([
- {d:c?2.2:1.3,enter(){hold();ball.own=null;ball.fly=null;REF.whistle=1.1;REF.tx=by.x+(by.t?2:-2);REF.ty=by.y+3;if(c)REF.card={c};on.pose='down';say(c?`${c==='giallo'?'🟨':'🟥'} Fallo di ${by.name}: ${c==='giallo'?'ammonito':'espulso'}!`:`🟢 Fischio: fallo di ${by.name} su ${on.name}`)}},
+ {d:c?2.2:1.3,enter(){hold();ball.own=null;ball.fly=null;REF.whistle=1.1;REF.tx=by.x+(by.t?2:-2);REF.ty=by.y+3;if(c)REF.card={c};if(!(on.pose&&on.pose.k==='fall'))on.pose='down';say(c?`${c==='giallo'?'🟨':'🟥'} Fallo di ${by.name}: ${c==='giallo'?'ammonito':'espulso'}!`:`🟢 Fischio: fallo di ${by.name} su ${on.name}`)}},
  {d:c==='rosso'?2:.1,enter(){REF.card=null;on.pose=null;if(c==='rosso'){by.tx=by.x;by.ty=by.y<34?-5:73}}}],
  ()=>{if(c==='rosso')by.out=true;if(o.then)o.then();else give(on)})}
 function pass(from,to,long){if(R()<.04){const side=R()<.5?0:1;fly(to.x,side?71:-3,1,long?3:.5,()=>{say(`Palla fuori, ${from.name} sbaglia`);throwIn(1-from.t,ball.x,side)},'out');return}
@@ -151,19 +152,20 @@ function playAI(dt){const bxs=ball.x;
 function moveAll(dt){if(!SP){REF.tx=ball.x+(ball.x<52.5?7:-7);REF.ty=cl(ball.y+9,6,62)}REF.whistle=Math.max(0,REF.whistle-dt);
  AS[0].tx=cl(Math.min(...mates(0).filter(p=>p.i).map(p=>p.x)),3,52);AS[1].tx=cl(Math.max(...mates(1).filter(p=>p.i).map(p=>p.x)),53,102);
  for(const p of [...live(),REF,...AS]){const dx=p.tx-p.x,dy=p.ty-p.y,dd=Math.hypot(dx,dy);const sp=(p===ball.own?p.sp*.82:p.sp)*(dd<2?dd/2:1);if(dd>.05){const m=Math.min(dd,sp*dt);p.x+=dx/dd*m;p.y+=dy/dd*m;p.ph+=m*1.9;p.face=dx<0?-1:1}p.mv=dd>.3}}
-function moveBall(dt){const h=ball.own;if(h){if(h.i===0){ball.x=h.x+dirOf(h.t)*.35;ball.y=h.y+.05;ball.z=1.05}else{ball.x=h.x+dirOf(h.t)*.7;ball.y=h.y+.3;ball.z=0}return}
+function moveBall(dt){const h=ball.own;if(h){const gk=h.i===0,tx=h.x+dirOf(h.t)*(gk?.35:.7),ty=h.y+(gk?.05:.3),tz=gk?1.05:0,k=Math.min(1,dt*10);ball.x+=(tx-ball.x)*k;ball.y+=(ty-ball.y)*k;ball.z+=(tz-ball.z)*k;return}
  const f=ball.fly;if(f){f.t+=dt;const k=Math.min(1,f.t/f.dur);ball.x=f.fx+(f.tx-f.fx)*k;ball.y=f.fy+(f.ty-f.fy)*k;ball.z=f.z0+(f.z1-f.z0)*k+4*f.h*k*(1-k);
   // il portiere reagisce poco prima che arrivi la palla
   if(f.kp&&f.react&&!f.dv&&f.dur-f.t<.4){f.dv=1;const kp=f.kp,far=Math.abs(f.ty-kp.y)>1.2||f.z1>1.9;
    if(f.react==='para'){if(far)dive(kp,f.tx,f.ty,f.z1,1);else{kp.ty=f.ty;kp.pose=f.z1>1.4?'alto':null}}
    else if(f.react==='manca'){if(far)dive(kp,f.tx,f.ty,f.z1,.55);else{kp.ty=kp.y+(f.ty-kp.y)*.4}}}
-  if(!SP&&f.kind==='pass'&&k>.45&&!f.chk){f.chk=1;const [o,od]=nearest(1-poss,ball.x,ball.y);if(od<1.8&&R()<.35){say(`Intercetta ${o.name}`);give(o);return}}
+  if(!SP&&!EVB&&!AT&&f.kind==='pass'&&k>.45&&!f.chk){f.chk=1;const [o,od]=nearest(1-poss,ball.x,ball.y);if(od<1.8&&R()<.35){say(`Intercetta ${o.name}`);give(o);return}}
   if(k>=1){ball.fly=null;if(f.kind!=='shot'&&f.kind!=='pen')ball.z=0;f.cb&&f.cb()}return}
  if(ball.z>0)ball.z=Math.max(0,ball.z-dt*4);
- if(!SP){const [n]=nearest(poss,ball.x,ball.y);if(n)give(n)}}
+ if(ball.pend){const q=ball.pend;if(q.out){ball.pend=null;return}q.tx=ball.x;q.ty=ball.y;if(d2(q.x,q.y,ball.x,ball.y)<1.1){ball.own=q;poss=q.t;ball.pend=null}return}
+ if(!SP&&!AT){const [n,nd]=nearest(null,ball.x,ball.y);if(n){n.tx=ball.x;n.ty=ball.y;if(nd<1.1)give(n)}}}
 function frame(){return {id:fc,p:P.map(p=>[p.x,p.y,p.ph,p.mv,p.pose&&p.pose.k?Object.assign({},p.pose,{e:(now()-p.pose.t0)/1000}):p.pose,p.out]),b:[ball.x,ball.y,ball.z],r:[REF.x,REF.y,REF.ph,REF.mv]}}
 
-function update(dt){if(banT>0){banT-=dt;if(banT<=0&&banEl)banEl.style.display='none'}silT=Math.max(0,silT-dt);
+let _pb=null;window.__salti=0;function update(dt){if(_pb&&!REPLAY){const j=d2(_pb[0],_pb[1],ball.x,ball.y);if(j>dt*40+.6){window.__salti++;(window.__sj=window.__sj||[]).push([Math.round(j*10)/10,lastTxt,ball.own?'own':'',ball.fly?ball.fly.kind:'',SP?'SP':'',AT?'AT':''])}}_pb=[ball.x,ball.y];if(banT>0){banT-=dt;if(banT<=0&&banEl)banEl.style.display='none'}silT=Math.max(0,silT-dt);
  if(REPLAY){REPLAY.t+=dt;runSP(dt);return}
  clock+=dt;tackleCd=Math.max(0,tackleCd-dt);
  if(!varOn){histT+=dt;if(histT>=.1){histT=0;fc++;HIST.push(frame());if(HIST.length>90)HIST.shift()}}
@@ -217,6 +219,8 @@ function drawPlayer(p){const [sx,sy,sc]=proj(p.x,p.y);if(sx<-30||sx>CW+30||sy<-3
   ca={braccia:up,capriola:up,giravolta:up,abbraccio:up,pugno:[[.12,-1.3],[-.1,.7]],aereo:[[1.25,-.05],[-1.25,-.05]],ballo:sw2?[[.15,-1.1],[-.55,.45]]:[[.55,.45],[-.15,-1.1]],
    stemma:ce<1.4?up:[[-.48,.12],[-.1,-1.15]],telefono:ce<1.4?up:[[-.25,-.78],[-.12,.7]],inchino:ce<1.4?up:[[-.35,.6],[.35,.6]],statua:ce<1.3?up:[[-.55,.55],[.55,.55]],ginocchio:[[.6,-.95],[-.6,-.95]]}[id]}
  if(pose==='down'){cx.translate(sx,sy);cx.rotate(1.4);cx.translate(-sx,-sy)}
+ if(pose&&pose.k==='fall'){const e2=pose.e!=null?pose.e:(now()-pose.t0)/1000,k=Math.min(1,e2/.55);cx.translate(sx,sy);cx.rotate(pose.d*1.5*k*k);cx.translate(-sx,-sy)}
+ if(pose&&pose.k==='slide'){const e2=pose.e!=null?pose.e:(now()-pose.t0)/1000,k=Math.min(1,e2/.25)*(e2>1.1?Math.max(0,1-(e2-1.1)/.3):1);cx.translate(sx,sy);cx.rotate(pose.d*1.2*k);cx.translate(-sx,-sy)}
  if(pose==='jump'||pose==='alto')lift=u*.9;
  const kneel=cel&&cel.id==='ginocchio'&&ce>1.2;const crouch=pose==='pronto'?u*.28:kneel?u*.7:0;const sw=p.mv&&(!pose||cel)?Math.sin(p.ph):0,leg=u*1.15-crouch,hip=sy-leg-(dv?0:lift);
  cx.lineCap='round';cx.strokeStyle=p.sk;cx.lineWidth=u*.32;
@@ -274,7 +278,7 @@ function drawGoalTop(x){const a=proj(x,30.3),b=proj(x,37.7);cx.strokeStyle='#fff
 // ===== regia: ogni evento del server diventa un'azione disegnata =====
 function setup(p,x,y){p.x=x;p.y=y;p.tx=x;p.ty=y}
 function byId(id){return id?P.find(p=>p.id===id&&!p.out):null}
-function toPl(a){if(ball.own===a)return;const dd=d2(ball.x,ball.y,a.x,a.y);fly(a.x,a.y,cl(dd/18,.4,1.6),dd>25?dd*.12:.4,()=>{ball.own=a;poss=a.t},'pass')}
+function toPl(a){if(ball.own===a)return;const dd=d2(ball.x,ball.y,a.x,a.y);fly(a.x,a.y,cl(dd/18,.4,1.6),dd>25?dd*.12:.4,()=>take(a),'pass')}
 function mid(t,ex){return mates(t).filter(p=>p.i>=5&&p.i<=8&&p!==ex)[Math.floor(R()*3)]||mates(t).find(p=>p.i&&p!==ex)}
 // azione d'attacco: il compagno porta palla e serve chi tira, poi then()
 // AT = azione guidata: la squadra t riconquista palla e avanza con passaggi veri verso una zona
@@ -288,22 +292,22 @@ function runAT(dt){const A=AT,G=gx(A.t),dir=dirOf(A.t);A.age+=dt;const h=ball.ow
  if(ball.fly)return;
  if(!h){const [n]=nearest(A.t,ball.x,ball.y);if(n){n.tx=ball.x;n.ty=ball.y;if(d2(n.x,n.y,ball.x,ball.y)<1.2)give(n)}return}
  if(h.t!==A.t){// pressing e recupero palla
-  const [c,cd]=nearest(A.t,h.x,h.y,gkOf(A.t));if(c){c.tx=h.x;c.ty=h.y;if(cd<1.5||A.age>2.5){say(`${c.name} recupera palla`);give(c);AT=A}}
+  const [c,cd]=nearest(A.t,h.x,h.y,gkOf(A.t));if(c){c.tx=h.x;c.ty=h.y;if(cd<1.5){say(`${c.name} recupera palla`);give(c);AT=A}else if(A.age>3.5&&!A.ic){A.ic=1;const tx=c.x,ty=c.y;say(`Passaggio sbagliato, intercetta ${c.name}`);fly(tx,ty,cl(d2(h.x,h.y,tx,ty)/18,.4,1.4),.4,()=>take(c),'pass')}}
   if(h.i!==0){h.tx=h.x-dir*2;h.ty=h.y}return}
  const dz=d2(h.x,h.y,A.zx,A.zy);
  // chi deve inserirsi (o ricevere l'ultimo passaggio) non porta palla: la passa subito a un compagno
- const runner=A.run?A.run[0]:null;if(runner&&h===runner&&!ball.fly){const to=mates(A.t).filter(m=>m!==h&&m.i&&m!==A.p).sort((x,y)=>d2(x.x,x.y,h.x,h.y)-d2(y.x,y.y,h.x,h.y))[0];if(to){say(`${h.name} scarica su ${to.name}`);fly(to.x,to.y,cl(d2(h.x,h.y,to.x,to.y)/17,.4,1.2),.3,()=>{ball.own=to;poss=A.t},'pass');return}}
+ const runner=A.run?A.run[0]:null;if(runner&&h===runner&&!ball.fly){const to=mates(A.t).filter(m=>m!==h&&m.i&&m!==A.p).sort((x,y)=>d2(x.x,x.y,h.x,h.y)-d2(y.x,y.y,h.x,h.y))[0];if(to){say(`${h.name} scarica su ${to.name}`);fly(to.x,to.y,cl(d2(h.x,h.y,to.x,to.y)/17,.4,1.2),.3,()=>take(to),'pass');return}}
  // passaggio finale a chi deve concludere
- if(A.p&&h!==A.p&&(dz<A.r+14||A.age>8)){const q=A.p,tx=A.zx,ty=A.zy;AT=null;q.tx=tx;q.ty=ty;say(`${h.name} serve ${q.name}`);fly(tx,ty,cl(d2(h.x,h.y,tx,ty)/17,.6,1.5),.5,()=>{ball.own=q;poss=A.t;A.then&&A.then(q)},'pass');return}
+ if(A.p&&h!==A.p&&(dz<A.r+14||A.age>8)){const q=A.p,tx=A.zx,ty=A.zy;AT=null;q.tx=tx;q.ty=ty;say(`${h.name} serve ${q.name}`);fly(tx,ty,cl(d2(h.x,h.y,tx,ty)/17,.6,1.5),.5,()=>{take(q);A.then&&A.then(q)},'pass');return}
  if((!A.p||h===A.p)&&(dz<A.r||A.age>10)){AT=null;A.then&&A.then(h);return}
  // avanza palla al piede, ogni tanto passa a un compagno più vicino alla zona
  const ang=Math.atan2(A.zy-h.y,A.zx-h.x);h.tx=h.x+Math.cos(ang)*5;h.ty=h.y+Math.sin(ang)*5;
  A.dk-=dt;if(A.dk<=0){A.dk=.8+R()*.6;const opts=mates(A.t).filter(m=>m!==h&&m.i&&m!==A.p&&d2(m.x,m.y,A.zx,A.zy)<dz-6&&d2(m.x,m.y,h.x,h.y)<28);
-  if(opts.length&&R()<.7){const to=opts.sort((a,b)=>d2(a.x,a.y,A.zx,A.zy)-d2(b.x,b.y,A.zx,A.zy))[Math.floor(R()*Math.min(2,opts.length))];say(`${h.name} passa a ${to.name}`);const tx=to.x+(A.zx-to.x)*.12,ty=to.y;to.tx=tx;to.ty=ty;fly(tx,ty,cl(d2(h.x,h.y,tx,ty)/17,.4,1.4),.4,()=>{ball.own=to;poss=A.t},'pass')}
+  if(opts.length&&R()<.7){const to=opts.sort((a,b)=>d2(a.x,a.y,A.zx,A.zy)-d2(b.x,b.y,A.zx,A.zy))[Math.floor(R()*Math.min(2,opts.length))];say(`${h.name} passa a ${to.name}`);const tx=to.x+(A.zx-to.x)*.12,ty=to.y;to.tx=tx;to.ty=ty;fly(tx,ty,cl(d2(h.x,h.y,tx,ty)/17,.4,1.4),.4,()=>take(to),'pass')}
   else say(`${h.name} avanza palla al piede`)}}
 // azione d'attacco: costruzione, ultimo passaggio, controllo e then()
 function attack(t,a,p,then,o={}){const G=gx(t),dir=dirOf(t);const py=o.py??(24+R()*20),px=G-dir*(o.dist??(15+R()*4));
- buildUp(t,px,py,{p,then:q=>script([{d:.7,enter(){q.tx=G-dir*(o.dist2??12);q.ty=34+(q.y-34)*.5}},{d:9,enter(){then()}}])})}
+ buildUp(t,px,py,{p,then:q=>script([{until:s=>ball.own===q||s>2.5},{d:.7,enter(){q.tx=G-dir*(o.dist2??12);q.ty=34+(q.y-34)*.5}},{d:9,enter(){then()}}])})}
 function cross(t,a,p,then){const G=gx(t),dir=dirOf(t);a=a&&a!==p&&!a.out?a:mates(t).filter(q=>[5,8,1,4].includes(q.i)&&q!==p).sort((x,y)=>d2(x.x,x.y,ball.x,ball.y)-d2(y.x,y.y,ball.x,ball.y))[0]||mid(t,p);const wy=a.by<34?7:61;
  buildUp(t,G-dir*15,wy,{p:a,run:[p,G-dir*12,34],then:()=>script([
  {enter(){say(`Cross di ${a.name}…`);const lx=G-dir*7.5,ly=33+R()*3;p.tx=lx;p.ty=ly;fly(lx,ly,1.1,5,null,'cross',{z1:2.2})},until:()=>!ball.fly},
@@ -313,9 +317,12 @@ function fgFlow(t,a,p,m,esito,cel){const G=gx(t),dir=dirOf(t),D=mates(1-t);const
  buildUp(t,Lx-dir*16,32,{run:[p,Lx+dir*m,38],r:5,then:h=>script([
  {enter(){say(`${h.name} alza la testa… ${p.name} sul filo del fuorigioco`);p.tx=Lx+dir*m;p.ty=38;h.tx=h.x;h.ty=h.y},tick(){line()},until:s=>s>1.4},
  {d:1.25,enter(){fc++;HIST.push(frame());const fid=fc;p.fg={fid,toIdx:idx(p)};say(`Filtrante di ${h.name} per ${p.name}!`);ball.own=null;fly(Lx+dir*11,37,1.2,.8,null,'pass');p.tx=Lx+dir*11;p.ty=37;p.sp=7.6;D.filter(q=>q.i>=1&&q.i<=4).forEach(q=>{q.tx=Lx+dir*8;q.ty=q.y+(36-q.y)*.5});gkOf(1-t).tx=G-dir*6;gkOf(1-t).ty=35}},
- {d:.9,enter(){ball.own=p;poss=t;p.tx=Lx+dir*15;p.ty=36;say(`${p.name} controlla e punta la porta…`)}},
+ {until:s=>{if(!ball.fly&&ball.own!==p&&!ball.pend)take(p);return ball.own===p||s>2.5}},{d:.9,enter(){p.tx=Lx+dir*15;p.ty=36;say(`${p.name} controlla e punta la porta…`)}},
  {d:9,enter(){p.sp=6;shoot(p,'gol',{cel,fg:{fid:p.fg.fid,toIdx:p.fg.toIdx,m,esito}})}}]),tick:line})}
-function fallInArea(t,p,then){const [d]=nearest(1-t,p.x,p.y,gkOf(1-t));d.tx=p.x;d.ty=p.y;script([{until:s=>d2(d.x,d.y,p.x,p.y)<1.4||s>1.5},{d:.1,enter(){then(d)}}])}
+function fallInArea(t,p,then){const G=gx(t),dir=dirOf(t),[d]=nearest(1-t,p.x,p.y,gkOf(1-t));let hit=false;
+ p.sp=4.2;d.sp=8.8;script([{tick(){if(hit)return;p.tx=G-dir*8.5;p.ty=p.y+(34-p.y)*.2;const ax=p.x+dir*1.2,ay=p.y+(d.y<p.y?-.5:.5);d.tx=ax;d.ty=ay},
+  until:s=>{if(!hit&&d2(d.x,d.y,p.x,p.y)<1.7){hit=true;const f=(proj(p.x+dir,p.y)[0]>proj(p.x,p.y)[0])?1:-1;d.pose={k:'slide',t0:now(),d:-f};p.pose={k:'fall',t0:now(),d:f};p.tx=p.x+dir*2.5;d.tx=d.x+dir*1.6;d.ty=p.y;setTimeout(()=>{d.pose=null;d.sp=6;p.sp=6},1400);setTimeout(()=>{if(p.pose&&p.pose.k==='fall')p.pose=null},2600)}return (hit&&s>.2)||s>4}},
+  {d:.7},{d:.1,enter(){then(d)}}])}
 function play(e){const home=TEAM[0].id,t=e.club_id===home?0:1,d=e.dati||{};let p=byId(e.giocatore_id),a=byId(e.assist_id);if(!p&&e.club_id)p=best(t);
  EVB=true;EVBt=0;const fid0=fc;
  if(e.tipo==='gol'||e.tipo==='var'&&(d.tipo==='fuorigioco'||d.tipo==='mano_gol')){const v=e.tipo==='var'?{tipo:d.tipo,esito:'annullato',cm:d.cm}:(d.var||{});const cel=d.esultanza||'braccia',o={cel,var:v};
@@ -333,12 +340,12 @@ function play(e){const home=TEAM[0].id,t=e.club_id===home?0:1,d=e.dati||{};let p
   attack(t,a,p,()=>shoot(p,res,{parata:d.parata}));return}
  if(e.tipo==='giallo'||e.tipo==='rosso'){if(!p){EVB=false;return}// l'avversario attacca verso la zona di chi farà fallo
   buildUp(1-t,cl(p.x,10,95),cl(p.y,8,60),{r:7,then:h=>{p.tx=h.x;p.ty=h.y;script([{tick(){p.tx=h.x;p.ty=h.y;h.tx=h.x+dirOf(h.t)*2},until:s=>d2(p.x,p.y,h.x,h.y)<1.5||s>2.5},{d:.1,enter(){foul(p,h,{card:e.tipo})}}])}});return}
- if(e.tipo==='fuorigioco'){if(!p){EVB=false;return}const G=gx(t),dir=dirOf(t);buildUp(t,G-dir*40,34,{r:8,run:[p,G-dir*24,30+R()*8],then:h=>{const L=lineOf(t,live(),ball.x);const tx=cl(L+dir*2.5,8,97),ty=p.y;p.tx=tx;fly(tx,ty,1,.6,()=>offside(t,p),'pass')}});return}
+ if(e.tipo==='fuorigioco'){if(!p){EVB=false;return}const G=gx(t),dir=dirOf(t);buildUp(t,G-dir*40,34,{r:8,run:[p,G-dir*24,30+R()*8],then:h=>{script([{tick(){const L=lineOf(t,live(),ball.x);p.tx=cl(L+dir*3.2,8,97);h.tx=h.x;h.ty=h.y},until:s=>margin(t,p)>1.6||s>4},{d:9,enter(){say(`${h.name} lancia ${p.name}…`);fly(p.x+dir*4,p.y,1,.6,()=>offside(t,p),'pass');p.tx=p.x+dir*4}}])}});return}
  if(e.tipo==='cambio'){const q=byId(e.assist_id);if(q){q.id=e.giocatore_id;q.name=e._nome||q.name}say(e.testo);EVB=false;return}
  if(e.tipo==='fischio'){say(e.testo);if(e.minuto===0)kickoff(0);EVB=false;return}
  say(e.testo);EVB=false}
 function penFlow(t,p,res,v,o){const G=gx(t),dir=dirOf(t);const base=Object.assign({taker:p,res},o);
- if(v.tipo==='rigore_mancato'){attack(t,null,p,()=>fallInArea(t,p,d=>{p.pose='down';setTimeout(()=>p.pose=null,900);say(`${p.name} va giù in area… l'arbitro lascia correre`);give(d);const f0=fc-10;script([{d:1.6}],()=>{hold();varCheck({mode:'ofr',what:'rigore_mancato',fr:fromId(f0,f0+22),focus:idx(p),result:true},()=>penalty(t,Object.assign(base,{var:{}})))})}),{dist:13,dist2:10});return}
+ if(v.tipo==='rigore_mancato'){attack(t,null,p,()=>fallInArea(t,p,d=>{say(`${p.name} va giù in area… l'arbitro lascia correre`);give(d);const f0=fc-10;script([{d:1.6}],()=>{hold();varCheck({mode:'ofr',what:'rigore_mancato',fr:fromId(f0,f0+22),focus:idx(p),result:true},()=>penalty(t,Object.assign(base,{var:{}})))})}),{dist:13,dist2:10});return}
  if(v.tipo==='mano_area'){attack(t,null,p,()=>{const [bd]=nearest(1-t,(p.x+G)/2,(p.y+34)/2,gkOf(1-t));const f0=fc;fly(bd.x,bd.y,.3,.4,()=>{bd.pose='block';setTimeout(()=>bd.pose=null,600);script([{d:1.4,enter(){hold();say(`✋ Proteste: tocco di mano di ${bd.name}?`)}}],()=>varCheck({mode:'ofr',what:'mano_area',fr:fromId(f0-10,f0+12),focus:idx(bd),result:true,name:bd.name},()=>penalty(t,Object.assign(base,{var:{}}))))},'shot')},{dist:20});return}
  attack(t,null,p,()=>fallInArea(t,p,d=>{const f0=fc-8;foul(d,p,{then:()=>penalty(t,Object.assign(base,{var:v,fr:fromId(f0,f0+20),focus:idx(p)}))})}),{dist:13,dist2:10})}
 function fkFlow(t,p,res,o){const G=gx(t),dir=dirOf(t),y=22+R()*24;buildUp(t,G-dir*(22+R()*4),y,{r:4,then:h=>{const [d]=nearest(1-t,h.x,h.y,gkOf(1-t));d.tx=h.x;d.ty=h.y;script([{until:s=>d2(d.x,d.y,h.x,h.y)<1.5||s>1.2},{d:.1,enter(){foul(d,h,{then:()=>freeKick(t,h.x,h.y,Object.assign({taker:p,res},o))})}}])}})}
