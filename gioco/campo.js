@@ -171,7 +171,9 @@ function update(dt){if(banT>0){banT-=dt;if(banT<=0&&banEl)banEl.style.display='n
  if(!EVB&&!SP&&!AT&&Q.length){const e=Q.shift();try{play(e)}catch(x){console.warn(x)}}
  if(SP)runSP(dt);else if(AT){if(AT.tick)AT.tick();runAT(dt)}else playAI(dt);moveAll(dt);moveBall(dt)}
 let VV=0,GC=105;
-function proj(x,y,z=0){const v=VV;if(v===2){const k=CW/111,ox=(CW-105*k)/2,oy=(CH-68*k)/2;return [ox+x*k,oy+y*k-z*k,k*.9]}
+function proj(x,y,z=0){const v=VV;
+ if(v===7){// dalla panchina: telecamera bassa a bordo campo che gira verso la palla
+  const C0=52.5,C1=75.5,C2=4.2;let fx=camx-C0,fy=30-C1;const L=Math.hypot(fx,fy);fx/=L;fy/=L;const dx=x-C0,dy=y-C1;let d=dx*fx+dy*fy;const lat=dx*-fy+dy*fx;d=Math.max(d,1.2);const F=CW*1.05,hz=CH*.2;return [CW/2+lat/d*F,hz-(z-C2)/d*F,F/d]}if(v===2){const k=CW/111,ox=(CW-105*k)/2,oy=(CH-68*k)/2;return [ox+x*k,oy+y*k-z*k,k*.9]}
  if(v===4){// dietro la porta: la telecamera guarda il campo da dietro la porta attaccata
   const d=Math.abs(x-GC),tt=1-d/50,s=Math.max(.25,0.55+0.45*tt),top=CH*.08,bot=CH*.98;const sy=top+(bot-top)*(tt*(0.7+0.3*tt));const zoom=CW/44;const lat=GC>52?34-y:y-34;return [CW/2+lat*zoom*s,sy-z*zoom*s*.9,zoom*s]}
  if(v===5){// tribuna alta: tutto il campo visto dall'alto in diagonale
@@ -180,7 +182,7 @@ function proj(x,y,z=0){const v=VV;if(v===2){const k=CW/111,ox=(CW-105*k)/2,oy=(C
  if(v===0){zoom=CW/zm;cxp=camx}else if(v===3){zoom=CW/17;cxp=camx}else{zoom=CW/110;cxp=52.5}
  const sx=CW/2+(x-cxp)*zoom*s;return [sx,sy-z*zoom*s*.9,zoom*s]}
 function quad(a,b,c,d,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(...a.slice(0,2));cx.lineTo(...b.slice(0,2));cx.lineTo(...c.slice(0,2));cx.lineTo(...d.slice(0,2));cx.fill()}
-function drawPitch(){cx.fillStyle='#0b4a28';cx.fillRect(0,0,CW,CH);
+function drawPitch(){if(VV===7||VV===4){const g=cx.createLinearGradient(0,0,0,CH*.35);g.addColorStop(0,'#0d1016');g.addColorStop(1,'#1c222b');cx.fillStyle=g;cx.fillRect(0,0,CW,CH);quad(proj(-5,-5),proj(110,-5),proj(110,73),proj(-5,73),'#0b4a28')}else{cx.fillStyle='#0b4a28';cx.fillRect(0,0,CW,CH)}
  for(let i=0;i<14;i++){const x0=i*7.5,x1=x0+7.5;quad(proj(x0,0),proj(x1,0),proj(x1,68),proj(x0,68),i%2?'#157a43':'#12703d')}
  cx.strokeStyle='rgba(255,255,255,.28)';cx.lineWidth=1.5;const L=(pts)=>{cx.beginPath();pts.forEach((p,i)=>{const q=proj(...p);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.stroke()};
  L([[0,0],[105,0],[105,68],[0,68],[0,0]]);L([[52.5,0],[52.5,68]]);
@@ -250,7 +252,10 @@ function drawBall(){const g=proj(ball.x,ball.y),b=proj(ball.x,ball.y,ball.z);con
 function drawMonitor(){if(VV===2)return;const g=proj(53.6,70.8),t=proj(53.6,70.8,1.9),u=g[2];cx.strokeStyle='#555';cx.lineWidth=Math.max(2,u*.12);cx.beginPath();cx.moveTo(g[0],g[1]);cx.lineTo(t[0],t[1]);cx.stroke();cx.fillStyle='#111';cx.fillRect(t[0]-u*1.1,t[1]-u*.9,u*2.2,u*1.3);cx.fillStyle='#3b82f6';cx.fillRect(t[0]-u*.95,t[1]-u*.78,u*1.9,u*1.05);cx.fillStyle='#fff';cx.font=`800 ${Math.max(8,u*.5)}px Inter,sans-serif`;cx.textAlign='center';cx.fillText('VAR',t[0],t[1]-u*.1)}
 
 function scene(){drawPitch();const K=(x,y)=>proj(x,y)[1];const items=[...live(),REF,...AS].map(p=>({y:K(p.x,p.y),f:()=>drawPlayer(p)}));items.push({y:K(ball.x,ball.y)+.01,f:drawBall});if(VV!==2)items.push({y:K(0,30.2),f:()=>drawGoal(0)},{y:K(105,30.2),f:()=>drawGoal(105)});if(varOn&&varMode==='ofr')items.push({y:K(53.6,70.8),f:drawMonitor});
- items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(VV===2){drawGoalTop(0);drawGoalTop(105)}}
+ items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(VV===2){drawGoalTop(0);drawGoalTop(105)}
+ if(VV===7){const h=CH*.15;cx.fillStyle='rgba(20,22,26,.92)';cx.fillRect(0,CH-h,CW,h);cx.fillStyle='rgba(180,200,220,.18)';cx.fillRect(0,CH-h-6,CW,6);
+  for(let k=0;k<6;k++){const x=CW*.12+k*CW*.15;cx.fillStyle=TEAM[0].c;cx.beginPath();cx.roundRect(x-13,CH-h*.55,26,h*.55,6);cx.fill();cx.fillStyle=SKIN[k%5];cx.beginPath();cx.arc(x,CH-h*.62,8,0,7);cx.fill();cx.fillStyle='#2a1a0e';cx.beginPath();cx.arc(x,CH-h*.67,7.5,Math.PI,0);cx.fill()}
+  cx.fillStyle='#fff';cx.font='700 11px Inter,sans-serif';cx.textAlign='left';cx.fillText('🪑 Panchina',8,CH-h+14)}}
 function apply(f){f.p.forEach((q,i)=>{const p=P[i];[p.x,p.y,p.ph,p.mv,p.pose,p.out]=q});[ball.x,ball.y,ball.z]=f.b;[REF.x,REF.y,REF.ph,REF.mv]=f.r}
 function vline(x,col,lab){const a=proj(x,0),b=proj(x,68);cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();if(lab){cx.font='800 11px Inter,sans-serif';cx.fillStyle=col;cx.textAlign='center';cx.fillText(lab,a[0],a[1]+14)}}
 function draw(){if(V===6){const f=ball.fly,nG=ball.x>52.5?105:0,nearG=Math.abs(ball.x-nG)<30;VV=celP?3:(REPLAY?0:((f&&(f.kind==='shot'||f.kind==='pen'||f.kind==='cross'))||(SP&&nearG))&&nearG?4:0);if(VV===4)GC=nG}else{VV=V;if(V===4){const tg=poss===0?105:0;GC=tg}}

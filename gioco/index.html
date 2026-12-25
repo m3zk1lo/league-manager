@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f0f0f">
 <title>League Manager: La Scalata</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="campo.js?v=2"></script>
+<script src="campo.js?v=3"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#0f0f0f;color:#f2f2f2;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif}
@@ -245,7 +245,7 @@ const L={};let liveT=null,drawT=null;
 function stopLive(){clearInterval(liveT);clearInterval(drawT);liveT=drawT=null;if(window.CV)CV.stop();L.cvFor=null}
 const REP=[['PORTA',['POR']],['DIFESA',['DC','TD','TS']],['CENTROCAMPO',['CDC','CC','COC','ED','ES']],['ATTACCO',['AD','AS','ATT']]];
 async function partita(id){stopLive();frame(`<div class="load">Carico la partita…</div>`);
- try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.tab_=null;L.seen=0;L.goal=0;L.maxId=null;
+ try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.tab_=null;L.seen=0;L.goal=0;L.maxId=null;try{L.view=+localStorage.getItem('lm_vista')||0}catch(e){L.view=0}
  await clubMap([L.p.casa,L.p.trasferta]);await aggiornaLive(true);
  liveT=setInterval(()=>aggiornaLive(),4000);drawT=setInterval(()=>disegnaLive(),1000)}catch(x){toast(errMsg(x),1)}}
 async function aggiornaLive(first){const p=L.p;const mn=minutoP(p);
@@ -263,7 +263,8 @@ function disegnaLive(){if(!L.p)return;const p=L.p,c=S.cm[p.casa],t=S.cm[p.trasfe
  let body='';
  if(mn<0&&!fin){body=`<div class="card sub" style="text-align:center;padding:24px">La partita inizia ${fmtGiorno(p.inizio)} alle <b style="color:#fff">${fmtOra(p.inizio)}</b>.<br>Le formazioni si vedono dal fischio d'inizio.<br><br></div>${(p.casa===S.club.id||p.trasferta===S.club.id)?'<button class="btn" onclick="prepartita()">Prepartita: formazione e tattica</button>':''}`}
  else{const ov=(t,sub)=>`<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#000a;border-radius:12px;font-size:22px;font-weight:800">${t}${sub?`<br><span style="font-size:13px;font-weight:600">${sub}</span>`:''}</div>`;
-  const field=fin?'':`<div class="seg" style="margin:0 0 6px">${['🎥 TV','🏟️ Campo intero',"🦅 Dall'alto"].map((n,k)=>`<button class="${(L.view||0)===k?'on':''}" onclick="L.view=${k};CV.view(${k});disegnaLive()">${n}</button>`).join('')}</div><div style="position:relative;margin-bottom:8px;min-height:120px"><div id="cvslot" data-keep></div>${pz?ov('⏸ Pausa: '+pz.resta+'s',esc(S.cm[pz.club]?.nome||'')):mn===45.5?ov('Intervallo','Si riparte tra poco'):mn>90?ov('Fischio finale','Arriva il risultato…'):''}</div>`;
+  const VW=[[0,'🎥 TV'],[7,'🪑 Panchina'],[3,'🔍 Primo piano'],[4,'🥅 Dietro la porta'],[1,'🏟️ Campo intero'],[5,'📡 Tribuna alta'],[2,"🦅 Dall'alto"],[6,'🎬 Regia']];
+  const field=fin?'':`<div style="display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;padding-bottom:2px">${VW.map(([k,n])=>`<button class="btn s ${(L.view||0)===k?'':'g'}" style="flex:none" onclick="L.view=${k};try{localStorage.setItem('lm_vista',${k})}catch(e){};CV.view(${k});disegnaLive()">${n}</button>`).join('')}</div><div style="position:relative;margin-bottom:8px;min-height:120px"><div id="cvslot" data-keep></div>${pz?ov('⏸ Pausa: '+pz.resta+'s',esc(S.cm[pz.club]?.nome||'')):mn===45.5?ov('Intervallo','Si riparte tra poco'):mn>90?ov('Fischio finale','Arriva il risultato…'):''}</div>`;
   const mio=S.club&&(p.casa===S.club.id||p.trasferta===S.club.id)?S.club.id:null,puo=mio&&!fin&&mn>=0&&mn<89;
   const cambiR=5-L.ev.filter(e=>e.tipo==='cambio'&&e.club_id===mio).length,pauseR=3-(p.pause||[]).filter(x=>x.club===mio).length;
   const ctrl=puo?`<div class="ctrl" style="grid-template-columns:repeat(4,1fr)"><button ${pauseR<=0||pz?'disabled style="opacity:.4"':''} onclick="cmd('pausa')">⏸ Pausa (${pauseR})</button><button ${cambiR<=0?'disabled style="opacity:.4"':''} onclick="cambioEsce()">🔁 Cambi (${cambiR})</button><button onclick="liveModulo()">📐 Modulo</button><button onclick="liveUrla()">📣 Urla</button></div>`:'';
