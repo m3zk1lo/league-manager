@@ -1,0 +1,33 @@
+club;numero;nome;ruolo;eta;naz;valore
+AlbinoLeffe;12;Gabriele Baldi;POR;22;ITA;250000
+AlbinoLeffe;22;Matteo Michielin;POR;21;ITA;175000
+AlbinoLeffe;1;Filippo Generali;POR;19;ITA;125000
+AlbinoLeffe;26;Marco Taramelli;POR;20;ITA;100000
+AlbinoLeffe;4;Simone Potop;DC;26;ITA/ROU;275000
+AlbinoLeffe;23;Edoardo Sottini;DC;24;ITA;250000
+AlbinoLeffe;2;Benedetto Barba;DC;23;ITA;225000
+AlbinoLeffe;3;Giacomo Sciacca;DC;30;ITA;150000
+AlbinoLeffe;6;Gabriele Boloca;DC;25;ROU/ITA;150000
+AlbinoLeffe;33;Matteo Trapletti;DC;17;ITA/ROU;50000
+AlbinoLeffe;75;Mario Botti;DC;18;ITA;50000
+AlbinoLeffe;34;Enrico Bertin;TS;19;ITA;125000
+AlbinoLeffe;77;Lamine Ballo;TD;19;ITA/CIV;250000
+AlbinoLeffe;5;Andrea Mandelli;CDC;29;ITA;275000
+AlbinoLeffe;19;Mattia Agostinelli;CDC;22;ITA;225000
+AlbinoLeffe;8;Alessandro Lombardi;CC;26;ITA;200000
+AlbinoLeffe;32;Filippo Faggi;CC;23;ITA;175000
+AlbinoLeffe;17;Sevo Ciko;CC;28;ITA/ALB;150000
+AlbinoLeffe;80;Tommaso Lupinetti;CC;21;ITA;100000
+AlbinoLeffe;27;Diego Ceresoli;CC;19;ITA;75000
+AlbinoLeffe;71;Andrea Colombi;CC;18;ITA;75000
+AlbinoLeffe;44;Filippo Delcarro;CC;19;ITA;50000
+AlbinoLeffe;16;Mihai Gușu;ED;30;ROU/ITA;225000
+AlbinoLeffe;7;Alessandro Garattoni;ED;28;ITA;75000
+AlbinoLeffe;14;Simone Sassi;ES;19;ITA;200000
+AlbinoLeffe;24;Thomas Simonelli;ES;17;ITA;125000
+AlbinoLeffe;70;Jacopo Desogus;AS;24;ITA;300000
+AlbinoLeffe;18;Alessandro Orfei;AD;23;ITA;200000
+AlbinoLeffe;11;Giacomo Sali;ATT;22;ITA;300000
+AlbinoLeffe;9;Leonardo Stanzani;ATT;26;ITA;125000
+AlbinoLeffe;10;Andrea De Paoli;ATT;27;ITA;175000
+AlbinoLeffe;91;Nicolò Gamba;ATT;19;ITA;75000

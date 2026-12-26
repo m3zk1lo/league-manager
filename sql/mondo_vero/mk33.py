@@ -54,6 +54,7 @@ CLUB = {
 
 # nazionalità: codice FIFA -> (codice nel gioco, nome, bandiera ISO2)
 NAZ = {
+ 'SEY':('sc','Seychelles','SC'),'ETH':('et','Etiopia','ET'),'LVA':('lv','Lettonia','LV'),
  'ITA':('it','Italia','IT'),'ENG':('en','Inghilterra','ENG'),'ESP':('es','Spagna','ES'),'GER':('de','Germania','DE'),
  'FRA':('fr','Francia','FR'),'BRA':('br','Brasile','BR'),'ARG':('ar','Argentina','AR'),
  'POR':('pt','Portogallo','PT'),'NED':('nl','Paesi Bassi','NL'),'CRO':('hr','Croazia','HR'),'BEL':('be','Belgio','BE'),
