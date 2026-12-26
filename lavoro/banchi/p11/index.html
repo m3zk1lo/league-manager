@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Banco di prova · Abilità in partita</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f0f0f;color:#f2f2f2;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif}
+#app{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.cb{position:sticky;top:0;z-index:5;display:flex;gap:5px;padding:7px 8px;background:#1a1a1a;border-bottom:1px solid #2a2a2a;justify-content:space-between}
+.cu{display:flex;align-items:center;gap:4px;background:#262626;border-radius:16px;padding:3px 8px 3px 4px;font-weight:600;font-size:13px;white-space:nowrap}.cu b{color:#00c46a}
+.pg{flex:1;padding:12px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hd h1{margin:0;font-size:21px}.bk{background:#262626;border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;flex:none}
+.sub{color:#9a9a9a;font-size:13px}
+.card{background:#1d1d1d;border-radius:14px;padding:12px;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;border-radius:22px;padding:12px;font:600 15px inherit;font-family:inherit;background:#00985f;color:#fff;cursor:pointer;margin-top:8px}.btn.g{background:#262626;color:#f2f2f2}.btn.s{display:inline-block;width:auto;padding:7px 12px;font-size:13px;margin:0}
+.tabs{display:flex;border-bottom:1px solid #2a2a2a;margin:0 -12px 10px;overflow-x:auto}.tabs button{flex:1;background:none;border:0;color:#9a9a9a;padding:10px 6px;font:600 13px inherit;font-family:inherit;white-space:nowrap}.tabs button.on{color:#fff;box-shadow:inset 0 -3px 0 #00c46a}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #2a2a2a;font-size:14px}.row:first-child{border:0}
+.seg{display:flex;background:#262626;border-radius:10px;padding:3px;margin-top:6px}.seg button{flex:1;border:0;background:none;color:#bbb;padding:7px 2px;border-radius:8px;font:600 12px inherit;font-family:inherit}.seg button.on{background:#00985f;color:#fff}
+.day{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #2a2a2a}.day:first-child{border:0}.day .d{width:44px;text-align:center}.day .d b{display:block;font-size:18px}.day .f{font-size:20px}
+.pitch{position:relative;border-radius:12px;background:repeating-linear-gradient(#11643a 0 10%,#0f5c35 10% 20%);aspect-ratio:.68;overflow:hidden;border:1px solid #1f7a48}
+.pitch .ln{position:absolute;border:2px solid #ffffff55}
+.pl{position:absolute;transform:translate(-50%,-50%);text-align:center;width:66px;cursor:pointer}
+.pl .c{width:30px;height:30px;margin:auto;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;border:2px solid #fff;color:#fff}
+.pl .n{display:inline-block;background:#000b;border-radius:4px;padding:0 4px;font-size:10px;font-weight:600;margin-top:2px;white-space:nowrap}
+.dot{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);transition:left .9s linear,top .9s linear;border:1.5px solid #fff}
+.ball{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;box-shadow:0 0 6px #fff;z-index:3}
+.sc{background:#1a1a1a;border-radius:14px;padding:12px;margin-bottom:8px}.sc .r{display:flex;align-items:center;justify-content:space-between}.sc .t{width:36%;text-align:center;font-weight:600;font-size:13px}.sc .res{font-size:32px;font-weight:800;letter-spacing:2px;text-align:center}
+.min{display:inline-block;background:#00985f;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}.min.ht{background:#c58a00}.min.ft{background:#444}
+.ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #262626;font-size:14px}.ev .m{width:30px;color:#9a9a9a;font-weight:700}.ev.r{flex-direction:row-reverse;text-align:right}
+.srow{margin:9px 0;font-size:13px}.srow .l{display:flex;justify-content:space-between;margin-bottom:4px}.srow .b{display:flex;gap:4px;height:6px}.srow .b i{border-radius:3px}
+.rt{display:inline-block;min-width:30px;text-align:center;border-radius:5px;font-weight:700;font-size:12px;padding:1px 4px;color:#fff}.ratb{background:#1e88e5}.ratg{background:#00985f}.raty{background:#c58a00}.ratr{background:#c0392b}
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.ctrl button{border:0;border-radius:12px;background:#262626;color:#fff;padding:10px 2px;font:600 13px inherit;font-family:inherit}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#1a1a1a;width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:14px;max-height:88vh;overflow:auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#00985f;color:#fff;border-radius:12px;padding:9px 14px;font-weight:600;z-index:40;display:none;max-width:90%}
+.gol{position:absolute;left:0;right:0;top:40%;background:linear-gradient(90deg,#00985f,#00c46a);color:#fff;text-align:center;padding:12px;font-size:22px;font-weight:800;z-index:6;animation:sl .4s}@keyframes sl{from{transform:translateX(-100%)}to{transform:none}}
+.lock{opacity:.55}
+.nav{display:flex;background:#1a1a1a;border-top:1px solid #2a2a2a;position:sticky;bottom:0}.nav div{flex:1;text-align:center;padding:8px 0;font-size:11px;font-weight:600;color:#8a8a8a}.nav .on{color:#00c46a}.nav svg{display:block;margin:0 auto 2px}
+select{background:#262626;color:#fff;border:1px solid #333;border-radius:8px;padding:6px;font:500 13px inherit;font-family:inherit}
+.fld{position:relative;aspect-ratio:1.6;border-radius:12px;background:linear-gradient(90deg,#0f5c35,#11643a 50%,#0f5c35);overflow:hidden;border:1px solid #1f7a48}
+.fld .ln{position:absolute;border:2px solid #ffffff44}.fld svg{position:absolute;inset:0;width:100%;height:100%}
+.ab{display:flex;gap:10px;align-items:flex-start}.ab .i{font-size:30px;width:44px;height:44px;border-radius:12px;background:#262626;display:grid;place-items:center;flex:none}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.lv div{background:#262626;border-radius:10px;padding:6px;text-align:center;font-size:12px}.lv div b{display:block;font-size:14px;color:#00c46a}
+.bd{display:inline-block;background:#00985f33;color:#00c46a;border:1px solid #00985f;border-radius:8px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
+</style></head><body><div id="app"><div class="pg" id="pg"></div></div><div class="toast" id="toast"></div>
+<script>
+const AB=[
+ {id:'tiro_fuori',n:'Tiro da fuori',i:'💥',chi:'Centrocampisti e attaccanti',cosa:'Quando tira lui da lontano segna più spesso, e tira un po\' più spesso degli altri.',lv:['+8% gol','+15% gol','+22% gol'],ex:'💥 GOL! Ricci con un tiro da fuori area'},
+ {id:'regista',n:'Regista',i:'🎯',chi:'Centrocampisti',cosa:'La squadra crea più azioni da gol e lui fa più assist. Conta solo il regista più forte in campo.',lv:['+2% azioni','+4% azioni','+6% azioni'],ex:'🎯 GOL! Neri servito dal regista Conti'},
+ {id:'muro',n:'Muro',i:'🧱',chi:'Difensori',cosa:'Le azioni degli avversari passano meno spesso. Contano al massimo 2 muri in campo.',lv:['−3% azioni avversarie','−6%','−9%'],ex:'🧱 Muro di Galli: azione fermata'},
+ {id:'velocista',n:'Velocista',i:'⚡',chi:'Attaccanti ed esterni',cosa:'Quando gli avversari perdono palla, a volte parte subito il contropiede e tira lui.',lv:['4% contropiede','7%','10%'],ex:'⚡ Contropiede di Moretti… GOL!'},
+ {id:'torre',n:'Torre',i:'🗼',chi:'Attaccanti e difensori',cosa:'In attacco segna di più di testa e sugli angoli. In difesa gli avversari segnano meno di testa.',lv:['+10% / −5%','+18% / −10%','+26% / −15%'],ex:'🗼 GOL! Bruno di testa, la Torre colpisce ancora'},
+ {id:'rigorista',n:'Rigorista',i:'⚽',chi:'Tutti',cosa:'Se è in campo tira lui i rigori (il livello più alto), anche quelli dopo la partita, e li segna più spesso.',lv:['+5% rigori','+9%','+13%'],ex:'⚽ GOL! Ferri su rigore, il rigorista non sbaglia'}];
+let V='lista';
+function draw(){document.getElementById('pg').innerHTML=`<div class="hd"><h1>Abilità in partita</h1></div><div class="sub" style="margin:-4px 0 10px">Banco di prova · le abilità si comprano già con i punti dell'allenamento (5, 10 e 15 punti per i 3 livelli). Ora decidiamo cosa fanno in partita.</div>
+<div class="tabs"><button class="${V==='lista'?'on':''}" onclick="V='lista';draw()">Cosa fanno</button><button class="${V==='cron'?'on':''}" onclick="V='cron';draw()">Come si vede</button><button class="${V==='reg'?'on':''}" onclick="V='reg';draw()">Regole</button></div>`+
+({lista:()=>AB.map(a=>`<div class="card"><div class="ab"><div class="i">${a.i}</div><div style="flex:1"><b style="font-size:16px">${a.n}</b><div class="sub" style="font-size:12px">${a.chi}</div><div style="font-size:13px;margin-top:5px">${a.cosa}</div></div></div><div class="lv">${a.lv.map((x,k)=>`<div>Livello ${k+1}<b>${x}</b></div>`).join('')}</div></div>`).join(''),
+ cron:cron,
+ reg:()=>`<div class="card" style="font-size:14px;line-height:1.5"><b>Come funzionano</b><ul style="padding-left:18px;margin:6px 0">
+<li>Valgono solo per chi è <b>in campo</b>: se il giocatore esce, l'abilità si spegne.</li>
+<li>Se il fiato del giocatore è <b>sotto il 40%</b>, l'abilità vale la metà.</li>
+<li>Le calcola il <b>server</b> nella partita: tutti vedono la stessa cosa.</li>
+<li>Nella cronaca le azioni nate da un'abilità hanno l'icona e il nome dell'abilità.</li>
+<li>Nel prepartita, accanto ai giocatori, si vedono le icone delle loro abilità; anche gli avversari vedono le tue.</li>
+<li>Un giocatore può avere più abilità, ognuna fino al livello 3.</li><li><b>↔ Sposta</b> (stile Pro Club): con <b>10 Talenti</b> tutti i punti di un'abilità passano su un'altra, senza perderne nessuno. Se si supera il livello 3, i punti in più tornano liberi.</li></ul></div>
+<div class="card sub" style="font-size:13px">Gli effetti sono piccoli apposta: una squadra con molte abilità vince un po' più spesso, ma la forza dei giocatori conta sempre di più. Dopo la prova li tariamo su 1.000 partite.</div>`})[V]()}
+const EV=[[7,'muro','c'],[18,'tiro_fuori','c'],[29,'velocista','o'],[34,'regista','c'],[52,'torre','c'],[61,'muro','o'],[70,'velocista','c'],[84,'rigorista','c']];
+function cron(){return `<div class="sc"><div class="r"><div class="t">Atletico Valdora</div><div class="res">5 - 0</div><div class="t">Real Borgo</div></div><div style="text-align:center"><span class="min ft">Finita</span></div></div>
+<div class="card" style="padding:4px 12px"><div class="sub" style="font-size:12px;margin:6px 0">CRONACA (esempio)</div>${EV.map(([m,id,s])=>{const a=AB.find(x=>x.id===id);const t=s==='o'?a.ex.replace(/Galli|Moretti… GOL!/,x=>x==='Galli'?'Rossi':'Villa… parata!'):a.ex;return `<div class="ev ${s==='o'?'r':''}"><span class="m">${m}'</span><span>${t}<span class="bd">${a.i} ${a.n} ${s==='o'?'2':'3'}</span></span></div>`}).join('')}</div>
+<div class="card"><div class="sub" style="font-size:12px;margin-bottom:6px">PREPARTITA: icone accanto ai giocatori</div>${[['Conti','CC','🎯3 💥1'],['Galli','DC','🧱2 🗼1'],['Moretti','AS','⚡3'],['Ferri','ATT','⚽2 💥2']].map(([n,r,i])=>`<div class="row"><span><b>${n}</b> <span class="sub">${r}</span></span><span>${i}</span></div>`).join('')}</div>
+<div class="sub" style="font-size:12px;text-align:center">Nella sovraimpressione del gol (GOL! con l'esultanza) sotto il nome esce anche l'abilità, se il gol è nato da lì.</div>`}
+draw();
+</script></body></html>

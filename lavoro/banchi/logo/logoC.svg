@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><radialGradient id="r" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#1b3b2a"/><stop offset="1" stop-color="#070b09"/></radialGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#d49b12"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#r)"/>
+<circle cx="256" cy="214" r="170" fill="none" stroke="#00c46a" stroke-width="10"/>
+<circle cx="256" cy="214" r="154" fill="none" stroke="#00c46a" stroke-width="3" opacity=".5"/>
+<g transform="translate(-8 -46)"><path d="M150 330 L210 330 L210 290 L270 290 L270 250 L330 250 L330 210 L362 210" stroke="#ffffff" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 128 h64 v18 q0 40 -32 52 q-32 -12 -32 -52 z" fill="url(#gd)"/><rect x="352" y="196" width="20" height="18" fill="url(#gd)"/><rect x="340" y="212" width="44" height="10" rx="3" fill="url(#gd)"/>
+<path d="M330 140 q-22 0 -22 22 q0 20 26 26" stroke="url(#gd)" stroke-width="7" fill="none"/><path d="M394 140 q22 0 22 22 q0 20 -26 26" stroke="url(#gd)" stroke-width="7" fill="none"/>
+<g transform="translate(160 300)"><circle r="26" fill="#fff"/><path d="M0 -10 L10 -3 L6 8 L-6 8 L-10 -3 Z" fill="#0f0f0f"/></g>
+</g><text x="256" y="440" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="46" fill="#ffffff" letter-spacing="5">LA SCALATA</text>
+<text x="256" y="474" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="20" fill="#00c46a" letter-spacing="6">LEAGUE MANAGER</text>
+</svg>

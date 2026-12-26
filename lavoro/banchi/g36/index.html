@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Passo 20: Coppa Italia</title>
+<style>body{margin:0;background:#07101f;color:#e8eefc;font:15px/1.5 Inter,system-ui,sans-serif}main{max-width:640px;margin:auto;padding:18px}h1{font:700 22px Oswald,system-ui;text-transform:uppercase;margin:4px 0 12px}.card{background:#0f1d36;border:1px solid #1d3359;border-radius:14px;padding:14px;margin:12px 0}a{color:#39ff9a}button{background:#39ff9a;color:#04140c;border:0;border-radius:12px;padding:14px;font:700 16px system-ui;width:100%;margin-top:8px}textarea{width:100%;height:120px;background:#07101f;color:#9fb3d6;border:1px solid #1d3359;border-radius:10px;font:11px monospace}.n{display:inline-block;background:#39ff9a;color:#04140c;border-radius:50%;width:24px;height:24px;text-align:center;font-weight:700;margin-right:6px}</style></head><body><main>
+<h1>Passo 20 · Coppa Italia e Coppa Italia Serie C</h1>
+<div class="card">Cosa fa: mette sul server la <b>Coppa Italia</b> (20 di A, 20 di B, 4 di C) e la <b>Coppa Italia Serie C</b> (60 squadre), con le regole del banco di prova. La vincitrice della Coppa Italia Serie C va ai playoff di C. Le coppe partono insieme alla stagione nuova.</div><div class="card" style="border:1.5px solid #f5c518"><b>⚠️ Prima</b> deve essere fatto il <b>Passo 19</b> (playoff e playout): <a href="https://claude.ai/artifact/NjPYuhtJy441W4QMNdB8rh" target="_blank">guida Passo 19</a>. Se l'hai già fatto, vai avanti.</div>
+<div class="card"><span class="n">1</span>Apri l'editor SQL: <a href="https://supabase.com/dashboard/project/kqltgtdnuklvvlacqbka/sql/new" target="_blank">supabase.com › SQL editor</a></div>
+<div class="card"><span class="n">2</span>Copia tutto il codice e incollalo nell'editor (meglio dal PC, è lungo 30 KB).<button onclick="navigator.clipboard.writeText(document.getElementById('q').value).then(()=>this.textContent='✓ Copiato')">📋 Copia il codice</button><textarea id="q" readonly>-- =====================================================================
+-- La Scalata tra amici · Passo 20: COPPA ITALIA e COPPA ITALIA SERIE C
+-- Va eseguito DOPO il Passo 19 (playoff e playout): usa lo stesso motore.
+-- Coppa Italia: 44 squadre (20 A, 20 B, 4 C). Coppa Italia Serie C: 60 squadre.
+-- Le coppe nascono con la stagione nuova (lm_crea_coppe, chiamata da lm_avvia_stagione).
+-- Si può rifare. File generato da sql/spareggi/mk36.py.
+-- =====================================================================
+
+-- 1) il motore degli spareggi ora gestisce anche le coppe
+alter table public.sp_sfide alter column categoria_id drop not null;
+alter table public.sp_sfide add column if not exists coppa_id int references public.coppe(id) on delete cascade;
+create index if not exists sp_sfide_coppa_ix on public.sp_sfide (coppa_id, fase);
+alter table public.sp_sfide drop constraint if exists sp_sfide_comp_check;
+alter table public.sp_sfide add constraint sp_sfide_comp_check check (comp in (&#x27;playoff&#x27;, &#x27;playout&#x27;, &#x27;spareggio&#x27;, &#x27;coppa&#x27;));
+alter table public.sp_sfide drop constraint if exists sp_sfide_pari_check;
+alter table public.sp_sfide add constraint sp_sfide_pari_check check (pari in (&#x27;a&#x27;, &#x27;supp_a&#x27;, &#x27;supp_rig&#x27;, &#x27;rig&#x27;));
+alter table public.coppe drop constraint if exists coppe_tipo_check;
+alter table public.coppe add constraint coppe_tipo_check check (tipo in (&#x27;ko&#x27;, &#x27;eu&#x27;, &#x27;sup&#x27;, &#x27;it&#x27;));
+alter table public.coppe add column if not exists fase int not null default 0;
+
+-- chi gioca la coppa, in che ordine (rk 1 = più in alto) e da che turno entra
+create table if not exists public.coppa_iscritte (
+  coppa_id int not null references public.coppe(id) on delete cascade,
+  club_id int not null references public.club(id) on delete cascade,
+  rk int not null,
+  entra int not null,
+  primary key (coppa_id, club_id));
+alter table public.coppa_iscritte enable row level security;
+drop policy if exists leggi on public.coppa_iscritte;
+create policy leggi on public.coppa_iscritte for select using (true);
+grant select on public.coppa_iscritte to anon, authenticated;
+
+-- 2) come è fatta ogni coppa: nomi dei turni, gara secca o andata e ritorno, pareggio, giorno della stagione
+create or replace function public.lm_cup_def(p_codice text) returns jsonb
+language sql immutable as $$
+  select case p_codice
+    when &#x27;ci&#x27; then &#x27;{&quot;nomi&quot;:[&quot;Turno preliminare&quot;,&quot;Trentaduesimi&quot;,&quot;Sedicesimi&quot;,&quot;Ottavi di finale&quot;,&quot;Quarti di finale&quot;,&quot;Semifinali&quot;,&quot;Finale&quot;],
+      &quot;formato&quot;:[&quot;secca&quot;,&quot;secca&quot;,&quot;secca&quot;,&quot;secca&quot;,&quot;secca&quot;,&quot;ar&quot;,&quot;secca&quot;], &quot;pari&quot;:[&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;supp_rig&quot;],
+      &quot;neutro&quot;:[false,false,false,false,false,false,true], &quot;giorni&quot;:[2,5,9,14,20,26,36]}&#x27;::jsonb
+    when &#x27;cic&#x27; then &#x27;{&quot;nomi&quot;:[&quot;Primo turno&quot;,&quot;Secondo turno&quot;,&quot;Ottavi di finale&quot;,&quot;Quarti di finale&quot;,&quot;Semifinali&quot;,&quot;Finale&quot;],
+      &quot;formato&quot;:[&quot;secca&quot;,&quot;secca&quot;,&quot;secca&quot;,&quot;secca&quot;,&quot;ar&quot;,&quot;ar&quot;], &quot;pari&quot;:[&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;rig&quot;,&quot;supp_rig&quot;],
+      &quot;neutro&quot;:[false,false,false,false,false,false], &quot;giorni&quot;:[3,8,13,19,24,30]}&#x27;::jsonb
+  end $$;
+
+-- 3) crea le coppe di una stagione (sostituisce le coppe vecchie inventate)
+create or replace function public.lm_crea_coppe(p_stagione int) returns text
+language plpgsql volatile security definer set search_path = public as $$
+declare st public.stagioni; prima public.stagioni; ci int; cic int; vci int; vcic int; n1 int; n2 int; kc int;
+begin
+  select * into st from public.stagioni where id = p_stagione;
+  select * into prima from public.stagioni where numero &lt; st.numero order by numero desc limit 1;
+  if not exists (select 1 from public.categorie where paese = &#x27;it&#x27;) then return &#x27;Nessuna coppa.&#x27;; end if;
+  delete from public.coppe where stagione_id = p_stagione;
+  select vincitore into vci from public.coppe where stagione_id = prima.id and codice = &#x27;ci&#x27;;
+  select vincitore into vcic from public.coppe where stagione_id = prima.id and codice = &#x27;cic&#x27;;
+  select id into kc from public.categorie where paese = &#x27;it&#x27; and livello = 3;
+
+  -- Coppa Italia Serie C: le 60 di Serie C (ordine: vincitrice dell&#x27;anno prima, poi piazzamento dell&#x27;anno prima, poi forza)
+  if kc is not null then
+    insert into public.coppe (stagione_id, codice, nome, tipo, paese, colore, chi, n_turni, giorni, premio_talenti, peso)
+      values (p_stagione, &#x27;cic&#x27;, &#x27;Coppa Italia Serie C&#x27;, &#x27;it&#x27;, &#x27;it&#x27;, &#x27;#3d8bff&#x27;, &#x27;Le squadre di Serie C&#x27;, 6, &#x27;{3,8,13,19,24,30}&#x27;, 0, 1)
+      returning id into cic;
+    insert into public.coppa_iscritte (coppa_id, club_id, rk, entra)
+      select cic, x.id, x.rk, case when x.rk &lt;= 4 then 2 else 1 end from (
+        select c.id, (row_number() over (order by (c.id = vcic) desc nulls last, pz.livello nulls last, pz.posizione nulls last, public.lm_forza(c.id) desc, c.id))::int rk
+        from public.club c join public.gironi g on g.id = c.girone_id
+        left join public.piazzamenti pz on pz.club_id = c.id and pz.stagione_id = prima.id
+        where g.categoria_id = kc) x;
+    get diagnostics n2 = row_count;
+  end if;
+
+  -- Coppa Italia: 20 di A, 20 di B e le prime 4 della Coppa Italia Serie C qui sopra
+  insert into public.coppe (stagione_id, codice, nome, tipo, paese, colore, chi, n_turni, giorni, premio_talenti, peso)
+    values (p_stagione, &#x27;ci&#x27;, &#x27;Coppa Italia&#x27;, &#x27;it&#x27;, &#x27;it&#x27;, &#x27;#2e9e4f&#x27;, &#x27;Serie A, Serie B e 4 squadre di Serie C&#x27;, 7, &#x27;{2,5,9,14,20,26,36}&#x27;, 0, 3)
+    returning id into ci;
+  insert into public.coppa_iscritte (coppa_id, club_id, rk, entra)
+    select ci, x.id, x.rk, case when x.rk &lt;= 8 then 4 when x.rk &lt;= 36 then 2 else 1 end from (
+      select y.id, (row_number() over (order by (y.id = vci) desc nulls last, y.liv, y.pos nulls last, y.f desc, y.id))::int rk from (
+        select c.id, coalesce(pz.livello, ca.livello) liv, pz.posizione pos, public.lm_forza(c.id) f
+        from public.club c join public.gironi g on g.id = c.girone_id join public.categorie ca on ca.id = g.categoria_id
+        left join public.piazzamenti pz on pz.club_id = c.id and pz.stagione_id = prima.id
+        where ca.paese = &#x27;it&#x27; and ca.livello &lt;= 2
+        union all
+        select ci2.club_id, 3, ci2.rk, 0 from public.coppa_iscritte ci2 where ci2.coppa_id = cic and ci2.rk &lt;= 4) y) x;
+  get diagnostics n1 = row_count;
+
+  perform public.lm_cup_fase(ci, 1);
+  if cic is not null then perform public.lm_cup_fase(cic, 1); end if;
+  return &#x27;Coppe: Coppa Italia (&#x27; || n1 || &#x27; squadre)&#x27; || case when cic is not null then &#x27;, Coppa Italia Serie C (&#x27; || n2 || &#x27; squadre)&#x27; else &#x27;&#x27; end || &#x27;.&#x27;;
+end $$;
+
+-- 4) un turno di coppa: chi entra ora + chi ha passato il turno prima, la più in alto contro la più in basso
+create or replace function public.lm_cup_fase(p_coppa int, p_fase int) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare c public.coppe; st public.stagioni; d jsonb; L int[]; n int; j int := 0; q timestamptz; ult timestamptz; nome text; fin boolean; o int; m int; k int; sid int;
+begin
+  select * into c from public.coppe where id = p_coppa;
+  select * into st from public.stagioni where id = c.stagione_id;
+  d := public.lm_cup_def(c.codice);
+  if p_fase &gt; jsonb_array_length(d-&gt;&#x27;nomi&#x27;) then return 0; end if;
+  select array_agg(x.club_id order by x.rk) into L from (
+    select ci.club_id, ci.rk from public.coppa_iscritte ci where ci.coppa_id = c.id and ci.entra = p_fase
+    union
+    select s.vince, ci.rk from public.sp_sfide s join public.coppa_iscritte ci on ci.coppa_id = c.id and ci.club_id = s.vince
+      where s.coppa_id = c.id and s.fase = p_fase - 1) x;
+  n := coalesce(array_length(L, 1), 0);
+  update public.coppe set fase = p_fase where id = c.id;
+  if n = 0 then return 0; end if;
+  -- giorno: quello del calendario della coppa, mai prima del giorno dopo il turno precedente, alle 18:30
+  select max(p.inizio) into ult from public.partite p join public.sp_sfide s on s.id = p.sfida_id where s.coppa_id = c.id;
+  q := greatest((((st.inizio + (d-&gt;&#x27;giorni&#x27;-&gt;&gt;(p_fase - 1))::int) + time &#x27;18:30&#x27;) at time zone &#x27;Europe/Rome&#x27;),
+                coalesce((((ult at time zone &#x27;Europe/Rome&#x27;)::date + 1) + time &#x27;18:30&#x27;) at time zone &#x27;Europe/Rome&#x27;, &#x27;-infinity&#x27;),
+                now() + interval &#x27;10 minutes&#x27;);
+  nome := c.nome || &#x27; · &#x27; || (d-&gt;&#x27;nomi&#x27;-&gt;&gt;(p_fase - 1));
+  fin := p_fase = jsonb_array_length(d-&gt;&#x27;nomi&#x27;);
+  o := n % 2;   -- numero dispari: la più in alto passa senza giocare
+  if o = 1 then
+    sid := public.lm_sp_crea(c.stagione_id, null, null, &#x27;coppa&#x27;, p_fase, &#x27;f&#x27; || p_fase || &#x27;_0&#x27;, nome, 0, L[1], null, &#x27;secca&#x27;, &#x27;rig&#x27;, false, q);
+    update public.sp_sfide set coppa_id = c.id where id = sid;
+  end if;
+  m := n - o;
+  for k in 1..(m / 2) loop   -- la k-esima più in alto contro la k-esima più in basso, in casa la più in alto
+    j := j + 1;
+    sid := public.lm_sp_crea(c.stagione_id, null, null, &#x27;coppa&#x27;, p_fase, case when fin then &#x27;fin&#x27; else &#x27;f&#x27; || p_fase || &#x27;_&#x27; || k end, nome, k,
+      L[o + k], L[o + m + 1 - k], d-&gt;&#x27;formato&#x27;-&gt;&gt;(p_fase - 1), d-&gt;&#x27;pari&#x27;-&gt;&gt;(p_fase - 1), (d-&gt;&#x27;neutro&#x27;-&gt;&gt;(p_fase - 1))::boolean, q);
+    update public.sp_sfide set coppa_id = c.id where id = sid;
+  end loop;
+  return j;
+end $$;
+
+-- 5) le coppe vanno avanti: turno finito → turno dopo; finale finita → trofeo e premi
+create or replace function public.lm_coppe_ita_avanza() returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare c public.coppe; s record; n int := 0; w int; p int; d jsonb; mid uuid;
+begin
+  for c in select * from public.coppe where tipo = &#x27;it&#x27; and stato = &#x27;in_corso&#x27; and fase &gt; 0 loop
+    for s in select id from public.sp_sfide where coppa_id = c.id and fase = c.fase and vince is null loop
+      perform public.lm_sp_risolvi(s.id);
+    end loop;
+    if exists (select 1 from public.sp_sfide where coppa_id = c.id and fase = c.fase and vince is null) then continue; end if;
+    d := public.lm_cup_def(c.codice);
+    if c.fase &gt;= jsonb_array_length(d-&gt;&#x27;nomi&#x27;) then
+      select vince, perde into w, p from public.sp_sfide where coppa_id = c.id and fase = c.fase limit 1;
+      update public.coppe set stato = &#x27;finita&#x27;, vincitore = w where id = c.id;
+      if w is not null then
+        insert into public.trofei (club_id, coppa, nome, colore, stagione_id) values (w, c.codice, c.nome, c.colore, c.stagione_id);
+        if (select manager_id from public.club where id = w) is not null then perform public.lm_movimento(w, c.nome || &#x27;: coppa vinta!&#x27;, 1000000 * c.peso, null); end if;
+      end if;
+      if p is not null and (select manager_id from public.club where id = p) is not null then perform public.lm_movimento(p, c.nome || &#x27;: finale&#x27;, 400000 * c.peso, null); end if;
+    else
+      perform public.lm_cup_fase(c.id, c.fase + 1);
+    end if;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+-- 6) tabellone di una coppa per il telefono
+create or replace function public.lm_coppa_sfide(p_coppa int) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(&#x27;id&#x27;, s.id, &#x27;comp&#x27;, s.comp, &#x27;fase&#x27;, s.fase, &#x27;nome&#x27;, s.nome, &#x27;ord&#x27;, s.ord, &#x27;chiave&#x27;, s.chiave,
+      &#x27;a&#x27;, s.a, &#x27;b&#x27;, s.b, &#x27;formato&#x27;, s.formato, &#x27;neutro&#x27;, s.neutro, &#x27;vince&#x27;, s.vince, &#x27;nota&#x27;, s.nota,
+      &#x27;partite&#x27;, (select coalesce(jsonb_agg(jsonb_build_object(&#x27;id&#x27;, p.id, &#x27;casa&#x27;, p.casa, &#x27;trasferta&#x27;, p.trasferta, &#x27;inizio&#x27;, p.inizio, &#x27;stato&#x27;, p.stato,
+          &#x27;gol_casa&#x27;, p.gol_casa, &#x27;gol_trasferta&#x27;, p.gol_trasferta, &#x27;rig_casa&#x27;, p.rig_casa, &#x27;rig_trasferta&#x27;, p.rig_trasferta, &#x27;turno&#x27;, p.turno) order by p.turno), &#x27;[]&#x27;)
+        from public.partite p where p.sfida_id = s.id)) order by s.fase desc, s.ord), &#x27;[]&#x27;)
+  from public.sp_sfide s where s.coppa_id = p_coppa $$;
+grant execute on function public.lm_coppa_sfide(int) to anon, authenticated;
+
+
+-- 7) chi passa: anche i rigori subito (coppe)
+create or replace function public.lm_sp_risolvi(p_sfida int) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare s public.sp_sfide; ga int := 0; gb int := 0; ult public.partite; w int; v_nota text; r record; mid uuid;
+begin
+  select * into s from public.sp_sfide where id = p_sfida for update;
+  if s.vince is not null or s.b is null then return; end if;
+  if exists (select 1 from public.partite where sfida_id = s.id and stato &lt;&gt; &#x27;finita&#x27;) then return; end if;
+  for r in select * from public.partite where sfida_id = s.id loop
+    ga := ga + case when r.casa = s.a then r.gol_casa else r.gol_trasferta end;
+    gb := gb + case when r.casa = s.a then r.gol_trasferta else r.gol_casa end;
+  end loop;
+  select * into ult from public.partite where sfida_id = s.id order by turno desc limit 1;
+  if ga &gt; gb then w := s.a;
+  elsif gb &gt; ga then w := s.b;
+  else
+    if s.pari in (&#x27;supp_a&#x27;, &#x27;supp_rig&#x27;) then
+      w := public.lm_sp_supp(ult.casa, ult.trasferta);
+      if w is not null then v_nota := &#x27;Decide un gol nei supplementari: passa &#x27; || (select nome from public.club where id = w); end if;
+    end if;
+    if w is null and s.pari in (&#x27;supp_rig&#x27;, &#x27;rig&#x27;) then
+      perform public.lm_rigori(ult.id);
+      select vince into w from public.partite where id = ult.id;
+      v_nota := case when s.pari = &#x27;rig&#x27; then &#x27;Pari: rigori, passa &#x27; else &#x27;Supplementari senza gol, poi i rigori: passa &#x27; end || (select nome from public.club where id = w);
+    end if;
+    if w is null then
+      w := s.a;
+      v_nota := case when s.pari = &#x27;supp_a&#x27; then &#x27;Supplementari senza gol: passa la meglio piazzata, &#x27;
+                   else &#x27;Parità: passa la meglio piazzata, &#x27; end || (select nome from public.club where id = w);
+    end if;
+  end if;
+  update public.sp_sfide set vince = w, perde = case when w = s.a then s.b else s.a end,
+    nota = coalesce(v_nota, case when s.formato = &#x27;ar&#x27; then &#x27;Totale &#x27; || greatest(ga, gb) || &#x27;-&#x27; || least(ga, gb) || &#x27;: passa &#x27; else &#x27;Passa &#x27; end
+      || (select nome from public.club where id = w)) where id = s.id;
+  if ult.vince is null then update public.partite set vince = w where id = ult.id; end if;
+  -- premio a chi passa (solo club dei manager; la finale e la promozione si pagano a fine stagione)
+  select manager_id into mid from public.club where id = w;
+  if mid is not null and s.comp = &#x27;playoff&#x27; then
+    perform public.lm_movimento(w, s.nome || &#x27;: turno passato&#x27;, 300000, ult.id);
+  end if;
+  if mid is not null and s.comp = &#x27;coppa&#x27; and s.chiave &lt;&gt; &#x27;fin&#x27; then
+    perform public.lm_movimento(w, s.nome || &#x27;: turno passato&#x27;, 150000 * coalesce((select peso from public.coppe where id = s.coppa_id), 1), ult.id);
+  end if;
+end $$;
+
+-- 8) i playoff di Serie C usano la vincitrice della Coppa Italia Serie C
+create or replace function public.lm_sp_posto_cic(p_stagione int, p_cat int) returns int
+language plpgsql stable security definer set search_path = public as $$
+declare cv int; cf int; x int; p int; g int;
+begin
+  select s.vince, s.perde into cv, cf from public.coppe c join public.sp_sfide s on s.coppa_id = c.id and s.chiave = &#x27;fin&#x27;
+    where c.stagione_id = p_stagione and c.codice = &#x27;cic&#x27; and c.stato = &#x27;finita&#x27;;
+  if cv is not null then
+    foreach x in array array[cv, cf] loop
+      select t.pos, c.girone_id into p, g from public.club c, lateral (select * from public.lm_sp_tab(c.girone_id)) t where c.id = x and t.club_id = x;
+      if p &gt; 10 and g in (select id from public.gironi where categoria_id = p_cat) then return x; end if;
+    end loop;
+    select c.girone_id into g from public.club c where c.id = cv;
+    select club_id into x from public.lm_sp_tab(g) where pos = 4;
+    if x is not null then return x; end if;
+  end if;
+  select t4.club_id into x from public.gironi gg, lateral (select * from public.lm_sp_tab(gg.id) where pos = 4) t4
+    where gg.categoria_id = p_cat order by t4.punti desc, t4.dr desc, t4.gf desc, t4.club_id limit 1;
+  return x;
+end $$;
+create or replace function public.lm_sp_fase(p_stagione int, p_cat int, p_fase int) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare k public.categorie; q timestamptz; n int := 0; g record; gid int; maxl int;
+  P int[]; PT int[]; ids int[]; w int[]; mq int; teste int[]; altri int[]; i int; wa int; wb int; s1 public.sp_sfide; s2 public.sp_sfide;
+  pre text;
+begin
+  select * into k from public.categorie where id = p_cat;
+  select max(livello) into maxl from public.categorie where paese = k.paese;
+  q := public.lm_sp_quando(p_stagione, p_cat);
+  update public.sp_cat set fase = p_fase where stagione_id = p_stagione and categoria_id = p_cat;
+  if k.paese &lt;&gt; &#x27;it&#x27; then update public.sp_cat set finito = true where stagione_id = p_stagione and categoria_id = p_cat; return 0; end if;
+
+  if k.livello = 1 then
+    -- SERIE A: spareggi solo a pari punti (salvezza 17ª-18ª, titolo 1ª-2ª), gara secca in campo neutro
+    if p_fase = 1 then
+      select id into gid from public.gironi where categoria_id = p_cat limit 1;
+      select array_agg(club_id order by pos), array_agg(punti order by pos) into P, PT from public.lm_sp_tab(gid);
+      if array_length(P, 1) &gt;= 18 and PT[17] = PT[18] then
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;spareggio&#x27;, 1, &#x27;salvezza&#x27;, &#x27;Spareggio salvezza &#x27; || k.nome, 1, P[17], P[18], &#x27;secca&#x27;, &#x27;supp_rig&#x27;, true, q); n := n + 1;
+      end if;
+      if array_length(P, 1) &gt;= 2 and PT[1] = PT[2] then
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;spareggio&#x27;, 1, &#x27;titolo&#x27;, &#x27;Spareggio per il titolo &#x27; || k.nome, 2, P[1], P[2], &#x27;secca&#x27;, &#x27;supp_rig&#x27;, true, q); n := n + 1;
+      end if;
+    end if;
+
+  elsif k.livello = 2 then
+    -- SERIE B
+    select id into gid from public.gironi where categoria_id = p_cat limit 1;
+    select array_agg(club_id order by pos), array_agg(punti order by pos) into P, PT from public.lm_sp_tab(gid);
+    pre := &#x27;Playoff &#x27; || k.nome || &#x27; · &#x27;;
+    if p_fase = 1 then
+      if array_length(P, 1) &gt;= 8 and PT[3] - PT[4] &lt; 14 then
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;playoff&#x27;, 1, &#x27;prel58&#x27;, pre || &#x27;turno preliminare&#x27;, 1, P[5], P[8], &#x27;secca&#x27;, &#x27;supp_a&#x27;, false, q);
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;playoff&#x27;, 1, &#x27;prel67&#x27;, pre || &#x27;turno preliminare&#x27;, 2, P[6], P[7], &#x27;secca&#x27;, &#x27;supp_a&#x27;, false, q);
+        n := n + 2;
+      end if;
+      if k.livello &lt; maxl and array_length(P, 1) &gt;= 17 and PT[16] - PT[17] &lt;= 4 then
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;playout&#x27;, 1, &#x27;playout&#x27;, &#x27;Playout &#x27; || k.nome, 3, P[16], P[17], &#x27;ar&#x27;, &#x27;a&#x27;, false, q);
+        n := n + 1;
+      end if;
+    elsif p_fase = 2 then
+      select * into s1 from public.sp_sfide where stagione_id = p_stagione and categoria_id = p_cat and chiave = &#x27;prel67&#x27;;
+      select * into s2 from public.sp_sfide where stagione_id = p_stagione and categoria_id = p_cat and chiave = &#x27;prel58&#x27;;
+      if s1.id is not null then
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;playoff&#x27;, 2, &#x27;semi1&#x27;, pre || &#x27;semifinale&#x27;, 1, P[3], s1.vince, &#x27;ar&#x27;, &#x27;a&#x27;, false, q);
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;playoff&#x27;, 2, &#x27;semi2&#x27;, pre || &#x27;semifinale&#x27;, 2, P[4], s2.vince, &#x27;ar&#x27;, &#x27;a&#x27;, false, q);
+        n := n + 2;
+      end if;
+    elsif p_fase = 3 then
+      select * into s1 from public.sp_sfide where stagione_id = p_stagione and categoria_id = p_cat and chiave = &#x27;semi1&#x27;;
+      select * into s2 from public.sp_sfide where stagione_id = p_stagione and categoria_id = p_cat and chiave = &#x27;semi2&#x27;;
+      if s1.id is not null then
+        wa := s1.vince; wb := s2.vince;
+        if array_position(P, wa) &gt; array_position(P, wb) then i := wa; wa := wb; wb := i; end if;
+        perform public.lm_sp_crea(p_stagione, p_cat, gid, &#x27;playoff&#x27;, 3, &#x27;fin&#x27;, pre || &#x27;finale&#x27;, 1, wa, wb, &#x27;ar&#x27;,
+          case when PT[array_position(P, wa)] = PT[array_position(P, wb)] then &#x27;supp_rig&#x27; else &#x27;a&#x27; end, false, q);
+        n := n + 1;
+      end if;
+    end if;
+
+  else
+    -- SERIE C (e serie più basse con più gironi): la prima sale, playoff dalla 2ª alla 10ª
+    pre := &#x27;Playoff &#x27; || k.nome || &#x27; · &#x27;;
+    -- il posto della Coppa Italia Serie C: la vincitrice; se è già promossa o già nei playoff la finalista;
+    -- se anche lei, la 4ª del girone della vincitrice. Se la coppa non c&#x27;è o non è finita: la migliore quarta.
+    mq := public.lm_sp_posto_cic(p_stagione, p_cat);
+    if p_fase = 1 then
+      for g in select id, numero from public.gironi where categoria_id = p_cat order by numero loop
+        select array_agg(club_id order by pos) into P from public.lm_sp_tab(g.id);
+        if array_length(P, 1) &lt; 10 then continue; end if;
+        perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 1, &#x27;g1_&#x27; || g.numero || &#x27;_1&#x27;, pre || &#x27;fase a gironi, 1° turno&#x27;, g.numero * 10 + 1, P[5], P[10], &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+        perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 1, &#x27;g1_&#x27; || g.numero || &#x27;_2&#x27;, pre || &#x27;fase a gironi, 1° turno&#x27;, g.numero * 10 + 2, P[6], P[9], &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+        perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 1, &#x27;g1_&#x27; || g.numero || &#x27;_3&#x27;, pre || &#x27;fase a gironi, 1° turno&#x27;, g.numero * 10 + 3, P[7], P[8], &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+        n := n + 3;
+      end loop;
+    elsif p_fase = 2 then
+      for g in select id, numero from public.gironi where categoria_id = p_cat order by numero loop
+        select array_agg(club_id order by pos) into P from public.lm_sp_tab(g.id);
+        select array_agg(s.vince order by array_position(P, s.vince)) into w from public.sp_sfide s
+          where s.stagione_id = p_stagione and s.categoria_id = p_cat and s.fase = 1 and s.girone_id = g.id;
+        if w is null then continue; end if;
+        if P[4] = mq then
+          perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 2, &#x27;g2_&#x27; || g.numero || &#x27;_1&#x27;, pre || &#x27;fase a gironi, 2° turno&#x27;, g.numero * 10 + 1, w[1], null, &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+          perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 2, &#x27;g2_&#x27; || g.numero || &#x27;_2&#x27;, pre || &#x27;fase a gironi, 2° turno&#x27;, g.numero * 10 + 2, w[2], w[3], &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+        else
+          perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 2, &#x27;g2_&#x27; || g.numero || &#x27;_1&#x27;, pre || &#x27;fase a gironi, 2° turno&#x27;, g.numero * 10 + 1, P[4], w[3], &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+          perform public.lm_sp_crea(p_stagione, p_cat, g.id, &#x27;playoff&#x27;, 2, &#x27;g2_&#x27; || g.numero || &#x27;_2&#x27;, pre || &#x27;fase a gironi, 2° turno&#x27;, g.numero * 10 + 2, w[1], w[2], &#x27;secca&#x27;, &#x27;a&#x27;, false, q);
+        end if;
+        n := n + 2;
+      end loop;
+    elsif p_fase in (3, 4) then
+      -- fase nazionale: teste di serie (3ª o 2ª di ogni girone, + Coppa Italia al 1° turno, + la migliore delle qualificate)
+      select array_agg(vince order by public.lm_sp_rank(vince) desc, vince) into ids from public.sp_sfide
+        where stagione_id = p_stagione and categoria_id = p_cat and fase = p_fase - 1;
+      if ids is null then
+        update public.sp_cat set finito = true where stagione_id = p_stagione and categoria_id = p_cat; return 0;
+      end if;
+      select array_agg(tt.club_id order by gg.numero) into teste from public.gironi gg, lateral (select * from public.lm_sp_tab(gg.id) where pos = case when p_fase = 3 then 3 else 2 end) tt
+        where gg.categoria_id = p_cat;
+      if p_fase = 3 and mq is not null then teste := teste || mq; end if;
+      teste := teste || ids[1];
+      select array_agg(x2 order by random()) into altri from unnest(ids[2:]) x2;
+      for i in 1..least(array_length(teste, 1), coalesce(array_length(altri, 1), 0)) loop
+        perform public.lm_sp_crea(p_stagione, p_cat, null, &#x27;playoff&#x27;, p_fase, &#x27;n&#x27; || (p_fase - 2) || &#x27;_&#x27; || i,
+          pre || &#x27;fase nazionale, &#x27; || (p_fase - 2) || &#x27;° turno&#x27;, i, teste[i], altri[i], &#x27;ar&#x27;, &#x27;a&#x27;, false, q);
+        n := n + 1;
+      end loop;
+    elsif p_fase = 5 then
+      select array_agg(vince order by random()) into ids from public.sp_sfide where stagione_id = p_stagione and categoria_id = p_cat and fase = 4;
+      if array_length(ids, 1) = 4 then
+        for i in 1..2 loop
+          if public.lm_sp_rank(ids[2 * i - 1]) &gt;= public.lm_sp_rank(ids[2 * i]) then
+            perform public.lm_sp_crea(p_stagione, p_cat, null, &#x27;playoff&#x27;, 5, &#x27;semi&#x27; || i, pre || &#x27;Final Four, semifinale&#x27;, i, ids[2 * i - 1], ids[2 * i], &#x27;ar&#x27;, &#x27;a&#x27;, false, q);
+          else
+            perform public.lm_sp_crea(p_stagione, p_cat, null, &#x27;playoff&#x27;, 5, &#x27;semi&#x27; || i, pre || &#x27;Final Four, semifinale&#x27;, i, ids[2 * i], ids[2 * i - 1], &#x27;ar&#x27;, &#x27;a&#x27;, false, q);
+          end if;
+          n := n + 1;
+        end loop;
+      end if;
+    elsif p_fase = 6 then
+      select array_agg(vince order by public.lm_sp_rank(vince) desc, vince) into ids from public.sp_sfide where stagione_id = p_stagione and categoria_id = p_cat and fase = 5;
+      if array_length(ids, 1) = 2 then
+        perform public.lm_sp_crea(p_stagione, p_cat, null, &#x27;playoff&#x27;, 6, &#x27;fin&#x27;, pre || &#x27;Final Four, finale&#x27;, 1, ids[1], ids[2], &#x27;ar&#x27;, &#x27;supp_rig&#x27;, false, q);
+        n := n + 1;
+      end if;
+    end if;
+    -- (le retrocessioni dalla Serie C in D non ci sono: nel gioco la Serie D non c&#x27;è)
+  end if;
+
+  if n = 0 then update public.sp_cat set finito = true where stagione_id = p_stagione and categoria_id = p_cat; end if;
+  return n;
+end $$;
+
+-- 9) il motore fa andare avanti anche le coppe
+create or replace function public.lm_spareggi_avanza() returns text
+language plpgsql volatile security definer set search_path = public as $$
+declare st public.stagioni; k record; sc public.sp_cat; s record; esito text := &#x27;&#x27;;
+begin
+  select * into st from public.stagioni where stato = &#x27;attiva&#x27; order by numero desc limit 1;
+  if st.id is null then return &#x27;nessuna stagione&#x27;; end if;
+  perform public.lm_coppe_ita_avanza();   -- coppe italiane
+  for k in select * from public.categorie order by paese, livello loop
+    select * into sc from public.sp_cat where stagione_id = st.id and categoria_id = k.id;
+    if sc.stagione_id is null then
+      if not exists (select 1 from public.partite p join public.gironi g on g.id = p.girone_id where p.stagione_id = st.id and g.categoria_id = k.id) then continue; end if;
+      if exists (select 1 from public.partite p join public.gironi g on g.id = p.girone_id where p.stagione_id = st.id and g.categoria_id = k.id and p.stato &lt;&gt; &#x27;finita&#x27;) then continue; end if;
+      insert into public.sp_cat (stagione_id, categoria_id) values (st.id, k.id) on conflict do nothing;
+      esito := esito || k.nome || &#x27;: &#x27; || public.lm_sp_fase(st.id, k.id, 1) || &#x27; sfide. &#x27;;
+    elsif not sc.finito then
+      for s in select id from public.sp_sfide where stagione_id = st.id and categoria_id = k.id and fase = sc.fase and vince is null loop
+        perform public.lm_sp_risolvi(s.id);
+      end loop;
+      if not exists (select 1 from public.sp_sfide where stagione_id = st.id and categoria_id = k.id and fase = sc.fase and vince is null) then
+        esito := esito || k.nome || &#x27; turno &#x27; || (sc.fase + 1) || &#x27;: &#x27; || public.lm_sp_fase(st.id, k.id, sc.fase + 1) || &#x27; sfide. &#x27;;
+      end if;
+    end if;
+  end loop;
+  return coalesce(nullif(esito, &#x27;&#x27;), &#x27;niente da fare&#x27;);
+end $$;
+
+
+-- 10) le funzioni interne non si chiamano dal telefono
+revoke all on function public.lm_crea_coppe(int), public.lm_cup_fase(int, int), public.lm_coppe_ita_avanza(), public.lm_sp_posto_cic(int, int),
+  public.lm_sp_risolvi(int), public.lm_sp_fase(int, int, int), public.lm_spareggi_avanza() from public, anon, authenticated;
+
+select &#x27;Coppe pronte: partiranno con la stagione nuova&#x27; as esito;
+
+</textarea></div>
+<div class="card"><span class="n">3</span>Premi <b>Run</b>. Alla fine deve uscire «Coppe pronte: partiranno con la stagione nuova».</div>
+<div class="card"><span class="n">4</span>Scrivimi «fatto».</div>
+<div class="card" style="color:#9fb3d6;font-size:13px">Si può rifare senza problemi: non cancella niente.</div>
+</main></body></html>

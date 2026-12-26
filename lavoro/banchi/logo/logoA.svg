@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14241b"/><stop offset="1" stop-color="#0a0f0c"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00d877"/><stop offset="1" stop-color="#00804f"/></linearGradient>
+<linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe9db"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g transform="translate(256 40) scale(.84) translate(-256 0)"><path d="M256 52 L420 104 L420 250 Q420 384 256 460 Q92 384 92 250 L92 104 Z" fill="url(#sh)"/>
+<path d="M256 74 L400 120 L400 250 Q400 368 256 436 Q112 368 112 250 L112 120 Z" fill="#0d1a13"/>
+<path d="M128 352 L206 240 L240 284 L300 178 L392 352 Z" fill="url(#mt)"/>
+<path d="M300 178 L326 226 L310 220 L298 240 L284 214 Z" fill="#9fdcbc"/>
+<path d="M150 352 Q210 330 236 300 Q262 270 300 196" stroke="#00c46a" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="2 18"/>
+<g transform="translate(300 150)"><circle r="30" fill="#fff" stroke="#0d1a13" stroke-width="4"/><path d="M0 -12 L11 -4 L7 9 L-7 9 L-11 -4 Z" fill="#0d1a13"/><path d="M0 -12 L0 -29 M11 -4 L27 -10 M7 9 L17 23 M-7 9 L-17 23 M-11 -4 L-27 -10" stroke="#0d1a13" stroke-width="4"/></g>
+</g><text x="256" y="468" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="46" fill="#ffffff" letter-spacing="6">LA SCALATA</text>
+</svg>

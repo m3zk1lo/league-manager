@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prova la carriera · La Scalata</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#f2f2f2;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 0 30px}
+.top{position:sticky;top:0;z-index:5;background:#0f0f0f;border-bottom:1px solid #222;padding:10px 14px}
+.pg{padding:12px 14px}.card{background:#1d1d1d;border-radius:14px;padding:12px;margin:0 0 10px}
+.sub{color:#9a9a9a}.s{font-size:13px}.xs{font-size:11px}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #2a2a2a;font-size:13px}.row:first-child{border:0}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:#00985f;color:#fff;font:700 15px Inter,system-ui,sans-serif;padding:12px;margin-top:8px;cursor:pointer}.btn.g{background:#262626}.btn.sm{display:inline-block;width:auto;font-size:13px;padding:8px 12px;margin:6px 6px 0 0}.btn:disabled{opacity:.45}
+.bar{height:8px;border-radius:4px;background:#333;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;transition:width .4s}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px;scrollbar-width:none}.tabs button{flex:none;border:0;background:#1d1d1d;color:#bbb;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:20px;cursor:pointer}.tabs button.on{background:#00985f;color:#fff}
+.cr{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#00985f;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:9;display:none;max-width:90%;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px 3px;text-align:center}th{color:#9a9a9a;font-weight:600}td:nth-child(2){text-align:left}tr.me td{background:#00985f33;font-weight:700}tr.up td:first-child{color:#00c46a}tr.dn td:first-child{color:#ff6b6b}
+.res{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid #2a2a2a}.res:first-child{border:0}.res b{min-width:44px;text-align:center}
+.big{font-size:30px;font-weight:800}
+.pill{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}
+</style></head><body><div id="app"></div><div class="toast" id="toast"></div>
+<script>
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)};
+const eur=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const R=()=>Math.random(),RI=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+const CAT=['Serie A','Serie B','Serie C','Serie D','Eccellenza','Promozione','Prima Categoria'];
+const BASE=[82,75,68,61,54,47,40];
+const REP=[['Sconosciuto',0],['Locale',150],['Regionale',400],['Nazionale',900],['Continentale',1800],['Leggenda',3500]];
+const PAT=[['UEFA C',4,0],['UEFA B',2,400],['UEFA A',1,900],['UEFA Pro',0,1800]]; // nome, categoria più alta allenabile (indice), reputazione per l'esame
+const PRE=['Sporting','Atletico','Real','Union','Virtus','Calcio','Dinamo','Olimpia','Pro','Polisportiva','Audace','Fortitudo'];
+const CIT=['Lago','Pieve','Mare','Borgo','Colle','Fiume','Valle','Riva','Montecchio','Rocca','Ponte','Castello','Serra','Poggio','Torre','Prato','Campo','Bosco','Monte','Porto','Selva','Vigna','Sasso','Sorgente'];
+const COL=['#c0392b','#15803d','#0ea5e9','#7c3aed','#f97316','#1f3f9e','#be185d','#14b8a6','#ca8a04','#111827','#7f1d1d','#334155'];
+let K=null,V='home';
+function nomeClub(us){let n;do{n=pick(PRE)+' '+pick(CIT)}while(us.has(n));us.add(n);return n}
+function nuovoGirone(cat,mio){const us=new Set(mio?[mio.nome]:[]);const L=[];for(let i=0;i<14;i++){if(i===0&&mio){L.push(Object.assign(mio,{p:0,v:0,n:0,s:0,gf:0,gs:0}));continue}L.push({nome:nomeClub(us),col:pick(COL),forza:BASE[cat]+RI(-6,6),p:0,v:0,n:0,s:0,gf:0,gs:0})}return L}
+function obiettivo(){const L=[...K.gir].sort((a,b)=>b.forza-a.forza),pos=L.indexOf(K.club)+1;
+ if(pos<=2)return {t:'Promozione',max:2};if(pos<=5)return {t:'Zona alta (primi 5)',max:5};if(pos<=9)return {t:'Metà classifica (primi 9)',max:9};return {t:'Salvezza (primi 10)',max:10}}
+function repLiv(){let i=0;REP.forEach((r,k)=>{if(K.rep>=r[1])i=k});return i}
+function stelle(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function inizio(){const us=new Set();const C=[['Rosa giovane · tifosi pochi',44,5000000],['Rosa esperta · stadio piccolo',42,4200000],['Rosa debole · soldi tanti',39,6500000]].map(x=>({nome:nomeClub(us),col:pick(COL),forza:x[1],desc:x[0],budget:x[2]}));
+ K={fase:'scelta',scelte:C,rep:0,pat:0,stag:1,storia:[],posta:[],offerte:[],trofei:0,partite:[0,0,0],cambi:0,esame:false};draw()}
+function scegli(i){const c=K.scelte[i];K.club={nome:c.nome,col:c.col,forza:c.forza,mio:true};K.cat=6;K.budget=c.budget;nuovaStagione(true);
+ posta('🏛️','La società',`Benvenuto al ${c.nome}!`,`Obiettivo: ${K.ob.t}. Budget mercato: ${eur(c.budget)}.`);K.fase='gioco';V='home';draw()}
+function nuovaStagione(primo){K.gir=nuovoGirone(K.cat,K.club);K.g=0;K.fid=60;K.ult=0;K.cal=calendario();K.ob=obiettivo();K.last=null;K.cambi=0;if(!primo)posta('🏛️','La società',`Stagione ${K.stag} in ${CAT[K.cat]}`,`Obiettivo: ${K.ob.t}.`)}
+function calendario(){const n=14,ids=[...Array(n).keys()],R2=[];for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];m.push(r%2?[b,a]:[a,b])}R2.push(m);ids.splice(1,0,ids.pop())}return R2.concat(R2.map(m=>m.map(([a,b])=>[b,a])))}
+function gol(f1,f2,casa){const l=Math.max(.2,1.25+(f1-f2)*0.06+(casa?0.25:0));let k=0,p=Math.exp(-l),s=p,u=R();while(u>s&&k<8){k++;p*=l/k;s+=p}return k}
+function posta(ic,da,t,x,az){K.posta.unshift({ic,da,t,x,az,g:K.g,st:K.stag,nuovo:1})}
+function pos(){const L=classifica();return L.indexOf(K.club)+1}
+function classifica(){return [...K.gir].sort((a,b)=>b.p-a.p||(b.gf-b.gs)-(a.gf-a.gs)||b.gf-a.gf)}
+function giornata(){if(K.fase!=='gioco')return;const m=K.cal[K.g];let mia=null;
+ m.forEach(([a,b])=>{const A=K.gir[a],B=K.gir[b],x=gol(A.forza,B.forza,1),y=gol(B.forza,A.forza,0);A.gf+=x;A.gs+=y;B.gf+=y;B.gs+=x;
+  if(x>y){A.p+=3;A.v++;B.s++}else if(x<y){B.p+=3;B.v++;A.s++}else{A.p++;B.p++;A.n++;B.n++}
+  if(A===K.club||B===K.club)mia={A,B,x,y}});
+ K.g++;const io=mia.A===K.club,f=io?mia.x:mia.y,s=io?mia.y:mia.x,es=f>s?'V':f<s?'P':'N';K.last={...mia,es};
+ K.partite[es==='V'?0:es==='N'?1:2]++;K.rep=Math.max(0,K.rep+(es==='V'?6:es==='N'?2:-3));
+ const p=pos(),dist=p-K.ob.max;
+ K.fid=Math.max(0,Math.min(100,K.fid+(es==='V'?5:es==='N'?1:-6)-(dist>0&&K.g>4?Math.min(4,dist):0)+(dist<=0?1:0)));
+ if(K.ult){K.ult--;if(K.ult===0&&K.fid<25){esonero();return draw()}if(K.ult===0)posta('🏛️','La società','Ultimatum superato','La società ti dà ancora fiducia. Avanti così.')}
+ if(K.fid<10){esonero();return draw()}
+ if(K.fid<25&&!K.ult){K.ult=3;posta('⚠️','La società','ULTIMATUM','Hai 3 partite per rimediare, altrimenti sei esonerato.')}
+ offerte();
+ if(K.g===26)fineStagione();
+ draw()}
+function offerte(){K.offerte=K.offerte.filter(o=>o.scade>K.g);if(K.offerte.length>=2||K.cambi>=1||K.g<5)return;
+ const p=pos(),lv=repLiv(),ch=(p<=3?0.18:p<=6?0.07:0.02)+lv*0.03;if(R()>ch)return;
+ const sopra=RI(1,Math.min(2,1+Math.floor(lv/2))),cat=Math.max(0,K.cat-sopra),maxCat=PAT[K.pat][1];
+ if(cat<maxCat){if(R()<.5)posta('🎓','Agente',`Un club di ${CAT[cat]} ti voleva`,`Non hai il patentino giusto (serve più di ${PAT[K.pat][0]}). Fai l'esame nella Carriera.`);return}
+ const us=new Set(K.gir.map(c=>c.nome)),c={nome:nomeClub(us),col:pick(COL),forza:BASE[cat]+RI(-5,3),cat,budget:RI(6,20)*100000*(7-cat),ob:pick(['Salvezza','Metà classifica','Zona alta']),scade:K.g+3};
+ K.offerte.push(c);posta('💼','Offerta di lavoro',`Il ${c.nome} (${CAT[cat]}) ti vuole!`,`Obiettivo ${c.ob}, budget ${eur(c.budget)}. Vale 3 giornate.`,'off')}
+function accetta(i){const o=K.offerte[i];K.storia.push({st:K.stag,club:K.club.nome,cat:CAT[K.cat],pos:pos()+'° (lasciato alla '+K.g+'ª)'});
+ const vecchio=K.club;vecchio.mio=false;
+ K.club={nome:o.nome,col:o.col,forza:o.forza,mio:true};K.cat=o.cat;K.budget=o.budget;
+ // entra a metà stagione nel nuovo girone: classifica nuova simulata fino a questa giornata
+ const g=K.g;K.gir=nuovoGirone(K.cat,K.club);K.cal=calendario();K.g=0;
+ for(let k=0;k<g;k++){K.cal[k].forEach(([a,b])=>{const A=K.gir[a],B=K.gir[b],x=gol(A.forza,B.forza,1),y=gol(B.forza,A.forza,0);A.gf+=x;A.gs+=y;B.gf+=y;B.gs+=x;if(x>y){A.p+=3;A.v++;B.s++}else if(x<y){B.p+=3;B.v++;A.s++}else{A.p++;B.p++;A.n++;B.n++}});K.g++}
+ K.fid=65;K.ult=0;K.ob=obiettivo();K.offerte=[];K.cambi=1;K.last=null;
+ posta('✍️','La società',`Benvenuto al ${o.nome}!`,`${CAT[K.cat]} · obiettivo: ${K.ob.t}. Il ${vecchio.nome} torna al computer.`);toast('Hai firmato con il '+o.nome);V='home';draw()}
+function rifiuta(i){K.offerte.splice(i,1);toast('Offerta rifiutata');draw()}
+function esonero(){K.rep=Math.max(0,K.rep-60);K.storia.push({st:K.stag,club:K.club.nome,cat:CAT[K.cat],pos:'esonerato alla '+K.g+'ª'});K.fase='libero';K.liberi=clubLiberi();
+ posta('❌','La società','Sei stato esonerato',`Il ${K.club.nome} torna al computer. Reputazione −60. Candidati a un club libero.`);V='home'}
+function dimissioni(){if(!confirm('Ti dimetti? Reputazione −30.'))return;K.rep=Math.max(0,K.rep-30);K.storia.push({st:K.stag,club:K.club.nome,cat:CAT[K.cat],pos:'dimesso alla '+K.g+'ª'});K.fase='libero';K.liberi=clubLiberi();V='home';draw()}
+function clubLiberi(){const us=new Set(),L=[];const lv=repLiv();for(let i=0;i<6;i++){const cat=Math.max(0,Math.min(6,6-i+RI(-1,0)));const req=Math.max(0,6-cat-1);L.push({nome:nomeClub(us),col:pick(COL),cat,forza:BASE[cat]+RI(-6,0),req})}return L.sort((a,b)=>b.cat-a.cat)}
+function candidati(i){const c=K.liberi[i],lv=repLiv();if(c.cat<PAT[K.pat][1])return toast('Serve un patentino più alto');if(lv<c.req)return toast('Serve reputazione «'+REP[c.req][0]+'»');
+ const ok=R()<0.55+0.1*(lv-c.req);if(!ok){K.liberi.splice(i,1);posta('📨','Candidatura',`Il ${c.nome} ha scelto un altro`,'La società ha preferito un altro allenatore.');toast('Il club ha scelto un altro: prova con un altro');return draw()}
+ K.club={nome:c.nome,col:c.col,forza:c.forza,mio:true};K.cat=c.cat;K.budget=RI(3,10)*100000*(7-c.cat);const g=K.g;K.gir=nuovoGirone(K.cat,K.club);K.cal=calendario();K.g=0;
+ for(let k=0;k<g&&k<26;k++){K.cal[k].forEach(([a,b])=>{const A=K.gir[a],B=K.gir[b],x=gol(A.forza,B.forza,1),y=gol(B.forza,A.forza,0);A.gf+=x;A.gs+=y;B.gf+=y;B.gs+=x;if(x>y){A.p+=3;A.v++;B.s++}else if(x<y){B.p+=3;B.v++;A.s++}else{A.p++;B.p++;A.n++;B.n++}});K.g++}
+ K.fid=60;K.ult=0;K.ob=obiettivo();K.fase='gioco';K.last=null;posta('✍️','La società',`Ti ha scelto il ${c.nome}!`,`${CAT[K.cat]} · obiettivo: ${K.ob.t}.`);toast('Assunto dal '+c.nome);if(K.g>=26)fineStagione();draw()}
+function fineStagione(){const p=pos(),lv0=repLiv();let txt=`Hai chiuso ${p}°. `;
+ if(p<=K.ob.max){K.rep+=40;txt+='Obiettivo raggiunto (+40). '}else txt+='Obiettivo mancato. ';
+ if(p===1){K.trofei++;K.rep+=80;txt+='🏆 Campionato vinto (+80)! '}
+ let nuovaCat=K.cat;if(p<=2&&K.cat>0){K.rep+=120;nuovaCat=K.cat-1;txt+=`Promosso in ${CAT[nuovaCat]} (+120)! `}else if(p>=11&&K.cat<6){K.rep=Math.max(0,K.rep-100);nuovaCat=K.cat+1;txt+=`Retrocesso in ${CAT[nuovaCat]} (−100). `}
+ K.storia.push({st:K.stag,club:K.club.nome,cat:CAT[K.cat],pos:p+'°'});
+ if(nuovaCat<K.cat&&nuovaCat<PAT[K.pat][1]){txt+=`⚠️ Con il patentino ${PAT[K.pat][0]} non puoi allenare in ${CAT[nuovaCat]}: fai l'esame prima della nuova stagione.`}
+ K.cat=nuovaCat;K.club.forza+= (p<=2?5:0)+RI(0,3);K.stag++;K.fase='fine';K.fineTxt=txt;posta('📅','Fine stagione',`Stagione ${K.stag-1} finita`,txt)}
+function prossima(){if(K.cat<PAT[K.pat][1]){toast('Prima prendi il patentino giusto');V='car';return draw()}nuovaStagione();K.fase='gioco';draw()}
+const QUIZ=[['Quanti cambi si possono fare in una partita?',['3','5','7'],1],['In un 4-3-3 quanti attaccanti ci sono?',['2','3','4'],1],['Se alzi la linea difensiva…',['rischi più contropiedi','il portiere para di più','i giocatori si stancano meno'],0],['Il pressing alto…',['stanca di più i giocatori','fa giocare più piano','toglie i cartellini'],0],['Un fuorigioco si fischia se l\'attaccante è…',['oltre il penultimo difensore quando parte il passaggio','dietro la palla','nella propria metà campo'],0]];
+function esame(){const n=K.pat+1;if(n>3)return;if(K.rep<PAT[n][2])return toast('Serve reputazione «'+REP.find(r=>r[1]===PAT[n][2])[0]+'»');K.quiz={n,q:[...QUIZ].sort(()=>R()-.5).slice(0,3),i:0,ok:0};V='quiz';draw()}
+function rispondi(k){const Q=K.quiz,q=Q.q[Q.i];if(k===q[2])Q.ok++;Q.i++;if(Q.i>=3){if(Q.ok>=2){K.pat=Q.n;toast('Promosso! Patentino '+PAT[K.pat][0]);posta('🎓','Federazione',`Patentino ${PAT[K.pat][0]} preso!`,'Ora puoi allenare fino a '+CAT[PAT[K.pat][1]]+'.')}else toast('Bocciato ('+Q.ok+'/3): riprova');V='car'}draw()}
+// ---------- disegno ----------
+function hdr(){if(!K||K.fase==='scelta')return '';const lv=repLiv();return `<div class="top"><div style="display:flex;align-items:center;gap:10px">${K.fase==='libero'?'<div class="cr" style="background:#333">—</div>':`<div class="cr" style="background:${K.club.col}">${K.club.nome.split(' ').map(w=>w[0]).join('')}</div>`}<div style="flex:1;min-width:0"><b>${K.fase==='libero'?'Senza club':K.club.nome}</b><div class="xs sub">${K.fase==='libero'?'cerca un club libero':CAT[K.cat]+' · Stagione '+K.stag+' · Giornata '+K.g+'/26'}</div></div><div style="text-align:right"><div class="xs" style="color:#f5c518">${stelle(lv)}</div><div class="xs sub">${REP[lv][0]} · ${K.rep} pt</div></div></div>
+ <div class="tabs" style="margin:10px -14px 0">${[['home','🏠 Squadra'],['cla','📊 Classifica'],['posta','📥 Posta'+(K.posta.filter(p=>p.nuovo).length?' ('+K.posta.filter(p=>p.nuovo).length+')':'')],['car','👔 Carriera']].map(t=>`<button class="${V===t[0]?'on':''}" onclick="V='${t[0]}';if(V==='posta')setTimeout(()=>{K.posta.forEach(p=>p.nuovo=0)},50);draw()">${t[1]}</button>`).join('')}</div></div>`}
+function pScelta(){return `<div class="pg"><h2 style="margin:6px 0">👔 Prova la carriera</h2><div class="sub s" style="margin-bottom:12px">Sei un allenatore sconosciuto con il patentino UEFA C. Scegli il tuo primo club in <b>Prima Categoria</b>. Poi gioca le giornate e guarda cosa succede: reputazione, fiducia della società, offerte, promozioni, esoneri.</div>
+ ${K.scelte.map((c,i)=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div class="cr" style="background:${c.col};width:44px;height:44px">${c.nome.split(' ').map(w=>w[0]).join('')}</div><div style="flex:1"><b>${c.nome}</b><div class="xs sub">${c.desc}</div><div class="xs">Forza ${c.forza} · budget ${eur(c.budget)}</div></div><button class="btn sm" style="margin:0" onclick="scegli(${i})">Scegli</button></div>`).join('')}
+ <div class="card xs sub">È una prova veloce: le partite sono simulate in un attimo. Nel gioco vero c'è una giornata al giorno con partita, tattica, mercato e allenamento.</div></div>`}
+function pHome(){if(K.fase==='libero')return pLiberi();const p=pos(),ob=K.ob,okOb=p<=ob.max;const L=K.last;
+ return `<div class="pg">${K.fase==='fine'?`<div class="card" style="border:1px solid #f5c518"><b>📅 Fine della stagione</b><div class="s" style="margin:6px 0">${K.fineTxt}</div><button class="btn" onclick="prossima()">Inizia la stagione ${K.stag}</button></div>`:''}
+ ${L?`<div class="card" style="text-align:center"><div class="xs sub">Giornata ${K.g}</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px"><span style="width:38%;font-size:13px;font-weight:${L.A.mio?800:500}">${L.A.nome}</span><span class="big" style="color:${L.es==='V'?'#00c46a':L.es==='P'?'#ff6b6b':'#f5c518'}">${L.x}-${L.y}</span><span style="width:38%;font-size:13px;font-weight:${L.B.mio?800:500}">${L.B.nome}</span></div><div class="xs" style="margin-top:4px">${L.es==='V'?'Vittoria · reputazione +6':L.es==='N'?'Pareggio · reputazione +2':'Sconfitta · reputazione −3'}</div></div>`:''}
+ <div class="card"><div style="display:flex;justify-content:space-between"><span>Posizione</span><b>${p}° di 14</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Obiettivo</span><b style="color:${okOb?'#7ed957':'#ff8a8a'}">${ob.t}</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Fiducia della società</span><b style="color:${K.fid<25?'#ff6b6b':K.fid<50?'#f5c518':'#7ed957'}">${K.fid}%</b></div><div class="bar" style="margin-top:6px"><i style="width:${K.fid}%;background:${K.fid<25?'#ff6b6b':K.fid<50?'#f5c518':'#00985f'}"></i></div>${K.ult?`<div class="xs" style="color:#ff6b6b;margin-top:6px">⚠️ Ultimatum: ${K.ult} partite per rimediare</div>`:''}</div>
+ ${K.offerte.length?`<div class="card" style="border:1px solid #00985f"><b>💼 Offerte di lavoro</b>${K.offerte.map((o,i)=>`<div style="border-top:1px solid #2a2a2a;padding:8px 0;margin-top:6px"><div style="display:flex;gap:8px;align-items:center"><div class="cr" style="background:${o.col}">${o.nome.split(' ').map(w=>w[0]).join('')}</div><div style="flex:1"><b>${o.nome}</b><div class="xs sub">${CAT[o.cat]} · forza ${o.forza} · obiettivo ${o.ob} · scade tra ${o.scade-K.g} giornate</div></div></div><button class="btn sm" onclick="accetta(${i})">Accetta</button><button class="btn sm g" onclick="rifiuta(${i})">Rifiuta</button></div>`).join('')}</div>`:''}
+ ${K.fase==='gioco'?`<button class="btn" onclick="giornata()">▶ Gioca la giornata ${K.g+1}</button><button class="btn g" onclick="for(let i=0;i<5&&K.fase==='gioco'&&!K.offerte.length;i++)giornata()">⏩ Gioca 5 giornate (si ferma se arriva un'offerta)</button>`:''}
+ <div class="card" style="margin-top:10px"><div class="xs sub">Squadra: forza <b>${K.club.forza}</b> · media del girone ${Math.round(K.gir.reduce((t,c)=>t+c.forza,0)/14)} · budget ${eur(K.budget)}</div></div></div>`}
+function pCla(){if(K.fase==='libero')return pLiberi();const L=classifica();return `<div class="pg"><div class="card" style="padding:8px"><table><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DR</th><th>Pt</th></tr>${L.map((c,i)=>`<tr class="${c.mio?'me':''} ${i<2&&K.cat>0?'up':''} ${i>=10&&K.cat<6?'dn':''}"><td>${i+1}</td><td>${c.nome}</td><td>${c.v+c.n+c.s}</td><td>${c.v}</td><td>${c.n}</td><td>${c.s}</td><td>${c.gf-c.gs}</td><td><b>${c.p}</b></td></tr>`).join('')}</table></div><div class="xs sub" style="text-align:center">Verde: salgono · Rosso: scendono</div></div>`}
+function pPosta(){return `<div class="pg"><div class="card">${K.posta.map(p=>`<div class="row" style="align-items:flex-start"><span style="font-size:20px">${p.ic}</span><span style="flex:1"><span class="xs sub">${p.da} · S${p.st} G${p.g}</span><br><b>${p.t}</b><div class="xs sub">${p.x}</div></span></div>`).join('')||'<div class="sub">Vuota</div>'}</div></div>`}
+function pCar(){const lv=repLiv(),nx=REP[lv+1];return `<div class="pg"><div class="card"><div style="display:flex;justify-content:space-between"><b>Reputazione</b><b style="color:#f5c518">${stelle(lv)} ${REP[lv][0]}</b></div>${nx?`<div class="bar" style="margin:8px 0 4px"><i style="width:${(K.rep-REP[lv][1])/(nx[1]-REP[lv][1])*100}%;background:#f5c518"></i></div><div class="xs sub">${K.rep} punti · ne mancano ${nx[1]-K.rep} per «${nx[0]}»</div>`:''}</div>
+ <div class="card"><div style="display:flex;justify-content:space-between"><b>Patentino</b><b>${PAT[K.pat][0]}</b></div><div class="xs sub" style="margin-top:4px">Puoi allenare fino a ${CAT[PAT[K.pat][1]]}.</div>${K.pat<3?`<button class="btn ${K.rep>=PAT[K.pat+1][2]?'':'g'}" onclick="esame()">🎓 Esame ${PAT[K.pat+1][0]} ${K.rep>=PAT[K.pat+1][2]?'(3 domande)':'· serve '+REP.find(r=>r[1]===PAT[K.pat+1][2])[0]}</button>`:''}</div>
+ <div class="card"><b>Numeri</b><div class="row"><span style="flex:1">Partite</span><b>${K.partite[0]}V ${K.partite[1]}N ${K.partite[2]}P</b></div><div class="row"><span style="flex:1">Trofei</span><b>${K.trofei}</b></div></div>
+ <div class="card"><b>Storia</b>${K.storia.map(s=>`<div class="row"><span style="flex:1"><b>${s.club}</b><div class="xs sub">Stagione ${s.st} · ${s.cat}</div></span><span class="xs">${s.pos}</span></div>`).reverse().join('')||'<div class="xs sub" style="margin-top:4px">Ancora niente</div>'}</div>
+ ${K.fase==='gioco'?`<button class="btn g" onclick="dimissioni()">Dimettiti (−30)</button>`:''}<button class="btn g" onclick="if(confirm('Ricominciare da capo?'))inizio()">↺ Ricomincia da capo</button></div>`}
+function pLiberi(){return `<div class="pg"><div class="card" style="border:1px solid #ff6b6b"><b>Sei senza club</b><div class="xs sub" style="margin-top:4px">Candidati a un club libero. Se la società sceglie te, entri subito (la stagione va avanti).</div></div><div class="card" style="padding:4px 12px">${K.liberi.map((c,i)=>{const lk=c.cat<PAT[K.pat][1]||repLiv()<c.req;return `<div class="row"><div class="cr" style="background:${c.col}">${c.nome.split(' ').map(w=>w[0]).join('')}</div><span style="flex:1"><b>${c.nome}</b><div class="xs sub">${CAT[c.cat]} · forza ${c.forza} · serve ${REP[c.req][0]}${c.cat<PAT[K.pat][1]?' + patentino più alto':''}</div></span>${lk?'🔒':`<button class="btn sm" style="margin:0" onclick="candidati(${i})">Candidati</button>`}</div>`}).join('')}</div><button class="btn g" onclick="K.liberi=clubLiberi();draw()">🔄 Altri club liberi</button></div>`}
+function pQuiz(){const Q=K.quiz,q=Q.q[Q.i];return `<div class="pg"><div class="card"><div class="xs sub">Esame ${PAT[Q.n][0]} · domanda ${Q.i+1} di 3 · servono 2 giuste</div><b style="display:block;margin:10px 0;font-size:16px">${q[0]}</b>${q[1].map((r,k)=>`<button class="btn g" style="text-align:left" onclick="rispondi(${k})">${r}</button>`).join('')}</div></div>`}
+function draw(){if(!K)return inizio();document.getElementById('app').innerHTML=K.fase==='scelta'?pScelta():hdr()+({home:pHome,cla:pCla,posta:pPosta,car:pCar,quiz:pQuiz})[V]()}
+draw();
+</script></body></html>

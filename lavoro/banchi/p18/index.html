@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Banco · Vendere con il limite segreto</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0,#0d2142,#07101f 60%);color:#e8eefc;font:14px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+.app{max-width:640px;margin:0 auto;padding:14px 12px 40px}h1{font:600 22px Oswald;text-transform:uppercase;letter-spacing:.5px;margin:4px 2px 10px}
+.card{background:#0f1d36;border:1px solid #1d3359;border-radius:14px;padding:13px 14px;margin:10px 0}.sub{color:#8aa0c2}
+.rb{display:inline-block;background:#ffd23f;color:#1a1300;font-weight:800;font-size:11px;border-radius:5px;padding:1px 5px;margin-right:4px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:10px;background:#39ff9a;color:#04140b;font:800 15px Inter;box-shadow:0 0 18px #39ff9a55;cursor:pointer}
+.btn.g{background:#142849;color:#e8eefc;box-shadow:none;border:1px solid #24406b}.btn.s{display:inline-block;width:auto;padding:8px 14px;font-size:13px;margin:0 6px 0 0}
+input{width:100%;background:#0b1830;border:1px solid #24406b;border-radius:12px;padding:12px;color:#fff;font:700 17px Inter;margin-top:6px}
+.ds{display:flex;gap:10px;align-items:flex-start;background:#142849;border-radius:12px;padding:10px 12px;margin-top:10px}
+.ds .av{flex:none;width:38px;height:38px;border-radius:50%;background:#1d3359;display:grid;place-items:center;font-size:20px}
+.bar{height:8px;border-radius:5px;background:#1d3359;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}
+.esito{border-radius:12px;padding:12px;margin-top:10px;font-weight:700}
+.seg{display:flex;background:#0b1830;border-radius:10px;padding:3px;margin-top:8px}.seg button{flex:1;border:0;background:none;color:#8aa0c2;font:700 12.5px Inter;padding:8px;border-radius:8px;cursor:pointer}.seg button.on{background:#1d3359;color:#fff}
+.tag{display:inline-block;background:#3a2f00;color:#f5c518;border-radius:8px;padding:2px 8px;font-size:11.5px;font-weight:700}
+ul{margin:6px 0 0;padding-left:18px}li{margin:4px 0}
+</style></head><body><div class="app">
+<h1>Banco · Vendere al computer</h1>
+<div class="card sub" style="font-size:12.5px"><b style="color:#fff">Cosa cambia</b>: il club non accetta più sempre fino al +15%. Ogni club ha un <b style="color:#fff">limite segreto</b> (dal +5% al +30%), diverso ogni volta. Il riquadro non ti dà più la cifra: ti dà solo il <b style="color:#fff">consiglio del direttore sportivo</b>. Prova più offerte e rischia.</div>
+<div id="box"></div>
+<div class="card"><b>Come funziona (regole)</b><ul class="sub" style="font-size:12.5px">
+<li>Il limite segreto dipende da tre cose: <b style="color:#fff">quanto gli serve quel ruolo</b>, <b style="color:#fff">quanti soldi ha</b>, <b style="color:#fff">età del giocatore</b> (giovani = più interesse).</li>
+<li>Chiedi entro il limite → <b style="color:#39ff9a">affare fatto</b> alla tua cifra.</li>
+<li>Chiedi poco sopra (fino al 10% oltre il limite) → il club ti dice <b style="color:#f5c518">il suo massimo</b>: accetti o rifiuti.</li>
+<li>Chiedi molto sopra → <b style="color:#ff6b6b">si ritira</b> e perdi l'offerta.</li>
+<li>Chiedi di più una volta sola. Tassa 10% come prima. Nessuno vede il limite, nemmeno i tester.</li></ul></div>
+<div class="card sub" style="font-size:12px">🧪 Solo nel banco: <label><input type="checkbox" id="sv" onchange="draw()" style="width:auto;margin:0 4px 0 0;vertical-align:middle">mostra il limite segreto</label> (per controllare che i consigli siano giusti).</div>
+</div>
+<script>
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const CLUB=['Stella Corvola','Sporting Borsano','Gioventù Falello','Atletico Venasca','Real Morrana','Vis Calvenzo'];
+const GIOC=[['ATT','Lorenzo Pagliuca',20,370000],['CC','Michele Venturi',30,180000],['DC','Riccardo Vaccaro',26,2490000],['POR','Ivo Dalmasso',31,390000],['AS','Mirko Nocera',23,2710000]];
+let O,stato,ris;
+function nuova(){const g=pick(GIOC),need=Math.random(),cash=Math.random(),age=g[2]<=23?1:g[2]>=30?0:.5;
+ const k=need*.5+cash*.3+age*.2;const L=.05+k*.25;const imp=Math.round(g[3]*R(.85,1.1)/10000)*10000;
+ O={g,club:pick(CLUB),imp,L,lim:Math.floor(imp*(1+L)/10000)*10000,need,cash,age};stato='attesa';ris=null;draw()}
+function consiglio(){const c=[];
+ if(O.L>=.2)c.push(['😃','Sembrano <b>molto interessati</b>: puoi spingere.','#39ff9a',.85]);else if(O.L>=.12)c.push(['🙂','Interesse <b>normale</b>: un po\' di più si può chiedere.','#8fb4ff',.55]);else c.push(['😐','Interesse <b>basso</b>: non esagerare.','#f5c518',.25]);
+ const d=[];if(O.need>.66)d.push('cercano proprio un '+O.g[0]);else if(O.need<.33)d.push('in quel ruolo sono già coperti');
+ if(O.cash>.66)d.push('hanno soldi in cassa');else if(O.cash<.33)d.push('hanno pochi soldi');
+ if(O.age===1)d.push('piace perché è giovane');else if(O.age===0)d.push('l\'età non aiuta');
+ return {f:c[0],d}}
+function draw(){const cs=consiglio(),sv=document.getElementById('sv').checked,[ic,tx,col,lv]=cs.f;
+ let az='';
+ if(stato==='attesa')az=`<label class="sub" style="font-size:12.5px;display:block;margin-top:12px">Quanto chiedi (€)</label><input type="number" id="vc" step="10000" value="${O.imp+10000}" oninput="netto()"><div class="sub" id="nt" style="font-size:12px;margin-top:4px"></div>
+  <div class="ds"><div class="av">🧑‍💼</div><div><b style="font-size:12.5px">Il tuo direttore sportivo</b><div style="font-size:13px;margin-top:2px">${ic} ${tx}</div>${cs.d.length?`<div class="sub" style="font-size:12px;margin-top:3px">${cs.d.join(' · ')}</div>`:''}<div class="bar"><i style="width:${lv*100}%;background:${col}"></i></div><div class="sub" style="font-size:11px;margin-top:3px">interesse del club</div></div></div>
+  <button class="btn" onclick="chiedi()">Manda la richiesta</button><div style="display:flex;margin-top:8px"><button class="btn s" onclick="fine('fatta',O.imp)">Accetta ${eur(O.imp)}</button><button class="btn s g" onclick="fine('rif')">Rifiuta</button></div>`;
+ if(stato==='contro')az=`<div class="esito" style="background:#3a2f00;color:#f5c518">🔄 ${O.club}: «Più di ${eur(O.lim)} non possiamo.»</div><div style="display:flex;margin-top:8px"><button class="btn s" onclick="fine('fatta',O.lim)">Accetta ${eur(O.lim)}</button><button class="btn s g" onclick="fine('rif')">Rifiuta</button></div>`;
+ if(stato==='fine')az=`<div class="esito" style="background:${ris.c}22;color:${ris.c}">${ris.t}</div><button class="btn" onclick="nuova()">Nuova offerta da un altro club</button>`;
+ document.getElementById('box').innerHTML=`<div class="card" style="border:1.5px solid #f5c518"><div style="display:flex;justify-content:space-between"><span><span class="rb">${O.g[0]}</span><b>${O.g[1]}</b> <span class="sub" style="font-size:12px">${O.g[2]} anni</span><div class="sub" style="font-size:12px;margin-top:2px">${O.club} · valore ${eur(O.g[3])}</div></span><span class="tag">💼 Offerta</span></div>
+ <div style="margin-top:10px;font-size:16px">Offrono <b style="color:#39ff9a">${eur(O.imp)}</b></div>${sv?`<div style="margin-top:6px;font-size:12px;color:#ff9bd1">🔒 limite segreto: ${eur(O.lim)} (+${Math.round(O.L*100)}%)</div>`:''}${az}</div>`;
+ netto()}
+function netto(){const e=document.getElementById('nt'),v=+(document.getElementById('vc')||{}).value||0;if(e)e.textContent=v>O.imp?'A te arriverebbero '+eur(v*.9)+' (tassa 10%). Una volta sola.':'Devi chiedere più di '+eur(O.imp)+'.'}
+function chiedi(){const v=Math.round((+document.getElementById('vc').value||0)/10000)*10000;if(v<=O.imp)return;
+ if(v<=O.lim)return fine('fatta',v);if(v<=O.lim*1.1){stato='contro';return draw()}
+ fine('ritira')}
+function fine(t,v){stato='fine';ris=t==='fatta'?{c:'#39ff9a',t:`🤝 Venduto a ${eur(v)}. A te arrivano ${eur(v*.9)}.${v>O.imp?' Hai guadagnato '+eur(v-O.imp)+' in più.':''}`}:t==='rif'?{c:'#8aa0c2',t:'❌ Offerta rifiutata. Il giocatore resta con te.'}:{c:'#ff6b6b',t:`↩️ ${O.club}: «Troppo.» Si ritirano. Il loro massimo era ${eur(O.lim)}.`};draw()}
+nuova();
+</script></body></html>

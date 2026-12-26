@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Banco · Promozioni, playoff e playout</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 50% at 50% 0,#0d2142,#07101f 60%) fixed;color:#e8eefc;font:14px/1.45 Inter,system-ui,sans-serif}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding:0 12px 40px}
+.top{padding:14px 0 4px}.top .t{font:600 21px Oswald;text-transform:uppercase;letter-spacing:.4px}
+.card{background:#0f1d36;border:1px solid #1d3359;border-radius:14px;padding:12px 13px;margin:10px 0}.sub{color:#8aa0c2}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:10px;background:#39ff9a;color:#04140b;font:800 15px Inter;box-shadow:0 0 16px #39ff9a44;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0;padding-bottom:2px}.tabs button{flex:none;background:#0f1d36;border:1px solid #1d3359;color:#8aa0c2;border-radius:20px;padding:6px 12px;font:700 12.5px Inter;cursor:pointer}
+.tabs button.on{background:#39ff9a;color:#04140b;border-color:#39ff9a}
+h3{font:600 15px Oswald;text-transform:uppercase;letter-spacing:.3px;margin:2px 0 6px;color:#8fb4ff}
+ul{margin:4px 0 0 18px;padding:0}li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{color:#8aa0c2;font-weight:700;text-align:right;padding:4px}td{padding:4px;border-top:1px solid #1a2e52;text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left}td:first-child{width:22px;color:#8aa0c2}
+tr.z-su td{background:#39ff9a1c}tr.z-po td{background:#3d8bff22}tr.z-pt td{background:#f5c51822}tr.z-giu td{background:#ff5d6c24}
+.leg{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;margin-top:6px}.leg span{border-radius:6px;padding:2px 7px}
+.m{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #1a2e52;font-size:13px}.m:first-of-type{border-top:0}
+.m b.w{color:#39ff9a}.sc{font-weight:800;white-space:nowrap;text-align:center;min-width:64px}.nt{font-size:11.5px;color:#f5d36b}
+.v{border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.v.su{background:#0f3a26}.v.giu{background:#3a1420}.v.st{background:#142849}
+.note{background:#3a2f00;color:#f5d36b;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:8px 0}
+.fase{font:600 13px Oswald;text-transform:uppercase;color:#f5c518;margin:10px 0 2px}
+</style></head><body><div id="app"></div>
+<script>
+const CL=__CLUB__;
+const $=h=>document.getElementById('app').innerHTML=h;const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let T={p:'it',l:'A'},SIM={};
+// ---------- motore della simulazione (come farà il server) ----------
+const pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+function gol(a,b,casa){const d=(a.f-b.f)/22;return pois(1.3*Math.exp(d)*(casa?1.1:.92))}
+function gara(a,b,neutro){return [gol(a,b,!neutro),gol(b,a,false)]}
+function campionato(sq){const t=sq.map(s=>({...s,g:0,v:0,pa:0,p:0,gf:0,gs:0,pt:0}));
+ for(const a of t)for(const b of t)if(a!==b){const [x,y]=gara(a,b);a.g++;b.g++;a.gf+=x;a.gs+=y;b.gf+=y;b.gs+=x;if(x>y){a.v++;b.p++;a.pt+=3}else if(x<y){b.v++;a.p++;b.pt+=3}else{a.pa++;b.pa++;a.pt++;b.pt++}}
+ t.forEach(s=>s.r=Math.random());t.sort((a,b)=>b.pt-a.pt||(b.gf-b.gs)-(a.gf-a.gs)||b.gf-a.gf||b.r-a.r);t.forEach((s,i)=>s.pos=i+1);return t}
+// gara secca: se pari → (supplementari?) → passa la meglio piazzata (o rigori)
+function secca(a,b,o={}){let [x,y]=gara(a,b,o.neutro);let nt='';
+ if(x===y&&o.supp){const s1=pois(.35*Math.exp((a.f-b.f)/22)),s2=pois(.35*Math.exp((b.f-a.f)/22));x+=s1;y+=s2;nt='dts'}
+ let w=x>y?a:y>x?b:null;
+ if(!w){if(o.rigori){w=Math.random()<.5?a:b;nt+=(nt?' · ':'')+'rigori'}else{w=a.pos<=b.pos?a:b;nt+=(nt?' · ':'')+'passa la meglio piazzata'}}
+ return {a,b,x,y,w,nt,tipo:'secca'}}
+// doppia sfida: andata in casa di b (peggio piazzata), ritorno in casa di a
+function doppia(a,b,o={}){const [y1,x1]=gara(b,a);const [x2,y2]=gara(a,b);let X=x1+x2,Y=y1+y2,nt='';
+ if(X===Y&&o.supp){const s1=pois(.35*Math.exp((a.f-b.f)/22)),s2=pois(.35*Math.exp((b.f-a.f)/22));X+=s1;Y+=s2;nt='dts'}
+ let w=X>Y?a:Y>X?b:null;
+ if(!w){if(o.rigori){w=Math.random()<.5?a:b;nt+=(nt?' · ':'')+'rigori'}else{w=(o.testa||(a.pos<=b.pos?a:b));nt+=(nt?' · ':'')+(o.testa?'passa la testa di serie':'passa la meglio piazzata')}}
+ return {a,b,x:X,y:Y,and:`${x1}-${y1}`,rit:`${x2}-${y2}`,w,nt,tipo:'doppia'}}
+const mR=m=>`<div class="m"><span>${m.w===m.a?'<b class="w">'+esc(m.a.n)+'</b>':esc(m.a.n)} <small class="sub">${m.a.pos}ª</small></span><span class="sc">${m.x}-${m.y}${m.tipo==='doppia'?`<div class="sub" style="font-size:10.5px;font-weight:600">fuori ${m.and} · casa ${m.rit}</div>`:''}</span><span style="text-align:right">${m.w===m.b?'<b class="w">'+esc(m.b.n)+'</b>':esc(m.b.n)} <small class="sub">${m.b.pos}ª</small></span></div>${m.nt?`<div class="nt" style="text-align:center">${m.nt}</div>`:''}`;
+const fase=(t,ms)=>`<div class="fase">${t}</div>${ms.map(mR).join('')}`;
+function tabella(t,zone){return `<table><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DR</th><th>Pt</th></tr>${t.map(s=>`<tr class="${zone(s.pos)||''}"><td>${s.pos}</td><td>${esc(s.n)}</td><td>${s.g}</td><td>${s.v}</td><td>${s.pa}</td><td>${s.p}</td><td>${s.gf-s.gs>0?'+':''}${s.gf-s.gs}</td><td><b>${s.pt}</b></td></tr>`).join('')}</table>`}
+const legenda=L=>`<div class="leg">${L.map(([c,t])=>`<span class="${c}" style="background:${({'z-su':'#39ff9a33','z-po':'#3d8bff33','z-pt':'#f5c51833','z-giu':'#ff5d6c33'})[c]}">${t}</span>`).join('')}</div>`;
+const sq=lg=>CL[lg].map(([n,f])=>({n,f}));
+// ---------- Serie A ----------
+function simA(){const t=campionato(sq('ita1'));let h='';const sp=[];
+ // spareggio salvezza se 17ª e 18ª a pari punti
+ if(t[16].pt===t[17].pt){const m=secca(t[16],t[17],{neutro:true,supp:true,rigori:true});sp.push(m);if(m.w===t[17]){[t[16],t[17]]=[t[17],t[16]];t[16].pos=17;t[17].pos=18}}
+ if(t[0].pt===t[1].pt){sp.push(secca(t[0],t[1],{neutro:true,supp:true,rigori:true}))}
+ const giu=t.slice(17).map(s=>s.n);
+ h+=`<div class="card"><h3>Classifica finale (simulata)</h3>${tabella(t,p=>p<=4?'z-su':p>=18?'z-giu':'')}${legenda([['z-su','1ª-4ª: Coppa dei Campioni'],['z-giu','18ª-20ª: retrocesse in B']])}</div>`;
+ if(sp.length)h+=`<div class="card">${fase('Spareggio (pari punti)',sp)}</div>`;
+ h+=`<div class="card"><h3>Verdetti</h3><div class="v st">🏆 Campione: <b>${esc(sp.find(m=>m.a===t[0]&&m.b===t[1])?.w.n||t[0].n)}</b></div><div class="v giu">⬇️ In Serie B: <b>${giu.map(esc).join(', ')}</b></div></div>`;return h}
+// ---------- Serie B ----------
+function simB(){const t=campionato(sq('ita2'));let h='';const su=[t[0].n,t[1].n];let po='';
+ if(t[2].pt-t[3].pt>=14){su.push(t[2].n);po=`<div class="note">La 3ª ha ${t[2].pt-t[3].pt} punti più della 4ª: promossa direttamente, i playoff non si giocano.</div>`}
+ else{const p1=secca(t[4],t[7],{supp:true}),p2=secca(t[5],t[6],{supp:true});
+  const s1=doppia(t[2],p2.w),s2=doppia(t[3],p1.w);
+  const [fa,fb]=s1.w.pos<=s2.w.pos?[s1.w,s2.w]:[s2.w,s1.w];const pari=fa.pt===fb.pt;
+  const f=doppia(fa,fb,pari?{supp:true,rigori:true}:{});su.push(f.w.n);
+  po=fase('Turno preliminare · gara secca in casa della meglio piazzata',[p1,p2])+fase('Semifinali · andata e ritorno (ritorno in casa della meglio piazzata)',[s1,s2])+fase('Finale · andata e ritorno',[f])}
+ const giu=[t[17].n,t[18].n,t[19].n];let pt;
+ if(t[15].pt-t[16].pt>4){giu.push(t[16].n);pt=`<div class="note">La 17ª è a ${t[15].pt-t[16].pt} punti dalla 16ª (più di 4): retrocede direttamente, il playout non si gioca.</div>`}
+ else{const m=doppia(t[15],t[16]);giu.push((m.w===t[15]?t[16]:t[15]).n);pt=fase('Playout · 16ª contro 17ª, andata e ritorno',[m])+`<div class="sub" style="font-size:12px">A parità di gol nelle due partite si salva la 16ª (meglio piazzata): niente supplementari né rigori.</div>`}
+ h+=`<div class="card"><h3>Classifica finale (simulata)</h3>${tabella(t,p=>p<=2?'z-su':p<=8?'z-po':p<=17&&p>=16?'z-pt':p>=18?'z-giu':'')}${legenda([['z-su','1ª-2ª: in A'],['z-po','3ª-8ª: playoff'],['z-pt','16ª-17ª: playout'],['z-giu','18ª-20ª: in C']])}</div>`;
+ h+=`<div class="card"><h3>🔼 Playoff</h3>${po}</div><div class="card"><h3>🔽 Playout</h3>${pt}</div>`;
+ h+=`<div class="card"><h3>Verdetti</h3><div class="v su">⬆️ In Serie A: <b>${su.map(esc).join(', ')}</b></div><div class="v giu">⬇️ In Serie C: <b>${giu.map(esc).join(', ')}</b></div></div>`;return h}
+// ---------- Serie C (3 gironi) ----------
+function simC(){const G=['a','b','c'].map(g=>campionato(sq('ita3'+g).map(x=>({...x,g:g.toUpperCase()}))));let h='';
+ const su=G.map(t=>t[0]);
+ const quarte=G.map(t=>t[3]).sort((a,b)=>b.pt-a.pt);const mq=quarte[0];
+ let fg='';const qual=[];
+ G.forEach((t,gi)=>{const r1=[secca(t[4],t[9]),secca(t[5],t[8]),secca(t[6],t[7])];const vinc=r1.map(m=>m.w).sort((a,b)=>a.pos-b.pos);let r2;
+  if(t[3]===mq){r2=[secca(vinc[1],vinc[2])];qual.push(vinc[0],r2[0].w);fg+=`<div class="fase">Girone ${'ABC'[gi]}</div>${r1.map(mR).join('')}<div class="nt">2° turno: ${esc(vinc[0].n)} passa senza giocare (la 4ª è salita alla fase nazionale al posto della Coppa Italia)</div>${r2.map(mR).join('')}`}
+  else{r2=[secca(t[3],vinc[2]),secca(vinc[0],vinc[1])];qual.push(...r2.map(m=>m.w));fg+=`<div class="fase">Girone ${'ABC'[gi]}</div>${r1.map(mR).join('')}${r2.map(mR).join('')}`}});
+ // fase nazionale 1° turno: 6 + tre terze + Coppa Italia (= migliore quarta)
+ const teste1=[...G.map(t=>t[2]),mq,qual.slice().sort((a,b)=>b.pt-a.pt)[0]];const altri1=qual.filter(x=>!teste1.includes(x)).sort(()=>Math.random()-.5);
+ const n1=teste1.map((t,i)=>doppia(t,altri1[i],{testa:t}));
+ const testa2=G.map(t=>t[1]);const vin1=n1.map(m=>m.w).sort((a,b)=>b.pt-a.pt);testa2.push(vin1[0]);const altri2=vin1.slice(1).sort(()=>Math.random()-.5);
+ const n2=testa2.map((t,i)=>doppia(t,altri2[i],{testa:t}));
+ const ff=n2.map(m=>m.w).sort(()=>Math.random()-.5);const sf=[doppia(ff[0],ff[1],{testa:ff[0].pt>=ff[1].pt?ff[0]:ff[1]}),doppia(ff[2],ff[3],{testa:ff[2].pt>=ff[3].pt?ff[2]:ff[3]})];
+ const fin=doppia(sf[0].w,sf[1].w,{supp:true,rigori:true});su.push(fin.w);
+ h+=`<div class="note">Club veri della Serie C (forza dalle rose vere). In Serie C non retrocede nessuno: sotto, nel gioco, non c'è un'altra serie.</div>`;
+ h+=G.map((t,gi)=>`<div class="card"><h3>Girone ${'ABC'[gi]} (simulato)</h3>${tabella(t,p=>p===1?'z-su':p<=10?'z-po':'')}</div>`).join('')+legenda([['z-su','1ª: in B'],['z-po','2ª-10ª: playoff']]);
+ h+=`<div class="card"><h3>🔼 Playoff · fase gironi (gara secca in casa della meglio piazzata, se pari passa lei)</h3>${fg}</div>`;
+ h+=`<div class="card"><h3>🔼 Playoff · fase nazionale</h3>${fase('1° turno · 10 squadre, andata e ritorno (teste di serie: le 3 terze, la Coppa Italia e la migliore delle qualificate)',n1)}${fase('2° turno · entrano le 3 seconde, andata e ritorno',n2)}${fase('Final Four · semifinali andata e ritorno',sf)}${fase('Final Four · finale andata e ritorno (se pari: supplementari e rigori)',[fin])}</div>`;
+  h+=`<div class="card"><h3>Verdetti</h3><div class="v su">⬆️ In Serie B: <b>${su.map(s=>esc(s.n)).join(', ')}</b></div></div>`;return h}
+// ---------- pagine ----------
+const REG={
+A:`<ul><li><b>20 squadre, 38 giornate</b>, andata e ritorno.</li><li><b>18ª, 19ª e 20ª retrocedono</b> direttamente in Serie B.</li><li>Se la <b>17ª e la 18ª</b> (o la 1ª e la 2ª) finiscono <b>a pari punti</b> si gioca uno <b>spareggio</b>: gara secca in campo neutro, supplementari e rigori.</li><li>Nelle altre parità contano: scontri diretti, differenza reti negli scontri diretti, differenza reti generale, gol fatti.</li><li>Le prime 4 vanno alla Coppa dei Campioni, 5ª e 6ª alla Coppa delle Nazioni (quando ci saranno le coppe europee vere).</li></ul>`,
+B:`<ul><li><b>20 squadre, 38 giornate.</b></li><li><b>1ª e 2ª salgono</b> direttamente in Serie A.</li><li><b>Playoff dalla 3ª all'8ª</b> per il terzo posto in A. <b>Se la 3ª ha 14 punti o più sulla 4ª</b> sale direttamente e i playoff non si giocano.</li><li><b>Turno preliminare</b>: 5ª-8ª e 6ª-7ª, gara secca in casa della meglio piazzata; se pari supplementari, poi passa la meglio piazzata.</li><li><b>Semifinali</b>: la 3ª e la 4ª contro le vincenti, andata e ritorno; se pari nei due risultati passa la meglio piazzata.</li><li><b>Finale</b>: andata e ritorno; se pari passa la meglio piazzata (supplementari e rigori solo se in campionato avevano gli stessi punti).</li><li><b>18ª, 19ª e 20ª retrocedono</b> in Serie C.</li><li><b>Playout 16ª-17ª</b>, andata e ritorno: chi perde scende (4ª retrocessa). Se pari si salva la 16ª. <b>Se tra 16ª e 17ª ci sono più di 4 punti</b>, la 17ª scende direttamente.</li></ul>`,
+C:`<ul><li><b>3 gironi da 20 squadre, 38 giornate.</b></li><li><b>La prima di ogni girone sale</b> in Serie B (3 promosse).</li><li>La <b>4ª promossa</b> esce da playoff lunghissimi a 28 squadre (dalla 2ª alla 10ª di ogni girone + la vincitrice della Coppa Italia di Serie C):<ul><li><b>Fase gironi</b>, in ogni girone: 1° turno 5ª-10ª, 6ª-9ª, 7ª-8ª; 2° turno la 4ª contro la peggiore delle vincenti e le altre due tra loro. Gara secca in casa della meglio piazzata, se pari passa lei.</li><li><b>Fase nazionale 1° turno</b>: le 6 rimaste + le 3 terze + la vincitrice della Coppa Italia di C, andata e ritorno; se pari passa la testa di serie.</li><li><b>Fase nazionale 2° turno</b>: entrano le 3 seconde, andata e ritorno.</li><li><b>Final Four</b>: semifinali e finale andata e ritorno; in finale se pari supplementari e rigori.</li></ul></li><li><b>Nessuna retrocessione</b>: nel gioco la Serie D non c'è, quindi dalla Serie C non scende nessuno. I posti delle 4 promosse in B li prendono le 4 retrocesse dalla B.</li></ul><div class="note">La Coppa Italia di Serie C non c'è ancora: finché manca, il suo posto va alla migliore quarta dei tre gironi.</div>`};
+const ESTERO={
+en:['🏴 Inghilterra',`<h3>Premier League (20)</h3><ul><li>18ª, 19ª e 20ª retrocedono in Championship.</li><li>Parità: differenza reti, poi gol fatti (non gli scontri diretti).</li></ul><h3>Championship (24 squadre, 46 giornate)</h3><ul><li>1ª e 2ª salgono in Premier.</li><li>Playoff 3ª-6ª: semifinali 3ª-6ª e 4ª-5ª andata e ritorno (ritorno in casa della meglio piazzata), se pari supplementari e rigori.</li><li>Finale secca in campo neutro (Wembley), supplementari e rigori.</li><li>22ª, 23ª e 24ª retrocedono in League One.</li></ul><h3>League One (24, 46 giornate)</h3><ul><li>1ª e 2ª salgono, playoff 3ª-6ª come in Championship.</li><li>Dalla 21ª alla 24ª scendono in League Two (che nel gioco non c'è).</li></ul>`],
+de:['🇩🇪 Germania',`<h3>Bundesliga (18 squadre, 34 giornate)</h3><ul><li>17ª e 18ª retrocedono.</li><li>La <b>16ª</b> gioca lo <b>spareggio</b> andata e ritorno contro la 3ª della 2. Bundesliga (se pari supplementari e rigori).</li></ul><h3>2. Bundesliga (18, 34 giornate)</h3><ul><li>1ª e 2ª salgono, la 3ª allo spareggio con la 16ª di Bundesliga.</li><li>17ª e 18ª scendono, la 16ª allo spareggio con la 3ª della 3. Liga.</li></ul><h3>3. Liga (20, 38 giornate)</h3><ul><li>1ª e 2ª salgono, la 3ª allo spareggio con la 16ª della 2. Bundesliga.</li><li>Dalla 17ª alla 20ª scendono (Regionalliga, nel gioco non c'è).</li></ul>`],
+es:['🇪🇸 Spagna',`<h3>LaLiga (20, 38 giornate)</h3><ul><li>18ª, 19ª e 20ª retrocedono. Nelle parità contano prima gli scontri diretti.</li></ul><h3>Segunda División (22 squadre, 42 giornate)</h3><ul><li>1ª e 2ª salgono.</li><li>Playoff 3ª-6ª: semifinali e finale andata e ritorno; se pari supplementari, poi passa la meglio piazzata (niente rigori).</li><li>Dalla 19ª alla 22ª scendono in Primera Federación.</li></ul><h3>Primera Federación (2 gironi da 20)</h3><ul><li>La prima di ogni girone sale.</li><li>Playoff 2ª-5ª di ogni girone, incroci tra i due gironi, andata e ritorno: altre 2 promosse.</li><li>Dalla 16ª alla 20ª scendono (Segunda Federación, nel gioco non c'è).</li></ul>`],
+fr:['🇫🇷 Francia',`<h3>Ligue 1 (18 squadre, 34 giornate)</h3><ul><li>17ª e 18ª retrocedono.</li><li>La <b>16ª</b> gioca lo spareggio andata e ritorno con la vincente dei playoff di Ligue 2.</li></ul><h3>Ligue 2 (18, 34 giornate)</h3><ul><li>1ª e 2ª salgono.</li><li>Playoff: 4ª-5ª gara secca, la vincente contro la 3ª gara secca, poi lo spareggio con la 16ª di Ligue 1.</li><li>17ª e 18ª scendono in National; la 16ª allo spareggio con la 3ª del National.</li></ul><h3>National (terza serie)</h3><ul><li>1ª e 2ª salgono, la 3ª allo spareggio con la 16ª di Ligue 2.</li><li>Le ultime scendono (quarta serie, nel gioco non c'è).</li></ul>`]};
+function draw(){const P=[['it','🇮🇹 Italia'],['en','🏴 Inghilterra'],['de','🇩🇪 Germania'],['es','🇪🇸 Spagna'],['fr','🇫🇷 Francia'],['gi','⚙️ Nel gioco']];
+ let h=`<div class="top"><div class="t">Promozioni, playoff e playout</div><div class="sub">Come nella realtà. Banco di prova: le stagioni sono simulate qui nel telefono, nel gioco le giocherà il server.</div></div><div class="tabs">${P.map(([k,n])=>`<button class="${T.p===k?'on':''}" onclick="T.p='${k}';draw()">${n}</button>`).join('')}</div>`;
+ if(T.p==='it'){h+=`<div class="tabs">${['A','B','C'].map(l=>`<button class="${T.l===l?'on':''}" onclick="T.l='${l}';draw()">Serie ${l}</button>`).join('')}</div><div class="card"><h3>Regole della Serie ${T.l}</h3>${REG[T.l]}</div><button class="btn" onclick="SIM['${T.l}']=({A:simA,B:simB,C:simC})['${T.l}']();draw()">🎲 Simula una stagione${SIM[T.l]?' (un\'altra)':''}</button>${SIM[T.l]||''}`}
+ else if(T.p==='gi')h+=`<div class="card"><h3>Come lo farà il server</h3><ul><li>Campionato: <b>38 giornate, una al giorno</b> (in Serie A e B; per gli altri paesi le loro giornate).</li><li>Il giorno dopo l'ultima giornata partono <b>playoff e playout</b>, un turno al giorno: ogni partita (anche andata e ritorno) è una partita vera, con diretta, comandi e cambi come in campionato.</li><li>Serie B: giorno 1 turno preliminare, giorni 2-3 semifinali e playout, giorni 4-5 finale. Serie C: circa 8 giorni.</li><li>Gli spareggi non contano in classifica e danno incassi da biglietti e un premio (come le coppe).</li><li>Quando tutto è finito il server fa la <b>fine stagione</b>: chi sale, chi scende, nuova stagione due giorni dopo.</li><li>Il tabellone dei playoff e playout si vede in <b>Gare › Spareggi</b>, con le cifre della classifica (zone colorate) già durante la stagione.</li><li><b>Dalla serie più bassa caricata non scende nessuno</b> (oggi la Serie C, perché la Serie D nel gioco non c'è).</li></ul></div><div class="note">Per gli altri paesi le regole sono quelle del 2025/26 e le ricontrollo quando carichiamo quei campionati.</div>`;
+ else{const [t,x]=ESTERO[T.p];h+=`<div class="card">${x}</div><div class="note">La simulazione di ${t.slice(3)} arriva quando carichiamo le rose di quel paese. Regole del 2025/26, le ricontrollo prima di metterle nel gioco.</div>`}
+ $(h)}
+draw();
+</script></body></html>
