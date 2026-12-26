@@ -1,0 +1,30 @@
+club;numero;nome;ruolo;eta;naz;valore
+Padova;22;Alessandro Sorrentino;POR;24;ITA;1300000
+Padova;1;Louis Mouquet;POR;22;POR/FRA;150000
+Padova;12;Simone Scaglia;POR;22;ITA;100000
+Padova;27;Alessandro Dellavalle;DC;22;ITA;2500000
+Padova;5;Matteo Lovato;DC;26;ITA;1500000
+Padova;58;Christian Pastina;DC;25;ITA;600000
+Padova;72;Carlo Faedo;DC;27;ITA;600000
+Padova;32;Filippo Sgarbi;DC;28;ITA;450000
+Padova;18;Enrico Silletti;DC;29;ITA;300000
+Padova;34;Matteo Cocchi;TS;19;ITA;2500000
+Padova;3;Antonio Barreca;TS;31;ITA;300000
+Padova;24;Lorenzo Carissoni;TD;29;ITA;800000
+Padova;14;Marco Pompetti;CDC;26;ITA;1600000
+Padova;74;Diego Marcolini;CDC;21;ITA;150000
+Padova;21;Emanuele Zuelli;CC;25;ITA;2000000
+Padova;6;Giovanni Giunti;CC;21;ITA;1400000
+Padova;8;Pietro Fusi;CC;28;ITA;500000
+Padova;17;Alessandro Capelli;ED;29;ITA;450000
+Padova;25;Nicolas Galazzi;COC;26;ITA;700000
+Padova;7;Kevin Varas;COC;33;ECU/ITA;300000
+Padova;23;Francesco Di Mariano;AS;30;ITA;350000
+Padova;92;Cristian Buonaiuto;AS;33;ITA;200000
+Padova;98;Luca Zanimacchia;AD;28;ITA;900000
+Padova;10;Gianluca Caprari;ATT;33;ITA;500000
+Padova;11;Alessandro Seghetti;ATT;22;ITA;400000
+Padova;90;Gabriele Artistico;ATT;24;ITA;3000000
+Padova;9;Luca Moro;ATT;25;ITA;1200000
+Padova;20;Mattia Bortolussi;ATT;30;ITA;600000
+Padova;15;Kevin Lasagna;ATT;34;ITA;300000

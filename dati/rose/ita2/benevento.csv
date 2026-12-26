@@ -1,0 +1,34 @@
+club;numero;nome;ruolo;eta;naz;valore
+Benevento;26;Gianmarco Vannucchi;POR;31;ITA;500000
+Benevento;22;Manuel Esposito;POR;21;ITA;150000
+Benevento;96;Alioune Sylla;POR;23;SEN;50000
+Benevento;23;Pietro Saio;DC;23;ITA;800000
+Benevento;14;Stefano Scognamillo;DC;32;ITA/RUS;500000
+Benevento;15;Christian Dalle Mura;DC;24;ITA;500000
+Benevento;25;Raffaele Romano;DC;21;ITA;500000
+Benevento;5;Luca Caldirola;DC;35;ITA;250000
+Benevento;17;Leonardo Sernicola;TS;29;ITA;600000
+Benevento;20;Pietro Beruatto;TS;28;ITA;600000
+Benevento;13;Raffaele Celia;TS;27;ITA;300000
+Benevento;31;Giacomo Ricci;TS;30;ITA;200000
+Benevento;77;Edoardo Pierozzi;TD;25;ITA;700000
+Benevento;4;Antonio Prisco;CDC;22;ITA;1000000
+Benevento;6;Antonis Siatounis;CC;24;GRE;1000000
+Benevento;28;Christian Kouan;CC;27;CIV;650000
+Benevento;8;Mattia Maita;CC;32;ITA;450000
+Benevento;38;Angelo Talia;CC;23;ITA;350000
+Benevento;28;Matteo Del Gaudio;CC;18;ITA;100000
+Benevento;80;Matteo Donatiello;CC;20;ITA;50000
+Benevento;16;Mattia Mannini;ED;20;ITA;1000000
+Benevento;18;Pier Luigi Simonetti;ES;25;ITA;300000
+Benevento;90;Simone Verdi;COC;34;ITA;400000
+Benevento;10;Luigi Cherubini;AS;22;ITA;3200000
+Benevento;30;Logan;AS;20;BRA/POR;50000
+Benevento;11;Davide Lamesta;AD;26;ITA;1200000
+Benevento;21;Emanuele Schimmenti;AD;24;ITA;350000
+Benevento;18;Vincenzo Battista;AD;18;ITA;150000
+Benevento;29;David Okereke;ATT;29;ITA;1400000
+Benevento;32;Guglielmo Mignani;ATT;24;ITA;450000
+Benevento;93;Marco Tumminello;ATT;28;ITA;450000
+Benevento;9;Francesco Salvemini;ATT;30;ITA;400000
+Benevento;24;Marco Giugliano;ATT;18;ITA;400000
