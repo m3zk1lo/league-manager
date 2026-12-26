@@ -1,0 +1,32 @@
+club;numero;nome;ruolo;eta;naz;valore
+Perugia;1;Radoslaw Zelezny;POR;20;POL;200000
+Perugia;12;Luca Moro;POR;22;ITA;50000
+Perugia;;Ruben Rinaldini;POR;22;ITA;25000
+Perugia;55;Sebastian Strappini;POR;18;ITA;25000
+Perugia;6;Matteo Angeli;DC;23;ITA;200000
+Perugia;28;Davide Riccardi;DC;30;ITA;200000
+Perugia;5;Diego Stramaccioni;DC;25;ITA;150000
+Perugia;11;Matteo Borsoi;TS;23;ITA;250000
+Perugia;39;Giacomo Cavallini;TS;22;ITA;250000
+Perugia;15;Dimitar Papazov;TS;20;BUL;200000
+Perugia;3;Moustapha Yabre;TS;24;ITA/BFA;25000
+Perugia;4;Alessandro Tozzuolo;TD;24;ITA;300000
+Perugia;14;Ettore Quirini;TD;23;ITA;250000
+Perugia;29;Guillaume Renault;TD;24;ITA/FRA;150000
+Perugia;34;Amoah Sam;TD;24;NED;100000
+Perugia;33;Christian Langella;CDC;26;ITA;400000
+Perugia;8;Riccardo Ladinetti;CDC;26;ITA;200000
+Perugia;23;Linas Megelaitis;CDC;28;LTU;200000
+Perugia;31;Gabriele Conti;CDC;20;ITA;100000
+Perugia;16;Paolo Bartolomei;CDC;37;ITA;50000
+Perugia;19;Christian Dottori;CC;18;ITA;400000
+Perugia;20;Giuseppe Carriero;CC;29;ITA;400000
+Perugia;77;Elvis Kabashi;CC;32;ALB/ITA;150000
+Perugia;7;Andrea Cisco;ED;28;ITA;150000
+Perugia;72;Matteo Cortesi;COC;27;ITA;300000
+Perugia;26;Sayha Seha;AS;21;FRA/MAD;100000
+Perugia;;Francesco Attanasio;AS;21;ITA;10000
+Perugia;10;Luigi Canotto;AD;32;ITA;200000
+Perugia;30;Pelle van Amersfoort;ATT;30;NED;400000
+Perugia;9;Antonio Sabbatani;ATT;24;ITA;150000
+Perugia;90;Edoardo Vergani;ATT;25;ITA;150000

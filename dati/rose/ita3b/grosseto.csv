@@ -1,0 +1,36 @@
+club;numero;nome;ruolo;eta;naz;valore
+Grosseto;35;Alessio Marcu;POR;19;ROU/ITA;150000
+Grosseto;1;Matteo Cabella;POR;20;ITA;100000
+Grosseto;12;Daniele Menicucci;POR;19;ITA;10000
+Grosseto;22;Giovanni Leoni;POR;20;ITA;10000
+Grosseto;23;Federico Ampollini;DC;26;ITA;200000
+Grosseto;27;Duccio Brenna;DC;28;ITA;150000
+Grosseto;24;Lorenzo Alfani;DC;20;ITA;50000
+Grosseto;21;Lorenzo Gonnelli;DC;33;ITA;25000
+Grosseto;47;Matteo Mannelli;TS;21;ITA;200000
+Grosseto;19;Alberto Montini;TS;25;ITA;100000
+Grosseto;91;Enea Pitti;TS;21;ITA;100000
+Grosseto;32;Alessio Ciraudo;TD;20;ITA;100000
+Grosseto;90;Tommaso Della Mora;TD;20;ITA;100000
+Grosseto;8;Mattia Damiani;CDC;23;ITA;200000
+Grosseto;29;Lorenzo Andreoli;CDC;20;ITA;150000
+Grosseto;77;Emmanuele Lorenzelli;CDC;19;ITA;125000
+Grosseto;6;Francesco Cerretelli;CDC;26;ITA;50000
+Grosseto;17;Raffaele Gallucci;CDC;17;ITA;10000
+Grosseto;78;Daniele Amedeo;CC;18;ITA;10000
+Grosseto;5;Lorenzo Sabattini;CC;25;ITA;200000
+Grosseto;70;Francesco Fabri;CC;23;ITA;200000
+Grosseto;11;Pietro Fiorini;CC;20;ITA;150000
+Grosseto;16;Marco Fiorani;CC;24;ITA;75000
+Grosseto;20;Filippo Bellini;CC;28;ITA;25000
+Grosseto;;Fabio Iaquinta;CC;20;SUI/ITA;10000
+Grosseto;25;Tommaso Fantacci;COC;29;ITA;50000
+Grosseto;28;Mattia Gaddini;AS;24;ITA;200000
+Grosseto;;Angelo Antonio Puzzangara;AS;21;ITA;10000
+Grosseto;7;Filippo Gerardini;AD;26;ITA;25000
+Grosseto;79;Adam Hasani;AD;18;KOS/ITA;10000
+Grosseto;39;Lorenzo Tosi;ATT;18;ITA;300000
+Grosseto;9;Lorenzo Gori;ATT;22;ITA;200000
+Grosseto;10;Ferdinando Mastroianni;ATT;34;ITA;150000
+Grosseto;18;Jacopo Lorenzini;ATT;18;ITA;10000
+Grosseto;75;Alessandro Brancato;ATT;22;ITA;10000
