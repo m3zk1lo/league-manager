@@ -117,13 +117,13 @@ def qualita(nome, r, target):
     return q
 
 out = []
-clubs = []; players = []; codici = set()
+clubs = []; players = []; codici = set(); CLUBLEGA = {}
 for cart, paese, liv, catnome in LEGHE:
     for f in sorted(glob.glob(f'{ROOT}/dati/rose/{cart}/*.csv')):
         rows = list(csv.DictReader(open(f, encoding='utf-8'), delimiter=';'))
         cn = rows[0]['club']
         if cn not in CLUB: raise SystemExit('Manca il club ' + cn)
-        clubs.append((cart, paese, liv, catnome, cn))
+        clubs.append((cart, paese, liv, catnome, cn)); CLUBLEGA[cn] = cart
         for r in rows:
             naz = r['naz'].split('/')
             for n in naz:
@@ -139,7 +139,6 @@ L('-- mercato, carriere) e carica i campionati veri con le rose vere.')
 L('-- I profili dei manager restano (senza club). Sito solo su invito.')
 L('-- File generato da sql/mondo_vero/mk33.py: non modificarlo a mano.')
 L('-- =====================================================================')
-L('begin;')
 L("do $$ begin if exists (select 1 from public.partite where stato = 'in_corso') then")
 L("  raise exception 'C''è una partita in corso: riprova tra qualche minuto'; end if; end $$;")
 L('')
@@ -191,32 +190,37 @@ for cart, paese, liv, catnome, cn in clubs:
       f"from public.gironi g join public.categorie k on k.id = g.categoria_id where k.paese = {lit(paese)} and k.livello = {liv};")
 L('')
 L('-- 7) giocatori veri')
-L('drop table if exists public.lm_import_g;')
-L('create table public.lm_import_g (club text, numero smallint, nome text, cognome text, naz text, naz2 text, eta int, ruolo text, gen int, q smallint[], valore bigint, contratto int);')
-vals = []
-for cn, r, naz in players:
-    full = r['nome'].strip(); parts = full.split(' ', 1)
-    nome, cognome = (parts[0], parts[1]) if len(parts) == 2 else ('', parts[0])
-    eta = int(r['eta']); val = int(r['valore']); ruolo = r['ruolo']
-    g = forza(val, eta); q = qualita(full, ruolo, g); g2 = gen_of(ruolo, q)
-    num = int(r['numero']) if r['numero'].strip() else None
-    contr = 1 + h(full, 99) % 4 if eta < 33 else 1 + h(full, 99) % 2
-    n1 = NAZ[naz[0]][0]; n2 = NAZ[naz[1]][0] if len(naz) > 1 else None
-    vals.append(f"({lit(cn)},{lit(num)},{lit(nome)},{lit(cognome)},{lit(n1)},{lit(n2)},{eta},{lit(ruolo)},{g2},'{{{','.join(map(str, q))}}}',{val},{contr})")
-for i in range(0, len(vals), 200):
-    L('insert into public.lm_import_g values\n' + ',\n'.join(vals[i:i+200]) + ';')
-L('''insert into public.giocatori (club_id, nome, cognome, nazione, naz2, numero, eta, ruolo, gen, stelle, qualita, valore, stipendio, contratto_fino, potenziale)
-  select c.id, g.nome, g.cognome, g.naz, g.naz2, g.numero, g.eta, g.ruolo, g.gen, public.lm_stelle(g.gen), g.q, g.valore,
-    greatest(100, round(g.valore * 0.07 / 38 / 100) * 100)::int, g.contratto,
-    least(95, g.gen + greatest(0, 24 - g.eta) * 2)
-  from public.lm_import_g g join public.club c on c.nome = g.club;''')
+PARTI = {}
+for cart, paese, liv, catnome in LEGHE:
+    vals = []
+    for cn, r, naz in players:
+        if CLUBLEGA[cn] != cart: continue
+        full = r['nome'].strip(); parts = full.split(' ', 1)
+        nome, cognome = (parts[0], parts[1]) if len(parts) == 2 else ('', parts[0])
+        eta = int(r['eta']); val = int(r['valore']); ruolo = r['ruolo']
+        g = forza(val, eta); q = qualita(full, ruolo, g); g2 = gen_of(ruolo, q)
+        num = int(r['numero']) if r['numero'].strip() else None
+        contr = 1 + h(full, 99) % 4 if eta < 33 else 1 + h(full, 99) % 2
+        n1 = NAZ[naz[0]][0]; n2 = NAZ[naz[1]][0] if len(naz) > 1 else None
+        vals.append(f"({lit(cn)},{'null::smallint' if num is None else str(num)+'::smallint'},{lit(nome)},{lit(cognome)},{lit(n1)},{lit(n2)},{eta},{lit(ruolo)},{g2},'{{{','.join(map(str, q))}}}'::smallint[],{val}::bigint,{contr})")
+    P = []
+    P.append(f'-- La Scalata tra amici · Passo 17 · giocatori di {catnome} ({len(vals)})')
+    P.append(f"delete from public.giocatori where club_id in (select c.id from public.club c join public.gironi g on g.id = c.girone_id join public.categorie k on k.id = g.categoria_id where k.paese = {lit(paese)} and k.livello = {liv});")
+    P.append('insert into public.giocatori (club_id, nome, cognome, nazione, naz2, numero, eta, ruolo, gen, stelle, qualita, valore, stipendio, contratto_fino, potenziale)')
+    P.append('  select c.id, v.nome, v.cognome, v.naz, v.naz2, v.numero, v.eta, v.ruolo, v.gen, public.lm_stelle(v.gen), v.q, v.valore,')
+    P.append('    greatest(100, round(v.valore * 0.07 / 38 / 100) * 100)::int, v.contratto, least(95, v.gen + greatest(0, 24 - v.eta) * 2)')
+    P.append('  from (values\n' + ',\n'.join(vals) + '\n) v(club, numero, nome, cognome, naz, naz2, eta, ruolo, gen, q, valore, contratto)')
+    P.append('  join public.club c on c.nome = v.club;')
+    P.append(f"select '{catnome}: ' || count(*) || ' giocatori caricati' as esito from public.giocatori p join public.club c on c.id = p.club_id join public.gironi g on g.id = c.girone_id join public.categorie k on k.id = g.categoria_id where k.paese = {lit(paese)} and k.livello = {liv};")
+    PARTI[cart] = '\n'.join(P) + '\n'
+SPLIT = len(out)
 L('')
 L('-- 8) soldi dei club, forza delle categorie, classifica vuota')
 L('''update public.club c set soldi = greatest(3000000, round(0.12 * (select coalesce(sum(valore), 0) from public.giocatori where club_id = c.id) / 100000) * 100000);
 update public.categorie k set
   gen_min = (select percentile_disc(0.1) within group (order by gen) from public.giocatori p join public.club c on c.id = p.club_id join public.gironi g on g.id = c.girone_id where g.categoria_id = k.id),
   gen_max = (select percentile_disc(0.9) within group (order by gen) from public.giocatori p join public.club c on c.id = p.club_id join public.gironi g on g.id = c.girone_id where g.categoria_id = k.id);
-insert into public.classifica (club_id, girone_id) select id, girone_id from public.club;''')
+insert into public.classifica (club_id, girone_id) select id, girone_id from public.club on conflict do nothing;''')
 L('')
 L('-- 9) inviti e approvazione')
 L('''create table if not exists public.inviti (
@@ -309,9 +313,11 @@ begin
   perform public.lm_prendi_club(uid, p_club, (x->>'budget')::bigint, 'Inizi la carriera in');
 end $$;''')
 L('')
-L('drop table public.lm_import_g;')
-L('commit;')
 L("select 'Mondo vero pronto: ' || (select count(*) from public.club) || ' club, ' || (select count(*) from public.giocatori) || ' giocatori. Codice d''invito: ' || (select codice from public.inviti where attivo limit 1) as esito;")
 
-open(f'{ROOT}/sql/33_mondo_vero.sql', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+for f in glob.glob(f'{ROOT}/sql/33*.sql'): os.remove(f)
+open(f'{ROOT}/sql/33a_mondo_vero_cancella.sql', 'w', encoding='utf-8').write('\n'.join(out[:SPLIT]) + "\nselect 'Parte 1 fatta: mondo inventato cancellato, ' || (select count(*) from public.club) || ' club veri pronti' as esito;\n")
+for k, (cart, paese, liv, catnome) in enumerate(LEGHE):
+    open(f'{ROOT}/sql/33{chr(98+k)}_giocatori_{cart}.sql', 'w', encoding='utf-8').write(PARTI[cart])
+open(f'{ROOT}/sql/33{chr(98+len(LEGHE))}_mondo_vero_finale.sql', 'w', encoding='utf-8').write('-- La Scalata tra amici · Passo 17 · parte finale\n' + '\n'.join(out[SPLIT:]) + '\n')
 print(len(clubs), 'club', len(players), 'giocatori', len(codici), 'nazioni')
