@@ -1,0 +1,31 @@
+club;numero;nome;ruolo;eta;naz;valore
+Catania;1;Filippo Rinaldi;POR;24;ITA;550000
+Catania;57;Andrea Dini;POR;30;ITA;450000
+Catania;66;Cristian De Falco;POR;20;ITA;75000
+Catania;15;Matteo Di Gennaro;DC;32;ITA;350000
+Catania;5;Marco Perrotta;DC;32;ITA;300000
+Catania;35;Eddy Cabianca;DC;23;ITA;300000
+Catania;68;Mario Ierardi;DC;28;ITA;300000
+Catania;6;Andrea Allegretto;DC;25;ITA;175000
+Catania;32;Edoardo Masciangelo;TS;30;ITA;275000
+Catania;20;Daniele Donnarumma;TS;34;ITA;250000
+Catania;2;Gabriele Pagliai;TD;24;ITA;275000
+Catania;19;Alessandro Raimo;TD;27;ITA;125000
+Catania;16;Alessandro Quaini;CDC;28;ITA;275000
+Catania;28;Emanuele Torrasi;CDC;27;ITA;125000
+Catania;76;Catello Amendola;CDC;19;ITA;10000
+Catania;4;Andrea Vallocchia;CC;29;ITA;500000
+Catania;8;Fabrizio Caligara;CC;26;ITA;450000
+Catania;27;Tommaso Di Marco;CC;23;ITA;300000
+Catania;30;Andrea Corbari;CC;32;ITA;250000
+Catania;;Salvatore Aloi;CC;30;ITA;200000
+Catania;23;Gabriel Lunetta;ES;30;ITA/FRA;350000
+Catania;18;Nicolò Cavuoti;COC;23;ITA;450000
+Catania;10;Emanuele Cicerelli;AS;32;ITA;650000
+Catania;7;Giovanni Bruzzaniti;AS;26;ITA;600000
+Catania;94;Roberto Insigne;AD;32;ITA;500000
+Catania;21;Michael Liguori;AD;27;ITA;350000
+Catania;70;Nicolò Catania;AD;19;ITA;10000
+Catania;99;Flavio Russo;ATT;22;ITA;650000
+Catania;9;Massimo Coda;ATT;38;ITA;300000
+Catania;11;Salvatore Caturano;ATT;36;ITA;150000
