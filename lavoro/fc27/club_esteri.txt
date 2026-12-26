@@ -1,0 +1,389 @@
+# nome|colori|città|stadio|posti   (colori: w bianco k nero r rosso b blu n blu scuro s celeste y giallo g verde o arancio m granata p viola d oro)
+AFC Bournemouth|rk|Bournemouth|Vitality Stadium|11300
+Arsenal|rw|Londra|Emirates Stadium|60700
+Aston Villa|ms|Birmingham|Villa Park|42600
+Brentford|rw|Londra|Gtech Community Stadium|17200
+Brighton & Hove Albion|bw|Brighton|Amex Stadium|31800
+Chelsea|bw|Londra|Stamford Bridge|40300
+Coventry City|sw|Coventry|Coventry Building Society Arena|32600
+Crystal Palace|br|Londra|Selhurst Park|25500
+Everton|bw|Liverpool|Hill Dickinson Stadium|52800
+Fulham|wk|Londra|Craven Cottage|27800
+Hull City|ok|Hull|MKM Stadium|25600
+Ipswich Town|bw|Ipswich|Portman Road|30000
+Leeds United|wb|Leeds|Elland Road|37600
+Liverpool|rw|Liverpool|Anfield|61300
+Manchester City|sw|Manchester|Etihad Stadium|53400
+Manchester United|rk|Manchester|Old Trafford|74200
+Newcastle United|kw|Newcastle|St James' Park|52300
+Nottingham Forest|rw|Nottingham|City Ground|30400
+Sunderland|rw|Sunderland|Stadium of Light|48700
+Tottenham Hotspur|wn|Londra|Tottenham Hotspur Stadium|62800
+Birmingham City|bw|Birmingham|St Andrew's|29400
+Blackburn Rovers|bw|Blackburn|Ewood Park|31300
+Bolton Wanderers|wn|Bolton|Toughsheet Community Stadium|28700
+Bristol City|rw|Bristol|Ashton Gate|27000
+Burnley|ms|Burnley|Turf Moor|21900
+Cardiff City|bw|Cardiff|Cardiff City Stadium|33300
+Charlton Athletic|rw|Londra|The Valley|27100
+Derby County|wk|Derby|Pride Park|33600
+Lincoln City|rw|Lincoln|Sincil Bank|10100
+Middlesbrough|rw|Middlesbrough|Riverside Stadium|34000
+Millwall|bw|Londra|The Den|20100
+Norwich City|yg|Norwich|Carrow Road|27000
+Portsmouth|bw|Portsmouth|Fratton Park|20900
+Preston North End|wn|Preston|Deepdale|23400
+Queens Park Rangers|bw|Londra|Loftus Road|18400
+Sheffield United|rw|Sheffield|Bramall Lane|32000
+Southampton|rw|Southampton|St Mary's Stadium|32400
+Stoke City|rw|Stoke-on-Trent|bet365 Stadium|30100
+Swansea City|wk|Swansea|Swansea.com Stadium|21100
+Watford|yk|Watford|Vicarage Road|22200
+West Bromwich Albion|nw|West Bromwich|The Hawthorns|26700
+West Ham United|ms|Londra|London Stadium|62500
+Wolverhampton Wanderers|yk|Wolverhampton|Molineux|31800
+Wrexham|rw|Wrexham|Racecourse Ground|12600
+AFC Wimbledon|by|Londra|Plough Lane|9200
+Barnsley|rw|Barnsley|Oakwell|23000
+Blackpool|ow|Blackpool|Bloomfield Road|16600
+Bradford City|my|Bradford|Valley Parade|25100
+Bromley Football Club|wk|Bromley|Hayes Lane|5000
+Burton Albion|yk|Burton upon Trent|Pirelli Stadium|6900
+Cambridge United|yk|Cambridge|Abbey Stadium|8100
+Doncaster Rovers|rw|Doncaster|Eco-Power Stadium|15200
+Huddersfield Town|bw|Huddersfield|John Smith's Stadium|24100
+Leicester City|bw|Leicester|King Power Stadium|32300
+Leyton Orient|rw|Londra|Brisbane Road|9300
+Luton Town|ow|Luton|Kenilworth Road|12000
+Mansfield Town|yb|Mansfield|Field Mill|9200
+Milton Keynes Dons|wr|Milton Keynes|Stadium MK|30500
+Notts County|kw|Nottingham|Meadow Lane|19800
+Oxford United|yn|Oxford|Kassam Stadium|12500
+Peterborough United|bw|Peterborough|London Road|15300
+Plymouth Argyle|gw|Plymouth|Home Park|17900
+Reading|bw|Reading|Select Car Leasing Stadium|24200
+Sheffield Wednesday|bw|Sheffield|Hillsborough|39700
+Stevenage|wr|Stevenage|Broadhall Way|7300
+Stockport County|bw|Stockport|Edgeley Park|10800
+Wigan Athletic|bw|Wigan|Brick Community Stadium|25100
+Wycombe Wanderers|sn|High Wycombe|Adams Park|10100
+Athletic Club|rw|Bilbao|San Mamés|53300
+Atlético de Madrid|rw|Madrid|Metropolitano|70500
+CA Osasuna|rn|Pamplona|El Sadar|23600
+Deportivo Alavés|bw|Vitoria|Mendizorroza|19800
+Elche CF|wg|Elche|Martínez Valero|31400
+FC Barcelona|bm|Barcellona|Camp Nou|105000
+Getafe CF|bw|Getafe|Coliseum|16500
+Levante UD|mb|Valencia|Ciutat de València|26300
+Málaga CF|sw|Malaga|La Rosaleda|30000
+Rayo Vallecano|wr|Madrid|Vallecas|14700
+RC Deportivo|bw|La Coruña|Riazor|32500
+RCD Espanyol de Barcelona|bw|Cornellà|RCDE Stadium|37800
+Real Betis Balompié|gw|Siviglia|Benito Villamarín|60700
+Real Club Celta de Vigo|sw|Vigo|Balaídos|24800
+Real Madrid|wd|Madrid|Santiago Bernabéu|83000
+Real Racing Club|wg|Santander|El Sardinero|22200
+Real Sociedad|bw|San Sebastián|Anoeta|39300
+Sevilla FC|wr|Siviglia|Ramón Sánchez-Pizjuán|43900
+Valencia CF|wk|Valencia|Mestalla|49400
+Villarreal CF|yn|Vila-real|La Cerámica|23000
+AD Ceuta FC|wk|Ceuta|Alfonso Murube|6500
+Albacete Balompié|wr|Albacete|Carlos Belmonte|17500
+Burgos CF|wk|Burgos|El Plantío|12600
+Cádiz CF|yb|Cadice|Nuevo Mirandilla|20700
+CD Castellón|wk|Castellón|Castalia|15500
+CD Eldense|rb|Elda|Nuevo Pepico Amat|5800
+CD Leganés|bw|Leganés|Butarque|12500
+CD Tenerife|wb|Santa Cruz de Tenerife|Heliodoro Rodríguez López|22800
+Celta Fortuna|sw|Vigo|Barreiro|5000
+CE Sabadell FC|bw|Sabadell|Nova Creu Alta|11900
+Córdoba CF|gw|Cordova|El Arcángel|20000
+FC Andorra|yb|Andorra la Vella|Estadi Nacional|6000
+Girona FC|rw|Girona|Montilivi|14600
+Granada CF|rw|Granada|Los Cármenes|19300
+RCD Mallorca|rk|Palma|Son Moix|23000
+Real Oviedo|bw|Oviedo|Carlos Tartiere|30500
+Real Sociedad B|bw|San Sebastián|Zubieta|2500
+Real Sporting|rw|Gijón|El Molinón|29000
+Real Valladolid CF|pw|Valladolid|José Zorrilla|27600
+SD Eibar|mb|Eibar|Ipurua|8200
+UD Almería|rw|Almería|Power Horse Stadium|17400
+UD Las Palmas|yb|Las Palmas|Gran Canaria|32400
+1. FC Köln|wr|Colonia|RheinEnergieStadion|50000
+1. FC Union Berlin|ry|Berlino|Alte Försterei|22000
+1. FSV Mainz 05|rw|Magonza|Mewa Arena|33300
+Bayer 04 Leverkusen|rk|Leverkusen|BayArena|30200
+Borussia Dortmund|yk|Dortmund|Signal Iduna Park|81400
+Borussia Mönchengladbach|wg|Mönchengladbach|Borussia-Park|54000
+Eintracht Frankfurt|kw|Francoforte|Deutsche Bank Park|58000
+FC Augsburg|wr|Augusta|WWK Arena|30700
+FC Bayern München|rw|Monaco di Baviera|Allianz Arena|75000
+FC Schalke 04|bw|Gelsenkirchen|Veltins-Arena|62300
+Hamburger SV|wb|Amburgo|Volksparkstadion|57000
+RB Leipzig|wr|Lipsia|Red Bull Arena|47000
+SC Paderborn 07|bk|Paderborn|Home Deluxe Arena|15000
+Sport-Club Freiburg|rk|Friburgo|Europa-Park Stadion|34700
+SV Elversberg|wk|Spiesen-Elversberg|Ursapharm-Arena|10000
+SV Werder Bremen|gw|Brema|Weserstadion|42100
+TSG Hoffenheim|bw|Sinsheim|PreZero Arena|30100
+VfB Stuttgart|wr|Stoccarda|MHPArena|60000
+1. FC Heidenheim 1846|rb|Heidenheim|Voith-Arena|15000
+1. FC Kaiserslautern|rw|Kaiserslautern|Fritz-Walter-Stadion|49700
+1. FC Magdeburg|bw|Magdeburgo|Avnet Arena|30000
+1. FC Nürnberg|mw|Norimberga|Max-Morlock-Stadion|50000
+DSC Arminia Bielefeld|bk|Bielefeld|SchücoArena|27000
+Eintracht Braunschweig|by|Braunschweig|Eintracht-Stadion|23300
+FC Energie Cottbus|rw|Cottbus|LEAG Energie Stadion|22500
+FC St. Pauli|mw|Amburgo|Millerntor|29500
+Hannover 96|rk|Hannover|Heinz-von-Heiden-Arena|49000
+Hertha BSC|bw|Berlino|Olympiastadion|74400
+Holstein Kiel|bw|Kiel|Holstein-Stadion|15000
+Karlsruher SC|bw|Karlsruhe|BBBank Wildpark|34300
+SG Dynamo Dresden|yk|Dresda|Rudolf-Harbig-Stadion|32000
+SpVgg Greuther Fürth|wg|Fürth|Sportpark Ronhof|16600
+SV Darmstadt 98|bw|Darmstadt|Böllenfalltor|17800
+VfL Bochum 1848|bw|Bochum|Ruhrstadion|27600
+VfL Osnabrück|pw|Osnabrück|Bremer Brücke|16100
+VfL Wolfsburg|gw|Wolfsburg|Volkswagen Arena|30000
+1. FC Saarbrücken|bk|Saarbrücken|Ludwigsparkstadion|16000
+Alemannia Aachen|yk|Aquisgrana|Tivoli|32900
+FC Hansa Rostock|bw|Rostock|Ostseestadion|29000
+FC Ingolstadt 04|kr|Ingolstadt|Audi Sportpark|15000
+FC Viktoria Köln|rk|Colonia|Sportpark Höhenberg|8300
+FC Würzburger Kickers|rw|Würzburg|Akon Arena|13100
+Fortuna Düsseldorf|rw|Düsseldorf|Merkur Spiel-Arena|54600
+MSV Duisburg|bw|Duisburg|Schauinsland-Reisen-Arena|31500
+Rot-Weiss Essen|rw|Essen|Stadion an der Hafenstraße|20600
+SC Fortuna Köln|rw|Colonia|Südstadion|11700
+SC Preußen Münster|gk|Münster|Preußenstadion|14300
+SG Sonnenhof Großaspach|rk|Aspach|WIRmachenDRUCK Arena|10000
+Sportclub Verl|kw|Verl|Sportclub Arena|5200
+SSV Jahn Regensburg|rw|Ratisbona|Jahnstadion|15200
+SV Meppen|bw|Meppen|Hänsch-Arena|13800
+SV Waldhof Mannheim 07|bk|Mannheim|Carl-Benz-Stadion|26000
+SV Wehen Wiesbaden|rk|Wiesbaden|Brita-Arena|13000
+TSG Hoffenheim II|bw|Sinsheim|Dietmar-Hopp-Stadion|6400
+TSV Havelse|rw|Garbsen|Wilhelm-Langrehr-Stadion|3500
+VfB Stuttgart II|wr|Stoccarda|Gazi-Stadion|11400
+AJ Auxerre|wb|Auxerre|Abbé-Deschamps|18500
+Angers SCO|kw|Angers|Raymond Kopa|18700
+AS Monaco|rw|Monaco|Louis II|16400
+ESTAC Troyes|bw|Troyes|Stade de l'Aube|20400
+FC Lorient|ok|Lorient|Moustoir|18900
+Havre AC|sn|Le Havre|Stade Océane|25200
+Le Mans FC|ry|Le Mans|Marie-Marvingt|25000
+LOSC|rw|Lilla|Pierre-Mauroy|50200
+OGC Nice|rk|Nizza|Allianz Riviera|36200
+Olympique de Marseille|ws|Marsiglia|Vélodrome|67400
+Olympique Lyonnais|wb|Lione|Groupama Stadium|59200
+Paris FC|ns|Parigi|Jean-Bouin|20000
+Paris Saint-Germain|nr|Parigi|Parc des Princes|47900
+RC Lens|yr|Lens|Bollaert-Delelis|38200
+RC Strasbourg Alsace|bw|Strasburgo|Meinau|32000
+Stade Brestois 29|rw|Brest|Francis-Le Blé|15200
+Stade Rennais FC|rk|Rennes|Roazhon Park|29800
+Toulouse FC|pw|Tolosa|Stadium de Toulouse|33100
+AS Nancy Lorraine|rw|Nancy|Marcel-Picot|20000
+AS Saint-Étienne|gw|Saint-Étienne|Geoffroy-Guichard|41900
+Clermont Foot 63|rb|Clermont-Ferrand|Gabriel-Montpied|12000
+Dijon Football Côte d’Or|rw|Digione|Gaston-Gérard|16000
+En Avant Guingamp|rk|Guingamp|Roudourou|19000
+FC Annecy|rw|Annecy|Parc des Sports|15600
+FC Metz|mw|Metz|Saint-Symphorien|28800
+FC Nantes|yg|Nantes|Beaujoire|35300
+FC Sochaux-Montbéliard|yb|Montbéliard|Auguste-Bonal|20000
+Grenoble Foot 38|bw|Grenoble|Stade des Alpes|20000
+Montpellier Hérault SC|no|Montpellier|La Mosson|32900
+Pau FC|yb|Pau|Nouste Camp|4000
+Red Star FC|gw|Saint-Ouen|Stade Bauer|10000
+Rodez Aveyron Football|ry|Rodez|Paul-Lignon|5900
+Stade de Reims|rw|Reims|Auguste-Delaune|21000
+Stade Lavallois MFC|ow|Laval|Francis-Le Basser|11100
+US Boulogne CO|rk|Boulogne-sur-Mer|Stade de la Libération|9500
+USL Dunkerque|bw|Dunkerque|Marcel-Tribut|5000
+Académico de Viseu FC|wk|Viseu|Estádio do Fontelo|7000
+Casa Pia AC|kw|Lisbona|Pina Manique|3500
+CD Nacional|wk|Funchal|Estádio da Madeira|5100
+Estoril Praia|yb|Estoril|António Coimbra da Mota|8000
+Estrela Amadora|rg|Amadora|José Gomes|9300
+FC Alverca|rb|Alverca|Complexo de Alverca|7700
+FC Arouca|yb|Arouca|Municipal de Arouca|5600
+FC Famalicão|bw|Famalicão|Municipal 22 de Junho|5300
+FC Porto|bw|Porto|Estádio do Dragão|50000
+Gil Vicente FC|rb|Barcelos|Cidade de Barcelos|12000
+Marítimo da Madeira|gr|Funchal|Estádio dos Barreiros|10600
+Moreirense FC|gw|Moreira de Cónegos|Comendador Joaquim de Almeida Freitas|6100
+Rio Ave FC|gw|Vila do Conde|Estádio dos Arcos|5300
+Santa Clara|rw|Ponta Delgada|São Miguel|12500
+SC Braga|rw|Braga|Municipal de Braga|30300
+SL Benfica|rw|Lisbona|Estádio da Luz|65000
+Sporting CP|gw|Lisbona|José Alvalade|50100
+Vitória SC|wk|Guimarães|D. Afonso Henriques|30000
+ADO Den Haag|yg|L'Aia|Bingoal Stadion|15000
+Ajax|wr|Amsterdam|Johan Cruijff ArenA|55900
+AZ|rw|Alkmaar|AFAS Stadion|19500
+Excelsior Rotterdam|rk|Rotterdam|Van Donge & De Roo Stadion|4400
+FC Groningen|gw|Groninga|Euroborg|22500
+FC Twente|rw|Enschede|De Grolsch Veste|30200
+FC Utrecht|rw|Utrecht|Galgenwaard|23700
+Feyenoord|rw|Rotterdam|De Kuip|47500
+Fortuna Sittard|yg|Sittard|Fortuna Sittard Stadion|12000
+Go Ahead Eagles|ry|Deventer|De Adelaarshorst|10400
+N.E.C. Nijmegen|rg|Nimega|Goffertstadion|12500
+PEC Zwolle|bw|Zwolle|MAC³PARK Stadion|14000
+PSV|rw|Eindhoven|Philips Stadion|35000
+SC Cambuur|yb|Leeuwarden|Kooi Stadion|15000
+sc Heerenveen|bw|Heerenveen|Abe Lenstra Stadion|27200
+Sparta Rotterdam|rw|Rotterdam|Het Kasteel|11000
+Telstar|wk|Velsen|BUKO Stadion|5200
+Willem II|rw|Tilburg|Koning Willem II Stadion|14700
+Cercle Brugge KSV|gk|Bruges|Jan Breydel|29000
+Club Brugge|bk|Bruges|Jan Breydel|29000
+KAA Gent|bw|Gand|Planet Group Arena|20000
+KRC Genk|bw|Genk|Cegeka Arena|23700
+KVC Westerlo|yb|Westerlo|Het Kuipje|8000
+KV Kortrijk|rw|Courtrai|Guldensporenstadion|9400
+KV Mechelen|yr|Malines|AFAS Stadion|16700
+Lommel SK|gw|Lommel|Soevereinstadion|8000
+Oud-Heverlee Leuven|wr|Lovanio|Den Dreef|10000
+RAAL La Louvière|gw|La Louvière|Easi Arena|8000
+Royal Antwerp FC|rw|Anversa|Bosuil|16100
+Royale Union Saint-Gilloise|yb|Bruxelles|Stade Joseph Marien|9400
+RSC Anderlecht|pw|Bruxelles|Lotto Park|22500
+Sint-Truidense VV|yb|Sint-Truiden|Stayen|14600
+SK Beveren|yb|Beveren|Freethiel|8200
+Sporting Charleroi|wk|Charleroi|Stade du Pays de Charleroi|15000
+Standard de Liège|rw|Liegi|Sclessin|27700
+SV Zulte Waregem|rg|Waregem|Elindus Arena|12400
+Amed Sportif Faaliyetler|rg|Diyarbakır|Diyarbakır Stadyumu|33000
+Arca Çorum FK|rk|Çorum|Çorum Şehir Stadyumu|15000
+Beşiktaş JK|kw|Istanbul|Tüpraş Stadyumu|42600
+Çaykur Rizespor|gb|Rize|Çaykur Didi Stadyumu|15300
+Corendon Alanyaspor|og|Alanya|Oba Stadyumu|10800
+Erzurumspor Futbol Kulübü|bw|Erzurum|Kazım Karabekir|21900
+Eyüpspor|py|Istanbul|Eyüp Stadyumu|3000
+Fenerbahçe SK|yn|Istanbul|Şükrü Saracoğlu|47800
+Galatasaray SK|ry|Istanbul|Rams Park|53800
+Gaziantep FK|rk|Gaziantep|Kalyon Stadyumu|33500
+Gençlerbirliği SK|rk|Ankara|Eryaman Stadyumu|20000
+Göztepe SK|yr|Smirne|Gürsel Aksel|20000
+İstanbul Başakşehir FK|on|Istanbul|Fatih Terim Stadyumu|17300
+Kasımpaşa SK|nw|Istanbul|Recep Tayyip Erdoğan|14200
+Kocaelispor|gk|Izmit|Kocaeli Stadyumu|34000
+Samsunspor A.Ş|rw|Samsun|Samsun 19 Mayıs|33900
+Trabzonspor|ms|Trebisonda|Papara Park|40800
+Tümosan Konyaspor|gw|Konya|Konya Büyükşehir|42000
+Aalesunds FK|ob|Ålesund|Color Line Stadion|10800
+FK Bodø/Glimt|yk|Bodø|Aspmyra Stadion|8200
+Fredrikstad FK|wr|Fredrikstad|Fredrikstad Stadion|12600
+HamKam Fotball|gw|Hamar|Briskeby|8000
+IK Start|yk|Kristiansand|Sparebanken Sør Arena|14300
+KFUM-Kameratene Oslo|wr|Oslo|KFUM Arena|3000
+Kristiansund BK|bw|Kristiansund|Kristiansund Stadion|4400
+Lillestrøm SK|yk|Lillestrøm|Åråsen|12000
+Molde FK|bw|Molde|Aker Stadion|11200
+Rosenborg BK|wk|Trondheim|Lerkendal|21400
+Sandefjord Fotball|bw|Sandefjord|Release Arena|6500
+Sarpsborg 08|bw|Sarpsborg|Sarpsborg Stadion|8000
+SK Brann|rw|Bergen|Brann Stadion|16700
+Tromsø IL|rw|Tromsø|Romssa Arena|6700
+Vålerenga Fotball|br|Oslo|Intility Arena|16600
+Viking FK|nw|Stavanger|SR-Bank Arena|15900
+FC Red Bull Salzburg|wr|Salisburgo|Red Bull Arena|30200
+FK Austria Wien|pw|Vienna|Generali Arena|17600
+Grazer AK 1902|rw|Graz|Merkur Arena|16400
+LASK|kw|Linz|Raiffeisen Arena|19000
+RZ Pellets Wolfsberger AC|wk|Wolfsberg|Lavanttal Arena|7300
+SC Austria Lustenau|gw|Lustenau|Reichshofstadion|8800
+SC Rheindorf Altach|yk|Altach|Cashpoint Arena|8500
+SK Rapid|gw|Vienna|Allianz Stadion|28600
+SK Sturm Graz|kw|Graz|Merkur Arena|16400
+SV Oberbank Ried|gk|Ried|Josko Arena|7300
+TSV Egger Glas Hartberg|bw|Hartberg|Profertil Arena|4600
+WSG Tirol|gw|Innsbruck|Tivoli Stadion|16000
+Aberdeen|rw|Aberdeen|Pittodrie|19300
+Celtic|gw|Glasgow|Celtic Park|60400
+Dundee FC|nw|Dundee|Dens Park|11800
+Dundee United|ok|Dundee|Tannadice Park|14200
+Falkirk|nw|Falkirk|Falkirk Stadium|7900
+Heart of Midlothian|mw|Edimburgo|Tynecastle|19900
+Hibernian|gw|Edimburgo|Easter Road|20400
+Kilmarnock|bw|Kilmarnock|Rugby Park|15000
+Motherwell|ym|Motherwell|Fir Park|13700
+Rangers|bw|Glasgow|Ibrox|50900
+St. Johnstone|bw|Perth|McDiarmid Park|10700
+St. Mirren|wk|Paisley|SMiSA Stadium|7900
+AC Horsens|yk|Horsens|CASA Arena|10400
+AGF|wn|Aarhus|Ceres Park|19400
+Brøndby IF|yb|Brøndby|Brøndby Stadion|28000
+FC København|wb|Copenaghen|Parken|38100
+FC Midtjylland|kr|Herning|MCH Arena|11800
+FC Nordsjælland|ry|Farum|Right to Dream Park|10000
+Lyngby BK|bw|Kongens Lyngby|Lyngby Stadion|8000
+Odense BK|bw|Odense|Nature Energy Park|15600
+Randers FC|sb|Randers|Cepheus Park|11000
+Silkeborg IF|rw|Silkeborg|JYSK Park|10000
+Sønderjyske Fodbold|sw|Haderslev|Sydbank Park|10000
+Viborg FF|gw|Viborg|Energi Viborg Arena|10000
+Cracovia|rw|Cracovia|Stadion Cracovii|15000
+GKS Katowice|yg|Katowice|Arena Katowice|15000
+Górnik Zabrze|wb|Zabrze|Arena Zabrze|28000
+Jagiellonia Białystok|yr|Białystok|Stadion Miejski|22400
+KGHM Zagłębie Lubin|ow|Lubin|Stadion Zagłębia|16000
+Korona Kielce|yr|Kielce|Exbud Arena|15500
+KS Wieczysta Kraków|yk|Cracovia|Stadion Wieczystej|5000
+Lech Poznań|bw|Poznań|Enea Stadion|43000
+Legia Warszawa|wg|Varsavia|Stadion Legii|31000
+Motor Lublin|yw|Lublino|Arena Lublin|15200
+Piast Gliwice|br|Gliwice|Stadion Miejski|10000
+Pogoń Szczecin|nm|Stettino|Stadion Floriana Krygiera|21200
+RKS Radomiak Radom|gw|Radom|Stadion im. Braci Czachorów|8800
+RKS Raków Częstochowa|rb|Częstochowa|Stadion Raków|5500
+RTS Widzew Łódź|rw|Łódź|Stadion Widzewa|18000
+Wisła Kraków|rw|Cracovia|Stadion Miejski Henryka Reymana|33300
+Wisła Płock|bw|Płock|Orlen Stadion|15000
+WKS Śląsk Wrocław|gw|Breslavia|Tarczyński Arena|45100
+BSC Young Boys|yk|Berna|Wankdorf|31800
+FC Basel 1893|rb|Basilea|St. Jakob-Park|38500
+FC Lausanne-Sport|bw|Losanna|Stade de la Tuilière|12500
+FC Lugano|kw|Lugano|Cornaredo|6300
+FC Luzern|bw|Lucerna|Swissporarena|16800
+FC Sion|wr|Sion|Tourbillon|16000
+FC St. Gallen 1879|gw|San Gallo|Kybunpark|19700
+FC Thun|rw|Thun|Stockhorn Arena|10000
+FC Vaduz|rw|Vaduz|Rheinpark Stadion|7600
+FC Zürich|wb|Zurigo|Letzigrund|26100
+Grasshopper Club Zürich|bw|Zurigo|Letzigrund|26100
+Servette FC|mw|Ginevra|Stade de Genève|30000
+AIK|ky|Solna|Strawberry Arena|50000
+BK Häcken|yk|Göteborg|Bravida Arena|6500
+Degerfors IF|rw|Degerfors|Stora Valla|6000
+Djurgårdens IF|sb|Stoccolma|3Arena|30000
+GAIS|gk|Göteborg|Gamla Ullevi|18000
+Halmstads BK|bw|Halmstad|Örjans Vall|11000
+Hammarby IF|gw|Stoccolma|3Arena|30000
+IF Brommapojkarna|rk|Stoccolma|Grimsta IP|4000
+IF Elfsborg|yk|Borås|Borås Arena|16900
+IFK Göteborg|bw|Göteborg|Gamla Ullevi|18000
+IK Sirius|bk|Uppsala|Studenternas IP|10500
+Kalmar FF|rw|Kalmar|Guldfågeln Arena|12000
+Malmö FF|sw|Malmö|Eleda Stadion|22500
+Mjällby AIF|yk|Hällevik|Strandvallen|6500
+Örgryte IS|rb|Göteborg|Gamla Ullevi|18000
+Västerås SK|gw|Västerås|Hitachi Energy Arena|9000
+ACS Petrolul 52|yb|Ploiești|Ilie Oană|15000
+ACS Sepsi OSK din Sf. Gheorghe|rw|Sfântu Gheorghe|Sepsi Arena|8400
+AFC Botoșani|rw|Botoșani|Municipal Botoșani|7800
+AFC UTA Arad|rw|Arad|Francisc von Neuman|12700
+ASFC Universitatea Cluj|kw|Cluj-Napoca|Cluj Arena|30000
+CFR 1907 Cluj|mw|Cluj-Napoca|Dr. Constantin Rădulescu|22200
+Dinamo 1948|rw|Bucarest|Arcul de Triumf|8200
+FC Argeş|pw|Pitești|Nicolae Dobrin|15000
+FC Corvinul 1921 Hunedoara|bw|Hunedoara|Michael Klein|16500
+FC FCSB|rb|Bucarest|Arena Națională|55600
+FC Rapid 1923|mw|Bucarest|Giulești|14000
+FCV Farul Constanța|bw|Costanza|Gheorghe Hagi|4500
+FC Voluntari|rb|Voluntari|Anghel Iordănescu|4600
+FK Csíkszereda Miercurea Ciuc|rw|Miercurea Ciuc|Municipal|4000
+SC Oțelul Galați|rb|Galați|Oțelul|13500
+U Craiova 1948 Club Sportiv|bw|Craiova|Ion Oblemenco|30900
