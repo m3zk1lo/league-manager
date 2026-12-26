@@ -1,25 +1,26 @@
 -- =====================================================================
--- La Scalata tra amici · Passo 21: CALENDARIO IN MENO DI UN MESE
--- 3 orari al giorno per tutti: 13:00 e 21:30 campionato (2 giornate al giorno, 38 in 19 giorni),
--- 18:00 coppe (Coppa Italia nei giorni 1,3,5,8,11,14,16,18; Coppa Italia Serie C nei giorni 2,4,6,9,12,13,15,17;
--- i giorni 2,4,6,7,9,10,12,13,15,17,19 sono quelli delle coppe europee, che arrivano dopo).
--- Playoff, playout e spareggi dopo l'ultima giornata, nel primo orario libero (13:00, 18:00 o 21:30).
+-- La Scalata tra amici · Passo 21: CALENDARIO CORTO (4 orari al giorno)
+-- 4 orari al giorno per tutti: 10:30, 14:00 e 21:30 campionato (3 giornate al giorno, 38 in 13 giorni),
+-- 18:00 coppe (Coppa Italia nei giorni 1,3,5,8,11 + semifinali 14/16 e finale 18; Coppa Italia Serie C nei giorni
+-- 2,4,6,7,9,10,12,13 = giorni delle coppe europee, che arrivano dopo; dal giorno 14 le europee alle 21:30).
+-- Playoff, playout e spareggi dopo l'ultima giornata, la mattina e il primo pomeriggio (10:30 e 14:00).
 -- Mercato: estivo giornate 1-3, invernale 18-20. Va eseguito DOPO i passi 19 e 20. Si può rifare.
 -- =====================================================================
 
--- 1) il prossimo orario libero (13:00, 18:00 o 21:30, ora italiana) almeno 45 minuti dopo
-create or replace function public.lm_slot_dopo(p_ts timestamptz) returns timestamptz
+-- 1) il prossimo orario libero (ora italiana) almeno 45 minuti dopo; di base quelli degli spareggi: 10:30 e 14:00
+drop function if exists public.lm_slot_dopo(timestamptz);
+create or replace function public.lm_slot_dopo(p_ts timestamptz, p_ore time[] default array[time '10:30', time '14:00']) returns timestamptz
 language sql stable as $$
   select min(x) from (
     select ((d + h) at time zone 'Europe/Rome') x
-    from generate_series(((p_ts at time zone 'Europe/Rome')::date)::timestamp, ((p_ts at time zone 'Europe/Rome')::date + 2)::timestamp, interval '1 day') d,
-         unnest(array[time '13:00', time '18:00', time '21:30']) h) s
+    from generate_series(((p_ts at time zone 'Europe/Rome')::date)::timestamp, ((p_ts at time zone 'Europe/Rome')::date + 3)::timestamp, interval '1 day') d,
+         unnest(p_ore) h) s
   where x >= p_ts + interval '45 minutes' $$;
 
--- 2) calendario del campionato: giornata k nel giorno (k+1)/2, le dispari alle 13:00 e le pari alle 21:30
+-- 2) calendario del campionato: 3 giornate al giorno (10:30, 14:00, 21:30), la giornata k nel giorno (k+2)/3
 create or replace function public.lm_ora_giornata(p_inizio date, p_k int) returns timestamptz
 language sql immutable as $$
-  select ((p_inizio + (p_k + 1) / 2 - 1) + case when p_k % 2 = 1 then time '13:00' else time '21:30' end) at time zone 'Europe/Rome' $$;
+  select ((p_inizio + (p_k + 2) / 3 - 1) + (array[time '10:30', time '14:00', time '21:30'])[(p_k - 1) % 3 + 1]) at time zone 'Europe/Rome' $$;
 
 create or replace function public.lm_crea_calendario(p_stagione integer) returns text
 language plpgsql security definer set search_path = public as $$
@@ -60,7 +61,7 @@ language sql immutable as $$
       "neutro":[false,false,false,false,false,false,true], "giorni":[1,3,5,8,11,14,18], "rit":[0,0,0,0,0,2,0]}'::jsonb
     when 'cic' then '{"nomi":["Primo turno","Secondo turno","Ottavi di finale","Quarti di finale","Semifinali","Finale"],
       "formato":["secca","secca","secca","secca","ar","ar"], "pari":["rig","rig","rig","rig","rig","supp_rig"],
-      "neutro":[false,false,false,false,false,false], "giorni":[2,4,6,9,12,15], "rit":[0,0,0,0,1,2]}'::jsonb
+      "neutro":[false,false,false,false,false,false], "giorni":[2,4,6,7,9,12], "rit":[0,0,0,0,1,1]}'::jsonb
   end $$;
 
 -- 4) andata e ritorno: il ritorno, se non è fissato, va nell'orario libero dopo
@@ -119,7 +120,7 @@ begin
   -- giorno: quello del calendario della coppa, mai prima del giorno dopo il turno precedente, alle 18:30
   select max(p.inizio) into ult from public.partite p join public.sp_sfide s on s.id = p.sfida_id where s.coppa_id = c.id;
   q := greatest((((st.inizio + (d->'giorni'->>(p_fase - 1))::int - 1) + time '18:00') at time zone 'Europe/Rome'),
-                coalesce(public.lm_slot_dopo(ult), '-infinity'), public.lm_slot_dopo(now()));
+                coalesce(public.lm_slot_dopo(ult, array[time '18:00']), '-infinity'), public.lm_slot_dopo(now(), array[time '18:00']));
   rit := case when (d->'rit'->>(p_fase - 1))::int > 0 then q + make_interval(days => (d->'rit'->>(p_fase - 1))::int) end;
   nome := c.nome || ' · ' || (d->'nomi'->>(p_fase - 1));
   fin := p_fase = jsonb_array_length(d->'nomi');
@@ -177,7 +178,7 @@ begin
       where t.manager = auth.uid() and (t.stato in ('attesa','controfferta','accettata') or t.creata > now() - interval '7 days')), '[]'::jsonb));
 end $function$;
 
-revoke all on function public.lm_slot_dopo(timestamptz), public.lm_ora_giornata(date, int), public.lm_crea_calendario(int), public.lm_cup_fase(int, int),
+revoke all on function public.lm_slot_dopo(timestamptz, time[]), public.lm_ora_giornata(date, int), public.lm_crea_calendario(int), public.lm_cup_fase(int, int),
   public.lm_sp_crea(int, int, int, text, int, text, text, int, int, int, text, text, boolean, timestamptz, timestamptz) from public, anon, authenticated;
 
 select 'Calendario pronto' as esito;
