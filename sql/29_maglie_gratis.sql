@@ -58,4 +58,8 @@ begin
   return case when p_ok then 'Approvata' else 'Rifiutata' end;
 end $$;
 
+-- le aste non ci sono più (al loro posto arriva il mercato vero): niente rilanci né aste nuove
+update public.impostazioni set valore = 'false'::jsonb where chiave = 'aste';
+do $$ begin perform cron.unschedule(jobid) from cron.job where jobname = 'lm-aste'; exception when others then null; end $$;
+
 select 'Maglie e stemma gratis' as fatto;
