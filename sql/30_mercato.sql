@@ -2,7 +2,7 @@
 -- Passo 14 (piano manageriale 3a): MERCATO VERO
 -- Fasi del mercato, svincolati, trattative con i club del computer (acquisto con subito + rate, prestito),
 -- più manager sullo stesso giocatore (vince l'offerta migliore alla scadenza), contratto con il giocatore.
--- Le trattative in corso sono visibili a tutti (giocatore, club, manager, scadenza; le cifre no).
+-- Le trattative in corso sono visibili a tutti (giocatore, club, manager, scadenza e cifre di ogni offerta).
 -- Regola tester: per tester e admin il mercato è sempre aperto e la risposta arriva in 1 minuto;
 -- i costi in Talenti restano veri.
 -- ============================================================
@@ -430,7 +430,7 @@ begin
     order by public.lm_rango(g) <= 2, g.gen desc limit 60) s), '[]'::jsonb);
 end $$;
 
--- trattative in corso visibili a tutti (senza le cifre): chi vuole può inserirsi con una sua offerta
+-- trattative in corso visibili a tutti, con le cifre: chi vuole può inserirsi con una sua offerta
 create or replace function public.lm_trattative_pubbliche() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare c public.club;
@@ -439,7 +439,10 @@ begin
   return coalesce((select jsonb_agg(x order by x->>'scade') from (
     select jsonb_build_object('g', jsonb_build_object('id', g.id, 'nome', g.nome, 'cognome', g.cognome, 'ruolo', g.ruolo, 'eta', g.eta, 'gen', g.gen, 'stelle', g.stelle, 'valore', g.valore, 'nazione', g.nazione),
       'club', v.nome, 'livello', public.lm_livello(v.id),
-      'manager', jsonb_agg(jsonb_build_object('nick', m.nick, 'club', k.nome, 'stato', t.stato, 'mio', t.manager = auth.uid()) order by t.creata),
+      'manager', jsonb_agg(jsonb_build_object('nick', m.nick, 'club', k.nome, 'stato', t.stato, 'mio', t.manager = auth.uid(),
+        'tipo', t.tipo, 'subito', t.subito, 'rate_n', t.rate_n, 'rata', t.rata, 'valore', t.valore_off,
+        'richiesta', t.richiesta, 'giri', t.giri, 'migliorata', t.migliorata) order by t.valore_off desc, t.creata),
+      'migliore', max(t.valore_off) filter (where t.stato in ('attesa','controfferta')),
       'n', count(*), 'scade', min(coalesce(case when t.stato = 'attesa' then t.risposta_il end, t.scade, t.risposta_il)),
       'aperta', bool_or(t.stato = 'attesa')) x
     from public.trattative t join public.giocatori g on g.id = t.giocatore_id join public.club v on v.id = t.venditore
