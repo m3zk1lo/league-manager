@@ -172,8 +172,9 @@ insert into public.club (girone_id, paese, nome, citta, colore1, colore2, stemma
 insert into public.club (girone_id, paese, nome, citta, colore1, colore2, stemma_forma, stemma_disegno, stadio_nome, posti, tifosi, soldi, maglia, maglia2) select g.id, 'it', 'Vicenza', 'Vicenza', '#d71920', '#ffffff', 'classico', 'diviso', 'Romeo Menti', 13173, 9880, 0, jsonb_build_object('d','unita','c1','#d71920','c2','#ffffff'), jsonb_build_object('d','unita','c1','#ffffff','c2','#d71920') from public.gironi g join public.categorie k on k.id = g.categoria_id where k.paese = 'it' and k.livello = 2;
 
 -- 7) giocatori veri
-create temp table _g (club text, numero smallint, nome text, cognome text, naz text, naz2 text, eta int, ruolo text, gen int, q smallint[], valore bigint, contratto int);
-insert into _g values
+drop table if exists public.lm_import_g;
+create table public.lm_import_g (club text, numero smallint, nome text, cognome text, naz text, naz2 text, eta int, ruolo text, gen int, q smallint[], valore bigint, contratto int);
+insert into public.lm_import_g values
 ('Atalanta',29,'Marco','Carnesecchi','it',null,26,'POR',78,'{82,87,87,80,81,64,75,70,69,66,79,74,74,75,72}',30000000,1),
 ('Atalanta',57,'Marco','Sportiello','it',null,34,'POR',61,'{65,59,70,64,65,57,47,57,49,56,57,62,62,63,55}',800000,2),
 ('Atalanta',22,'Thomas','Pompei','it',null,20,'POR',49,'{56,55,50,48,53,36,47,40,44,38,44,53,48,46,44}',250000,1),
@@ -374,7 +375,7 @@ insert into _g values
 ('Inter',1,'Josep','Martínez','es',null,28,'POR',71,'{79,71,80,81,72,63,64,57,67,58,63,69,68,75,67}',10000000,1),
 ('Inter',49,'Ivan','Provedel','it',null,32,'POR',67,'{65,76,73,72,68,61,64,63,56,60,61,69,61,70,61}',3000000,3),
 ('Inter',12,'Raffaele','Di Gennaro','it',null,33,'POR',54,'{63,54,58,53,54,42,51,47,50,47,50,53,57,58,55}',300000,2);
-insert into _g values
+insert into public.lm_import_g values
 ('Inter',95,'Alessandro','Bastoni','it',null,27,'DC',82,'{90,87,85,81,90,78,73,72,79,71,82,74,81,70,74}',60000000,1),
 ('Inter',31,'Yann','Bisseck','de',null,26,'DC',81,'{78,90,87,87,87,76,75,76,74,73,78,81,78,72,72}',50000000,2),
 ('Inter',25,'Manuel','Akanji','ch',null,31,'DC',75,'{76,84,75,85,74,71,70,67,73,65,71,71,72,73,73}',14000000,1),
@@ -575,7 +576,7 @@ insert into _g values
 ('Napoli',21,'Matteo','Politano','it',null,33,'AD',70,'{61,59,60,67,57,72,75,76,70,77,65,63,67,72,61}',4500000,1),
 ('Napoli',19,'Rasmus','Højlund','dk',null,23,'ATT',82,'{71,74,76,74,76,90,91,81,81,87,81,76,78,74,77}',55000000,3),
 ('Napoli',20,'Lorenzo','Lucca','it',null,26,'ATT',74,'{70,70,62,64,69,78,76,76,73,80,72,74,75,65,72}',15000000,1);
-insert into _g values
+insert into public.lm_import_g values
 ('Napoli',23,'','Giovane','br',null,23,'ATT',72,'{61,56,64,64,66,76,71,76,76,82,63,70,62,65,73}',12000000,3),
 ('Parma',30,'Giovanni','Daffara','it',null,22,'POR',70,'{72,74,78,74,78,65,66,57,56,66,62,70,67,68,63}',8000000,2),
 ('Parma',40,'Edoardo','Corvi','it',null,25,'POR',64,'{69,69,72,71,67,53,59,55,49,51,67,56,66,65,56}',2800000,1),
@@ -776,7 +777,7 @@ insert into _g values
 ('Arezzo',8,'Eklu','Shaka Mawuli','gh','it',28,'CC',50,'{49,46,46,39,51,50,46,54,56,48,52,52,52,51,46}',300000,3),
 ('Arezzo',17,'Artur','Ioniță','md','ro',36,'CC',53,'{53,51,52,51,45,59,56,51,63,56,51,49,50,47,46}',175000,1),
 ('Arezzo',47,'Aleandro','Manes','it',null,20,'COC',42,'{41,39,44,44,37,43,44,49,49,43,42,33,40,33,35}',75000,1);
-insert into _g values
+insert into public.lm_import_g values
 ('Arezzo',21,'Camillo','Tavernelli','it',null,27,'AS',55,'{46,49,43,49,40,59,59,56,57,62,56,53,45,56,52}',700000,4),
 ('Arezzo',10,'Emiliano','Pattarello','it',null,27,'AD',57,'{51,40,52,52,50,65,56,61,65,61,52,49,58,57,47}',900000,1),
 ('Arezzo',30,'Alessandro','Arena','it',null,26,'AD',52,'{40,50,49,40,43,62,55,54,57,52,51,49,46,47,50}',400000,3),
@@ -977,7 +978,7 @@ insert into _g values
 ('Cremonese',21,'Yuri','Rocchetti','it',null,23,'TS',55,'{53,58,63,62,62,42,43,52,52,51,52,52,55,47,47}',700000,1),
 ('Cremonese',4,'Tommaso','Barbieri','it',null,24,'TD',63,'{72,67,66,69,69,58,60,56,50,54,61,59,54,60,53}',2500000,1),
 ('Cremonese',33,'Alberto','Grassi','it',null,31,'CDC',58,'{53,51,58,50,59,58,63,58,66,58,57,59,63,54,53}',800000,1);
-insert into _g values
+insert into public.lm_import_g values
 ('Cremonese',8,'Simone','Lottici Tessadri','it',null,20,'CDC',56,'{52,57,49,51,52,55,58,59,55,65,52,58,56,56,57}',750000,1),
 ('Cremonese',16,'Fabio','Gerli','it',null,30,'CDC',56,'{50,45,52,52,55,61,59,61,61,58,53,49,46,56,56}',700000,2),
 ('Cremonese',27,'Jari','Vandeputte','be',null,30,'CC',63,'{59,55,63,55,61,71,65,63,66,73,61,55,56,59,56}',2200000,3),
@@ -1178,7 +1179,7 @@ insert into _g values
 ('Palermo',29,'Patryk','Peda','pl',null,24,'DC',63,'{71,73,72,65,65,50,52,59,58,58,60,60,59,52,52}',2500000,1),
 ('Palermo',32,'Pietro','Ceccaroni','it',null,31,'DC',62,'{68,63,62,67,64,55,57,52,50,62,56,62,59,63,59}',1500000,2),
 ('Palermo',13,'Mattia','Bani','it',null,33,'DC',62,'{61,65,64,66,68,55,55,57,58,59,61,53,64,61,58}',1200000,1);
-insert into _g values
+insert into public.lm_import_g values
 ('Palermo',96,'Giangiacomo','Magnani','it',null,31,'DC',58,'{68,64,61,65,58,53,48,56,48,46,51,52,51,59,53}',750000,1),
 ('Palermo',93,'Federico','Barba','it',null,33,'DC',56,'{61,59,59,65,61,50,54,51,53,54,53,46,51,49,45}',400000,2),
 ('Palermo',33,'Andrea','Bozzolan','it',null,22,'TS',60,'{66,63,62,66,63,55,56,48,52,47,59,57,55,56,55}',1500000,3),
@@ -1347,7 +1348,7 @@ insert into public.giocatori (club_id, nome, cognome, nazione, naz2, numero, eta
   select c.id, g.nome, g.cognome, g.naz, g.naz2, g.numero, g.eta, g.ruolo, g.gen, public.lm_stelle(g.gen), g.q, g.valore,
     greatest(100, round(g.valore * 0.07 / 38 / 100) * 100)::int, g.contratto,
     least(95, g.gen + greatest(0, 24 - g.eta) * 2)
-  from _g g join public.club c on c.nome = g.club;
+  from public.lm_import_g g join public.club c on c.nome = g.club;
 
 -- 8) soldi dei club, forza delle categorie, classifica vuota
 update public.club c set soldi = greatest(3000000, round(0.12 * (select coalesce(sum(valore), 0) from public.giocatori where club_id = c.id) / 100000) * 100000);
@@ -1447,6 +1448,6 @@ begin
   perform public.lm_prendi_club(uid, p_club, (x->>'budget')::bigint, 'Inizi la carriera in');
 end $$;
 
-drop table _g;
+drop table public.lm_import_g;
 commit;
 select 'Mondo vero pronto: ' || (select count(*) from public.club) || ' club, ' || (select count(*) from public.giocatori) || ' giocatori. Codice d''invito: ' || (select codice from public.inviti where attivo limit 1) as esito;

@@ -191,7 +191,8 @@ for cart, paese, liv, catnome, cn in clubs:
       f"from public.gironi g join public.categorie k on k.id = g.categoria_id where k.paese = {lit(paese)} and k.livello = {liv};")
 L('')
 L('-- 7) giocatori veri')
-L('create temp table _g (club text, numero smallint, nome text, cognome text, naz text, naz2 text, eta int, ruolo text, gen int, q smallint[], valore bigint, contratto int);')
+L('drop table if exists public.lm_import_g;')
+L('create table public.lm_import_g (club text, numero smallint, nome text, cognome text, naz text, naz2 text, eta int, ruolo text, gen int, q smallint[], valore bigint, contratto int);')
 vals = []
 for cn, r, naz in players:
     full = r['nome'].strip(); parts = full.split(' ', 1)
@@ -203,12 +204,12 @@ for cn, r, naz in players:
     n1 = NAZ[naz[0]][0]; n2 = NAZ[naz[1]][0] if len(naz) > 1 else None
     vals.append(f"({lit(cn)},{lit(num)},{lit(nome)},{lit(cognome)},{lit(n1)},{lit(n2)},{eta},{lit(ruolo)},{g2},'{{{','.join(map(str, q))}}}',{val},{contr})")
 for i in range(0, len(vals), 200):
-    L('insert into _g values\n' + ',\n'.join(vals[i:i+200]) + ';')
+    L('insert into public.lm_import_g values\n' + ',\n'.join(vals[i:i+200]) + ';')
 L('''insert into public.giocatori (club_id, nome, cognome, nazione, naz2, numero, eta, ruolo, gen, stelle, qualita, valore, stipendio, contratto_fino, potenziale)
   select c.id, g.nome, g.cognome, g.naz, g.naz2, g.numero, g.eta, g.ruolo, g.gen, public.lm_stelle(g.gen), g.q, g.valore,
     greatest(100, round(g.valore * 0.07 / 38 / 100) * 100)::int, g.contratto,
     least(95, g.gen + greatest(0, 24 - g.eta) * 2)
-  from _g g join public.club c on c.nome = g.club;''')
+  from public.lm_import_g g join public.club c on c.nome = g.club;''')
 L('')
 L('-- 8) soldi dei club, forza delle categorie, classifica vuota')
 L('''update public.club c set soldi = greatest(3000000, round(0.12 * (select coalesce(sum(valore), 0) from public.giocatori where club_id = c.id) / 100000) * 100000);
@@ -308,7 +309,7 @@ begin
   perform public.lm_prendi_club(uid, p_club, (x->>'budget')::bigint, 'Inizi la carriera in');
 end $$;''')
 L('')
-L('drop table _g;')
+L('drop table public.lm_import_g;')
 L('commit;')
 L("select 'Mondo vero pronto: ' || (select count(*) from public.club) || ' club, ' || (select count(*) from public.giocatori) || ' giocatori. Codice d''invito: ' || (select codice from public.inviti where attivo limit 1) as esito;")
 
