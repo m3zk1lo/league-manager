@@ -162,6 +162,7 @@ function playAI(dt){const bxs=ball.x;
   if(opts.length&&(R()<.7||od<3||near)){const to=opts[0];pass(h,to,d2(h.x,h.y,to.x,to.y)>25);say(`${h.name} passa a ${to.name}`)}else say(`${h.name} avanza palla al piede`)}}
 function moveAll(dt){if(!SP){REF.tx=ball.x+(ball.x<52.5?7:-7);REF.ty=cl(ball.y+9,6,62)}REF.whistle=Math.max(0,REF.whistle-dt);
  AS[0].tx=cl(Math.min(...mates(0).filter(p=>p.i).map(p=>p.x)),3,52);AS[1].tx=cl(Math.max(...mates(1).filter(p=>p.i).map(p=>p.x)),53,102);
+ const rc=ball.pend;if(rc&&!rc.out){rc.tx=ball.x;rc.ty=ball.y} // chi aspetta il passaggio va sulla palla
  for(const p of [...live(),REF,...AS]){const dx=p.tx-p.x,dy=p.ty-p.y,dd=Math.hypot(dx,dy);const top=(p===ball.own?p.sp*.82:p.sp)*(dd<3?dd/3:1);let wx=dd>.05?dx/dd*top:0,wy=dd>.05?dy/dd*top:0;p.vx=p.vx||0;p.vy=p.vy||0;const ax=wx-p.vx,ay=wy-p.vy,am=Math.hypot(ax,ay),A=14*dt;if(am>A){p.vx+=ax/am*A;p.vy+=ay/am*A}else{p.vx=wx;p.vy=wy}const m=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.ph+=m*dt*1.9;if(Math.abs(p.vx)>.2)p.face=p.vx<0?-1:1;p.mv=m>.4}}
 function moveBall(dt){const h=ball.own;if(h){const gk=h.i===0,tx=h.x+dirOf(h.t)*(gk?.35:.7),ty=h.y+(gk?.05:.3),tz=gk?1.05:0,k=Math.min(1,dt*10);ball.x+=(tx-ball.x)*k;ball.y+=(ty-ball.y)*k;ball.z+=(tz-ball.z)*k;return}
  const f=ball.fly;if(f){f.t+=dt;const k=Math.min(1,f.t/f.dur);ball.x=f.fx+(f.tx-f.fx)*k;ball.y=f.fy+(f.ty-f.fy)*k;ball.z=f.z0+(f.z1-f.z0)*k+4*f.h*k*(1-k);
