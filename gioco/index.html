@@ -93,6 +93,26 @@ body{background:radial-gradient(120% 50% at 50% 0%,#12305a 0%,#07101f 55%,#050a1
 .mgr{display:inline-flex;align-items:center;gap:3px;background:#2b6cff22;color:#8fb4ff;border:1px solid #2b6cff66;border-radius:10px;padding:0 6px;font-size:10.5px;font-weight:700;white-space:nowrap;vertical-align:1px}
 .mgr.on::before{content:"";width:6px;height:6px;border-radius:50%;background:#39ff9a;box-shadow:0 0 6px #39ff9a}
 tr.vero td:first-child{box-shadow:inset 3px 0 #4f8cff}tr.vero{background:linear-gradient(90deg,#2b6cff14,transparent 70%)}
+.tcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:5px;height:max(340px,calc(100dvh - 370px));margin-bottom:6px}
+.tcols.fin{height:420px}
+.tcol{background:#0f1d36;border:1px solid #1d3359;border-radius:12px;overflow-y:auto;min-height:0}
+.tfeed{padding:5px}
+.tp{padding:4px 6px;border-bottom:1px solid #16284a;min-height:34px}
+.tp .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:12px}
+.tp small{color:#8aa0c2;font-weight:700;font-size:9px;margin-right:3px}
+.tp .m{font-size:11px;line-height:1.3;color:#8aa0c2;white-space:nowrap;overflow:hidden}
+.tp .f{height:3px;background:#24406b;border-radius:2px;margin-top:2px}.tp .f u{display:block;height:3px;border-radius:2px}
+.tcol.dx .tp{text-align:right}.tcol.dx small{margin:0 0 0 3px}
+.tp.lit{background:#173a5c}.tp.off .n{color:#5c7096;text-decoration:line-through}
+.tusc{font-size:9px;color:#8aa0c2;font-weight:800;text-transform:uppercase;padding:5px 6px 2px}
+.te{background:#142849;border-radius:9px;padding:6px 7px;margin-bottom:5px;font-size:12px;line-height:1.35}
+.te i{font-style:normal;color:#8aa0c2;font-size:10px;display:block}
+.te.tgol{background:#13a86b;font-weight:800}.te.tgol i{color:#d9ffe9}
+.te.tgia{border-left:3px solid #f5c518}.te.tros{border-left:3px solid #ff5c5c}.te.tinf{border-left:3px solid #ff8a3d}
+.tbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.tbar button{border:0;border-radius:10px;padding:8px 0;font-size:11px;font-weight:700;background:#142849;color:#fff;font-family:inherit;cursor:pointer}
+.tbar button span{display:block;font-size:17px}.tbar button:disabled{opacity:.4}.tbar button.on{background:#13a86b;opacity:1}
+.tmale{background:#3a2210;border:1px solid #ff8a3d;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;cursor:pointer}
 </style><link rel="manifest" href="manifest.webmanifest">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'/gioco/'}).catch(()=>{}))</script>
 </head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
@@ -1284,8 +1304,8 @@ async function partita(id){stopLive();frame(`<div class="load">Carico la partita
  liveT=setInterval(()=>{if(!document.hidden)aggiornaLive()},4000);drawT=setInterval(()=>disegnaLive(),1000)}catch(x){toast(errMsg(x),1)}}
 async function aggiornaLive(first){const p=L.p;const mn=minutoP(p);
  if(mn>=0&&(first||p.stato!=='finita')){
-  if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,ruolo,gen,fiato').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
-  const full=first||!L.full||L.fullFor!==p.id||Date.now()-L.full>60000;let q=sb.from('eventi').select('*').eq('partita_id',p.id);if(!full&&L.maxId!=null)q=q.gt('id',L.maxId);const e=await q.order('minuto').order('id');if(!e.error){const D=full?e.data:L.ev.concat(e.data).sort((a,b)=>a.minuto-b.minuto||a.id-b.id);if(full){L.full=Date.now();L.fullFor=p.id}const mx=Math.max(0,...D.map(x=>x.id));let nuovi=[];if(L.maxId==null)L.maxId=mx;else{nuovi=D.filter(x=>x.id>L.maxId).sort((a,b)=>a.minuto-b.minuto||a.id-b.id);if(L.cvFor===p.id)nuovi.forEach(x=>{if(x.tipo==='cambio')x._nome=L.gi?.[x.giocatore_id]?.cognome;CV.event(x)});L.maxId=Math.max(L.maxId,mx)}setTimeout(()=>{if(window.DV&&L.p&&L.p.id===p.id)nuovi.forEach(x=>{try{DV.evento(x,dvCtx())}catch(err){console.warn(err)}})},0);const nG=D.filter(x=>x.tipo==='gol').length;if(!first&&nG>L.ev.filter(x=>x.tipo==='gol').length)L.goal=Date.now();L.ev=D}
+  if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,ruolo,gen,stelle,fiato,ruolo_nuovo,ruolo_fatti,ruolo_serve').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
+  const full=first||!L.full||L.fullFor!==p.id||Date.now()-L.full>60000;let q=sb.from('eventi').select('*').eq('partita_id',p.id);if(!full&&L.maxId!=null)q=q.gt('id',L.maxId);const e=await q.order('minuto').order('id');if(!e.error){const D=full?e.data:L.ev.concat(e.data).sort((a,b)=>a.minuto-b.minuto||a.id-b.id);if(full){L.full=Date.now();L.fullFor=p.id}const mx=Math.max(0,...D.map(x=>x.id));let nuovi=[];if(L.maxId==null)L.maxId=mx;else{nuovi=D.filter(x=>x.id>L.maxId).sort((a,b)=>a.minuto-b.minuto||a.id-b.id);if(L.cvFor===p.id)nuovi.forEach(x=>{if(x.tipo==='cambio')x._nome=L.gi?.[x.giocatore_id]?.cognome;CV.event(x)});L.maxId=Math.max(L.maxId,mx)}setTimeout(()=>{if(window.DV&&L.p&&L.p.id===p.id)nuovi.forEach(x=>{try{DV.evento(x,dvCtx())}catch(err){console.warn(err)}})},0);const nG=D.filter(x=>x.tipo==='gol').length;const male=nuovi.find(x=>x.tipo==='infortunio'&&x.club_id===S.club?.id);if(male)setTimeout(()=>{if(L.p&&L.p.id===p.id&&infortunati().includes(male.giocatore_id)&&cambiUsati()<5)cambioEntra(male.giocatore_id)},300);if(!first&&nG>L.ev.filter(x=>x.tipo==='gol').length)L.goal=Date.now();L.ev=D}
   if(p.stato!=='finita'&&!first){const r=await sb.from('partite').select('*').eq('id',p.id).single();if(!r.error)L.p=r.data}
   if(L.p.stato==='finita'&&!L.tab_){const t=await sb.from('tabellino').select('*').eq('partita_id',p.id);L.tab_=t.data||[]}}
  if(L.p.stato==='finita')clearInterval(liveT);
@@ -1297,22 +1317,9 @@ function disegnaLive(){if(!L.p)return;const EV=L.ev.filter(visto),p=L.p,c=S.cm[p
  const last=L.ev[L.ev.length-1];const goalOn=Date.now()-L.goal<3500;
  let body='';
  if(mn<0&&!fin){body=`<div class="card sub" style="text-align:center;padding:24px">La partita inizia ${fmtGiorno(p.inizio)} alle <b style="color:#fff">${fmtOra(p.inizio)}</b>.<br>Le formazioni si vedono dal fischio d'inizio.<br><br></div>${(p.casa===S.club.id||p.trasferta===S.club.id)?'<button class="btn" onclick="prepartita()">Prepartita: formazione e tattica</button>':''}`}
- else{const ov=(t,sub)=>`<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#000a;border-radius:12px;font-size:22px;font-weight:800">${t}${sub?`<br><span style="font-size:13px;font-weight:600">${sub}</span>`:''}</div>`;
-  const mom=(()=>{let a=0,b=0;EV.filter(e=>e.minuto>=mn-10).forEach(e=>{const w=e.tipo==='gol'?3:e.tipo==='occasione'?1.5:e.tipo==='fuorigioco'?.5:0;if(e.club_id===p.casa)a+=w;else if(e.club_id===p.trasferta)b+=w});return Math.round(50+(a-b)/(a+b+4)*40)})();
-  const tk=EV.slice(-4).reverse();
-  const field=fin?'':`<div id="cvslot" data-keep style="display:none"></div>`;
-  body=field+alto(p,EV,mn,fin,pz)}
- setTimeout(campoVivo,0);
+ else body=telecronaca(p,EV,mn,fin,pz);
  morph(document.getElementById('app'),topBar()+`<div class="pg"><div class="hd"><button class="bk" onclick="stopLive();go(S.tab==='cup'?'cup':'home')">‹</button><div class="sub">${esc(etichettaP(p))}${p.neutro?' · campo neutro':''}</div></div>
  <div class="sc"><div class="r"><div class="t">${clubCrest(c,40)}<div>${esc(c.nome)}</div></div><div style="text-align:center"><div class="res">${mn<0&&!fin?'– : –':gh+' - '+ga}</div><div style="font-size:12px;font-weight:700;color:${fin?'#8aa0c2':'#39ff9a'}">${stato}</div>${fin&&p.rig_casa!=null?`<div class="sub" style="font-size:11px">rigori ${p.rig_casa}-${p.rig_trasferta}</div>`:''}</div><div class="t">${clubCrest(t,40)}<div>${esc(t.nome)}</div></div></div></div>${body}</div>`+nav())}
-function campoVivo(){const p=L.p;if(!p||!window.CV)return;const slot=document.getElementById('cvslot');const fin=p.stato==='finita',mn=minutoP(p);
- if(!slot||fin||mn<0){if(L.cvFor&&(fin||!slot)){CV.stop();L.cvFor=null}return}
- if(L.cvFor!==p.id){const fc=L.form[p.casa],ft=L.form[p.trasferta];if(!fc||!ft||!L.gi)return;
-  const rossi=L.ev.filter(e=>e.tipo==='rosso').map(e=>e.giocatore_id);
-  const team=(f,cid)=>{const g=inCampo(f),c=S.cm[cid]||{};const fo=posDi(g.modulo,g.modulo===f.modulo?f.posizioni:null);return {id:cid,name:c.nome||'',c:c.colore1||'#1f4fd6',c2:c.colore2||'#ffffff',players:g.titolari.map((id,i)=>({id,name:L.gi[id]?.cognome||'',num:i+1,pos:[5+(93-fo[i][1])*.73,fo[i][0]*.68],out:rossi.includes(id)}))}};
-  CV.start(slot,{headless:true,teams:[team(fc,p.casa),team(ft,p.trasferta)]});L.cvFor=p.id}
- else if(CV.el()&&CV.el().parentNode!==slot){slot.appendChild(CV.el());CV.resize()}
- const pz=pausaOra(p);CV.pause(!!pz||mn===45.5||mn>90)}
 function campo(p,last,goalOn){const big=goalOn||(last&&last.tipo==='gol');const side=Math.random()<.5?0:1,n=2+Math.floor(Math.random()*3);const pts=[[side?60:40,20+Math.random()*60]];
  for(let i=1;i<n;i++){const l=pts[i-1][0];pts.push([side?Math.max(12,l-(8+Math.random()*14)):Math.min(88,l+(8+Math.random()*14)),15+Math.random()*70])}
  const path=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' '),col=side?'#7da0ff':'#ff8a8a',dot=side?S.cm[p.trasferta].colore1:S.cm[p.casa].colore1;
@@ -1337,49 +1344,28 @@ function dvCtx(){const p=L.p,fm=cid=>L.form[cid]?inCampo(L.form[cid]):null;
   compagni:(cid,id)=>{const f=fm(cid);if(!f)return null;const o=f.titolari.filter(x=>x!==id&&f.ruoli[f.titolari.indexOf(x)]!=='POR');return o.slice(0,2).map(x=>[x,f.titolari.indexOf(x)+1])}}}
 function capitanoDi(f){let b=null;f.titolari.forEach((id,i)=>{if(f.ruoli[i]==='POR')return;const g=L.gi?.[id];if(g&&(!b||g.gen>L.gi[b].gen))b=id});return b}
 // ---------- partita dall'alto (come nella prova): campo a sinistra, comandi a destra ----------
-function alto(p,EV,mn,fin,pz){const mio=S.club&&(p.casa===S.club.id||p.trasferta===S.club.id)?S.club.id:null,puo=mio&&!fin&&mn>=0&&mn<89;
- const tabs=[['cr','📣 Cronaca']].concat(puo?[['ca','🔁 Cambi'],['mo','📋 Modulo']]:[]).concat([['st','📊 Numeri']]).concat(fin?[['pg','⭐ Pagelle']]:[]);
- if(!tabs.some(t=>t[0]===L.tab))L.tab='cr';
- let pane='';
- if(L.tab==='cr')pane=EV.slice().reverse().map(e=>`<div style="border-bottom:1px solid #1d3359;padding:4px 0;font-size:12px;${e.tipo==='gol'?'color:#39ff9a;font-weight:700':''}"><span class="sub">${e.minuto}'</span> ${e.tipo==='gol'&&!(e.dati&&e.dati.abilita)?'⚽ ':''}${esc(e.testo)}${abBadge(e)}</div>`).join('')||'<div class="sub">Si comincia…</div>';
- if(L.tab==='ca'){const f=mioForm(),usati=L.ev.filter(e=>e.tipo==='cambio'&&e.club_id===mio).length,rossi=L.ev.filter(e=>e.tipo==='rosso').map(e=>e.giocatore_id);
-  pane=`<div class="sub" style="font-size:11px;margin-bottom:4px">Cambi rimasti: ${5-usati}. Tocca chi esce.</div>`+(f?f.titolari.map((id,i)=>{const g=L.gi?.[id];if(!g||rossi.includes(id))return '';const fi=fiatoLive(id,p);return `<div ${usati<5?`onclick="cambioEntra(${id})"`:''} style="display:flex;gap:5px;align-items:center;background:#16294a;border-radius:8px;padding:6px 5px;margin-bottom:3px;cursor:pointer"><b style="width:16px;text-align:right">${i+1}</b><span style="flex:1;min-width:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.cognome)}</span><em style="font-style:normal;font-size:10px;color:${fcol(fi)}">${fi}%</em></div>`}).join(''):'')}
- if(L.tab==='mo'){const f=mioForm(),pauseR=3-(p.pause||[]).filter(x=>x.club===mio).length;
-  pane=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${Object.keys(FORMS).map(k=>`<button class="btn s ${f?.modulo===k?'':'g'}" style="margin:0;padding:7px 2px" onclick="cmd('modulo',{modulo:'${k}'})">${k}</button>`).join('')}</div>`+
-  [['Mentalità','mentalita',['Difendi','Normale','Attacca']],['Passaggi','passaggi',['Corti','Misti','Lunghi']],['Pressing','pressing',['Basso','Medio','Alto']]].map(([n,k,o])=>`<div class="sub" style="font-size:11px;margin:8px 0 3px">${n}</div><div style="display:flex;gap:3px">${o.map((t,i)=>`<button class="btn s g" style="margin:0;padding:6px 0;font-size:10px;flex:1;min-width:0" onclick="cmd('tattica',{${k}:${i}})">${t}</button>`).join('')}</div>`).join('')+
-  `<button class="btn s g" style="width:100%;margin-top:8px" onclick="liveUrla()">📣 Urla</button><button class="btn s g" style="width:100%;margin-top:4px" ${pauseR<=0||pz?'disabled':''} onclick="cmd('pausa')">⏸ Pausa (${pauseR})</button>`}
- if(L.tab==='st')pane=statistiche(p);
- if(L.tab==='pg')pane='<div class="sub" style="font-size:12px">I voti sono qui sotto.</div>';
- setTimeout(disegnaAlto,0);
- return `<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:8px"><div style="width:60%;flex:none"><canvas id="topcv" data-keep="${p.id}" width="680" height="1050" style="display:block;width:100%;border-radius:10px"></canvas></div>
- <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${tabs.map(([k,n])=>`<button class="btn s ${L.tab===k?'':'g'}" style="margin:0;padding:6px 0;font-size:11px" onclick="L.tab='${k}';disegnaLive()">${n}</button>`).join('')}</div>
- <div class="card" style="flex:1;margin:0;padding:7px;overflow-y:auto;height:0;min-height:120px">${pane}</div></div></div>${L.tab==='pg'?pagelle(p):''}`}
-let altoRaf=0,altoScia=[],altoId=0;
-function disegnaAlto(){cancelAnimationFrame(altoRaf);if(altoId!==L.p.id){altoId=L.p.id;altoScia=[]}const giro=()=>{const cv=document.getElementById('topcv'),p=L.p;if(!cv||!p||+cv.dataset.keep!==p.id)return;try{quadro(cv,p)}catch(x){console.warn(x)}altoRaf=requestAnimationFrame(giro)};giro()}
-function quadro(cv,p){const g=cv.getContext('2d'),W=680,H=1050,K=10,fin=p.stato==='finita';
- for(let i=0;i<10;i++){g.fillStyle=i%2?'#0f6a3e':'#0d5f37';g.fillRect(0,i*H/10,W,H/10+1)}
- g.strokeStyle='#ffffffaa';g.lineWidth=3;const re=(x,y,w,h)=>g.strokeRect(x*K,y*K,w*K,h*K);re(0,0,68,105);re(13.8,0,40.4,16.5);re(13.8,88.5,40.4,16.5);re(24.8,0,18.4,5.5);re(24.8,99.5,18.4,5.5);
- g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,91,0,7);g.stroke();
- let fc=L.form[p.casa],ft=L.form[p.trasferta];if(!fc||!ft)return;
- const F=[fc,ft].map(f=>{const c=inCampo(f);return {...c,pos:posDi(c.modulo,c.modulo===f.modulo?f.posizioni:null)}});
- const gira=S.club&&p.trasferta===S.club.id,mia=gira?1:0;            // la mia squadra sta sempre in basso
- const XY=(x,y)=>gira?[(68-y)*K,x*K]:[y*K,(105-x)*K];
- let st=null;try{if(!fin&&window.CV&&CV.running()&&L.cvFor===p.id)st=CV.state()}catch(e){}
- const rossi=L.ev.filter(e=>e.tipo==='rosso').map(e=>e.giocatore_id),gialli=L.ev.filter(e=>e.tipo==='giallo').map(e=>e.giocatore_id);
- const punti=[];
- F.forEach((f,t)=>f.titolari.forEach((id,i)=>{const q=f.pos[i],bx=5+(93-q[1])*.73,by=q[0]*.68,ax=t?105-bx:bx,ay=t?68-by:by;
-  const d=st&&st.P[t*11+i];if(d){d.bx=ax;d.by=ay;if(d.id!==id)d.id=id}
-  if(!rossi.includes(id))punti.push({t,i,id,x:d?d.x:ax,y:d?d.y:ay})}));
- const own=st&&(st.ball.own||st.ball.pend);
- for(const q of punti){const me=q.t===mia,[x,y]=XY(q.x,q.y),por=q.i===0;
-  g.beginPath();g.ellipse(x+3,y+6,22,19,0,0,7);g.fillStyle='#0004';g.fill();
-  g.beginPath();g.arc(x,y,22,0,7);g.fillStyle=por?(me?'#ffd34d':'#c98bff'):me?'#39ff9a':'#ff5a5a';g.fill();
-  if(own&&own.id===q.id){g.beginPath();g.arc(x,y,31,0,7);g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}
-  g.fillStyle='#04130a';g.font='bold 23px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.i+1,x,y+1);
-  if(gialli.includes(q.id)){g.fillStyle='#ffd400';g.fillRect(x+13,y-31,12,17)}
-  if(me&&S.club&&(p.casa===S.club.id||p.trasferta===S.club.id)){const fi=fiatoLive(q.id,p);g.fillStyle='#000c';g.fillRect(x-32,y+27,64,17);g.fillStyle=fcol(fi);g.fillRect(x-29,y+30,58*fi/100,11)}}
- const b=st?st.ball:{x:52.5,y:34},[bx,by]=XY(b.x,b.y);if(st){altoScia.push([bx,by]);if(altoScia.length>12)altoScia.shift();altoScia.forEach((q,i)=>{g.beginPath();g.arc(q[0],q[1],i/2,0,7);g.fillStyle='rgba(255,255,255,'+i/30+')';g.fill()})}
- g.beginPath();g.arc(bx,by-(b.z||0)*4,10,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#000';g.lineWidth=2;g.stroke()}
+// la diretta: le due squadre ai lati, la telecronaca al centro
+const ruoliG=g=>[g.ruolo].concat(imparato(g)?[g.ruolo_nuovo]:[]);
+const mioClub=p=>S.club&&(p.casa===S.club.id||p.trasferta===S.club.id)?S.club.id:null;
+function infortunati(){const f=mioForm();if(!f)return [];return L.ev.filter(e=>e.tipo==='infortunio'&&f.titolari.includes(e.giocatore_id)).map(e=>e.giocatore_id)}
+const cambiUsati=()=>L.ev.filter(e=>e.tipo==='cambio'&&e.club_id===S.club.id).length;
+function colonna(p,EV,cid,destra,mio,puo){const f0=L.form[cid];if(!f0||!L.gi)return '';const f=inCampo(f0),ult=[...EV].reverse().find(e=>e.giocatore_id);
+ const riga=(id,ruolo,fuori)=>{const g=L.gi[id];if(!g)return '';const n=t=>EV.filter(e=>e.tipo===t&&e.giocatore_id===id).length;
+  const rosso=n('rosso'),ent=EV.find(e=>e.tipo==='cambio'&&e.giocatore_id===id),
+  m='⚽'.repeat(n('gol'))+' 👟'.repeat(EV.filter(e=>e.tipo==='gol'&&e.assist_id===id).length)+(rosso?' 🟥':n('giallo')?' 🟨':'')+(n('infortunio')?' 🚑':'')+(ent?` 🔼${ent.minuto}'`:'')+(fuori?` 🔽${fuori}'`:'');
+  const sm=`<small>${ruolo}</small>`,nome=esc(g.cognome),tocca=puo&&cid===mio&&!fuori&&!rosso,fi=cid===mio&&!fuori&&!rosso?fiatoLive(id,p):null;
+  return `<div class="tp${fuori||rosso?' off':''}${ult&&ult.giocatore_id===id&&!fuori?' lit':''}" ${tocca?`onclick="cambioEntra(${id})" style="cursor:pointer"`:''}><div class="n">${destra?nome+sm:sm+nome}</div><div class="m">${m}</div>${fi!=null?`<div class="f"><u style="width:${fi}%;background:${fcol(fi)}"></u></div>`:''}</div>`};
+ const usciti=EV.filter(e=>e.tipo==='cambio'&&e.club_id===cid);
+ return f.titolari.map((id,i)=>riga(id,f.ruoli[i])).join('')+(usciti.length?'<div class="tusc">Usciti</div>'+usciti.map(e=>riga(e.assist_id,L.gi[e.assist_id]?.ruolo||'',e.minuto)).join(''):'')}
+function telecronaca(p,EV,mn,fin,pz){const mio=mioClub(p),puo=!!mio&&!fin&&mn>=0&&mn<89&&!!L.form[mio];
+ const cls={gol:'tgol',giallo:'tgia',rosso:'tros',infortunio:'tinf'};
+ const testi=EV.slice().reverse().map(e=>`<div class="te ${cls[e.tipo]||''}"><i>${e.minuto}'</i>${e.tipo==='gol'&&!(e.dati&&e.dati.abilita)?'⚽ ':''}${esc(e.testo)}${abBadge(e)}</div>`).join('')||'<div class="sub">Si comincia…</div>';
+ let avviso='',tasti='';
+ if(puo){const usati=cambiUsati(),male=usati<5?infortunati():[],pause=3-(p.pause||[]).filter(x=>x.club===mio).length;
+  avviso=male.map(id=>`<div class="tmale" onclick="cambioEntra(${id})">🚑 ${esc(L.gi?.[id]?.cognome||'')} si è fatto male: tocca qui per sostituirlo, se no ci pensa il vice.</div>`).join('');
+  const t=(fn,ic,nome,off,on)=>`<button class="${on?'on':''}" ${off?'disabled':''} onclick="${fn}"><span>${ic}</span>${nome}</button>`;
+  tasti=`<div class="tbar">${t('cambioEsce()','🔁','Cambi '+(5-usati),usati>=5)}${t('liveModulo()','📋',esc(mioForm().modulo))}${t('liveTattica()','🎯','Tattiche')}${t('liveUrla()','📣','Urla')}${t("cmd('pausa')",pz?'⏳':'⏸',pz?pz.resta+'s':'Pausa '+pause,!!pz||pause<=0,!!pz)}</div>`}
+ return `${avviso}<div class="tcols${fin?' fin':''}"><div class="tcol">${colonna(p,EV,p.casa,false,mio,puo)}</div><div class="tcol tfeed">${testi}</div><div class="tcol dx">${colonna(p,EV,p.trasferta,true,mio,puo)}</div></div>${tasti}${fin?statistiche(p)+pagelle(p):''}`}
 function statistiche(p){const cnt=(t,c)=>L.ev.filter(e=>(t?e.tipo===t:['gol','occasione'].includes(e.tipo))&&e.club_id===c).length;const s=p.statistiche;
  const R=s?[['Possesso palla',s.possesso[0]+'%',s.possesso[1]+'%'],['Tiri',s.tiri[0],s.tiri[1]],['Tiri in porta',s.in_porta[0],s.in_porta[1]],['Calci d\'angolo',s.angoli[0],s.angoli[1]],['Falli',s.falli[0],s.falli[1]],['Ammoniti',s.ammoniti[0],s.ammoniti[1]]]:[['Occasioni',cnt(null,p.casa),cnt(null,p.trasferta)],['Gol',cnt('gol',p.casa),cnt('gol',p.trasferta)],['Ammoniti',cnt('giallo',p.casa),cnt('giallo',p.trasferta)],['Espulsi',cnt('rosso',p.casa),cnt('rosso',p.trasferta)]];
  return `<div class="card">${R.map(([n,a,b])=>`<div class="row"><b>${a}</b><span class="sub">${n}</span><b>${b}</b></div>`).join('')}</div>${s?'':'<div class="sub" style="text-align:center;font-size:12px">Le statistiche complete arrivano a fine partita.</div>'}`}
@@ -1389,15 +1375,21 @@ function pagelle(p){const T=L.tab_||[];const col=c=>T.filter(x=>x.club_id===c).s
 async function cmd(tipo,dati={}){closeSh();const {data,error}=await sb.rpc('lm_comando',{p_partita:L.p.id,p_tipo:tipo,p_dati:dati});if(error)return toast(errMsg(error),1);toast('✅ '+data);
  const r=await sb.from('partite').select('*').eq('id',L.p.id).single();if(!r.error)L.p=r.data;const e=await sb.from('eventi').select('*').eq('partita_id',L.p.id).order('minuto').order('id');if(!e.error)L.ev=e.data;disegnaLive()}
 function mioForm(){const f=L.form[S.club.id];return f?inCampo(f):null}
-function cambioEsce(){const f=mioForm();if(!f)return;const espulsi=L.ev.filter(e=>e.tipo==='rosso').map(e=>e.giocatore_id);
- sheet(`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Chi esce?</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div>${f.titolari.map((id,i)=>{const g=L.gi?.[id];if(!g||espulsi.includes(id))return '';return `<div class="row" style="cursor:pointer" onclick="cambioEntra(${id})"><span>${rb(f.ruoli[i])} ${esc(g.cognome)}</span><span class="rt ${vcls(votoLive(id))}">${votoLive(id).toFixed(1).replace('.',',')}</span></div>`}).join('')}`)}
-function cambioEntra(esce){const f=mioForm();if(!f)return;const i=f.titolari.indexOf(esce);if(i<0)return;const slot=f.ruoli[i];const usati=L.ev.filter(e=>e.tipo==='cambio'&&e.club_id===S.club.id).map(e=>e.giocatore_id);
- const pan=L.form[S.club.id].panchina.filter(id=>!usati.includes(id)&&!f.titolari.includes(id)).map(id=>L.gi?.[id]).filter(Boolean).sort((a,b)=>(GR(b.ruolo)===GR(slot))-(GR(a.ruolo)===GR(slot))||b.gen-a.gen);
- const g=L.gi?.[esce];sheet(`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Al posto di ${esc(g?.cognome||'')} · ${slot}</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div><div class="sub" style="font-size:12px;margin:4px 0 8px">Prima chi gioca nello stesso reparto.</div>
- ${pan.length?pan.map(x=>`<div class="pc" onclick="cmd('cambio',{esce:${esce},entra:${x.id}})"><div class="gen">${stN(x)}<small style="font-size:.6em">★</small></div><div style="flex:1"><b>${esc(x.cognome)}</b> ${rb(x.ruolo)}</div>${GR(x.ruolo)===GR(slot)?'<span style="color:#39ff9a;font-size:11px">stesso reparto</span>':''}</div>`).join(''):'<div class="sub">Nessuno in panchina.</div>'}`)}
-function liveModulo(){sheet(`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Modulo e tattica</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div><div class="sub" style="font-size:12px;margin:4px 0 8px">Valgono dal minuto dopo. Tocca per applicare.</div>
- <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${Object.keys(FORMS).map(k=>`<button class="btn s ${mioForm()?.modulo===k?'':'g'}" onclick="cmd('modulo',{modulo:'${k}'})">${k}</button>`).join('')}</div>
- ${[['Mentalità','mentalita',['Difensiva','Normale','Offensiva']],['Passaggi','passaggi',['Corti','Misti','Lunghi']],['Pressing','pressing',['Basso','Normale','Alto']]].map(([n,k,o])=>`<div style="margin-top:12px"><b style="font-size:13px">${n}</b><div class="seg">${o.map((t,i)=>`<button onclick="cmd('tattica',{${k}:${i}})">${t}</button>`).join('')}</div></div>`).join('')}`)}
+const testaSh=t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:16px">${t}</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div>`;
+function cambioEsce(){const f=mioForm();if(!f)return;const espulsi=L.ev.filter(e=>e.tipo==='rosso').map(e=>e.giocatore_id),male=infortunati();
+ sheet(testaSh('Chi esce?')+f.titolari.map((id,i)=>{const g=L.gi?.[id];if(!g||espulsi.includes(id))return '';const fi=fiatoLive(id,L.p);return `<div class="row" style="cursor:pointer" onclick="cambioEntra(${id})"><span>${rb(f.ruoli[i])} ${esc(g.cognome)}${male.includes(id)?' 🚑':''}</span><span style="color:${fcol(fi)}">${fi}%</span></div>`}).join(''))}
+// prima chi fa quel ruolo (anche come secondo ruolo), poi gli altri; in porta solo portieri
+function cambioEntra(esce){const f=mioForm();if(!f)return;const i=f.titolari.indexOf(esce);if(i<0)return;const slot=f.ruoli[i],g=L.gi?.[esce];
+ if(cambiUsati()>=5)return toast('Hai finito i 5 cambi',1);
+ const entrati=L.ev.filter(e=>e.tipo==='cambio'&&e.club_id===S.club.id).map(e=>e.giocatore_id);
+ let pan=L.form[S.club.id].panchina.filter(id=>!entrati.includes(id)&&!f.titolari.includes(id)).map(id=>L.gi?.[id]).filter(Boolean);
+ const giusti=pan.filter(x=>(x.ruolo==='POR')===(slot==='POR'));if(giusti.length)pan=giusti;pan.sort((a,b)=>b.gen-a.gen);
+ const si=pan.filter(x=>ruoliG(x).includes(slot)).sort((a,b)=>(b.ruolo===slot)-(a.ruolo===slot)),no=pan.filter(x=>!ruoliG(x).includes(slot));
+ const voce=x=>`<div class="pc" onclick="cmd('cambio',{esce:${esce},entra:${x.id}})"><div class="gen">${stN(x)}<small style="font-size:.6em">★</small></div><div style="flex:1"><b>${esc(x.cognome)}</b></div><div>${ruoliG(x).map(rb).join(' ')}</div></div>`;
+ const tit=t=>`<div class="sub" style="font-size:11px;font-weight:700;margin:8px 0 4px">${t}</div>`;
+ sheet(testaSh('Al posto di '+esc(g?.cognome||'')+' · '+slot)+tit('Possono fare il '+slot)+(si.map(voce).join('')||'<div class="sub">Nessuno in panchina.</div>')+(no.length?tit('Altri (rendono meno)')+`<div style="opacity:.6">${no.map(voce).join('')}</div>`:''))}
+function liveModulo(){const f=mioForm();if(!f)return;sheet(testaSh('Modulo')+`<div class="sub" style="font-size:12px;margin:4px 0 8px">Vale dal minuto dopo.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${Object.keys(FORMS).map(k=>`<button class="btn s ${f.modulo===k?'':'g'}" onclick="cmd('modulo',{modulo:'${k}'})">${k}</button>`).join('')}</div>`)}
+function liveTattica(){sheet(testaSh('Tattiche')+`<div class="sub" style="font-size:12px;margin:4px 0">Valgono dal minuto dopo. Tocca per applicare.</div>`+[['Mentalità','mentalita',['Difendi','Normale','Attacca']],['Passaggi','passaggi',['Corti','Misti','Lunghi']],['Pressing','pressing',['Basso','Medio','Alto']]].map(([n,k,o])=>`<div style="margin-top:12px"><b style="font-size:13px">${n}</b><div class="seg">${o.map((t,i)=>`<button onclick="cmd('tattica',{${k}:${i}})">${t}</button>`).join('')}</div></div>`).join(''))}
 function liveUrla(){sheet(`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Urla dalla panchina</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div><div class="sub" style="font-size:12px;margin:4px 0 8px">L'effetto dura 5 minuti di gioco.</div>
  ${[['avanti','📣 Avanti tutti!','più occasioni, ma si lascia spazio dietro'],['calma','🧘 Calma, palla a terra','meno falli e cartellini'],['pressing','🔥 Pressing!','più palla, ma più falli'],['chiudi','🛡️ Chiudiamoci','difesa più forte, meno attacco']].map(([k,t,d])=>`<button class="btn g" style="text-align:left;padding:10px 14px" onclick="cmd('urla',{t:'${k}'})">${t}<br><span class="sub" style="font-size:12px;font-weight:500">${d}</span></button>`).join('')}`)}
 // aggiorna solo i pezzi cambiati (i tasti restano fermi e si possono toccare)
