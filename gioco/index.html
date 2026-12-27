@@ -423,7 +423,7 @@ async function mercato(v){if(v)MK.v=v;S.tab='auc';const T=[['cerca','Cerca'],['c
  const attive=(MK.info.trattative||[]).filter(t=>t.stato==='attesa').length;
  let body='';try{body=await ({cerca:pagCerca,corso:pagCorso,mie:pagMie,vendi:pagVendi,svinc:pagSvinc,fasi:pagFasi})[MK.v]()}catch(e){body=`<div class="err">${esc(errMsg(e))}</div>`}
  frame(`<div class="hd"><h1>Mercato</h1><span class="sub" style="margin-left:auto;font-size:12px">posti ${MK.info.posti}/25</span></div>${striscia(MK.info)}<div class="tabs">${T.map(([k,n])=>`<button class="${MK.v===k?'on':''}" onclick="mercato('${k}')">${n}${k==='mie'&&attive?' <span style="background:#39ff9a;color:#04140b;border-radius:9px;padding:0 6px;font-size:11px">'+attive+'</span>':''}${k==='vendi'&&vAtt?' <span style="background:#f5c518;color:#1a1300;border-radius:9px;padding:0 6px;font-size:11px">'+vAtt+'</span>':''}</button>`).join('')}</div>${body}`);if(MK.v==='cerca')cercaM()}
-const rgM=p=>`<div class="row" onclick="apriOfferta(${p.id})" style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center;min-width:0">${rb(p.ruolo)}<span style="min-width:0"><b>${esc((p.nome||'')[0]||'')}. ${esc(p.cognome)}</b> <span class="sub" style="font-size:12px">${p.eta} anni</span><div class="sub" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.club||'')}${p.top?' · 🔒 non in vendita':''}${p.prestito?' · in prestito':''}</div></span></span><span style="text-align:right;flex:none"><div>${stars(p.stelle)}</div><div class="sub" style="font-size:12px">${eur(p.valore)}</div></span></div>`;
+const rgM=p=>`<div class="row" onclick="apriOfferta(${p.id})" style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center;min-width:0">${rb(p.ruolo)}<span style="min-width:0"><b>${esc((p.nome||'')[0]||'')}. ${esc(p.cognome)}</b> <span class="sub" style="font-size:12px">${p.eta} anni</span><div class="sub" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.club||'')}${p.top?' · 🔑 clausola':''}${p.prestito?' · in prestito':''}</div></span></span><span style="text-align:right;flex:none"><div>${stars(p.stelle)}</div><div class="sub" style="font-size:12px">${eur(p.valore)}</div></span></div>`;
 const INP='width:100%;background:#0f1d36;border:1px solid #24406b;border-radius:12px;padding:11px;color:#fff;font:600 15px Inter';
 const campNome=c=>c.paese==='xx'?c.nome:((c.pn&&!c.nome.includes(c.pn))?c.pn+' · ':'')+c.nome;
 function selF(k,et,opz){return `<div><label>${et}</label><select onchange="MK.f.${k}=this.value;${k==='cat'?"MK.f.club='';sqM();":''}cercaM()" id="mkf_${k}" style="width:100%;padding:10px">${opz.map(([v,n])=>`<option value="${v}" ${String(MK.f[k])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`}
@@ -486,12 +486,12 @@ function apriLista(id){const p=MK.vend.lista.find(x=>x.id===id);if(!p)return;
 async function salvaLista(id,pr){const {data,error}=await sb.rpc('lm_lista',{p_giocatore:id,p_prezzo:pr});if(error)return toast(errMsg(error),1);closeSh();toast('✅ '+data);mercato('vendi')}
 const ruoloClub=r=>r<=2?'una stella della squadra':r<=11?'titolare':r<=18?'un cambio':'una riserva che gioca poco';
 const mancaM=t=>{const x=Math.max(0,Math.ceil((new Date(t).getTime()-Date.now()-MK.dt)/1000));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-async function apriOfferta(id){const p=MK.P[id];if(!p)return;MK.sel=p;MK.mia=null;MK.fineVista=false;
+async function apriOfferta(id){const p=MK.P[id];if(!p)return;if(p.rk&&p.rk<=2)p.top=true;MK.sel=p;MK.mia=null;MK.fineVista=false;
  const [r,i]=await Promise.all([sb.rpc('lm_trattative_pubbliche'),sb.rpc('lm_mercato_info')]);if(i.data)MK.info=i.data;
  MK.mia=(MK.info?.trattative||[]).find(t=>t.g.id===id&&t.stato==='attesa')||null;if(MK.mia)MK.tp=MK.mia.tipo;
- if(p.top&&!MK.mia)return sheet(`<b style="font-size:17px">${esc(p.nome)} ${esc(p.cognome)}</b><div class="sub" style="margin-top:8px">🔒 Non è in vendita: è uno dei 2 migliori della sua squadra.</div><button class="btn g" onclick="closeSh()">Ok</button>`);
+ if(p.top&&!MK.mia){MK.tp='acquisto';MK.rt=true;MK.st=1.5}
  foglioO();if(r.data)asteO(r.data);clearInterval(MK.so);MK.so=setInterval(seguiO,2500)}
-function foglioO(){const p=MK.sel,m=MK.mia,tp=m?m.tipo:MK.tp,rate=tp==='acquisto'&&(m?m.rate_n>0:MK.rt),stg=Math.round((p.stipendio||0)*GIORNATE/1000)*1000||1000,v=p.valore,r=x=>Math.round(x/1000)*1000;
+function foglioO(){if(MK.sel.top)return foglioC();const p=MK.sel,m=MK.mia,tp=m?m.tipo:MK.tp,rate=tp==='acquisto'&&(m?m.rate_n>0:MK.rt),stg=Math.round((p.stipendio||0)*GIORNATE/1000)*1000||1000,v=p.valore,r=x=>Math.round(x/1000)*1000;
  const tab=(k,n)=>{const on=k==='prestito'?tp==='prestito':k==='rate'?tp==='acquisto'&&rate:tp==='acquisto'&&!rate;return `<button class="${on?'on':''}" ${m?'disabled':''} onclick="MK.tp='${k==='prestito'?'prestito':'acquisto'}';MK.rt=${k==='rate'};foglioO();seguiO()">${n}</button>`};
  sheet(`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div>${rb(p.ruolo)} <b style="font-size:17px">${esc(p.nome)} ${esc(p.cognome)}</b><div class="sub" style="font-size:12.5px;margin-top:3px">${esc(p.club||'')} · ${p.eta} anni · nella sua squadra è ${ruoloClub(p.rk||12)}</div></div><span onclick="closeSh()" style="cursor:pointer;font-size:20px">✕</span></div>
  <div style="margin-top:8px;font-size:13px">Oggi ${stars(p.stelle)}${p.pot!=null?`<br>Può arrivare a ${stars(+p.pot)}`:''}</div><div class="sub" style="font-size:12.5px">Valore ${eur(v)}</div>
@@ -502,6 +502,21 @@ function foglioO(){const p=MK.sel,m=MK.mia,tp=m?m.tipo:MK.tp,rate=tp==='acquisto
  ${tp==='acquisto'?`<label>Stipendio che gli offri (a stagione, oggi prende ${eur((p.stipendio||0)*GIORNATE)})</label><input type="text" inputmode="numeric" id="ow" value="${pts(m?.stip||stg)}" oninput="fmtIn(this)" style="${INP}"><label>Durata del contratto</label><select id="oa" style="width:100%;padding:11px">${[1,2,3,4].map(n=>`<option value="${n}" ${n===(m?.anni||2)?'selected':''}>${n} stagion${n===1?'e':'i'}</option>`).join('')}</select>`:''}
  <div class="card" id="ot" style="margin-top:12px;background:#142849"></div>
  <button class="btn" id="mkinv" onclick="mandaO()">${m?'Alza l\'offerta':'Invia l\'offerta'}</button>`);calcO()}
+// i 2 più forti di una squadra del computer: si paga la clausola, poi decide il giocatore
+const clausola=v=>Math.round(v*1.5/1000)*1000;
+function foglioC(){const p=MK.sel,m=MK.mia,cl=clausola(p.valore),oggi=(p.stipendio||0)*GIORNATE,sub=MK.rt?Math.ceil((cl*.3+4000)/1000)*1000:cl,n=MK.rt?12:0,rata=MK.rt?Math.ceil((cl-sub)/12/1000)*1000:0,st=m?m.stip:Math.ceil(oggi*MK.st/1000)*1000;
+ const seg=(on,f,t)=>`<button class="${on?'on':''}" onclick="${f};foglioC();seguiO()">${t}</button>`;
+ sheet(`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div>${rb(p.ruolo)} <b style="font-size:17px">${esc(p.nome)} ${esc(p.cognome)}</b><div class="sub" style="font-size:12.5px;margin-top:3px">${esc(p.club||'')} · ${p.eta} anni · 🔑 si prende solo con la clausola</div></div><span onclick="closeSh()" style="cursor:pointer;font-size:20px">✕</span></div>
+ <div style="margin-top:8px;font-size:13px">${stars(p.stelle)}</div><div class="sub" style="font-size:12.5px">Valore ${eur(p.valore)}</div>
+ <div id="mkost"></div>
+ <div class="card" style="margin-top:10px"><div class="sub">Clausola</div><b style="font-size:20px">${eur(cl)}</b><div class="sub" style="font-size:12px">${MK.rt?`Subito ${eur(sub)}, poi 12 rate da ${eur(rata)}, una al giorno.`:'Tutta subito.'}<br>Hai ${eur(S.club.soldi)}.</div>${S.club.soldi<sub?'<div style="color:#ff6b6b;font-size:12px;margin-top:4px">Non hai abbastanza soldi</div>':''}</div>
+ ${m?'':`<div class="seg">${seg(MK.rt,'MK.rt=true','30% subito + rate')}${seg(!MK.rt,'MK.rt=false','Tutto subito')}</div>
+ <label>Stipendio (oggi prende ${eur(oggi)})</label><div class="seg">${seg(MK.st===1,'MK.st=1','Come adesso')}${seg(MK.st===1.5,'MK.st=1.5','1 volta e mezzo')}${seg(MK.st===2,'MK.st=2','Il doppio')}</div>`}
+ <input type="hidden" id="os" value="${m?m.subito:sub}"><input type="hidden" id="or" value="${m?m.rata:rata}"><input type="hidden" id="on" value="${m?m.rate_n:n}">
+ ${m?`<label>Alza lo stipendio (a stagione)</label><input type="text" inputmode="numeric" id="ow" value="${pts(st)}" oninput="fmtIn(this)" style="${INP}">`:`<input type="hidden" id="ow" value="${st}">`}
+ ${m?'':`<div class="sub" style="margin-bottom:8px">Offri ${eur(st)} a stagione. Poi decide il giocatore.</div>`}
+ <label>Durata del contratto</label><select id="oa" style="width:100%;padding:11px">${[1,2,3,4].map(x=>`<option value="${x}" ${x===(m?.anni||2)?'selected':''}>${x} stagion${x===1?'e':'i'}</option>`).join('')}</select>
+ <button class="btn" id="mkinv" onclick="mandaO()">${m?'Alza l\'offerta':'Paga la clausola'}</button>`)}
 // le offerte aperte per questo giocatore, con il conto alla rovescia
 function asteO(L){const e=document.getElementById('mkost');if(!e)return false;const x=L.find(a=>a.g.id===MK.sel.id);
  if(!x){e.innerHTML='';return false}MK.dt=new Date(x.ora).getTime()-Date.now();
