@@ -1618,7 +1618,7 @@ function daSalvare(){const P=PP,S0=P.salvata,X={tit:[...P.tit],pan:[...P.pan],ma
   if(S0.panchina.map(Number).includes(a.entra)&&!X.pan.includes(a.entra))X.pan.push(a.entra);
   ['capitano','rigorista','punizioni','angoli'].forEach(k=>{if(+S0[k]===a.esce||X[k]===a.entra)X[k]=a.esce});
   Object.entries(S0.marcature||{}).forEach(([o,v])=>{if(+v===a.esce)X.marc[o]=a.esce});Object.keys(X.marc).forEach(o=>{if(X.marc[o]===a.entra)X.marc[o]=a.esce})});
- const tieni=S0.panchina.map(Number).filter(id=>_rosa[id]&&!X.tit.includes(id)&&fuori(_rosa[id]));
+ const tieni=S0.panchina.map(Number).filter(id=>_rosa[id]&&!X.tit.includes(id)&&!(P.tolti||[]).includes(id)&&fuori(_rosa[id]));
  X.pan=[...tieni,...X.pan.filter(id=>!tieni.includes(id))].slice(0,7);return X}
 async function prepartita(){stopLive();frame(`<div class="load">Carico il prepartita…</div>`);
  try{const [r,ro,ms]=await Promise.all([sb.rpc('lm_mio_prepartita'),rosa(S.club.id),mieiMatch()]);if(r.error)throw r.error;const d=r.data;
@@ -1646,13 +1646,13 @@ function drawPrep(){const P=PP,m=P.m,opp=m?S.cm[P.oppId]:null;let b='';
  <button class="btn" id="sv" onclick="salvaPrep()">Salva</button>`)}
 function scegli(i,where){const P=PP,cur=where==='t'?P.tit[i]:P.pan[i],slot=where==='t'?ruoliDi(P.modulo,P.mossi)[i]:null;const out=_rosa[cur];
  const tutti=Object.values(_rosa).filter(p=>p.id!==cur&&(where==='t'?!P.tit.includes(p.id):!P.tit.includes(p.id)&&!P.pan.includes(p.id)));
- const r0=slot||out.ruolo,liv=p=>p.ruolo===r0||(imparato(p)&&p.ruolo_nuovo===r0)?0:GR(p.ruolo)===GR(r0)?1:2,TIT=['Ruolo esatto · '+r0,'Stesso reparto','Altri ruoli (rendono meno)'];
+ const r0=slot||out.ruolo,REP=['POR','DIF','CEN','ATT'],liv=p=>!slot?REP.indexOf(GR(p.ruolo)):p.ruolo===r0||(imparato(p)&&p.ruolo_nuovo===r0)?0:GR(p.ruolo)===GR(r0)?1:2,TIT=slot?['Ruolo esatto · '+r0,'Stesso reparto','Altri ruoli (rendono meno)']:['Portieri','Difensori','Centrocampisti','Attaccanti'];
  // in porta solo portieri, fuori mai un portiere (a meno che non ce ne siano altri)
- const giusti=tutti.filter(p=>(p.ruolo==='POR')===(r0==='POR')),others=(giusti.length?giusti:tutti).sort((a,b)=>liv(a)-liv(b)||b.gen-a.gen);
+ const giusti=slot?tutti.filter(p=>(p.ruolo==='POR')===(r0==='POR')):tutti,others=(giusti.length?giusti:tutti).sort((a,b)=>liv(a)-liv(b)||b.gen-a.gen);
  const testa=(p,k)=>k&&liv(others[k-1])===liv(p)?'':`<div class="sub" style="font-size:11px;font-weight:700;margin:8px 0 4px">${TIT[liv(p)]}</div>`;
- sheet(`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">${where==='t'?'Al posto di':'Panchina: al posto di'} ${esc(out.cognome)} ${slot?'· '+slot:''}</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div>${others.some(p=>liv(p)===0)?'':`<div class="sub" style="font-size:12px;margin-top:4px">Non hai altri giocatori nel ruolo ${r0}.</div>`}
+ sheet(`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">${where==='t'?'Al posto di':'Panchina: al posto di'} ${esc(out.cognome)} ${slot?'· '+slot:''}</b><span onclick="closeSh()" style="font-size:22px;color:#8aa0c2;cursor:pointer">✕</span></div>${!slot||others.some(p=>liv(p)===0)?'':`<div class="sub" style="font-size:12px;margin-top:4px">Non hai altri giocatori nel ruolo ${r0}.</div>`}
  ${others.map((p,k)=>{const inPan=P.pan.includes(p.id),r=slot?resaG(p,slot):1;return testa(p,k)+`<div class="pc" ${fuori(p)?'style="opacity:.45"':`onclick="scambia(${i},'${where}',${p.id})"`}><div class="gen">${stN(p)}<small style="font-size:.6em">★</small></div><div style="flex:1"><b>${esc(p.cognome)}</b> ${rbG(p)} <span style="font-size:11px">${abIcone(p.abilita)}</span>${inPan?' <span class="sub" style="font-size:11px">panchina</span>':''} <span style="font-size:11px">${fuori(p)||segno(p)}${PP.gialli[p.id]?' · 🟨'+PP.gialli[p.id]:''}</span><div>${stars(p.stelle)} <span class="sub" style="font-size:11px">fiato <b style="color:${fcol(p.fiato)}">${p.fiato}%</b></span></div></div>${r<1?`<span style="color:${r<.9?'#ff6b6b':'#f5c518'};font-size:11px">${Math.round(r*100)}%</span>`:''}</div>`}).join('')}`)}
-function scambia(i,where,nid){const P=PP;if(where==='t'){const old=P.tit[i],j=P.pan.indexOf(nid);P.tit[i]=nid;if(j>=0)P.pan[j]=old;['capitano','rigorista','punizioni','angoli'].forEach(k=>{if(P[k]===old)P[k]=nid});Object.keys(P.marc).forEach(k=>{if(P.marc[k]===old)delete P.marc[k]})}else P.pan[i]=nid;closeSh();drawPrep()}
+function scambia(i,where,nid){const P=PP;if(where==='t'){const old=P.tit[i],j=P.pan.indexOf(nid);P.tit[i]=nid;if(j>=0)P.pan[j]=old;['capitano','rigorista','punizioni','angoli'].forEach(k=>{if(P[k]===old)P[k]=nid});Object.keys(P.marc).forEach(k=>{if(P.marc[k]===old)delete P.marc[k]})}else{(P.tolti=P.tolti||[]).push(P.pan[i]);P.pan[i]=nid}closeSh();drawPrep()}
 async function sblocca(){const {data,error}=await sb.rpc('lm_sblocca_marcature');if(error)return toast(errMsg(error),1);S.me.talenti=data;S.me.marcature_sbloccate=true;toast('🔓 Marcature sbloccate per sempre');drawPrep()}
 async function salvaPrep(){const P=PP,b=document.getElementById('sv');b.disabled=true;b.textContent='Salvo…';
  const X=daSalvare();
