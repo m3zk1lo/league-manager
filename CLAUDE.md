@@ -189,3 +189,4 @@ Rispondi sempre in **italiano**, frasi semplici. Luca lavora dal telefono.
 - 27/12 notte: ALLENAMENTO PER REPARTO (Luca «mettiamole»; banco https://claude.ai/artifact/QL6i7VLDFDEVZ7pZGehQZ3): att = ATT/AS/AD/COC, dif = POR/DC/TD/TS/CDC, pos = CDC/CC/COC/ED/ES, fis = tutti; chi studia un ruolo nuovo va anche col reparto di quello. sql/52_allenamento_reparto.sql (patch di lm_allena) da eseguire; poi push del client.
 - 28/12 00:21 Luca sceglie RECUPERO B: +8%/h (Riposo +16%) + 0,5 per livello fisio. sql/53_recupero.sql da eseguire (dato a Luca insieme al 52); poi push del client.
 - 28/12 00:22 Luca «fatto»: sql/52 e sql/53 eseguiti su Supabase; client pubblicato.
+- 28/12 01:20 BARRA IN ALTO con numeri veri (prima erano 3, 3, 1 scritti fissi): fiato medio, morale medio (1-5), infortunati, soldi; toccando si aprono le pagine Fiato, Morale, Infermeria, Soldi (apriKpi in gioco/index.html). Banco https://claude.ai/artifact/B2pLV7QGnGJdrKrnkZRH1a approvato da Luca.

@@ -254,9 +254,25 @@ document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeSh()};
 
 // ---------- gioco ----------
 const TALENTI=false; // Talenti spenti per ora (27/12): true per riaccenderli
-function topBar(){return `<div class="cb">${TALENTI?`<span class="cu" onclick="negozio()" style="cursor:pointer">${coin(20)} ${S.me.talenti} <b>+</b></span>`:''}<span class="cu">${CI.fit(20)} 3</span><span class="cu">${CI.mor(20)} 3</span><span class="cu">${CI.inj(20)} 1</span><span class="cu">${CI.cash(20)} ${S.club?eur(S.club.soldi):'—'}</span></div>`}
+function topBar(){return `<div class="cb">${TALENTI?`<span class="cu" onclick="negozio()" style="cursor:pointer">${coin(20)} ${S.me.talenti} <b>+</b></span>`:''}${kpiBtn('fiato',CI.fit(20),S.kpi?S.kpi.fiato+'%':'—')}${kpiBtn('morale',CI.mor(20),S.kpi?String(S.kpi.morale.toFixed(1)).replace('.',','):'—')}${kpiBtn('inf',CI.inj(20),S.kpi?S.kpi.inf:'—')}${kpiBtn('soldi',CI.cash(20),S.club?eur(S.club.soldi):'—')}</div>`}
+// ---------- barra in alto: numeri veri della rosa, ogni riquadro apre la sua pagina ----------
+const kpiBtn=(k,i,v)=>`<span class="cu" onclick="apriKpi('${k}')" style="cursor:pointer">${i} ${v}</span>`;
+function kpiDa(L){if(!L.length)return;const m=k=>L.reduce((a,p)=>a+p[k],0)/L.length;S.kpi={fiato:Math.round(m('fiato')),morale:m('morale'),inf:L.filter(infort).length,club:S.club.id}}
+async function caricaKpi(subito){if(!S.club)return;if(S.kpi&&S.kpi.club!==S.club.id){S.kpi=null;subito=1}if(!subito&&Date.now()-(S.kpiT||0)<60000)return;S.kpiT=Date.now();
+ const r=await sb.from('giocatori').select('fiato,morale,infortunio_fino').eq('club_id',S.club.id);if(!r.error){kpiDa(r.data);aggTopBar()}}
+async function apriKpi(k){if(!S.club)return;stopLive();if(k==='soldi'){S.clv='soldi';return club()}
+ S.tab='sq';const T={fiato:['Fiato','Dal più stanco al più fresco'],morale:['Morale','Da chi sta peggio a chi sta meglio'],inf:['Infermeria','Gli infortunati non giocano']}[k];
+ const testa=s=>`<div class="hd">${clubCrest(S.club,36)}<div><h1>${T[0]}</h1><div class="sub">${s}</div></div></div>`;
+ frame(testa(T[1])+'<div class="load">Carico…</div>');
+ try{const L=await rosa(S.club.id);L.forEach(p=>_rosa[p.id]=p);kpiDa(L);S.kpiT=Date.now();
+  const riga=(p,v,sotto)=>`<div class="row" style="cursor:pointer;gap:10px" onclick="schedaGioc(${p.id})"><span style="display:flex;gap:8px;align-items:center;flex:1">${rb(p.ruolo)}<span style="flex:1"><b>${esc(p.cognome)}</b>${sotto||''}</span></span><span style="text-align:right">${v}</span></div>`;
+  let h;if(k==='fiato')h=[...L].sort((a,b)=>a.fiato-b.fiato).map(p=>riga(p,`<b style="color:${fcolA(p.fiato)}">${p.fiato}%</b><div class="sub" style="font-size:11px">${infort(p)?'infortunato':pienoTra(p)}</div>`,`<div style="margin-top:5px">${barra(p.fiato,fcolA(p.fiato))}</div>`)).join('');
+  else if(k==='morale')h=[...L].sort((a,b)=>a.morale-b.morale).map(p=>riga(p,`${CI.mor(14)} <b>${p.morale}</b><span class="sub"> di 5</span>`)).join('');
+  else{const I=L.filter(infort).sort((a,b)=>new Date(a.infortunio_fino)-new Date(b.infortunio_fino));h=I.map(p=>riga(p,`<b style="color:#ff6b6b">${fmtGiorno(p.infortunio_fino)}</b><div class="sub" style="font-size:11px">ore ${fmtOra(p.infortunio_fino)}</div>`,'<div class="sub" style="font-size:11px">infortunato · torna</div>')).join('')||'<div class="sub" style="padding:14px 0;text-align:center">Nessun infortunato 👍</div>'}
+  frame(testa(k==='inf'?`${L.filter(infort).length} infortunat${L.filter(infort).length===1?'o':'i'} · ${T[1].toLowerCase()}`:T[1])+`<div class="card" style="padding:2px 12px">${h}</div>`)}catch(e){toast(errMsg(e),1)}}
+
 function nav(){return `<div class="nav">${[['home','Home'],['sq','Squadra'],['auc','Mercato'],['cup','Gare'],['lg','Leghe']].map(([k,n])=>`<div class="${S.tab===k?'on':''}" onclick="go('${k}')" style="cursor:pointer">${ic(k)}${n}</div>`).join('')}</div>`}
-function frame(inner){_b=0;$(topBar()+`<div class="pg">${inner}</div>`+nav())}
+function frame(inner){_b=0;$(topBar()+`<div class="pg">${inner}</div>`+nav());caricaKpi()}
 function go(k){S.tab=k;stopLive();({home,sq:squadra,auc:aste,cup:gare,lg:leghe})[k]()}
 function presto(n){frame(`<div class="hd"><h1>${n}</h1></div><div class="card sub" style="text-align:center;padding:30px">Questa parte arriva nei prossimi passi della costruzione.</div>`)}
 const oggiIt=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
@@ -340,7 +356,7 @@ function intensita(id,v){rpcAll('lm_intensita',{p_giocatore:id,p_int:v})}
 function ricarica(){if(!confirm('Ricaricare il fiato a tutta la squadra per 5 Talenti?'))return;rpcAll('lm_ricarica_fiato',{},r=>{S.me.talenti=r.talenti;toast('🔋 Fiato al 100% per tutta la squadra')})}
 function mettiPunto(id,q){rpcAll('lm_metti_punto',{p_giocatore:id,p_qualita:q},r=>toast(`${QN[Math.floor((q-1)/5)][1][(q-1)%5]} → ${r.qualita}${+r.stelle>+r.stelle_prima?' · ⭐ mezza stella in più!':''}`))}
 function mettiAbilita(id,a){const A=AL.abilita.find(x=>x.id===a);rpcAll('lm_metti_abilita',{p_giocatore:id,p_abilita:a},r=>toast(r.nuovo?`${A.icona} ${A.nome} livello ${r.livello}!`:`${A.nome}: ${r.punti}/${r.servono} punti`))}
-function squadraBody(){if(S.tab!=='sq'||!AL)return;aggTopBar();const el=document.getElementById('sqb');if(!el)return;morph(el,S.sqv==='ind'?pagInd():pagAll());const t=document.getElementById('sqt');if(t)morph(t,tabsSq())}
+function squadraBody(){if(S.tab!=='sq'||!AL)return;caricaKpi(1);aggTopBar();const el=document.getElementById('sqb');if(!el)return;morph(el,S.sqv==='ind'?pagInd():pagAll());const t=document.getElementById('sqt');if(t)morph(t,tabsSq())}
 // ---------- il club: strutture, stadio, soldi, sponsor (decide il server) ----------
 let CL=null,clT=null,clSave=null;const STK=['giov','stadio','medico','fisio','allen'];
 const numIt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
