@@ -298,7 +298,7 @@ async function home(){S.tab='home';const presoOggi=S.me.premio_giorno===oggiIt()
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const iPhone=()=>/iphone|ipad/i.test(navigator.userAgent);
 async function cardPush(){try{const el=()=>document.getElementById('hpush');
- const k=await sb.functions.invoke('notifica',{body:{chiave:true}});if(k.error||!k.data?.chiave||!el())return;S.vapid=k.data.chiave;
+ const k=await sb.functions.invoke('Notifiche',{body:{chiave:true}});if(k.error||!k.data?.chiave||!el())return;S.vapid=k.data.chiave;
  const card=t=>{if(el())el().innerHTML=`<div class="card"><b>🔔 Notifiche sul telefono</b><div class="sub" style="font-size:12px;margin:4px 0 8px">${t}</div>${pushOk()&&Notification.permission!=='denied'?'<button class="btn" onclick="attivaPush(this)">Attiva le notifiche</button>':''}</div>`};
  if(!pushOk()){if(iPhone())card('Su iPhone: in Safari premi Condividi → «Aggiungi alla schermata Home», poi apri il gioco da lì.');return}
  if(Notification.permission==='denied')return card('Le hai bloccate. Riattivale nelle impostazioni del telefono per questo sito.');

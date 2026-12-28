@@ -50,7 +50,7 @@ begin
   if exists (select 1 from push_iscrizioni where manager_id = new.manager_id) then
     begin
       perform net.http_post(
-        url := 'https://kqltgtdnuklvvlacqbka.supabase.co/functions/v1/notifica',
+        url := 'https://kqltgtdnuklvvlacqbka.supabase.co/functions/v1/Notifiche',
         headers := jsonb_build_object('Content-Type', 'application/json', 'x-lm-segreto', (select segreto from push_chiavi where id = 1)),
         body := jsonb_build_object('posta', new.id));
     exception when others then null; -- la Posta arriva anche se la notifica non parte
