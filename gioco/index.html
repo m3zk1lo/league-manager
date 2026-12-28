@@ -572,7 +572,7 @@ const offmComeFunziona=()=>`<div class="card sub" style="font-size:12.5px;line-h
 async function offmAz(fn,args,ok){const {data,error}=await sb.rpc(fn,args);if(error)return toast(errMsg(error),1);toast(typeof data==='string'&&data?data:ok);mercato()}
 function offmRisp(id,az){const t=az==='chiedi'?(document.getElementById('rc'+id)?.value||'').trim():null;if(az==='chiedi'&&!t)return toast('Scrivi cosa vuoi',1);if(az==='accetta'&&!confirm('Accettare l\'offerta?'))return;offmAz('lm_offm_rispondi',{p_id:id,p_azione:az,p_testo:t},'Fatto')}
 async function apriOffM(id){const p=MK.P[id];if(!p)return;if(p.prestito)return toast('È in prestito: non si può trattare');
- const [r,g]=await Promise.all([sb.rpc('lm_offm_lista'),sb.from('giocatori').select('id,nome,cognome,ruolo,valore').eq('club_id',S.club.id).order('gen',{ascending:false})]);
+ const [r,g]=await Promise.all([sb.rpc('lm_offm_lista'),sb.from('giocatori').select('id,nome,cognome,ruolo,valore').eq('club_id',S.club.id).is('prestito_da',null).order('gen',{ascending:false})]);
  if(r.error)return toast(errMsg(r.error),1);MK.off=r.data;MK.dt=new Date(r.data.ora).getTime()-Date.now();
  MK.om={p,rosa:g.data||[],old:r.data.aperte.find(o=>o.g.id===id&&o.mio)||null};MK.ot=MK.om.old?.tipo||'acq';foglioM()}
 function foglioM(){const {p,rosa,old}=MK.om,t=MK.ot,T=TM[t],pr=T[0]==='Prestito',v=p.valore,r=x=>Math.round(x/1000)*1000,val=(k,d)=>old&&old.tipo===t&&old[k]!=null?old[k]:d;
