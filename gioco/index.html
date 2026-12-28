@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060d1a">
 <link rel="icon" type="image/png" sizes="32x32" href="/gioco/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="/gioco/favicon-64.png"><link rel="apple-touch-icon" href="/gioco/apple-touch-icon.png"><meta name="theme-color" content="#060d1a"><title>League Manager: La Scalata</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="campo.js?v=7"></script><script src="diretta.js?v=3"></script>
+<script src="campo.js?v=7"></script><script src="diretta.js?v=4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1436,7 +1436,7 @@ async function partita(id){stopLive();frame(`<div class="load">Carico la partita
  liveT=setInterval(()=>{if(!document.hidden)aggiornaLive()},4000);drawT=setInterval(()=>disegnaLive(),500)}catch(x){toast(errMsg(x),1)}}
 async function aggiornaLive(first){const p=L.p;const mn=minutoP(p);
  if(mn>=0&&(first||p.stato!=='finita')){
-  if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,ruolo,gen,stelle,fiato,ruolo_nuovo,ruolo_fatti,ruolo_serve').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
+  if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,numero,ruolo,gen,stelle,fiato,ruolo_nuovo,ruolo_fatti,ruolo_serve').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
   const full=first||!L.full||L.fullFor!==p.id||Date.now()-L.full>(p.pause&&p.pause.length?12000:60000);let q=sb.from('eventi').select('*').eq('partita_id',p.id);if(!full&&L.maxId!=null)q=q.gt('id',L.maxId);const e=await q.order('minuto').order('id');if(!e.error){const D=full?e.data:L.ev.filter(x=>!e.data.some(y=>y.id===x.id)).concat(e.data).sort((a,b)=>a.minuto-b.minuto||a.id-b.id);if(full){L.full=Date.now();L.fullFor=p.id}const mx=Math.max(0,...D.map(x=>x.id));let nuovi=[];if(L.maxId==null)L.maxId=mx;else{nuovi=D.filter(x=>x.id>L.maxId).sort((a,b)=>a.minuto-b.minuto||a.id-b.id);if(L.cvFor===p.id)nuovi.forEach(x=>{if(x.tipo==='cambio')x._nome=L.gi?.[x.giocatore_id]?.cognome;CV.event(x)});L.maxId=Math.max(L.maxId,mx)}regia(nuovi).forEach(([x,att])=>setTimeout(()=>mostra(x),att));const nG=D.filter(x=>x.tipo==='gol').length;if(!first&&nG>L.ev.filter(x=>x.tipo==='gol').length)L.goal=Date.now();L.ev=D}
   if(p.stato!=='finita'&&!first){const r=await sb.from('partite').select('*').eq('id',p.id).single();if(!r.error)L.p=r.data}
   if(L.p.stato==='finita'&&!L.tab_){const t=await sb.from('tabellino').select('*').eq('partita_id',p.id);L.tab_=t.data||[]}}
@@ -1516,8 +1516,8 @@ function specchio(p){let fc=L.form[p.casa],ft=L.form[p.trasferta];if(!fc||!ft)re
 const GKC=[['#16a34a','#14532d'],['#eab308','#713f12']];
 function dvTeam(cid){const p=L.p,c=S.cm[cid]||{},s=cid===p.casa?0:1,mg=c.maglia||{};return {n:c.nome||'',c:mg.c1||c.colore1||(s?'#d02525':'#1f4fd6'),c2:mg.c2||c.colore2||'#ffffff',pat:mg.d||null,st:s===0,gk:GKC[s][0],gkg:GKC[s][1]}}
 function dvCtx(){const p=L.p,fm=cid=>L.form[cid]?inCampo(L.form[cid]):null;
- return {pid:p.id,casa:p.casa,ev:L.ev,team:dvTeam,altro:cid=>cid===p.casa?p.trasferta:p.casa,nome:id=>L.gi?.[id]?.cognome||'',
-  num:id=>{for(const cid of [p.casa,p.trasferta]){const f=L.form[cid];if(!f)continue;const i=f.titolari.indexOf(id);if(i>=0)return i+1;const j=f.panchina.indexOf(id);if(j>=0)return 12+j}return ''},
+ return {pid:p.id,casa:p.casa,mio:S.club?.id,ev:L.ev,team:dvTeam,altro:cid=>cid===p.casa?p.trasferta:p.casa,nome:id=>L.gi?.[id]?.cognome||'',
+  num:id=>{if(L.gi?.[id]?.numero)return L.gi[id].numero;for(const cid of [p.casa,p.trasferta]){const f=L.form[cid];if(!f)continue;const i=f.titolari.indexOf(id);if(i>=0)return i+1;const j=f.panchina.indexOf(id);if(j>=0)return 12+j}return ''},
   portiere:cid=>{const f=fm(cid);return f?f.titolari[f.ruoli.indexOf('POR')]??f.titolari[0]:null},
   difensore:cid=>{const f=fm(cid);if(!f)return null;const i=f.ruoli.findIndex(r=>r==='DC');return f.titolari[i>=0?i:1]},
   compagni:(cid,id)=>{const f=fm(cid);if(!f)return null;const o=f.titolari.filter(x=>x!==id&&f.ruoli[f.titolari.indexOf(x)]!=='POR');return o.slice(0,2).map(x=>[x,f.titolari.indexOf(x)+1])}}}
@@ -1611,11 +1611,18 @@ function pzDisegna(){if(!PZ||!PZ.ord)return;const w=document.getElementById('pzw
  else sotto=(PZ.tat0?'':'<div class="pznota">Non riesco a leggere la tattica in uso: tocca quelle che vuoi.</div>')+[['Mentalità','mentalita',['Difendi','Normale','Attacca']],['Passaggi','passaggi',['Corti','Misti','Lunghi']],['Pressing','pressing',['Basso','Medio','Alto']]].map(([n,k,o])=>`<div style="margin-top:10px"><b style="font-size:13px">${n}${PZ.tat[k]!=null?`: <span style="color:#39ff9a">${o[PZ.tat[k]]}</span>`:''}</b><div class="seg">${o.map((t,i)=>`<button class="${PZ.tat[k]===i?'on':''}" onclick="PZ.tat.${k}=${i};pzDisegna()">${t}</button>`).join('')}</div></div>`).join('');
  const testa=x?`<div class="pzstop"><span>⏸ Gioco fermo<br><small>${PZ.mia?'Pause rimaste: '+(3-(L.p.pause||[]).filter(c=>c.club===S.club.id).length):'Pausa dell\'avversario'}</small></span><b id="pzsec">${x.resta}</b></div>`
   :`<div class="pzstop vai"><span>${minutoP(L.p)===45.5?'Intervallo':'Il tempo continua a scorrere'}</span></div>`;
- w.firstElementChild.innerHTML=`${testa}<div class="pitch pzcampo"><div class="ln" style="left:-2px;right:-2px;top:50%;border-width:2px 0 0"></div><div class="ln" style="left:50%;top:50%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)"></div><div class="ln" style="left:24%;right:24%;bottom:-2px;height:15%"></div><div class="ln" style="left:24%;right:24%;top:-2px;height:15%"></div>
+ if(PZ.avv){w.firstElementChild.innerHTML=testa+pzChi()+pzAvversario()+`<div class="pzfine"><button onclick="pzAnnulla()">Annulla</button><button class="ok" ${PZ.invio?'disabled':''} onclick="pzConferma()">${PZ.invio?'Salvo…':PZ.mia&&x?'▶️ Riprendi subito':'Fatto'}</button></div>`;w.scrollTop=y;return}
+ w.firstElementChild.innerHTML=`${testa}${pzChi()}<div class="pitch pzcampo"><div class="ln" style="left:-2px;right:-2px;top:50%;border-width:2px 0 0"></div><div class="ln" style="left:50%;top:50%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)"></div><div class="ln" style="left:24%;right:24%;bottom:-2px;height:15%"></div><div class="ln" style="left:24%;right:24%;top:-2px;height:15%"></div>
  ${PZ.ord.map((id,i)=>`<div class="pzpl campo${resaG(L.gi[id],R[i])<.9?' ro':resaG(L.gi[id],R[i])<1?' y':''}${Se&&Se.i===i?' sel':''}" style="left:${pos[i][0]}%;top:${pos[i][1]}%" onpointerdown="pzTrascina(event,${i})" onclick="pzTocca(${i})"><div class="z">${R[i]}${PZ.subs.some(c=>c.entra===id)?' 🔼':''}</div>${pzCarta(id,R[i])}</div>`).join('')}</div>
  <div class="tabs">${[['cambi','🔁 Cambi'],['mod','📋 '+PZ.modulo],['tat','🎯 Tattiche']].map(([k,n])=>`<button class="${PZ.tab===k?'on':''}" onclick="PZ.tab='${k}';pzDisegna()">${n}</button>`).join('')}</div>${sotto}
  <div class="pzfine"><button onclick="pzAnnulla()">Annulla</button><button class="ok" ${PZ.invio?'disabled':''} onclick="pzConferma()">${PZ.invio?'Salvo…':PZ.mia&&x?'▶️ Riprendi subito':'Fatto'}</button></div>`;
  w.scrollTop=y}
+const pzChi=()=>`<div class="tabs"><button class="${PZ.avv?'':'on'}" onclick="PZ.avv=false;pzDisegna()">La mia squadra</button><button class="${PZ.avv?'on':''}" onclick="PZ.avv=true;PZ.sel=null;pzDisegna()">👀 Avversario</button></div>`;
+function pzAvversario(){const p=L.p,cid=p.casa===S.club.id?p.trasferta:p.casa;if(!L.form[cid])return '<div class="pznota">Formazione non ancora disponibile.</div>';
+ const f=inCampo(L.form[cid]),pos=posDi(f.modulo,f.posizioni),ult=L.ev.filter(visto).filter(e=>e.club_id===cid&&(e.tipo==='tattica'||e.tipo==='cambio')).slice(-4).reverse();
+ return `<div class="pznota"><b>${esc(S.cm[cid]?.nome||'Avversario')}</b> · ${f.modulo}</div><div class="pitch pzcampo"><div class="ln" style="left:-2px;right:-2px;top:50%;border-width:2px 0 0"></div><div class="ln" style="left:50%;top:50%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)"></div>
+ ${f.titolari.map((id,i)=>`<div class="pzpl campo" style="left:${pos[i][0]}%;top:${pos[i][1]}%;touch-action:auto;cursor:default"><div class="z">${f.ruoli[i]}</div>${pzCarta(id,f.ruoli[i])}</div>`).join('')}</div>
+ ${ult.length?`<div class="pztit">Le loro ultime mosse</div>${ult.map(e=>`<div class="pznota">${e.minuto}' ${esc(e.testo)}</div>`).join('')}`:'<div class="pznota">Non hanno ancora cambiato niente.</div>'}`}
 const pzScambia=(i,j)=>{[PZ.ord[i],PZ.ord[j]]=[PZ.ord[j],PZ.ord[i]]};
 function pzModulo(k){PZ.modulo=k;PZ.mossi={};PZ.sel=null;pzDisegna()}
 function pzCambia(i,id){const esce=PZ.ord[i],porta=ruoliDi(PZ.modulo,PZ.mossi)[i]==='POR',g=L.gi[id];PZ.sel=null;
