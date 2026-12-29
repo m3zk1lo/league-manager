@@ -1546,11 +1546,10 @@ function telecronaca(p,EV,mn,fin,pz){L.rac=racconto(p);const mio=mioClub(p),puo=
  const da=Math.min(999,...L.ev.filter(e=>!fin&&L.regia[e.id]+4000>Date.now()).map(e=>e.minuto));
  const testi=tutti.concat(L.rac.filter(x=>x.minuto<da)).sort((a,b)=>a.minuto-b.minuto).reverse().map(e=>`<div class="te ${cls[e.tipo]||''}"><i>${e.minuto}'</i>${e.tipo==='gol'&&!(e.dati&&e.dati.abilita)?'⚽ ':''}${esc(e.testo)}${abBadge(e)}</div>`).join('')||'<div class="sub">Si comincia…</div>';
  let avviso='',tasti='';
- if(puo){const usati=cambiUsati(),male=usati<5?infortunati():[],pause=3-(p.pause||[]).filter(x=>x.club===mio).length;
+ if(puo){const usati=cambiUsati(),male=usati<5?infortunati():[];
   avviso=male.map(id=>`<div class="tmale" onclick="cambioEntra(${id})">🚑 ${esc(L.gi?.[id]?.cognome||'')} si è fatto male: tocca qui per sostituirlo, se no ci pensa il vice.</div>`).join('');
   const t=(fn,ic,nome,off,on)=>`<button class="${on?'on':''}" ${off?'disabled':''} onclick="${fn}"><span>${ic}</span>${nome}</button>`;
-  const lab=pz?(pz.club===mio?'Torna alla pausa · ':'Pausa avversaria · ')+pz.resta+'s':pause>0?'Pausa '+pause+' · cambi e tattiche':'Cambi e tattiche';
-  tasti=`<div class="tbar due">${t('pzApri()','⏸',lab,false,!!pz)}${t('liveUrla()','📣','Urla')}</div>`}
+  tasti=`<div class="tbar due">${t('pzApri()','📋','Panchina · cambi e tattiche')}${t('liveUrla()','📣','Urla')}</div>`}
  const testa=fin?'':momento(p,EV,mn);
  return `${avviso}${testa}<div class="tcols${fin?' fin':''}"><div class="tcol">${colonna(p,EV,p.casa,false,mio,puo)}</div><div class="tcol tfeed">${testi}</div><div class="tcol dx">${colonna(p,EV,p.trasferta,true,mio,puo)}</div></div>${tasti}${fin?statistiche(p)+pagelle(p):''}`}
 function statistiche(p){const cnt=(t,c)=>L.ev.filter(visto).filter(e=>(t?e.tipo===t:['gol','occasione'].includes(e.tipo))&&e.club_id===c).length;const s=p.statistiche;
@@ -1573,30 +1572,27 @@ function cambioEntra(esce){const f=mioForm();if(!f)return;const i=f.titolari.ind
  const voce=x=>`<div class="pc" onclick="cmd('cambio',{esce:${esce},entra:${x.id}})"><div class="gen">${stN(x)}<small style="font-size:.6em">★</small></div><div style="flex:1"><b>${esc(x.cognome)}</b></div><div>${ruoliG(x).map(rb).join(' ')}</div></div>`;
  const tit=t=>`<div class="sub" style="font-size:11px;font-weight:700;margin:8px 0 4px">${t}</div>`;
  sheet(testaSh('Al posto di '+esc(g?.cognome||'')+' · '+slot)+tit('Possono fare il '+slot)+(si.map(voce).join('')||'<div class="sub">Nessuno in panchina.</div>')+(no.length?tit('Altri (rendono meno)')+`<div style="opacity:.6">${no.map(voce).join('')}</div>`:''))}
-// ---------- finestra di pausa: campo sempre in vista; sotto cambi, modulo e tattiche ----------
+// ---------- finestra della panchina: campo sempre in vista; sotto cambi, modulo e tattiche. Il tempo non si ferma ----------
 let PZ=null,pzT=null,pzMosso=0;
-const pzMia=()=>{const x=pausaOra(L.p);return x&&x.club===S.club.id?x:null};
+// la finestra copre il tabellone: minuto e risultato si ripetono qui
+function pzOra(){const p=L.p,mn=minutoP(p),g=c=>L.ev.filter(e=>visto(e)&&e.tipo==='gol'&&e.club_id===c).length;return `${mn===45.5?'⏸ Intervallo':'⏱️ '+Math.max(1,mn)+"' · il tempo scorre"} · ${esc(S.cm[p.casa]?.nome||'')} ${g(p.casa)} - ${g(p.trasferta)} ${esc(S.cm[p.trasferta]?.nome||'')}`}
 function pzChiudi(){clearInterval(pzT);PZ=null;document.getElementById('pzw')?.remove()}
 async function pzApri(){if(PZ||!L.p)return;const p=L.p,mn=minutoP(p);if(!mioForm()||p.stato==='finita'||mn<0||mn>=89)return;closeSh();
  PZ={pid:p.id,carica:true};
- const usate=(p.pause||[]).filter(x=>x.club===S.club.id).length;
- if(!pausaOra(p)&&usate<3&&mn!==45.5){const {error}=await sb.rpc('lm_comando',{p_partita:p.id,p_tipo:'pausa',p_dati:{}});if(error&&!/in corso/.test(error.message)){PZ=null;return toast(errMsg(error),1)}
-  const r=await sb.from('partite').select('*').eq('id',p.id).single();if(!r.error)L.p=r.data}
  const t=await sb.rpc('lm_mia_tattica',{p_partita:p.id});
  if(!PZ||L.p.id!==p.id){PZ=null;return}
  const f=mioForm(),tt=t.data||null,entrati=L.ev.filter(e=>e.tipo==='cambio'&&e.club_id===S.club.id).map(e=>e.giocatore_id);
  PZ={pid:p.id,modulo:f.modulo,mossi:{...f.posizioni},ord:[...f.titolari],da:{modulo:f.modulo,mossi:JSON.stringify(f.posizioni),ord:[...f.titolari]},
-  pan:L.form[S.club.id].panchina.filter(id=>!entrati.includes(id)&&!f.titolari.includes(id)&&L.gi[id]),subs:[],tat:tt?{...tt}:{},tat0:tt,sel:null,tab:'cambi',av:'',mia:!!pzMia()};
+  pan:L.form[S.club.id].panchina.filter(id=>!entrati.includes(id)&&!f.titolari.includes(id)&&L.gi[id]),subs:[],tat:tt?{...tt}:{},tat0:tt,sel:null,tab:'cambi',av:''};
  const w=document.createElement('div');w.id='pzw';w.innerHTML='<div></div>';document.body.appendChild(w);pzDisegna();pzT=setInterval(pzGiro,500)}
 function pzGiro(){if(!PZ||!L.p||L.p.id!==PZ.pid||!document.querySelector('.tbar,.tcols'))return pzChiudi();if(PZ.invio)return;
  if(L.p.stato==='finita'||minutoP(L.p)>=89){pzChiudi();return toast('La partita sta finendo: modifiche non salvate',1)}
- const x=pausaOra(L.p);if(PZ.mia&&!pzMia())return pzConferma();
- const t=document.getElementById('pzsec');if(t&&x)t.textContent=x.resta;else if(!x!==!t)pzDisegna()}
+ const t=document.getElementById('pzlive');if(t)t.innerHTML=pzOra()}
 function pzCarta(id,slot){const g=L.gi[id],z=slot?resaG(g,slot):1,fi=fiatoLive(id,L.p),rosso=L.ev.filter(visto).some(e=>e.tipo==='rosso'&&e.giocatore_id===id),male=infortunati().includes(id);
  return `<div class="c"><div class="nm">${rosso?'🟥 ':male?'🚑 ':''}${esc(g.cognome)}</div><div style="font-size:9px;color:${z<.9?'#ff8a8a':z<1?'#f5c518':'#8aa0c2'}">${ruoliG(g).join(' · ')}</div><div class="f"><u style="width:${fi}%;background:${fcol(fi)}"></u></div></div>`}
 const pzEspulso=id=>L.ev.filter(visto).some(e=>e.tipo==='rosso'&&e.giocatore_id===id)&&!infortunati().includes(id);
 function pzDisegna(){if(!PZ||!PZ.ord)return;const w=document.getElementById('pzw');if(!w)return;const y=w.scrollTop;
- const pos=posDi(PZ.modulo,PZ.mossi),R=ruoliDi(PZ.modulo,PZ.mossi),Se=PZ.sel,x=pausaOra(L.p),fatti=cambiUsati()+PZ.subs.length;
+ const pos=posDi(PZ.modulo,PZ.mossi),R=ruoliDi(PZ.modulo,PZ.mossi),Se=PZ.sel,fatti=cambiUsati()+PZ.subs.length;
  const male=PZ.ord.filter((id,i)=>resaG(L.gi[id],R[i])<.9).length;
  const avviso=`<div class="pznota">${PZ.av?`<span style="color:#f5c518">${esc(PZ.av)}</span> `:''}<span style="color:${male?'#ff6b6b':'#39ff9a'}">${male?'Fuori ruolo: '+male:'Nessuno fuori ruolo'}</span></div>`;
  const panc=(ids,slot,cls)=>`<div class="pzpan"${cls||''}>${ids.map(id=>`<div class="pzpl${Se&&Se.p===id?' sel':''}" onclick="pzPanca(${id})">${pzCarta(id,slot)}</div>`).join('')}</div>`;
@@ -1611,13 +1607,12 @@ function pzDisegna(){if(!PZ||!PZ.ord)return;const w=document.getElementById('pzw
   sotto=`<div class="pznota">${Se&&Se.p?'Entra '+esc(L.gi[Se.p].cognome)+': ora tocca chi esce.':Se?'Tocca un panchinaro per il cambio, o un compagno per scambiarli.':'Tocca un giocatore per vedere chi può entrare. Trascina per spostarlo.'}</div>${avviso}${lista}${pan}`}
  else if(PZ.tab==='mod')sotto=`<div class="pzmod">${Object.keys(FORMS).map(k=>`<button class="${k===PZ.modulo?'on':''}" onclick="pzModulo('${k}')">${k}</button>`).join('')}</div>${avviso}`;
  else sotto=(PZ.tat0?'':'<div class="pznota">Non riesco a leggere la tattica in uso: tocca quelle che vuoi.</div>')+[['Mentalità','mentalita',['Difendi','Normale','Attacca']],['Passaggi','passaggi',['Corti','Misti','Lunghi']],['Pressing','pressing',['Basso','Medio','Alto']]].map(([n,k,o])=>`<div style="margin-top:10px"><b style="font-size:13px">${n}${PZ.tat[k]!=null?`: <span style="color:#39ff9a">${o[PZ.tat[k]]}</span>`:''}</b><div class="seg">${o.map((t,i)=>`<button class="${PZ.tat[k]===i?'on':''}" onclick="PZ.tat.${k}=${i};pzDisegna()">${t}</button>`).join('')}</div></div>`).join('');
- const testa=x?`<div class="pzstop"><span>⏸ Gioco fermo<br><small>${PZ.mia?'Pause rimaste: '+(3-(L.p.pause||[]).filter(c=>c.club===S.club.id).length):'Pausa dell\'avversario'}</small></span><b id="pzsec">${x.resta}</b></div>`
-  :`<div class="pzstop vai"><span>${minutoP(L.p)===45.5?'Intervallo':'Il tempo continua a scorrere'}</span></div>`;
- if(PZ.avv){w.firstElementChild.innerHTML=testa+pzChi()+pzAvversario()+`<div class="pzfine"><button onclick="pzAnnulla()">Annulla</button><button class="ok" ${PZ.invio?'disabled':''} onclick="pzConferma()">${PZ.invio?'Salvo…':PZ.mia&&x?'▶️ Riprendi subito':'Fatto'}</button></div>`;w.scrollTop=y;return}
+ const testa=`<div class="pzstop vai"><span id="pzlive">${pzOra()}</span></div>`;
+ if(PZ.avv){w.firstElementChild.innerHTML=testa+pzChi()+pzAvversario()+`<div class="pzfine"><button onclick="pzAnnulla()">Annulla</button><button class="ok" ${PZ.invio?'disabled':''} onclick="pzConferma()">${PZ.invio?'Salvo…':'Fatto'}</button></div>`;w.scrollTop=y;return}
  w.firstElementChild.innerHTML=`${testa}${pzChi()}<div class="pitch pzcampo"><div class="ln" style="left:-2px;right:-2px;top:50%;border-width:2px 0 0"></div><div class="ln" style="left:50%;top:50%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)"></div><div class="ln" style="left:24%;right:24%;bottom:-2px;height:15%"></div><div class="ln" style="left:24%;right:24%;top:-2px;height:15%"></div>
  ${PZ.ord.map((id,i)=>`<div class="pzpl campo${resaG(L.gi[id],R[i])<.9?' ro':resaG(L.gi[id],R[i])<1?' y':''}${Se&&Se.i===i?' sel':''}" style="left:${pos[i][0]}%;top:${pos[i][1]}%" onpointerdown="pzTrascina(event,${i})" onclick="pzTocca(${i})"><div class="z">${R[i]}${PZ.subs.some(c=>c.entra===id)?' 🔼':''}</div>${pzCarta(id,R[i])}</div>`).join('')}</div>
  <div class="tabs">${[['cambi','🔁 Cambi'],['mod','📋 '+PZ.modulo],['tat','🎯 Tattiche']].map(([k,n])=>`<button class="${PZ.tab===k?'on':''}" onclick="PZ.tab='${k}';pzDisegna()">${n}</button>`).join('')}</div>${sotto}
- <div class="pzfine"><button onclick="pzAnnulla()">Annulla</button><button class="ok" ${PZ.invio?'disabled':''} onclick="pzConferma()">${PZ.invio?'Salvo…':PZ.mia&&x?'▶️ Riprendi subito':'Fatto'}</button></div>`;
+ <div class="pzfine"><button onclick="pzAnnulla()">Annulla</button><button class="ok" ${PZ.invio?'disabled':''} onclick="pzConferma()">${PZ.invio?'Salvo…':'Fatto'}</button></div>`;
  w.scrollTop=y}
 const pzChi=()=>`<div class="tabs"><button class="${PZ.avv?'':'on'}" onclick="PZ.avv=false;pzDisegna()">La mia squadra</button><button class="${PZ.avv?'on':''}" onclick="PZ.avv=true;PZ.sel=null;pzDisegna()">👀 Avversario</button></div>`;
 function pzAvversario(){const p=L.p,cid=p.casa===S.club.id?p.trasferta:p.casa;if(!L.form[cid])return '<div class="pznota">Formazione non ancora disponibile.</div>';
@@ -1647,15 +1642,14 @@ function pzTrascina(ev,i){ev.preventDefault();const el=ev.currentTarget,box=el.p
   if(j>=0)pzScambia(i,j);else if(i)PZ.mossi={...PZ.mossi,[i]:[q[0],cl(q[1],14,84)]};PZ.sel=null;pzDisegna()};
  try{el.setPointerCapture(ev.pointerId)}catch(x){}el.addEventListener('pointermove',mv);el.addEventListener('pointerup',fine);el.addEventListener('pointercancel',fine)}
 async function pzRicarica(){const r=await sb.from('partite').select('*').eq('id',L.p.id).single();if(!r.error)L.p=r.data;L.full=0;await aggiornaLive()}
-async function pzAnnulla(){if(!PZ||PZ.invio)return;const mia=PZ.mia;pzChiudi();if(mia){await sb.rpc('lm_riprendi',{p_partita:L.p.id});await pzRicarica()}}
-// si mandano al server solo le cose cambiate: prima i cambi, poi posizioni e tattica, poi si riparte
+function pzAnnulla(){if(!PZ||PZ.invio)return;pzChiudi()}
+// si mandano al server solo le cose cambiate: prima i cambi, poi posizioni e tattica
 async function pzConferma(){const M=PZ;if(!M||M.invio||!M.ord)return;M.invio=true;pzDisegna();
  const comando=async(tipo,dati)=>{const {error}=await sb.rpc('lm_comando',{p_partita:M.pid,p_tipo:tipo,p_dati:dati});if(error)throw error};
  try{for(const c of M.subs)await comando('cambio',{esce:c.esce,entra:c.entra});
   const atteso=M.da.ord.map(id=>M.subs.find(c=>c.esce===id)?.entra??id),spostati=M.ord.some((id,i)=>id!==atteso[i]),liberi=JSON.stringify(M.mossi)!==M.da.mossi;
   if(spostati||liberi)await comando('posizioni',{modulo:M.modulo,ordine:M.ord,mossi:M.mossi});else if(M.modulo!==M.da.modulo)await comando('modulo',{modulo:M.modulo});
   const tt=Object.fromEntries(Object.entries(M.tat).filter(([k,v])=>!M.tat0||M.tat0[k]!==v));if(Object.keys(tt).length)await comando('tattica',tt);
-  if(M.mia){const {error}=await sb.rpc('lm_riprendi',{p_partita:M.pid});if(error)toast('Il tempo riparte alla fine della pausa',1)}
   const fatto=M.subs.length||spostati||liberi||M.modulo!==M.da.modulo||Object.keys(tt).length;pzChiudi();if(fatto)toast('✅ Modifiche salvate: valgono dal minuto dopo')}
  catch(e){pzChiudi();toast(errMsg(e),1)}
  await pzRicarica()}
