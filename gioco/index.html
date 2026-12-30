@@ -1498,6 +1498,9 @@ function azione(e){const d=e.dati||{},g=L.gi?.[e.giocatore_id]?.cognome,a=L.gi?.
  if(e.tipo==='giallo'||e.tipo==='rosso')return [`Entrata dura di ${g}!`,"L'arbitro si avvicina… mano al taschino."];
  if(e.tipo==='infortunio')return [`${g} resta a terra e si tiene la gamba…`,'Entrano i medici in campo.'];
  if(e.tipo!=='gol'&&e.tipo!=='occasione')return [];
+ if(d.sit==='contropiede')return ['Difensori tutti saliti, dietro non c\'è nessuno…',`${g} parte in velocità!`,`${g} arriva davanti al portiere… TIRA!`];
+ if(d.sit==='piazzato')return [`Punizione da lontano per il ${s}, salgono anche i difensori.`,a?`${a} mette il pallone in area…`:'Palla in area…',`${g} stacca di testa!`];
+ if(d.sit==='inserimento')return [`Il ${s} spinge sulla fascia.`,a?`${a} vede il taglio di ${g} e lo serve…`:`${g} si inserisce alle spalle della difesa…`,`${g} entra in area… TIRA!`];
  if(d.come==='rigore')return [`Calcio di rigore per il ${s}!`,`${g} sistema il pallone sul dischetto…`,'Lo stadio trattiene il fiato. Parte la rincorsa…'];
  if(d.come==='punizione')return [`Punizione dal limite per il ${s}.`,'La barriera si sistema…',`${g} prende la rincorsa e calcia!`];
  if(d.come==='angolo')return [`Calcio d'angolo per il ${s}.`,a?`${a} va alla bandierina e alza il braccio…`:'Tutti in area ad aspettare il cross…',`Palla in mezzo, salta ${g}!`];
