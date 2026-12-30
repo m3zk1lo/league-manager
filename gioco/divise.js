@@ -82,6 +82,25 @@ function svg(k,club,dietro,soloMaglia,P={}){const u=++U;
 const elenco=c=>[c.nome,String(c.colore1||'#1f4fd6'),String(c.colore2||'#ffffff')];
 // le quattro divise di un club: quelle salvate, se no quelle di partenza
 function di(c){return partenza(elenco(c)).map((k,i)=>c.divise?.[i+1]||k)}
-window.DIV={MOD,MAN,COLL,PAL,di,base:c=>partenza(elenco(c)),svg:(k,c,o={})=>svg(k,elenco(c),o.dietro,o.solo,o)};
+// ---- la divisa di ogni partita ----
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+const DUE=['strisce','larghe','cerchi','meta','quarti','scacchi'];
+const tinte=k=>DUE.includes(k.d)?[k.a,k.b]:[k.a];
+const stacco=(a,b)=>Math.min(...tinte(a).flatMap(x=>tinte(b).map(y=>dist(x,y))));
+const simili=(a,b)=>stacco(a,b)<110;
+// A, B = le 4 divise di casa e ospiti; sc, so = scelte (1..3) o niente. In casa la 1ª; se si confondono cambiano gli ospiti
+function usate(A,B,sc,so){const h=(sc||1)-1;let a=so?so-1:[0,1,2].find(i=>!simili(A[h],B[i]));
+ if(a==null)a=[0,1,2].sort((x,y)=>stacco(A[h],B[y])-stacco(A[h],B[x]))[0];
+ let cambiata=false;if(simili(A[h],B[a])){const alt=[0,1,2].find(i=>!simili(A[h],B[i]));if(alt!=null){a=alt;cambiata=!!so}}
+ const gk=L=>[L[3]].concat([['#ffd200','#111111'],['#f26522'],['#e6449a']].map(([c,b])=>({...L[3],a:c,b:b||L[3].b,s:c,z:c}))).find(k=>[A[h],B[a]].every(m=>!simili(k,m)))||L[3];
+ const g0=gk(A);let g1=gk(B);if(simili(g0,g1))g1={...g1,a:'#8a8f98',s:'#8a8f98',z:'#8a8f98'};
+ return{n:[h,a],k:[A[h],B[a]],gk:[g0,g1],cambiata}}
+const fondo=k=>DUE.includes(k.d)?`repeating-linear-gradient(90deg,${k.a} 0 10px,${k.b} 10px 20px)`:k.a;
+// maglietta piccola con il numero, per gli elenchi della partita (sempre lo stesso testo: la pagina non si ridisegna)
+const MINI={};
+function mini(k,n,w=22){const key=JSON.stringify(k)+'|'+n+'|'+w;if(MINI[key])return MINI[key];const u='mi'+(++U),d=TORSO+ML+MR;
+ return MINI[key]=`<svg viewBox="12 26 176 182" width="${w}" height="${w}" style="flex:none"><defs><clipPath id="${u}"><path d="${d}"/></clipPath><linearGradient id="sf${u}" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="${k.b}" stop-opacity="0"/><stop offset=".85" stop-color="${k.b}"/></linearGradient></defs><path d="${d}" fill="${k.a}"/><g clip-path="url(#${u})">${disegno(k).replace('url(#sf)',`url(#sf${u})`)}</g><path d="${d}" fill="none" stroke="#ffffff66" stroke-width="6"/><text x="100" y="152" text-anchor="middle" font-family="KitNum,sans-serif" font-weight="800" font-size="100" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke">${n}</text></svg>`}
+window.DIV={usate,simili,fondo,mini,MOD,MAN,COLL,PAL,di,base:c=>partenza(elenco(c)),svg:(k,c,o={})=>svg(k,elenco(c),o.dietro,o.solo,o)};
 document.fonts?.load('800 20px KitNum');document.fonts?.load('20px KitNome');
 })();
