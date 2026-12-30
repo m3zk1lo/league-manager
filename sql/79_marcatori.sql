@@ -11,6 +11,7 @@ do $patch$
 declare d text; x int; y int;
 begin
   d := pg_get_functiondef('public.lm_avanza(bigint,jsonb,integer)'::regprocedure);
+  d := replace(d, chr(13), '');  -- il codice salvato su Supabase può avere gli «a capo» di Windows
   if position('lm_peso_gol' in d) > 0 then return; end if;
 
   -- variabili nuove
