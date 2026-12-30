@@ -401,7 +401,7 @@ function imparaRuolo(id,r){rpcAll('lm_impara_ruolo',{p_giocatore:id,p_ruolo:r},n
 function togliRuolo(id,f){if(!confirm(f?'Togliere il ruolo nuovo?':'Annullare? La barra si perde.'))return;rpcAll('lm_togli_ruolo',{p_giocatore:id},()=>closeSh())}
 function pagAll(){const L=AL.giocatori,d=S.dopo;
  return `${d?`<div class="card" style="border:1.5px solid #39ff9a"><b>🏁 Partita finita: +${d} punti</b><div class="sub" style="font-size:12px">Allena i tuoi giocatori. I punti che non usi restano salvati.</div></div>`:''}
- <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span><b>Punti da dare</b><div class="sub" style="font-size:12px">Vinta 5 · pari 4 · persa 3${Math.floor(AL.centro/3)?` · Centro allenamento +${Math.floor(AL.centro/3)}`:''}</div></span><b style="font-size:30px;color:${AL.punti?'#39ff9a':'#8aa0c2'}">${AL.punti}</b></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span><b>Punti da dare</b><div class="sub" style="font-size:12px">Vinta 5 · pari 4 · persa 3${Math.floor(AL.centro/2)?` · Centro allenamento +${Math.floor(AL.centro/2)}`:''}</div></span><b style="font-size:30px;color:${AL.punti?'#39ff9a':'#8aa0c2'}">${AL.punti}</b></div>
  <div class="sub" style="font-size:12px;margin-top:6px">Le amichevoli non danno punti. ${CI.fit(14)} Il fiato torna da solo: i giovani recuperano prima.</div></div>
  ${cardRuolo()}
  <div class="card" style="padding:2px 12px">${L.map(p=>`<div style="padding:10px 0;border-bottom:1px solid #142849"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:flex;gap:8px;align-items:center">${rb(p.ruolo)}<span><b>${esc(p.cognome)}</b><br>${livGioc(p)} <small class="sub">${p.eta} anni</small></span></span><button class="btn s" style="width:auto;margin:0;padding:8px 14px" onclick="apriPunti(${p.id})">🏋️ Allena</button></div>
@@ -431,7 +431,7 @@ let CL=null,clT=null,clSave=null;const STK=[...(VIVAIO?['giov']:[]),'stadio','me
 const numIt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const fmtOre=h=>h<1?Math.round(h*60)+' min':h===1?'1 ora':h<24?h+' ore':(h/24)+(h===24?' giorno':' giorni');
 const GFAS=l=>l>=10?['Altissimo',3,'fino a ★★★★★']:l>=7?['Alto',2,'fino a ★★★★']:l>=4?['Medio',1,'★★★']:['Base',1,'fino a ★★½'];
-function effetto(k,l){const I=CL.info,v=String;return {giov:GFAS(l)[0]+': '+GFAS(l)[1]+' ragazz'+(GFAS(l)[1]>1?'i':'o')+' '+GFAS(l)[2],stadio:numIt(postiSt(l))+' posti',medico:'infortuni più corti del '+(l-1)*8+'%',fisio:'fiato +'+v((l-1)*.5).replace('.',',')+'%/ora',allen:'+'+Math.floor(l/3)+' punti dopo la partita'}[k]}
+function effetto(k,l){const I=CL.info,v=String;return {giov:GFAS(l)[0]+': '+GFAS(l)[1]+' ragazz'+(GFAS(l)[1]>1?'i':'o')+' '+GFAS(l)[2],stadio:numIt(postiSt(l))+' posti',medico:'infortuni più corti del '+(l-1)*8+'%',fisio:'fiato +'+v((l-1)*.5).replace('.',',')+'%/ora',allen:'+'+Math.floor(l/2)+' punti dopo la partita'}[k]}
 const lvl=k=>+(CL.club.strutture[k]||1);
 const postiSt=l=>CL.club.capienza?Math.round(CL.club.capienza*(1+.05*(l-1))):CL.info.posti[l-1];
 const costoStr=k=>k==='stadio'&&CL.club.capienza?(postiSt(lvl(k)+1)-postiSt(lvl(k)))*1000:CL.info.base*(lvl(k)+1)**2,giorniStr=k=>Math.max(2,Math.round((lvl(k)+1)**2/2)),talStr=k=>CL.info.talenti*(lvl(k)+1);
