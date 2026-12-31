@@ -1601,17 +1601,30 @@ function cardDivise(p){const c=S.cm?.[p.casa],t=S.cm?.[p.trasferta];if(!c||!t||!
  <div class="sub" style="font-size:12px;margin-top:8px;line-height:1.5">Vale solo per questa partita, puoi cambiarla fino al fischio d'inizio. Se le maglie si confondono cambia chi gioca fuori casa. Il portiere prende da solo un colore diverso.</div></div>${u.cambiata?'<div class="card" style="border-color:#facc15;color:#fde68a;font-size:13px">La divisa scelta dagli ospiti si confondeva: è stata cambiata.</div>':''}`}
 async function scegliDivisa(pid,n){const {data,error}=await sb.rpc('lm_scegli_divisa_partita',{p_partita:pid,p_n:n});if(error)return toast(errMsg(error),1);toast('✅ '+data);await caricaScelte(pid);
  if(document.getElementById('stsv')&&PP?.m?.id===pid)drawPrep();else disegnaLive()}
+// ---- Orario a scelta contro la CPU (solo online) ----
+async function caricaOrario(pid){if(SOLOON)return;const r=await sb.rpc('lm_orario_partita',{p_partita:pid});if(L.p?.id!==pid)return;L.or=r.error?null:r.data;L.orT=Date.now();L.orFor=pid}
+function cardOrario(p){const o=L.or;if(!o||L.orFor!==p.id)return '';
+ if(!o.puo)return `<div class="card sub" style="font-size:13px">🔒 ${esc(o.motivo)}</div>`;
+ const da=+new Date(o.da),a=+new Date(o.a),ora=+new Date(o.inizio),Q=9e5,T=[];for(let t=Math.ceil(da/Q)*Q;t<=a;t+=Q)T.push(t);
+ return `<div class="card"><b>Orario della partita</b><div class="sub" style="font-size:12px;margin-top:4px">${ora!==+new Date(o.normale)?'Spostata da te (normale: '+fmtOra(o.normale)+')':'Orario normale: '+fmtOra(o.normale)}</div>
+ <button class="btn" ${o.adesso?'':'disabled style="opacity:.45"'} onclick="scegliOrario(${p.id},'adesso')">▶ Gioca adesso</button><button class="btn g" onclick="L.orAperto=!L.orAperto;disegnaLive()">🕒 Scegli l'orario</button>
+ ${L.orAperto?(T.length?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${T.map(t=>`<button class="btn s${t===ora?'':' g'}" style="margin:0" onclick="scegliOrario(${p.id},'ora',${t})">${fmtOra(t)}</button>`).join('')}</div>`:'<div class="sub" style="font-size:13px;margin-top:8px">Non ci sono orari liberi.</div>')+(o.torna?`<button class="btn g" onclick="scegliOrario(${p.id},'normale')">Torna all'orario normale</button>`:''):''}
+ <div class="sub" style="font-size:12px;margin-top:8px;line-height:1.5">Solo contro la CPU, nello stesso giorno, fino alle 23:30. Le partite restano in ordine, con almeno 30 minuti di distacco. Partite vicine: i giocatori recuperano meno.</div></div>`}
+async function scegliOrario(pid,modo,t){const {data,error}=await sb.rpc('lm_scegli_orario',{p_partita:pid,p_modo:modo,p_quando:t?new Date(t).toISOString():null});
+ if(error){toast(errMsg(error),1)}else{toast('✅ '+data);L.orAperto=false;const r=await sb.from('partite').select('*').eq('id',pid).single();if(!r.error&&L.p?.id===pid)L.p=r.data}
+ await caricaOrario(pid);disegnaLive()}
 function stopLive(){if(typeof pzChiudi==='function')pzChiudi();clearInterval(liveT);clearInterval(drawT);liveT=drawT=null;if(window.CV)CV.stop();L.cvFor=null}
 // la panchina divisa per reparto, i più forti per primi
 function perReparto(ids,carta,di=id=>_rosa[id],cls){return ['POR','DIF','CEN','ATT'].map((k,n)=>{const l=ids.filter(id=>GR(di(id).ruolo)===k).sort((a,b)=>di(b).gen-di(a).gen);return l.length?`<div class="sub" style="font-size:11px;font-weight:700;margin:8px 0 4px">${['PORTIERI','DIFENSORI','CENTROCAMPISTI','ATTACCANTI'][n]}</div><div ${cls?`class="${cls}"`:'style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"'}>${l.map(carta).join('')}</div>`:''}).join('')}
 const REP=[['PORTA',['POR']],['DIFESA',['DC','TD','TS']],['CENTROCAMPO',['CDC','CC','COC','ED','ES']],['ATTACCO',['AD','AS','ATT']]];
 async function partita(id){stopLive();frame(`<div class="load">Carico la partita…</div>`);
- try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.tab_=null;L.seen=0;L.goal=0;L.maxId=null;L.regia={};L.inizio={};L.coda=0;try{L.view=+localStorage.getItem('lm_vista')||0}catch(e){L.view=0}
+ try{const p=await sb.from('partite').select('*').eq('id',id).single();if(p.error)throw p.error;L.p=p.data;L.tab=L.tab||'sq';L.ev=[];L.form={};L.or=null;L.orAperto=false;L.orT=0;L.tab_=null;L.seen=0;L.goal=0;L.maxId=null;L.regia={};L.inizio={};L.coda=0;try{L.view=+localStorage.getItem('lm_vista')||0}catch(e){L.view=0}
  await clubMap([L.p.casa,L.p.trasferta]);await caricaDivise(L.p);await aggiornaLive(true);
  liveT=setInterval(()=>{if(!document.hidden)aggiornaLive()},4000);drawT=setInterval(()=>disegnaLive(),500)}catch(x){toast(errMsg(x),1)}}
 async function aggiornaLive(first){const p=L.p;const mn=minutoP(p);
  if(p.stato!=='finita'&&mioClub(p)&&!document.hidden)sb.rpc('lm_guardo',{p_partita:p.id}).then(()=>{},()=>{});
  if(mn<0&&!first&&p.stato!=='finita'&&!document.hidden)await caricaScelte(p.id);
+ if(mn<0&&p.stato==='programmata'&&mioClub(p)&&!document.hidden&&(first||Date.now()-L.orT>20000))await caricaOrario(p.id);
  if(mn>=0&&!L.kitFin?.[p.id]){await caricaScelte(p.id);(L.kitFin=L.kitFin||{})[p.id]=1}
  if(mn>=0&&(first||p.stato!=='finita')){
   if(!L.form[p.casa]){const f=await sb.from('formazioni').select('*').eq('partita_id',p.id);if(f.data&&f.data.length){f.data.forEach(x=>L.form[x.club_id]=x);const ids=f.data.flatMap(x=>[...x.titolari,...x.panchina]);const g=await sb.from('giocatori').select('id,nome,cognome,numero,ruolo,gen,stelle,fiato,ruolo_nuovo,ruolo_fatti,ruolo_serve').in('id',ids);L.gi={};(g.data||[]).forEach(x=>L.gi[x.id]=x)}}
@@ -1657,7 +1670,7 @@ function disegnaLive(){if(!L.p)return;if(L.p.stato!=='finita')window.DV&&DV.prep
  const stato=fin?'Finita':pz?`⏸ Pausa · ${pz.resta}s`:mn<0?(SOLOON?'Da giocare':`Inizia alle ${fmtOra(p.inizio)}`):mn===45.5?'Intervallo':mn>90?'Fine: arriva il risultato…':`${mn}'`;
  const last=L.ev[L.ev.length-1];const goalOn=Date.now()-L.goal<3500;
  let body='';
- if(mn<0&&!fin){body=`<div class="card sub" style="text-align:center;padding:24px">${SOLOON?'La partita inizia quando tocchi «Gioca la partita» in Home.':`La partita inizia ${fmtGiorno(p.inizio)} alle <b style="color:#fff">${fmtOra(p.inizio)}</b>.`}<br>Le formazioni si vedono dal fischio d'inizio.<br><br></div>${cardDivise(p)}${(p.casa===S.club.id||p.trasferta===S.club.id)?'<button class="btn" onclick="prepartita()">Prepartita: formazione e tattica</button>':''}`}
+ if(mn<0&&!fin){body=`<div class="card sub" style="text-align:center;padding:24px">${SOLOON?'La partita inizia quando tocchi «Gioca la partita» in Home.':`La partita inizia ${fmtGiorno(p.inizio)} alle <b style="color:#fff">${fmtOra(p.inizio)}</b>.`}<br>Le formazioni si vedono dal fischio d'inizio.<br><br></div>${cardOrario(p)}${cardDivise(p)}${(p.casa===S.club.id||p.trasferta===S.club.id)?'<button class="btn" onclick="prepartita()">Prepartita: formazione e tattica</button>':''}`}
  else body=telecronaca(p,EV,mn,fin,pz);
  morph(document.getElementById('app'),topBar()+`<div class="pg"><div class="hd"><button class="bk" onclick="stopLive();go(S.tab==='cup'?'cup':'home')">‹</button><div class="sub">${esc(etichettaP(p))}${p.neutro?' · campo neutro':''}</div></div>
  <div class="sc"><div class="r"><div class="t">${mn<0&&!fin?clubCrest(c,40):maglietta(p,0)}<div>${esc(c.nome)}</div></div><div style="text-align:center"><div class="res">${mn<0&&!fin?'– : –':gh+' - '+ga}</div><div style="font-size:12px;font-weight:700;color:${fin?'#8aa0c2':'#39ff9a'}">${stato}</div>${fin&&p.rig_casa!=null?`<div class="sub" style="font-size:11px">rigori ${p.rig_casa}-${p.rig_trasferta}</div>`:''}</div><div class="t">${mn<0&&!fin?clubCrest(t,40):maglietta(p,1)}<div>${esc(t.nome)}</div></div></div></div>${body}</div>`+nav())}

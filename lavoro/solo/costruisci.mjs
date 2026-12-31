@@ -6,7 +6,7 @@ const QUI=new URL('.',import.meta.url).pathname,R=QUI+'../../sql/';
 const db=new PGlite(); await db.waitReady; const vivo=setInterval(()=>{},1000);
 await db.exec(fs.readFileSync(QUI+'shim.sql','utf8'));
 // fuori i file che contengono solo giocatori e club
-const DATI=/^(25_|33_mondo|33b|33c|34a|34b|34c|34d|38_|39|40_|42_|82_|83_|84_|85_)/;
+const DATI=/^(25_|33_mondo|33b|33c|34a|34b|34c|34d|38_|39|40_|42_|82_|83_|84_|85_|88_)/;
 const files=fs.readdirSync(R).filter(f=>f.endsWith('.sql')&&!DATI.test(f)).map(f=>[f,R+f]);
 files.push(['39_motore.sql',QUI+'39_motore.sql'],['40_motore.sql',QUI+'40_motore.sql'],['90_solo.sql',QUI+'90_solo.sql']);
 files.sort((a,b)=>parseInt(a[0])-parseInt(b[0])||a[0].localeCompare(b[0]));
