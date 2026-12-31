@@ -160,6 +160,11 @@ async function apri(me,online,dici=()=>{}){
   localStorage.setItem('lm_solo_pronto',String(VER));
  }
 }
+// niente parte da sola: se una partita si avvicina all'ora vera, tutto il calendario va avanti di 60 giorni
+const RIMANDA=`with v as (select 1 where (select min(inizio) from public.partite where stato='programmata' and not amichevole) < now()+interval '2 days'),
+ p as (update public.partite set inizio=inizio+interval '60 days' where stato='programmata' and not amichevole and exists(select 1 from v) returning 1),
+ s as (update public.stagioni set inizio=inizio+60 where stato='attiva' and exists(select 1 from v) returning 1)
+ update public.prova_tempo set ultimo=ultimo+interval '60 days', giorno=giorno+60 where id=1 and exists(select 1 from v)`;
 window.SOLO={apri,cancella,pronto,riprendi,
  esporta:()=>inCoda(esporta),cambiato:()=>cambiato,segna:v=>{cambiato=v},
  client:{from:lettura,rpc,
@@ -167,9 +172,9 @@ window.SOLO={apri,cancella,pronto,riprendi,
   functions:{invoke:async()=>({data:null,error:{message:'Non disponibile nella carriera da solo'}})},
   storage:{from(){return{upload:async()=>({error:{message:'Non disponibile nella carriera da solo'}}),getPublicUrl:()=>({data:{publicUrl:''}})}}}},
  // chiamate interne (senza i limiti di un allenatore)
- avanti:()=>inCoda(()=>{cambiato=true;return chiama('solo_avanti',{},true)}),
+ avanti:()=>inCoda(async()=>{cambiato=true;await db.exec(RIMANDA);return chiama('solo_avanti',{},true)}),
  scegli:c=>inCoda(()=>{cambiato=true;return chiama('solo_scegli',{p_club:c},true)}),
  giro:()=>inCoda(async()=>{const q=`select concat((select count(*) from public.partite where stato='finita'),'/',(select count(*) from public.posta),'/',(select sum(soldi) from public.club where manager_id=$1)) x`,
-   prima=(await uno(q,[uid])).x;await chiama('solo_giro',{},true);if((await uno(q,[uid])).x!==prima)cambiato=true}),
+   prima=(await uno(q,[uid])).x;await db.exec(RIMANDA);await chiama('solo_giro',{},true);if((await uno(q,[uid])).x!==prima)cambiato=true}),
  sql:(s,p)=>inCoda(()=>db.query(s,p))};
 })();
