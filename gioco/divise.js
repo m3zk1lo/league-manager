@@ -9,9 +9,9 @@ const RIGHE=new Set(['Atalanta','Inter','Juventus','Milan','Udinese','Sassuolo',
 const KIT=['1ª','2ª','3ª','Portiere'];
 const near=(a,b)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<140};
 function partenza([n,c1,c2]){
- const gk=['#7ed321','#ffd200','#f26522','#5b2c83','#00a3a1'].find(c=>!near(c,c1)&&!near(c,c2));
+ const gk=['#7ed321','#ffd200','#f26522','#5b2c83','#00a3a1'].find(c=>!near(c,c1)&&!near(c,c2))||'#8a8f98';
  const chiaro=near(c1,'#ffffff')?c2:'#ffffff';
- const terzo=['#111111','#c9a227','#6cabdd','#5b2c83'].find(c=>!near(c,c1)&&!near(c,chiaro));
+ const terzo=['#111111','#c9a227','#6cabdd','#5b2c83'].find(c=>!near(c,c1)&&!near(c,chiaro))||'#8a8f98';
  const k=(d,a,b,t,s,z,mn='base',co='giro')=>({d,a,b,t,s,z,mn,co});
  const prima=RIGHE.has(n)?k('strisce',c1,c2,c2,c2,c2,'modello'):k('unita',c1,c2,c2,near(c2,'#ffffff')?c1:c2,c1);
  return [prima,k('petto',chiaro,c1,c1,chiaro,chiaro,'base','vu'),k('fianchi',terzo,chiaro===terzo?c1:chiaro,c1,terzo,terzo,'base','vu'),k('unita',gk,'#111111','#111111',gk,gk)];
