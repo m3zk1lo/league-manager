@@ -1,0 +1,80 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo orari partite</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07101f;color:#e8eefc;font:15px/1.4 Inter,system-ui,sans-serif;padding:14px 12px 40px;max-width:640px;margin:auto}
+h1,h2{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.5px}
+h1{font-size:22px}h2{font-size:16px;margin:18px 0 8px}
+.s{color:#93a4c4;font-size:13px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+button{font:600 14px system-ui;border:1px solid #1d3359;background:#0f1d36;color:#e8eefc;border-radius:10px;padding:10px 12px;cursor:pointer}
+button.on,button.go{background:#39ff9a;color:#04210f;border-color:#39ff9a}
+.tabs button{flex:1}
+.c{background:#0f1d36;border:1px solid #1d3359;border-radius:14px;padding:12px;margin-bottom:10px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h{font:700 24px Oswald,"Arial Narrow",sans-serif;color:#39ff9a}
+.tag{font-size:11px;border-radius:6px;padding:2px 7px;background:#1d3359}
+.man{background:#2b6cff}.cup{background:#8a5a00}
+.b{display:flex;gap:8px;margin-top:10px}.b button{flex:1}
+.times{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.times button{padding:8px 10px;flex:0 0 auto}
+input[type=range]{width:100%;accent-color:#39ff9a}
+.d{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:4px;margin-bottom:4px;font-size:12px}
+.d>div{background:#0f1d36;border-radius:6px;padding:6px 4px;text-align:center}
+.d .ci{background:#5a3d00}.d .eu{background:#1c2f7a}.d .po{background:#5a1d3a}.d .no{color:#55688c}
+</style></head><body>
+<h1>Orari delle partite</h1><p class="s">Demo: nel gioco non è cambiato niente.</p>
+<div class="tabs"><button id="t1" class="on">La mia giornata</button><button id="t2">La stagione</button></div>
+<div id="v"></div>
+<script>
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const ORE=[630,930,1290],posto=d=>[1,2,0][(d-1)%3];
+const base=()=>{const liga=[{tipo:'Campionato',opp:'Real Borgo',man:null},{tipo:'Campionato',opp:'Atletico Porto',man:'Marco'}];
+ liga.splice(posto(day),0,{tipo:'Coppa',opp:'Virtus Collina',man:null});return liga.map((m,i)=>({...m,t:ORE[i],def:ORE[i]}))};
+let day=1,M=base(),now=540,open=-1,msg='',tab=1;
+const win=i=>{const lo=Math.max(i?M[i-1].t+30:480,Math.ceil((now+1)/15)*15),hi=Math.min(i<2?M[i+1].t-30:1410,1410);return[lo,hi]};
+function giorno(){
+ let h=`<div class="tabs">${[1,2,3].map(d=>`<button class="${d==day?'on':''}" data-day="${d}">Giorno ${d}</button>`).join('')}</div>
+ <div class="c"><div class="r"><b>Che ora è (per provare)</b><span class="h">${hm(now)}</span></div><input id="rg" type="range" min="480" max="1425" step="15" value="${now}"></div>`;
+ M.forEach((m,i)=>{
+  const done=m.t<=now,prima=i&&M[i-1].t>now;
+  h+=`<div class="c"><div class="r"><span class="tag ${m.tipo=='Coppa'?'cup':''}">${m.tipo}</span><span class="h">${hm(m.t)}</span></div>
+  <div class="r"><b>La tua squadra – ${m.opp}</b><span class="tag ${m.man?'man':''}">${m.man?'👤 '+m.man:'CPU'}</span></div>`;
+  if(done)h+=`<p class="s">✅ Giocata</p>`;
+  else if(m.man)h+=`<p class="s">🔒 Contro un manager vero: orario fisso.</p>`;
+  else{
+   h+=`<p class="s">${m.t!=m.def?'Spostata da te (normale: '+hm(m.def)+')':'Orario normale'}</p>
+   <div class="b"><button class="go" data-now="${i}">Gioca adesso</button><button data-open="${i}">Scegli l'orario</button></div>`;
+   if(open==i){const[lo,hi]=win(i);let t='';for(let x=lo;x<=hi;x+=15)t+=`<button class="${x==m.t?'on':''}" data-set="${i}:${x}">${hm(x)}</button>`;
+    h+=t?`<div class="times">${t}</div>`:`<p class="s">Non ci sono orari liberi.</p>`;
+    if(m.t!=m.def)h+=`<div class="b"><button data-def="${i}">Torna all'orario normale</button></div>`}
+  }
+  if(msg&&msg[0]==i)h+=`<p class="s" style="color:#ffd166;margin-top:8px">${msg[1]}</p>`;
+  h+=`</div>`});
+ h+=`<div class="b"><button data-reset="1">Ricomincia</button></div>
+ <h2>Le regole</h2><div class="c s">• Solo contro la CPU, solo nello stesso giorno, fino alle 23:30.<br>• Le tue partite restano in ordine, con almeno 30 minuti di distacco.<br>• Anche la CPU deve aver finito la sua partita di prima.<br>• Partite vicine = i giocatori recuperano meno fiato.<br>• Se non scegli, si gioca all'orario normale.</div>`;
+ return h}
+function stagione(){
+ const ci=[1,3,5,8,11,14,16,18],eu={2:'girone',4:'girone',6:'girone',7:'girone',9:'girone',10:'girone',12:'girone',13:'girone',15:'spareggi',17:'spareggi',19:'ottavi',20:'ottavi',21:'quarti',22:'quarti',23:'semif.',24:'semif.',25:'finale'};
+ let h=`<p class="s" style="margin-bottom:8px">Ogni giorno tre appuntamenti: 10:30, 15:30 e 21:30. Due di campionato e uno di coppa, che ogni giorno cambia orario.</p><div class="d"><div>G.</div><div>10:30</div><div>15:30</div><div>21:30</div></div>`;
+ for(let g=1;g<=28;g++){
+  const c=g<=19?[`Camp. ${2*g-1}`,'']:g<=23?['Playoff','po']:g==26?['Fine stag.','']:g>26?['Pausa','no']:['–','no'];
+  const c2=g<=19?[`Camp. ${2*g}`,'']:c;
+  const k=ci.includes(g)?['Coppa Italia','ci']:eu[g]?['Europa '+eu[g],'eu']:['–','no'];
+  const x=[c,c2];x.splice(posto(g),0,k);
+  h+=`<div class="d"><div>${g}</div>${x.map(y=>`<div class="${y[1]}">${y[0]}</div>`).join('')}</div>`}
+ h+=`<div class="c s" style="margin-top:10px">Totale: <b>28 giorni</b>, pausa compresa.<br>La Coppa Italia Serie C si gioca al posto di coppa nei giorni 2, 4, 6, 7, 9 e 12.<br>I campionati da 46 giornate (serie minori inglesi) durano 4 giorni in più.</div>`;
+ return h}
+function draw(){const y=scrollY;v.innerHTML=tab==1?giorno():stagione();t1.className=tab==1?'on':'';t2.className=tab==2?'on':'';scrollTo(0,y);
+ const r=document.getElementById('rg');if(r){r.oninput=()=>{r.previousElementSibling.lastElementChild.textContent=hm(+r.value)};r.onchange=()=>{now=+r.value;msg='';draw()}}}
+t1.onclick=()=>{tab=1;draw()};t2.onclick=()=>{tab=2;draw();scrollTo(0,0)};
+v.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;msg='';
+ if(d.open!=null)open=open==+d.open?-1:+d.open;
+ if(d.set){const[i,x]=d.set.split(':').map(Number);M[i].t=x;open=-1}
+ if(d.def!=null){const i=+d.def,m=M[i];const[lo,hi]=win(i);if(m.def>=lo&&m.def<=hi){m.t=m.def;open=-1}else msg=[i,'L\'orario normale non è più possibile.']}
+ if(d.now!=null){const i=+d.now,prev=M.slice(0,i).find(m=>m.t>now);
+  if(prev)msg=[i,'Prima devi giocare la partita delle '+hm(prev.t)+'.'];
+  else if(i&&now<M[i-1].t+30)msg=[i,'Aspetta le '+hm(M[i-1].t+30)+': servono 30 minuti dall\'ultima.'];
+  else if(now>1410||(i<2&&now>M[i+1].t-30))msg=[i,'Troppo vicina alla partita dopo.'];
+  else{M[i].t=now;open=-1;msg=[i,'Partita giocata.']}}
+ if(d.reset||d.day){if(d.day)day=+d.day;M=base();now=540;open=-1}
+ draw()};
+draw();
+</script></body></html>
