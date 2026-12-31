@@ -121,7 +121,7 @@ function figEsu(k,id,T,st,num,mates){if(k==='abbraccio'){const M=mates||[[id+1,2
 let OVQ=[],OVon=false;
 let OVT=[];function ovNow(x){OVT.forEach(clearTimeout);OVT=[];OVQ=[x];OVon=false;ovNext()}
 function ov(x){if(window.__now){window.__now=false;ovNow(x);return}OVQ.push(x);if(OVQ.length>4)OVQ=OVQ.slice(-4);if(!OVon)ovNext()}
-function ovNext(){const x=OVQ.shift(),el=document.getElementById('dvov');if(!x){window.SC&&SC.stop();OVon=false;el.className='';el.innerHTML='';return}OVon=true;
+function ovNext(){const x=OVQ.shift(),el=document.getElementById('dvov');if(!x){window.SC&&window.SC.stop();OVon=false;el.className='';el.innerHTML='';return}OVon=true;
  el.innerHTML=x.html;el.className='on '+(x.cls||'');if(x.after)x.after(el);OVT.push(setTimeout(()=>{el.className='off '+(x.cls||'');OVT.push(setTimeout(ovNext,350))},x.d||2600))}
 const PARATE={presa:['Presa sicura',0,['presa']],tuffo:['Tuffo e presa',0,['presa']],pugno:['Respinta di pugno',0,['respinta']],angolo:['Sulla punta delle dita',0,['angolo']],
  volo:["Volo d'angelo",15,['presa','angolo']],unamano:['Parata a una mano',0,['angolo','respinta']],doppia:['Doppia parata',0,['respinta']],capriola:['Presa con capriola',0,['presa']],muro:['Il Muro',0,['presa','respinta']]};
@@ -194,8 +194,8 @@ function scena(e,X){const id=e.giocatore_id,d=e.dati||{},T=X.team(e.club_id),O=X
 // con la finestra dei cambi aperta non si coprono i comandi
 const comandi=()=>{const o=document.getElementById('ov');return !!document.getElementById('pzw')||!!o&&o.style.display!=='none'};
 function evento(e,X){const id=e.giocatore_id,d=e.dati||{},mn=e.minuto+"'",T=X.team(e.club_id);if(!T)return;const nm=esc(X.nome(id));
- const sc=window.SC&&SC.pronta()&&!comandi()&&scena(e,X);
- if(sc){ov({d:sc.d,cls:'scena',html:'<div class="ovbg" style="--c:#07101f"></div><div class="ovscena"></div>',after:el=>SC.play(sc.s,sc.o,el.querySelector('.ovscena'))});return}
+ const sc=window.SC&&window.SC.pronta()&&!comandi()&&scena(e,X);
+ if(sc){ov({d:sc.d,cls:'scena',html:'<div class="ovbg" style="--c:#07101f"></div><div class="ovscena"></div>',after:el=>window.SC.play(sc.s,sc.o,el.querySelector('.ovscena'))});return}
  const box=(sopra,titolo,col,sotto)=>`<div class="ovbg" style="--c:#07101f"></div><div class="ovs">${sopra}<div class="ovt" style="color:${col}">${titolo}</div><div class="ovnm">${sotto}</div><div class="ovsub">${esc(T.n)} · ${mn}</div></div>`;
  const via=el=>el.querySelector('animateMotion')?.beginElement();
  const carta=c=>`<div class="ovc" style="background:${c}"></div>`;
