@@ -5,30 +5,37 @@
 .prova{background:#c58a00;color:#111;text-align:center;font-size:12px;font-weight:700;padding:5px}
 </style></head><body><div id="app"></div><div class="toast" id="t"></div><script>
 /*ICONE*/
-const CL=/*CLUB*/,K='demo_solo';
+const CL=/*CLUB*/,CAMP=/*CAMP*/,K='demo_solo2';
 const $=id=>document.getElementById(id),rnd=Math.random;
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-let V='modo',TAB='home',ULT=null;
+let V='modo',TAB='home',ULT=null,PAESE='Italia',LEGA=-1,CERCA='';
+try{const m=localStorage.getItem(K+'_modo');if(m==='online')V='online';else if(m==='solo'&&S)V='gioco'}catch(e){}
+const ricorda=m=>{try{localStorage.setItem(K+'_modo',m)}catch(e){}};
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const toast=t=>{const e=$('t');e.textContent=t;e.style.display='block';clearTimeout(e.x);e.x=setTimeout(()=>e.style.display='none',2600)};
 const stelle=f=>{const s=Math.round((f-40)/10*2)/2;return '★'.repeat(Math.floor(s))+(s%1?'½':'')};
 const COL=['#1d4ed8','#b91c1c','#047857','#7c3aed','#c2410c','#0e7490','#111827','#a16207'];
 function stemma(i,w=40){const n=CL[i].n.replace(/\b(Under|23|NG)\b/g,'').trim().slice(0,3).toUpperCase();return `<svg width="${w}" height="${w}" viewBox="0 0 40 40" style="flex:none"><path d="M5 5h30v17c0 8-7 13-15 16C12 35 5 30 5 22z" fill="${COL[i%8]}" stroke="#fff" stroke-width="2"/><text x="20" y="23" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${n}</text></svg>`}
-function calendario(){const n=CL.length,a=[...Array(n).keys()],g=[];for(let r=0;r<n-1;r++){const m=[];for(let k=0;k<n/2;k++){const x=a[k],y=a[n-1-k];m.push((r+k)%2?[x,y]:[y,x])}g.push(m);a.splice(1,0,a.pop())}return g.concat(g.map(m=>m.map(([x,y])=>[y,x])))}
-const CAL=calendario();
+const lega=i=>CAMP.find(c=>c.c.includes(i));
+const nomeLega=i=>{const l=lega(i);return l.p+' · '+l.n};
+function calendario(ids){const a=[...ids];if(a.length%2)a.push(null);const n=a.length,g=[];for(let r=0;r<n-1;r++){const m=[];for(let k=0;k<n/2;k++){const x=a[k],y=a[n-1-k];m.push((r+k)%2?[x,y]:[y,x])}g.push(m.filter(x=>x[0]!==null&&x[1]!==null));a.splice(1,0,a.pop())}return g.concat(g.map(m=>m.map(([x,y])=>[y,x])))}
+let CAL=[];const prepara=()=>{CAL=calendario(lega(S.club).c)};if(S)prepara();
 const pois=l=>{let k=0,p=1,L=Math.exp(-l);do{k++;p*=rnd()}while(p>L);return k-1};
 const gol=(c,t)=>[pois(1.45*Math.exp((c-t)/14)),pois(1.1*Math.exp((t-c)/14))];
-function tabella(){const T=CL.map((c,i)=>({i,p:0,g:0,f:0,s:0}));S.ris.forEach((m,r)=>m.forEach(([a,b],k)=>{const[x,y]=CAL[r][k],X=T[x],Y=T[y];X.g++;Y.g++;X.f+=a;X.s+=b;Y.f+=b;Y.s+=a;X.p+=a>b?3:a==b?1:0;Y.p+=b>a?3:a==b?1:0}));return T.sort((a,b)=>b.p-a.p||(b.f-b.s)-(a.f-a.s)||b.f-a.f||CL[a.i].n.localeCompare(CL[b.i].n))}
+function tabella(){const T={};lega(S.club).c.forEach(i=>T[i]={i,p:0,g:0,f:0,s:0});S.ris.forEach((m,r)=>m.forEach(([a,b],k)=>{const[x,y]=CAL[r][k],X=T[x],Y=T[y];X.g++;Y.g++;X.f+=a;X.s+=b;Y.f+=b;Y.s+=a;X.p+=a>b?3:a==b?1:0;Y.p+=b>a?3:a==b?1:0}));return Object.values(T).sort((a,b)=>b.p-a.p||(b.f-b.s)-(a.f-a.s)||b.f-a.f||CL[a.i].n.localeCompare(CL[b.i].n))}
 function htmlTab(righe){const T=tabella();return `<table class="tbl"><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>DR</th><th>Pt</th></tr>${T.map((t,k)=>({t,k})).filter(({t,k})=>!righe||k<5||t.i===S.club).map(({t,k})=>`<tr class="${t.i===S.club?'me':''}"><td>${k+1}</td><td class="l">${CL[t.i].n}</td><td>${t.g}</td><td>${t.f-t.s>0?'+':''}${t.f-t.s}</td><td><b>${t.p}</b></td></tr>`).join('')}</table>`}
 const prossima=()=>{const r=S.ris.length;if(r>=CAL.length)return null;const k=CAL[r].findIndex(m=>m.includes(S.club));return{r,m:CAL[r][k],k}};
 function nav(){return `<div class="nav">${[['home','Home'],['sq','Squadra'],['auc','Mercato'],['cup','Gare'],['lg','Leghe']].map(([k,n])=>`<div class="${TAB===k?'on':''}" onclick="TAB='${k}';disegna()" style="cursor:pointer">${ic(k)}${n}</div>`).join('')}</div>`}
-const barra=()=>`<div class="cb"><span class="cu">👤 <b>Da solo</b></span><span class="cu">🔋 <b>${S.fiato}%</b></span><span class="cu">❤️ <b>${S.morale}</b></span><span class="cu">💶 <b>${S.soldi.toLocaleString('it-IT')} €</b></span></div>`;
+const barra=()=>`<div class="cb"><span class="cu" style="cursor:pointer;border-color:#39ff9a" onclick="cambia()">👤 <b>Da solo ⇄</b></span><span class="cu">🔋 <b>${S.fiato}%</b></span><span class="cu">❤️ <b>${S.morale}</b></span><span class="cu">💶 <b>${S.soldi.toLocaleString('it-IT')} €</b></span></div>`;
 const pagina=(b,menu=true)=>{$('app').innerHTML=`<div class="prova">DEMO · risultati finti, non è il gioco vero</div>${menu?barra():''}<div class="pg">${b}</div>${menu?nav():''}`};
 function disegna(){
  if(V==='modo')return pagina(`<div class="hd"><div><h1>La Scalata</h1><div class="sub">Come vuoi giocare?</div></div></div>
-  <div class="modo" onclick="toast('Qui si apre il gioco di adesso, senza cambiamenti')"><b>🌍 Gioca online</b><div class="sub">Con gli altri allenatori: orari veri, mercato tra di voi, chat.</div></div>
-  <div class="modo s" onclick="V=S?'gioco':'scelta';disegna()"><b>👤 Carriera da solo</b><div class="sub">Contro la CPU. Giochi quando vuoi, anche senza internet dopo il primo scaricamento.</div>${S?`<div style="margin-top:8px;font-size:13px">💾 Salvataggio: <b>${CL[S.club].n}</b>, giornata ${S.ris.length}</div>`:''}</div>`,false);
- if(V==='scelta')return pagina(`<div class="hd"><button class="bk" onclick="V='modo';disegna()">‹</button><div><h1>Scegli il club</h1><div class="sub">Carriera da solo · si parte dalla Serie C (girone A)</div></div></div><div class="card">${CL.map((c,i)=>`<div class="row" style="cursor:pointer" onclick="scegli(${i})"><span style="display:flex;gap:8px;align-items:center">${stemma(i,30)}<b>${c.n}</b></span><span style="color:#facc15">${stelle(c.f)}</span></div>`).join('')}</div>`,false);
+  <div class="modo" onclick="vai('online')"><b>🌍 Gioca online</b><div class="sub">Con gli altri allenatori: orari veri, mercato tra di voi, chat.</div></div>
+  <div class="modo s" onclick="vai('solo')"><b>👤 Carriera da solo</b><div class="sub">Contro la CPU. Giochi quando vuoi, anche senza internet dopo il primo scaricamento.</div>${S?`<div style="margin-top:8px;font-size:13px">💾 Salvataggio: <b>${CL[S.club].n}</b>, giornata ${S.ris.length}</div>`:''}</div>`,false);
+ if(V==='online')return pagina(`<div class="cb"><span class="cu" style="cursor:pointer;border-color:#39ff9a" onclick="cambia()">🌍 <b>Online ⇄</b></span></div><div class="hd"><div><h1>Gioco online</h1><div class="sub">Il gioco di adesso, senza cambiamenti</div></div></div><div class="card">Il tuo club, gli altri allenatori, il mercato e la chat restano come sono.<div class="sub" style="margin-top:8px">In alto c'è il tasto <b>Online ⇄</b> per passare alla carriera da solo.</div></div>`,false);
+ if(V==='scelta'){pagina(`<div class="hd"><button class="bk" onclick="vai(S?'solo':'')">‹</button><div><h1>Scegli il club</h1><div class="sub">Qualsiasi club, senza patentino</div></div></div>
+  <input id="q" placeholder="Cerca un club per nome" value="${CERCA.replace(/"/g,'&quot;')}" oninput="CERCA=this.value;elenco()" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #1d3359;background:#0f1d36;color:#fff;font-size:15px;margin-bottom:8px">
+  <div style="display:flex;gap:8px;margin-bottom:8px"><select id="sp" style="${SEL}" onchange="PAESE=this.value;LEGA=-1;disegna()">${[...new Set(CAMP.map(c=>c.p))].map(p=>`<option ${p===PAESE?'selected':''}>${p}</option>`).join('')}</select><select style="${SEL}" onchange="LEGA=+this.value;disegna()">${CAMP.map((c,k)=>({c,k})).filter(x=>x.c.p===PAESE).map(x=>`<option value="${x.k}" ${x.k===legaScelta()?'selected':''}>${x.c.n}</option>`).join('')}</select></div><div class="card" id="el"></div>`,false);elenco();return}
  if(TAB!=='home'){const n={sq:['Squadra','Rosa, allenamento, contratti: le stesse pagine di adesso.'],auc:['Mercato','Stesso mercato e stesse fasi. Le offerte arrivano solo dalla CPU e la risposta è subito.'],cup:['Gare','Classifica, calendario, Coppa Italia, coppe europee e premi.'],lg:['Leghe','Le classifiche di tutti i campionati. Gli altri campionati hanno risultati calcolati velocemente.']}[TAB];
   return pagina(`<div class="hd"><div><h1>${n[0]}</h1></div></div><div class="card">${n[1]}</div>${TAB==='cup'?`<div class="card">${htmlTab()}</div>`:'<div class="card sub">In questa demo non è da provare.</div>'}`)}
  const p=prossima(),c=CL[S.club];
@@ -37,9 +44,17 @@ function disegna(){
   ${ULT?`<div class="sc"><div class="min ft">Finita · giornata ${ULT.r+1}</div><div class="r"><div class="t">${CL[ULT.m[0]].n}</div><div class="res">${ULT.g[0]}-${ULT.g[1]}</div><div class="t">${CL[ULT.m[1]].n}</div></div>${ULT.ev.map(e=>`<div class="ev ${e.l?'r':''}"><span class="m">${e.min}'</span>⚽ ${e.n}</div>`).join('')}</div>`:''}
   <div class="card">${p?`<div class="sub">Prossima partita · giornata ${p.r+1} di ${CAL.length}</div><div class="day"><div class="f">${stemma(p.m[0],34)}</div><div style="flex:1;text-align:center;font-weight:700">${CL[p.m[0]].n}<br><span class="sub">contro</span><br>${CL[p.m[1]].n}</div><div class="f">${stemma(p.m[1],34)}</div></div>
    <button class="btn" onclick="gioca()">▶ Gioca la partita</button><button class="btn g" onclick="toast('Uguale a online: formazione, modulo, tattica, divisa')">📋 Prepartita</button>`:`<b>Stagione finita</b><div class="sub">Nel gioco: promozioni, premi e nuova stagione.</div>`}</div>
-  <div class="card"><b>Serie C · girone A</b>${htmlTab(true)}</div>
-  <button class="btn g" onclick="V='modo';disegna()">⇄ Cambia modalità</button><button class="btn g" onclick="nuova()">Ricomincia la carriera</button>`)}
-function scegli(i){S={club:i,ris:[],fiato:100,morale:3,soldi:1500000};salva();V='gioco';TAB='home';ULT=null;disegna()}
+  <div class="card"><b>${nomeLega(S.club)}</b>${htmlTab(true)}</div>
+  <button class="btn g" onclick="cambia()">⇄ Passa a Gioca online</button><button class="btn g" onclick="nuova()">Ricomincia la carriera</button>`)}
+const SEL='flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid #1d3359;background:#0f1d36;color:#fff;font-size:14px';
+const legaScelta=()=>LEGA>=0?LEGA:CAMP.findIndex(c=>c.p===PAESE);
+function elenco(){const q=CERCA.trim().toLowerCase(),ids=q?CL.map((c,i)=>i).filter(i=>CL[i].n.toLowerCase().includes(q)).slice(0,40):CAMP[legaScelta()].c;
+ $('el').innerHTML=ids.map(i=>`<div class="row" style="cursor:pointer" onclick="scegli(${i})"><span style="display:flex;gap:8px;align-items:center">${stemma(i,30)}<span><b>${CL[i].n}</b>${q?`<br><span class="sub">${nomeLega(i)}</span>`:''}</span></span><span style="color:#facc15;white-space:nowrap">${stelle(CL[i].f)}</span></div>`).join('')||'<div class="sub">Nessun club trovato.</div>'}
+function vai(m){if(!m){V='modo'}else if(m==='online'){V='online';ricorda(m)}else{V=S?'gioco':'scelta';ricorda('solo')}TAB='home';disegna();scrollTo(0,0)}
+function cambia(){const on=V==='online',d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center';
+ d.innerHTML=`<div style="background:#0f1d36;border-radius:18px 18px 0 0;padding:18px;width:100%;max-width:640px;box-sizing:border-box"><b>Stai giocando: ${on?'🌍 Online':'👤 Da solo'}</b><div class="sub" style="margin:6px 0 12px">I due salvataggi sono separati: non perdi niente, e puoi tornare quando vuoi.</div><button class="btn">${on?'👤 Passa a Carriera da solo':'🌍 Passa a Gioca online'}</button><button class="btn g">Resta qui</button></div>`;
+ d.onclick=e=>{if(e.target===d)d.remove()};const b=d.querySelectorAll('button');b[0].onclick=()=>{d.remove();vai(on?'solo':'online')};b[1].onclick=()=>d.remove();document.body.appendChild(d)}
+function scegli(i){S={club:i,ris:[],fiato:100,morale:3,soldi:1500000};prepara();CERCA='';ricorda('solo');salva();V='gioco';TAB='home';ULT=null;disegna()}
 function nuova(){S=null;try{localStorage.removeItem(K)}catch(e){}ULT=null;V='scelta';disegna()}
 function gioca(){const p=prossima();if(!p)return;const res=CAL[p.r].map(([a,b])=>gol(CL[a].f+2,CL[b].f));S.ris.push(res);const g=res[p.k],ev=[];
  p.m.forEach((id,l)=>{for(let i=0;i<g[l];i++)ev.push({l,min:1+Math.floor(rnd()*90),n:CL[id].m[Math.floor(rnd()*CL[id].m.length)]})});ev.sort((a,b)=>a.min-b.min);
