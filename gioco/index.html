@@ -194,7 +194,11 @@ const DIS=[['pieno','Pieno'],['diviso','Metà'],['strisce','Strisce'],['banda','
 const S={user:null,me:null,club:null,nat:{},paesi:[],ob:{nick:'',codice:'',paese:'it',nome:'',c1:'#1f3f9e',c2:'#f8fafc',dis:'diviso',stars:{},stadio:''},tab:'home',offers:null,lg:{}};
 
 // ---------- avvio ----------
-async function boot(){
+// un solo avvio per volta: Supabase può avvisare «entrato» mentre il gioco si sta ancora aprendo
+let _avvio=null;
+function boot(){return _avvio||(_avvio=avvia().finally(()=>{_avvio=null}))}
+async function avvia(){
+ if(!SCELTO&&conosco())return sceltaModo();
  if(MODO()==='solo'&&!SOLOON){try{await preparaSolo()}catch(e){console.error(e);return $(`<div class="pg"><div class="err">Non riesco ad aprire la carriera da solo: ${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button><button class="btn g" onclick="passaA('online')">🌍 Torna al gioco online</button></div>`)}}
  const {data:{session}}=await sb.auth.getSession();S.user=session?.user||null;
  if(!S.user)return login();
@@ -204,7 +208,7 @@ async function boot(){
   n.data.forEach(x=>S.nat[x.code]=x);S.paesi=p.data;S.me=m.data;
   await caricaStato();if(cancello())return;if(!SOLOON)tastoFeedback();
   if(!S.me)return stepProfilo();
-  if(!SOLOON&&S.me.admin){try{localStorage.setItem('lm_solo_me',JSON.stringify({id:S.me.id,nick:S.me.nick,paese:S.me.paese}))}catch(e){}if(!MODO())return sceltaModo()}
+  if(!SOLOON&&S.me.admin){try{localStorage.setItem('lm_solo_me',JSON.stringify({id:S.me.id,nick:S.me.nick,paese:S.me.paese}))}catch(e){}if(!SCELTO)return sceltaModo()}
   const c=await sb.from('club').select('*').eq('manager_id',S.user.id).maybeSingle();if(c.error)throw c.error;S.club=c.data;
   if(!S.club){const k=await sb.rpc('lm_mia_carriera');if(k.data&&!k.data.prima_volta)return carriera('lib');return SOLOON?sceltaSolo():stepScelta()}
   home();if(!SOLOON)dopoPagamento();
@@ -215,7 +219,11 @@ sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!S.user)boot();if(ev==='SI
 // ---------- carriera da solo: stesso gioco, il server è nel telefono (solo.js) ----------
 const sbOnline=sb;let SOLOON=false,soloT=null;
 const MODO=()=>{try{return localStorage.getItem('lm_modo')}catch(e){return null}};
-function passaA(m){try{localStorage.setItem('lm_modo',m)}catch(e){}location.reload()}
+// ogni volta che si entra si sceglie online o offline; le ricariche fatte dal gioco non lo richiedono
+let SCELTO=false;try{SCELTO=!!sessionStorage.getItem('lm_scelto');sessionStorage.removeItem('lm_scelto')}catch(e){}
+function ricarica(){try{sessionStorage.setItem('lm_scelto','1')}catch(e){}location.reload()}
+function passaA(m){try{localStorage.setItem('lm_modo',m)}catch(e){}ricarica()}
+const conosco=()=>{try{return !!localStorage.getItem('lm_solo_me')}catch(e){return false}};
 async function preparaSolo(){
  let me=null;try{me=JSON.parse(localStorage.getItem('lm_solo_me'))}catch(e){}
  if(!me){localStorage.setItem('lm_modo','online');return}
@@ -227,7 +235,7 @@ const chipModo=()=>SOLOON||S.me?.admin?`<span class="cu" onclick="chiediModo()" 
 function chiediModo(){sheet(`<b style="font-size:17px">Stai giocando: ${SOLOON?'👤 Da solo':'🌍 Online'}</b><div class="sub" style="margin:6px 0 12px">I due salvataggi sono separati: non perdi niente, e puoi tornare quando vuoi.</div><button class="btn" onclick="passaA('${SOLOON?'online':'solo'}')">${SOLOON?'🌍 Passa a Gioca online':'👤 Passa a Carriera da solo'}</button><button class="btn g" onclick="closeSh()">Resta qui</button>`)}
 function sceltaModo(){$(`<div class="pg"><div class="hd"><div><h1>La Scalata</h1><div class="sub">Come vuoi giocare?</div></div></div>
  <div class="card" style="cursor:pointer;padding:18px" onclick="passaA('online')"><b style="font-size:18px">🌍 Gioca online</b><div class="sub">Con gli altri allenatori: orari veri, mercato tra di voi, chat.</div></div>
- <div class="card" style="cursor:pointer;padding:18px;border:1.5px solid #39ff9a" onclick="passaA('solo')"><b style="font-size:18px">👤 Carriera da solo</b><div class="sub">Contro il computer, quando vuoi. La prima volta scarica circa 15 MB: meglio con il Wi-Fi.</div></div></div>`)}
+ <div class="card" style="cursor:pointer;padding:18px;border:1.5px solid #39ff9a" onclick="passaA('solo')"><b style="font-size:18px">👤 Gioca offline</b><div class="sub">Carriera da solo contro il computer, quando vuoi. La prima volta scarica circa 15 MB: meglio con il Wi-Fi.</div></div></div>`)}
 const SCE={paese:'it',cat:null,q:'',L:[]};
 async function sceltaSolo(){try{if(!SCE.L.length){$(`<div class="load">Carico i club…</div>`);
  SCE.L=(await SOLO.sql(`select c.id,c.nome,c.colore1,c.colore2,c.stemma_disegno,c.stemma_forma,k.id cat,k.paese,k.nome categoria,k.livello,g.numero girone,k.n_gironi,p.nome pn,
@@ -244,7 +252,7 @@ function elencoSolo(){const q=SCE.q.trim().toLowerCase(),L=q?SCE.L.filter(x=>x.n
  document.getElementById('sel').innerHTML=L.map(c=>`<div class="row" style="cursor:pointer" onclick="scegliSolo(${c.id},this)"><span style="display:flex;gap:8px;align-items:center">${clubCrest(c,30)}<span><b>${esc(c.nome)}</b>${q||c.n_gironi>1?`<br><span class="sub" style="font-size:12px">${q?esc(c.pn)+' · ':''}${esc(c.categoria)}${c.n_gironi>1?' · girone '+GL(c.girone):''}</span>`:''}</span></span>${stG({gen:c.f})}</div>`).join('')||'<div class="sub">Nessun club trovato.</div>'}
 let _scelto=false;
 async function scegliSolo(id,el){if(_scelto)return;_scelto=true;el.style.opacity=.5;toast('Preparo il calendario…');
- try{await SOLO.scegli(id);location.reload()}catch(e){_scelto=false;el.style.opacity=1;toast(errMsg(e),1)}}
+ try{await SOLO.scegli(id);ricarica()}catch(e){_scelto=false;el.style.opacity=1;toast(errMsg(e),1)}}
 let _gioco=false;
 async function giocaSolo(){if(_gioco)return;_gioco=true;try{for(let i=0;i<300;i++){
   const d=await SOLO.avanti();
@@ -252,7 +260,7 @@ async function giocaSolo(){if(_gioco)return;_gioco=true;try{for(let i=0;i<300;i+
   if(d.fine_stagione){toast('🏁 Stagione finita: ne è pronta una nuova');break}
   toast('Vado avanti nel calendario…')}
  home()}catch(e){toast(errMsg(e),1)}_gioco=false}
-function ricominciaSolo(){sheet(`<b style="font-size:17px">Ricominciare la carriera?</b><div class="sub" style="margin:6px 0 12px">La carriera da solo si cancella e non si può recuperare. Quella online non cambia.</div><button class="btn" style="background:#c0392b" onclick="SOLO.cancella().then(()=>location.reload())">Sì, cancella</button><button class="btn g" onclick="closeSh()">No</button>`)}
+function ricominciaSolo(){sheet(`<b style="font-size:17px">Ricominciare la carriera?</b><div class="sub" style="margin:6px 0 12px">La carriera da solo si cancella e non si può recuperare. Quella online non cambia.</div><button class="btn" style="background:#c0392b" onclick="SOLO.cancella().then(ricarica)">Sì, cancella</button><button class="btn g" onclick="closeSh()">No</button>`)}
 
 // ---------- accesso ----------
 function login(sent){$(`<div class="pg" style="display:flex;flex-direction:column;justify-content:center;min-height:90vh"><div style="text-align:center;margin-bottom:26px"><img src="/gioco/logo.svg" alt="League Manager: La Scalata" style="width:150px;height:150px;display:block;margin:0 auto;border-radius:24%;box-shadow:0 10px 30px #0009"><div class="sub" style="margin-top:8px">Parti dal basso e scala fino alla vetta.</div></div>
