@@ -12,7 +12,7 @@ const U='1'.repeat(8)+'-1111-1111-1111-111111111111';
 await q('insert into auth.users(id,email) values($1,$2)',[U,'a@x']);await q(`insert into manager(id,nick,paese,approvato,bloccato) values($1,'Luca','it',true,false)`,[U]);
 await q(`select set_config('app.uid',$1,false)`,[U]);
 const L=(await q('select lm_club_iniziali() j'))[0].j,n={};L.forEach(c=>n[c.paese+' '+c.categoria]=(n[c.paese+' '+c.categoria]||0)+1);console.log(n);
-fs.writeFileSync('/tmp/scelte.json',JSON.stringify(L));
+await q(`update club set manager_id=$1 where id=$2`,[U,L.find(c=>c.paese==='it'&&c.girone===1).id]);const L2=(await q('select lm_club_iniziali() j'))[0].j;console.log('totale',L2.length,'prese',L2.filter(c=>c.allenatore).map(c=>c.nome+' '+c.allenatore));fs.writeFileSync('/tmp/scelte.json',JSON.stringify(L2));await q('update club set manager_id=null where manager_id=$1',[U]);
 const c=L.find(c=>c.paese==='en');await q('select lm_scegli_iniziale($1)',[c.id]);
 console.log(c.nome,(await q(`select m.paese,c.nome,c.paese cp,c.obiettivo->>'testo' ob from manager m join club c on c.manager_id=m.id`))[0]);
 clearInterval(vivo);process.exit(0);
