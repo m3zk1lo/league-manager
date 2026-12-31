@@ -78,7 +78,10 @@ async function chiama(n,arg={},mio){
   if(f.typtype==='c'||f.ret==='record')return (await uno(`select to_json(r) j from ${call} r`,P)).j;
   return (await uno(`select to_json(${call}) j`,P)).j};
  return mio?run():comeUtente(run)}
-const rpc=(n,a)=>({then(ok,ko){return inCoda(async()=>({data:await chiama(n,a),error:null})).catch(e=>({data:null,error:{message:e.message}})).then(ok,ko)}});
+// «cambiato» = c'è qualcosa da salvare sul server
+let cambiato=false;
+const LEGGE=/^lm_(mio|mia|miei|mie|stato|ping|guardo)|_(info|lista|cerca|pubbliche|domande|sfide|catalogo)$/;
+const rpc=(n,a)=>({then(ok,ko){return inCoda(async()=>{if(!LEGGE.test(n))cambiato=true;return{data:await chiama(n,a),error:null}}).catch(e=>({data:null,error:{message:e.message}})).then(ok,ko)}});
 
 // ---------- preparazione ----------
 const DATI=[['nazioni','code'],['paesi','code'],['categorie','id'],['gironi','id'],['club','id'],['giocatori','id']];
@@ -100,6 +103,42 @@ async function importa(tutto,dici){
  await db.exec('select public.solo_reset()');
  const e=await fetch('solo/europee.sql?v='+VER);if(!e.ok)throw new Error('File delle coppe non trovato');await db.exec(await e.text());
 }
+// ---------- salvataggio per il server: solo i dati, circa 1 MB ----------
+const elenco=async()=>(await db.query(`select n.nspname||'.'||c.relname t,
+  (select string_agg(quote_ident(a.attname),',' order by a.attnum) from pg_attribute a where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped and a.attgenerated='') col
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace
+  where c.relkind='r' and (n.nspname='public' or (n.nspname='auth' and c.relname='users')) order by 1`)).rows;
+async function esporta(){
+ const tabelle={};
+ for(const{t,col}of await elenco()){const j=(await uno(`select coalesce(json_agg(x),'[]')::text j from (select ${col} from ${t}) x`)).j;if(j!=='[]')tabelle[t]=j}
+ const sequenze=(await db.query(`select quote_ident(schemaname)||'.'||quote_ident(sequencename) s, last_value::text v from pg_sequences where last_value is not null`)).rows;
+ const st=(await uno(`select coalesce(max(numero),1) n from public.stagioni where stato='attiva'`)).n;
+ const testo=JSON.stringify({formato:1,tabelle,sequenze});
+ const file=await new Response(new Blob([testo]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+ return{file,stagione:+st}}
+async function ripristina(blob){
+ const salva=JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ if(salva.formato!==1)throw new Error('Salvataggio non riconosciuto');
+ const T=await elenco();
+ if(Object.keys(salva.tabelle).some(t=>!T.some(x=>x.t===t)))throw new Error('Questo salvataggio è di una versione più nuova del gioco');
+ await db.exec('begin; set local session_replication_role = replica');
+ try{
+  await db.exec('truncate '+T.map(x=>x.t).join(', ')+' cascade');
+  for(const{t,col}of T){const j=salva.tabelle[t];if(!j)continue;
+   const ha=Object.keys(JSON.parse(j)[0]),c=col.split(',').filter(n=>ha.includes(n.replace(/^"|"$/g,''))).join(',');
+   await db.query(`insert into ${t} (${c}) overriding system value select ${c} from json_populate_recordset(null::${t}, $1::json)`,[j])}
+  for(const{s,v}of salva.sequenze)await db.query('select setval($1::regclass, $2::bigint)',[s,v]);
+  await db.exec('commit');
+ }catch(e){await db.exec('rollback');throw e}}
+// riprende sul telefono la carriera scaricata dal server
+async function riprendi(me,blob,dici=()=>{}){
+ uid=me.id;const{PGlite}=await import(PG);
+ if(db){await db.close();db=null}await cancella();
+ dici('Scarico il motore del gioco…');const r=await fetch('solo/motore.tar.gz?v='+VER);if(!r.ok)throw new Error('Motore non trovato');
+ db=new PGlite('idb://'+NOME,{loadDataDir:await r.blob()});await db.waitReady;
+ await db.query(`select set_config('app.uid',$1,false)`,[uid]);
+ dici('Rimetto la tua carriera…');await ripristina(blob);
+ localStorage.setItem('lm_solo_pronto',String(VER))}
 const pronto=()=>{try{return localStorage.getItem('lm_solo_pronto')===String(VER)}catch(e){return false}};
 const cancella=()=>new Promise(ok=>{try{localStorage.removeItem('lm_solo_pronto')}catch(e){}const r=indexedDB.deleteDatabase('/pglite/'+NOME);r.onsuccess=r.onerror=r.onblocked=()=>ok()});
 // me = {id,nick,paese}; online serve solo la prima volta
@@ -121,14 +160,16 @@ async function apri(me,online,dici=()=>{}){
   localStorage.setItem('lm_solo_pronto',String(VER));
  }
 }
-window.SOLO={apri,cancella,pronto,
+window.SOLO={apri,cancella,pronto,riprendi,
+ esporta:()=>inCoda(esporta),cambiato:()=>cambiato,segna:v=>{cambiato=v},
  client:{from:lettura,rpc,
   auth:{getSession:async()=>({data:{session:{user:{id:uid,email:''}}}}),onAuthStateChange(){},signOut:async()=>{}},
   functions:{invoke:async()=>({data:null,error:{message:'Non disponibile nella carriera da solo'}})},
   storage:{from(){return{upload:async()=>({error:{message:'Non disponibile nella carriera da solo'}}),getPublicUrl:()=>({data:{publicUrl:''}})}}}},
  // chiamate interne (senza i limiti di un allenatore)
- avanti:()=>inCoda(()=>chiama('solo_avanti',{},true)),
- scegli:c=>inCoda(()=>chiama('solo_scegli',{p_club:c},true)),
- giro:()=>inCoda(()=>chiama('solo_giro',{},true)),
+ avanti:()=>inCoda(()=>{cambiato=true;return chiama('solo_avanti',{},true)}),
+ scegli:c=>inCoda(()=>{cambiato=true;return chiama('solo_scegli',{p_club:c},true)}),
+ giro:()=>inCoda(async()=>{const q=`select concat((select count(*) from public.partite where stato='finita'),'/',(select count(*) from public.posta),'/',(select sum(soldi) from public.club where manager_id=$1)) x`,
+   prima=(await uno(q,[uid])).x;await chiama('solo_giro',{},true);if((await uno(q,[uid])).x!==prima)cambiato=true}),
  sql:(s,p)=>inCoda(()=>db.query(s,p))};
 })();

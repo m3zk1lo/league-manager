@@ -132,7 +132,8 @@ tr.vero td:first-child{box-shadow:inset 3px 0 #4f8cff}tr.vero{background:linear-
 .tmale{background:#3a2210;border:1px solid #ff8a3d;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;cursor:pointer}
 </style><link rel="manifest" href="manifest.webmanifest">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'/gioco/'}).catch(()=>{}))</script>
-<script src="solo.js?v=1"></script>
+<script src="solo.js?v=2"></script>
+<script src="abbonamento.js?v=1"></script>
 </head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
 <script>
 // ===== League Manager: La Scalata · il gioco vero =====
@@ -199,7 +200,7 @@ let _avvio=null;
 function boot(){return _avvio||(_avvio=avvia().finally(()=>{_avvio=null}))}
 async function avvia(){
  if(!SCELTO&&conosco())return sceltaModo();
- if(MODO()==='solo'&&!SOLOON){try{await preparaSolo()}catch(e){console.error(e);return $(`<div class="pg"><div class="err">Non riesco ad aprire la carriera da solo: ${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button><button class="btn g" onclick="passaA('online')">🌍 Torna al gioco online</button></div>`)}}
+ if(MODO()==='solo'&&!SOLOON){try{if(await preparaSolo()===false)return}catch(e){console.error(e);return $(`<div class="pg"><div class="err">Non riesco ad aprire la carriera da solo: ${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button><button class="btn g" onclick="passaA('online')">🌍 Torna al gioco online</button></div>`)}}
  const {data:{session}}=await sb.auth.getSession();S.user=session?.user||null;
  if(!S.user)return login();
  try{
@@ -208,9 +209,10 @@ async function avvia(){
   n.data.forEach(x=>S.nat[x.code]=x);S.paesi=p.data;S.me=m.data;
   await caricaStato();if(cancello())return;if(!SOLOON)tastoFeedback();
   if(!S.me){const nome=await nomeInvito();if(!nome)return senzaInvito();S.ob.codice=INV.cod||codInvito();return stepProfilo()}
-  if(!SOLOON){if(eTester()){try{localStorage.setItem('lm_solo_me',JSON.stringify({id:S.me.id,nick:S.me.nick,paese:S.me.paese}))}catch(e){}if(!SCELTO)return sceltaModo()}else try{localStorage.removeItem('lm_solo_me')}catch(e){}}
+  if(!SOLOON)await ABB.leggi(sb);
+  if(!SOLOON){if(eTester()||ABB.acceso()){try{localStorage.setItem('lm_solo_me',JSON.stringify({id:S.me.id,nick:S.me.nick,paese:S.me.paese}))}catch(e){}if(!SCELTO)return sceltaModo()}else try{localStorage.removeItem('lm_solo_me')}catch(e){}}
   const c=await sb.from('club').select('*').eq('manager_id',S.user.id).maybeSingle();if(c.error)throw c.error;S.club=c.data;
-  if(!S.club){const k=await sb.rpc('lm_mia_carriera');if(k.data&&!k.data.prima_volta)return carriera('lib');return SOLOON?sceltaSolo():stepScelta()}
+  if(!S.club){const k=await sb.rpc('lm_mia_carriera');if(!SOLOON&&ABB.senzaDiritto())return ABB.paginaFuori();if(k.data&&!k.data.prima_volta)return carriera('lib');return SOLOON?sceltaSolo():stepScelta()}
   home();chatGiro();if(!SOLOON)dopoPagamento();
  }catch(e){$(`<div class="pg"><div class="err">${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button></div>`)}
 }
@@ -228,10 +230,11 @@ async function preparaSolo(){
  let me=null;try{me=JSON.parse(localStorage.getItem('lm_solo_me'))}catch(e){}
  if(!me){localStorage.setItem('lm_modo','online');return}
  const dici=t=>$(`<div class="load">${esc(t)}<div class="sub" style="font-size:12px;margin-top:8px">La prima volta ci vuole un po'.</div></div>`);
- await SOLO.apri(me,sbOnline,dici);sb=SOLO.client;SOLOON=true;
+ if(!await ABB.primaDiAprire(me,dici))return false;
+ await SOLO.apri(me,sbOnline,dici);sb=SOLO.client;SOLOON=true;ABB.avvia();
  clearInterval(soloT);soloT=setInterval(()=>{if(!document.hidden&&S.club)SOLO.giro().catch(e=>console.warn(e))},5000);
 }
-const chipModo=()=>SOLOON||eTester()?`<span class="cu" onclick="chiediModo()" style="cursor:pointer;border-color:#39ff9a"><b aria-label="${SOLOON?'Carriera da solo':'Gioco online'}: cambia">${SOLOON?'👤':'🌍'}⇄</b></span>`:'';
+const chipModo=()=>SOLOON||eTester()||ABB.acceso()?`<span class="cu" onclick="chiediModo()" style="cursor:pointer;border-color:#39ff9a"><b aria-label="${SOLOON?'Carriera da solo':'Gioco online'}: cambia">${SOLOON?'👤':'🌍'}⇄</b></span>`:'';
 function chiediModo(){sheet(`<b style="font-size:17px">Stai giocando: ${SOLOON?'👤 Da solo':'🌍 Online'}</b><div class="sub" style="margin:6px 0 12px">I due salvataggi sono separati: non perdi niente, e puoi tornare quando vuoi.</div><button class="btn" onclick="passaA('${SOLOON?'online':'solo'}')">${SOLOON?'🌍 Passa a Gioca online':'👤 Passa a Carriera da solo'}</button><button class="btn g" onclick="closeSh()">Resta qui</button>`)}
 function sceltaModo(){$(`<div class="pg"><div class="hd"><div><h1>La Scalata</h1><div class="sub">Come vuoi giocare?</div></div></div>
  <div class="card" style="cursor:pointer;padding:18px" onclick="passaA('online')"><b style="font-size:18px">🌍 Gioca online</b><div class="sub">Con gli altri allenatori: orari veri, mercato tra di voi, chat.</div></div>
@@ -252,15 +255,15 @@ function elencoSolo(){const q=SCE.q.trim().toLowerCase(),L=q?SCE.L.filter(x=>x.n
  document.getElementById('sel').innerHTML=L.map(c=>`<div class="row" style="cursor:pointer" onclick="scegliSolo(${c.id},this)"><span style="display:flex;gap:8px;align-items:center">${clubCrest(c,30)}<span><b>${esc(c.nome)}</b>${q||c.n_gironi>1?`<br><span class="sub" style="font-size:12px">${q?esc(c.pn)+' · ':''}${esc(c.categoria)}${c.n_gironi>1?' · girone '+GL(c.girone):''}</span>`:''}</span></span>${stG({gen:c.f})}</div>`).join('')||'<div class="sub">Nessun club trovato.</div>'}
 let _scelto=false;
 async function scegliSolo(id,el){if(_scelto)return;_scelto=true;el.style.opacity=.5;toast('Preparo il calendario…');
- try{await SOLO.scegli(id);ricarica()}catch(e){_scelto=false;el.style.opacity=1;toast(errMsg(e),1)}}
+ try{await SOLO.scegli(id);await ABB.salva();ricarica()}catch(e){_scelto=false;el.style.opacity=1;toast(errMsg(e),1)}}
 let _gioco=false;
 async function giocaSolo(){if(_gioco)return;_gioco=true;try{for(let i=0;i<300;i++){
   const d=await SOLO.avanti();
   if(d.partita){_gioco=false;return partita(d.partita)}
-  if(d.fine_stagione){toast('🏁 Stagione finita: ne è pronta una nuova');break}
+  if(d.fine_stagione){toast('🏁 Stagione finita: ne è pronta una nuova');await ABB.salva();if(ABB.bloccata()){_gioco=false;return ABB.paginaBloccata()}break}
   toast('Vado avanti nel calendario…')}
  home()}catch(e){toast(errMsg(e),1)}_gioco=false}
-function ricominciaSolo(){sheet(`<b style="font-size:17px">Ricominciare la carriera?</b><div class="sub" style="margin:6px 0 12px">La carriera da solo si cancella e non si può recuperare. Quella online non cambia.</div><button class="btn" style="background:#c0392b" onclick="SOLO.cancella().then(ricarica)">Sì, cancella</button><button class="btn g" onclick="closeSh()">No</button>`)}
+function ricominciaSolo(){sheet(`<b style="font-size:17px">Ricominciare la carriera?</b><div class="sub" style="margin:6px 0 12px">La carriera da solo si cancella e non si può recuperare. Quella online non cambia.</div><button class="btn" style="background:#c0392b" onclick="ABB.ricomincia()">Sì, cancella</button><button class="btn g" onclick="closeSh()">No</button>`)}
 
 // ---------- accesso ----------
 // sito privato: si entra con un invito personale (?invito=…); chi è già iscritto entra come sempre
@@ -410,13 +413,13 @@ function go(k){S.tab=k;stopLive();({home,sq:squadra,auc:aste,cup:gare,lg:leghe})
 function presto(n){frame(`<div class="hd"><h1>${n}</h1></div><div class="card sub" style="text-align:center;padding:30px">Questa parte arriva nei prossimi passi della costruzione.</div>`)}
 const oggiIt=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 async function home(){S.tab='home';S.dopo=0;const presoOggi=S.me.premio_giorno===oggiIt();
- frame(`${bannerHome()}<div class="hd">${clubCrest(S.club,40)}<div><h1>${esc(S.club.nome)}</h1><div class="sub">${esc(S.me.nick)} · livello ${S.me.livello}</div></div></div>
+ frame(`${bannerHome()}${SOLOON?'':ABB.banner()}<div class="hd">${clubCrest(S.club,40)}<div><h1>${esc(S.club.nome)}</h1><div class="sub">${esc(S.me.nick)} · livello ${S.me.livello}</div></div></div>
  ${SOLOON?'':homeChat()}
  ${!TALENTI||presoOggi?'':`<div class="card" style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid #f5c518"><span><b>Premio di oggi</b><br><span class="sub" style="font-size:12px">1 Talento per ogni giorno che entri</span></span><button class="btn s" onclick="premio()">Prendi ${coin(14)}</button></div>`}
  <button class="btn g" onclick="carriera('mia')" id="hcar" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">👔 Carriera · fiducia, offerte, posta</button><button class="btn g" onclick="club()" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">🏟️ Il mio club · strutture, stadio, soldi, maglie</button>${SOLOON?'<button class="btn" onclick="giocaSolo()" style="margin:0 0 10px">▶ Gioca la prossima partita</button>':''}${SOLOON?'<style>#hpush{display:none!important}</style>':''}${S.me.admin&&!SOLOON?`<button class="btn" onclick="admin('pan')" style="background:#3a1d1d;color:#ffb4b4;margin:0 0 10px">🛡️ Pannello admin</button>`:''}${eTester()?'<button class="btn" onclick="avanti()" style="margin:0 0 10px;background:#f5c518;color:#1a1400">⏩ Avanti nel tempo (test)</button>':''}${(S.me.admin||S.g?.tester)?`<button class="btn" onclick="miaProva(this)" style="margin:0 0 10px;background:#f5c518;color:#1a1400;box-shadow:0 0 14px #f5c51855">🧪 Partita di prova adesso</button>`:''}
  <div id="hpush"></div><div id="havv"></div><div class="card" id="hp"><div class="load" style="padding:10px">Carico la partita del giorno…</div></div>
  <div class="card" id="hg"><div class="load" style="padding:10px">Carico il girone…</div></div>
-  ${SOLOON?'<button class="btn g" onclick="passaA(\'online\')" style="margin-top:20px">⇄ Passa a Gioca online</button><button class="btn g" onclick="ricominciaSolo()">Ricomincia la carriera</button>':eTester()?'<button class="btn g" onclick="passaA(\'solo\')" style="margin-top:20px">⇄ Passa a Carriera da solo</button><button class="btn g" onclick="esci()">Esci</button>':'<button class="btn g" onclick="esci()" style="margin-top:20px">Esci</button>'}`);
+  ${SOLOON?'<button class="btn g" onclick="passaA(\'online\')" style="margin-top:20px">⇄ Passa a Gioca online</button><button class="btn g" onclick="ricominciaSolo()">Ricomincia la carriera</button>':eTester()||ABB.acceso()?'<button class="btn g" onclick="passaA(\'solo\')" style="margin-top:20px">⇄ Passa a Carriera da solo</button><button class="btn g" onclick="esci()">Esci</button>':'<button class="btn g" onclick="esci()" style="margin-top:20px">Esci</button>'}`);
  avvisiHome();cardOggi();cardPush();dopoPartita();
  try{const g=await girone(S.club.girone_id);const e=document.getElementById('hg');if(e)e.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(g.titolo)}</b><span class="sub" style="font-size:12px;cursor:pointer" onclick="apriGirone(${S.club.girone_id})">tutto ›</span></div>${tabella(g.righe,g)}`}catch(e){toast(errMsg(e),1)}}
 /* notifiche sul telefono */
@@ -1310,9 +1313,10 @@ async function caricaAdmin(){const v=AD.v;const r=k=>sb.rpc(k[0],k[1]||{}).then(
  if(v==='gio'){AD.pan=await r(['lm_admin_panoramica']);await caricaStato()}
  if(v==='avv')AD.avv=await r(['lm_admin_avvisi']);
  if(v==='mod')AD.log=await r(['lm_admin_log']);
- if(v==='soldi')AD.soldi=await r(['lm_admin_acquisti'])}
-function disegnaAdmin(){_b=0;const T=[['pan','Panoramica'],['inv','Inviti'+(AD.n_att?' ('+AD.n_att+')':'')],['man','Manager'],['fb','Feedback'],['gio','Gioco'],['avv','Avvisi'],['mod','Controlli'],['soldi','Acquisti']];
- frame(`<div class="hd"><button class="bk" onclick="S.club?home():boot()">‹</button><h1>Admin</h1><span style="background:#3a1d1d;color:#ffb4b4;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700">solo admin</span></div><div class="tabs">${T.map(t=>`<button class="${AD.v===t[0]?'on':''}" onclick="admin('${t[0]}')">${t[1]}</button>`).join('')}</div>${({pan:adPan,inv:adInv,man:adMan,fb:adFb,gio:adGio,avv:adAvv,mod:adMod,soldi:adSoldi})[AD.v]()}`)}
+ if(v==='soldi')AD.soldi=await r(['lm_admin_acquisti']);
+ if(v==='abb')await ABB.adCarica()}
+function disegnaAdmin(){_b=0;const T=[['pan','Panoramica'],['inv','Inviti'+(AD.n_att?' ('+AD.n_att+')':'')],['man','Manager'],['fb','Feedback'],['gio','Gioco'],['avv','Avvisi'],['mod','Controlli'],['soldi','Acquisti'],['abb','Abbonamenti']];
+ frame(`<div class="hd"><button class="bk" onclick="S.club?home():boot()">‹</button><h1>Admin</h1><span style="background:#3a1d1d;color:#ffb4b4;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700">solo admin</span></div><div class="tabs">${T.map(t=>`<button class="${AD.v===t[0]?'on':''}" onclick="admin('${t[0]}')">${t[1]}</button>`).join('')}</div>${({pan:adPan,inv:adInv,man:adMan,fb:adFb,gio:adGio,avv:adAvv,mod:adMod,soldi:adSoldi,abb:ABB.adPagina})[AD.v]()}`)}
 const linkInvito=c=>location.origin+location.pathname+'?invito='+c;
 function adInv(){const v=AD.inv||{},L=v.attesa||[],I=v.iscritti||[];AD.n_att=L.length;
  return `<div class="card"><b>🔑 Il link del gioco</b><div class="sub" style="font-size:12.5px;margin:4px 0 8px">Mettilo nella chat una volta sola. Chi lo apre si iscrive ed entra subito: non devi approvare niente.</div>
@@ -1450,7 +1454,7 @@ function crDisegna(){const D=CR.D,senza=D.senza_club,T=[['mia','La mia carriera'
   <div class="card"><b>Storia</b>${D.storia.map(s=>{const e=ESITI[s.esito]||[s.esito||'','#ccc'];return `<div class="row"><span style="flex:1"><b>${esc(s.club)}</b><div class="sub" style="font-size:11px">Stagione ${s.stagione??'—'} · ${esc(s.categoria)}</div></span><span style="font-size:12px;color:${e[1]}">${s.posizione?s.posizione+'° · ':''}${e[0]}</span></div>`}).join('')||'<div class="sub" style="font-size:12px;margin-top:4px">Ancora niente</div>'}</div>
   ${senza?'':`<button class="btn g" style="color:#ff8a8a" onclick="crDimetti()">Dimettiti (reputazione −30)</button>`}`}
  else if(v==='off'){b+=`<div class="sub" style="font-size:12px;margin-bottom:8px">Le offerte arrivano quando vai bene: più sei in alto in classifica e più reputazione hai, più ne arrivano. Valgono 3 giorni. Puoi cambiare club 1 volta a stagione${senza?'':' (ti resta: '+D.cambi_rimasti+')'}.</div>`+(D.offerte.map(o=>`<div class="card"><div style="display:flex;gap:10px;align-items:center">${clubCrest(o,40)}<div style="flex:1"><b>${esc(o.nome)}</b><div class="sub" style="font-size:12px">${esc(o.categoria)} · forza ${o.forza}</div></div><span class="sub" style="font-size:11px">scade ${fmtGiorno(o.scade)}</span></div><div class="row"><span>Obiettivo</span><b>${esc(o.obiettivo)}</b></div><div class="row"><span>Budget</span><b>${eur(o.budget)}</b></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn s" style="flex:1" onclick="crAccetta(${o.id},'${esc(o.nome).replace(/'/g,"\\'")}')">Accetta</button><button class="btn s g" style="flex:1" onclick="crRifiuta(${o.id})">Rifiuta</button></div></div>`).join('')||'<div class="card sub" style="text-align:center">Nessuna offerta per ora</div>')}
- else if(v==='lib'){b+=`<div class="sub" style="font-size:12px;margin-bottom:8px">${senza?'Candidati a un club senza manager (massimo 3 alla volta). La società sceglie entro '+(S.g?.imp?.candidature_ore??24)+' ore tra chi si è candidato, guardando la reputazione. In ultima categoria ti prendono sempre.':'Questi club non hanno un manager. Per candidarti devi essere senza club: per cambiare mentre alleni aspetta un\'offerta.'}</div>`+
+ else if(v==='lib'){b+=(SOLOON?'':ABB.riprendiCarta())+`<div class="sub" style="font-size:12px;margin-bottom:8px">${senza?'Candidati a un club senza manager (massimo 3 alla volta). La società sceglie entro '+(S.g?.imp?.candidature_ore??24)+' ore tra chi si è candidato, guardando la reputazione. In ultima categoria ti prendono sempre.':'Questi club non hanno un manager. Per candidarti devi essere senza club: per cambiare mentre alleni aspetta un\'offerta.'}</div>`+
   (D.candidature.length?`<div class="card"><b>Le tue candidature</b>${D.candidature.map(c=>`<div class="row"><span style="flex:1">${esc(c.nome)}</span><span class="sub" style="font-size:12px">decide ${fmtGiorno(c.decide)} ${hm(c.decide)}</span></div>`).join('')}</div>`:'')+
   `<div class="card" style="padding:2px 12px">${(CR.L||[]).map(c=>{const lk=!c.pat_ok||!c.rep_ok;return `<div class="row">${clubCrest(c,32)}<span style="flex:1;min-width:0"><b>${esc(c.nome)}</b><div class="sub" style="font-size:11px">${esc(c.categoria)} · forza ${c.forza} · serve ${esc(c.req_nome)}${c.pat_ok?'':' + patentino più alto'}</div></span>${c.candidato?'<span class="sub" style="font-size:12px">candidato</span>':lk?'🔒':senza?`<button class="btn s" style="width:auto;margin:0" onclick="crCandidati(${c.id})">Candidati</button>`:''}</div>`}).join('')||'<div class="sub" style="padding:12px">Nessun club libero</div>'}</div><button class="btn g" onclick="CR.L=null;carriera('lib')">🔄 Aggiorna</button>`}
  else if(v==='pat'){const P=[['Patentino C','si parte così: Serie C',0],['Patentino B','a 150 punti: Serie B',150],['Patentino A','a 400 punti: Serie A',400],['Patentino Pro','a 900 punti: anche le squadre delle coppe europee',900]],nx=P[D.patentino+1];
