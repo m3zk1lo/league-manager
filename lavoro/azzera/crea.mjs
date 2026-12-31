@@ -2,11 +2,12 @@
 // I file con i giocatori vanno in /tmp/out: non si salvano nel repository.
 import {PGlite} from '../solo/node_modules/@electric-sql/pglite/dist/index.js';
 import fs from 'fs';
+import {pezzi} from './pezzi.mjs';
 const vivo=setInterval(()=>{},1000),QUI=new URL('.',import.meta.url).pathname,R=QUI+'../../sql/',OUT='/tmp/out/';
 const db=new PGlite();await db.waitReady;await db.exec(fs.readFileSync(QUI+'../solo/shim.sql','utf8'));
 const pulisci=s=>s.replace(/\r/g,'').replace(/create extension[^;]*;/gi,'').replace(/^\s*vacuum[^;]*;/gim,'');
 const esegui=async(n,s)=>{try{await db.exec(s);return true}catch(e){console.log('ERR',n,e.message.slice(0,200));try{await db.exec('rollback')}catch{}return false}};
-for(const f of fs.readdirSync(R).filter(f=>f.endsWith('.sql')&&!/^25_/.test(f)).sort((a,b)=>parseInt(a)-parseInt(b)||a.localeCompare(b))){
+for(const f of fs.readdirSync(R).filter(f=>f.endsWith('.sql')&&!/^(25|89)_/.test(f)).sort((a,b)=>parseInt(a)-parseInt(b)||a.localeCompare(b))){
  let s=pulisci(fs.readFileSync(R+f,'utf8'));if(/^14_/.test(f))s=s.replace(/select public\.lm_crea_coppe\(\(select[^;]*;/,'');await esegui(f,s)}
 const q=async(s,p)=>(await db.query(s,p)).rows;
 const foto=async()=>({
@@ -47,7 +48,13 @@ const cl=(await q(`select c.id from club c join gironi g on g.id=c.girone_id joi
 for(const[u,c]of[[U,cl[0]],[V,cl[1]]]){await q(`select set_config('app.uid',$1,false)`,[u]);await q('select lm_prendi_club($1,$2,0,$3)',[u,c,'P'])}
 await db.exec(`update giocatori set club_id=${cl[0]},fiato=40,gen=gen+1 where id in (select id from giocatori order by id desc limit 5);
  update club set soldi=1,strutture=jsonb_set(strutture,'{stadio}','5'),posti=posti+100,tifosi=tifosi+500,punti_all=9,fiducia=10 where id=${cl[0]};`);
-for(let i=0;i<4;i++)if(!await esegui('parte '+(i+1),pulisci(file[i])))process.exit(1);
+const P=pezzi(file);P.forEach((s,i)=>fs.writeFileSync(OUT+`pezzi/pezzo_${i+1}.sql`,s));
+console.log('pezzi',P.length,'KB',P.map(s=>Math.round(Buffer.byteLength(s)/1000)).join(' '));
+// un pezzo fuori ordine deve fermarsi senza fare niente
+await esegui('pezzo 1',pulisci(P[0]));
+console.log('fuori ordine fermato:',!(await esegui('salto (atteso errore)',pulisci(P[2]))));
+for(let i=0;i<P.length;i++)if(!await esegui('pezzo '+(i+1),pulisci(P[i])))process.exit(1);
+console.log('tabella di controllo rimasta:',(await q(`select to_regclass('public.lm_azzera_passo') is not null x`))[0].x);
 const dopo=await foto();
 const diff=(x,y,ignora=[])=>Object.keys({...x,...y}).filter(k=>!ignora.includes(k)&&JSON.stringify(x[k])!==JSON.stringify(y[k]));
 const m=new Map(prima.g.map(r=>[r.k,r.j]));const conta={};let manca=0;
