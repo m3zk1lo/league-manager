@@ -132,12 +132,13 @@ tr.vero td:first-child{box-shadow:inset 3px 0 #4f8cff}tr.vero{background:linear-
 .tmale{background:#3a2210;border:1px solid #ff8a3d;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;cursor:pointer}
 </style><link rel="manifest" href="manifest.webmanifest">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'/gioco/'}).catch(()=>{}))</script>
+<script src="solo.js?v=1"></script>
 </head><body><div id="app"><div class="load">Caricamento…</div></div><div class="toast" id="toast"></div><div class="ov" id="ov" style="display:none"><div class="sheet" id="sh"></div></div>
 <script>
 // ===== League Manager: La Scalata · il gioco vero =====
 // Il telefono legge e chiede al server (funzioni lm_*): le regole le controlla il server.
 const SB_URL='https://kqltgtdnuklvvlacqbka.supabase.co',SB_KEY='sb_publishable_8a5wshMCsu10jzHmFRRNNQ_3NDfzJ_o';
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
+let sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=h=>{document.getElementById('app').innerHTML=h;scrollTo(0,0)};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
@@ -194,20 +195,64 @@ const S={user:null,me:null,club:null,nat:{},paesi:[],ob:{nick:'',codice:'',paese
 
 // ---------- avvio ----------
 async function boot(){
+ if(MODO()==='solo'&&!SOLOON){try{await preparaSolo()}catch(e){console.error(e);return $(`<div class="pg"><div class="err">Non riesco ad aprire la carriera da solo: ${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button><button class="btn g" onclick="passaA('online')">🌍 Torna al gioco online</button></div>`)}}
  const {data:{session}}=await sb.auth.getSession();S.user=session?.user||null;
  if(!S.user)return login();
  try{
   const [n,p,m]=await Promise.all([sb.from('nazioni').select('*'),sb.from('paesi').select('*').order('ordine'),sb.from('manager').select('*').eq('id',S.user.id).maybeSingle()]);
   if(n.error||p.error||m.error)throw(n.error||p.error||m.error);
   n.data.forEach(x=>S.nat[x.code]=x);S.paesi=p.data;S.me=m.data;
-  await caricaStato();if(cancello())return;tastoFeedback();
+  await caricaStato();if(cancello())return;if(!SOLOON)tastoFeedback();
   if(!S.me)return stepProfilo();
+  if(!SOLOON&&S.me.admin){try{localStorage.setItem('lm_solo_me',JSON.stringify({id:S.me.id,nick:S.me.nick,paese:S.me.paese}))}catch(e){}if(!MODO())return sceltaModo()}
   const c=await sb.from('club').select('*').eq('manager_id',S.user.id).maybeSingle();if(c.error)throw c.error;S.club=c.data;
-  if(!S.club){const k=await sb.rpc('lm_mia_carriera');if(k.data&&!k.data.prima_volta)return carriera('lib');return stepScelta()}
-  home();dopoPagamento();
+  if(!S.club){const k=await sb.rpc('lm_mia_carriera');if(k.data&&!k.data.prima_volta)return carriera('lib');return SOLOON?sceltaSolo():stepScelta()}
+  home();if(!SOLOON)dopoPagamento();
  }catch(e){$(`<div class="pg"><div class="err">${esc(errMsg(e))}</div><button class="btn" onclick="boot()">Riprova</button></div>`)}
 }
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!S.user)boot();if(ev==='SIGNED_OUT'){S.user=S.me=S.club=null;login()}});
+
+// ---------- carriera da solo: stesso gioco, il server è nel telefono (solo.js) ----------
+const sbOnline=sb;let SOLOON=false,soloT=null;
+const MODO=()=>{try{return localStorage.getItem('lm_modo')}catch(e){return null}};
+function passaA(m){try{localStorage.setItem('lm_modo',m)}catch(e){}location.reload()}
+async function preparaSolo(){
+ let me=null;try{me=JSON.parse(localStorage.getItem('lm_solo_me'))}catch(e){}
+ if(!me){localStorage.setItem('lm_modo','online');return}
+ const dici=t=>$(`<div class="load">${esc(t)}<div class="sub" style="font-size:12px;margin-top:8px">La prima volta ci vuole un po'.</div></div>`);
+ await SOLO.apri(me,sbOnline,dici);sb=SOLO.client;SOLOON=true;
+ clearInterval(soloT);soloT=setInterval(()=>{if(!document.hidden&&S.club)SOLO.giro().catch(e=>console.warn(e))},5000);
+}
+const chipModo=()=>SOLOON||S.me?.admin?`<span class="cu" onclick="chiediModo()" style="cursor:pointer;border-color:#39ff9a"><b aria-label="${SOLOON?'Carriera da solo':'Gioco online'}: cambia">${SOLOON?'👤':'🌍'}⇄</b></span>`:'';
+function chiediModo(){sheet(`<b style="font-size:17px">Stai giocando: ${SOLOON?'👤 Da solo':'🌍 Online'}</b><div class="sub" style="margin:6px 0 12px">I due salvataggi sono separati: non perdi niente, e puoi tornare quando vuoi.</div><button class="btn" onclick="passaA('${SOLOON?'online':'solo'}')">${SOLOON?'🌍 Passa a Gioca online':'👤 Passa a Carriera da solo'}</button><button class="btn g" onclick="closeSh()">Resta qui</button>`)}
+function sceltaModo(){$(`<div class="pg"><div class="hd"><div><h1>La Scalata</h1><div class="sub">Come vuoi giocare?</div></div></div>
+ <div class="card" style="cursor:pointer;padding:18px" onclick="passaA('online')"><b style="font-size:18px">🌍 Gioca online</b><div class="sub">Con gli altri allenatori: orari veri, mercato tra di voi, chat.</div></div>
+ <div class="card" style="cursor:pointer;padding:18px;border:1.5px solid #39ff9a" onclick="passaA('solo')"><b style="font-size:18px">👤 Carriera da solo</b><div class="sub">Contro il computer, quando vuoi. La prima volta scarica circa 15 MB: meglio con il Wi-Fi.</div></div></div>`)}
+const SCE={paese:'it',cat:null,q:'',L:[]};
+async function sceltaSolo(){try{if(!SCE.L.length){$(`<div class="load">Carico i club…</div>`);
+ SCE.L=(await SOLO.sql(`select c.id,c.nome,c.colore1,c.colore2,c.stemma_disegno,c.stemma_forma,k.id cat,k.paese,k.nome categoria,k.livello,g.numero girone,k.n_gironi,p.nome pn,
+  (select avg(gen)::float from (select gen from public.giocatori x where x.club_id=c.id order by gen desc limit 14) y) f
+  from public.club c join public.gironi g on g.id=c.girone_id join public.categorie k on k.id=g.categoria_id join public.paesi p on p.code=k.paese where k.paese<>'xx' order by p.ordine,k.livello,g.numero,c.nome`)).rows}
+ const paesi=[...new Map(SCE.L.map(x=>[x.paese,x.pn]))],cats=[...new Map(SCE.L.filter(x=>x.paese===SCE.paese).map(x=>[x.cat,x.categoria]))];
+ if(!cats.some(c=>c[0]===SCE.cat))SCE.cat=cats[0]?.[0];
+ const sel='flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid #1d3359;background:#0f1d36;color:#fff;font-size:14px';
+ $(`<div class="pg"><div class="hd"><div><h1>Scegli il club</h1><div class="sub">Carriera da solo · qualsiasi club, senza patentino</div></div></div>
+ <input placeholder="Cerca un club per nome" value="${esc(SCE.q)}" oninput="SCE.q=this.value;elencoSolo()" style="width:100%;box-sizing:border-box;margin-bottom:8px;${sel}">
+ <div style="display:flex;gap:8px;margin-bottom:8px"><select style="${sel}" onchange="SCE.paese=this.value;sceltaSolo()">${paesi.map(([k,n])=>`<option value="${k}" ${k===SCE.paese?'selected':''}>${esc(n)}</option>`).join('')}</select><select style="${sel}" onchange="SCE.cat=+this.value;sceltaSolo()">${cats.map(([k,n])=>`<option value="${k}" ${k===SCE.cat?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+ <div class="card" id="sel"></div><button class="btn g" onclick="passaA('online')">🌍 Torna al gioco online</button></div>`);elencoSolo()}catch(e){toast(errMsg(e),1)}}
+function elencoSolo(){const q=SCE.q.trim().toLowerCase(),L=q?SCE.L.filter(x=>x.nome.toLowerCase().includes(q)).slice(0,40):SCE.L.filter(x=>x.cat===SCE.cat);
+ document.getElementById('sel').innerHTML=L.map(c=>`<div class="row" style="cursor:pointer" onclick="scegliSolo(${c.id},this)"><span style="display:flex;gap:8px;align-items:center">${clubCrest(c,30)}<span><b>${esc(c.nome)}</b>${q||c.n_gironi>1?`<br><span class="sub" style="font-size:12px">${q?esc(c.pn)+' · ':''}${esc(c.categoria)}${c.n_gironi>1?' · girone '+GL(c.girone):''}</span>`:''}</span></span>${stG({gen:c.f})}</div>`).join('')||'<div class="sub">Nessun club trovato.</div>'}
+let _scelto=false;
+async function scegliSolo(id,el){if(_scelto)return;_scelto=true;el.style.opacity=.5;toast('Preparo il calendario…');
+ try{await SOLO.scegli(id);location.reload()}catch(e){_scelto=false;el.style.opacity=1;toast(errMsg(e),1)}}
+let _gioco=false;
+async function giocaSolo(){if(_gioco)return;_gioco=true;try{for(let i=0;i<300;i++){
+  const d=await SOLO.avanti();
+  if(d.partita){_gioco=false;return partita(d.partita)}
+  if(d.fine_stagione){toast('🏁 Stagione finita: ne è pronta una nuova');break}
+  toast('Vado avanti nel calendario…')}
+ home()}catch(e){toast(errMsg(e),1)}_gioco=false}
+function ricominciaSolo(){sheet(`<b style="font-size:17px">Ricominciare la carriera?</b><div class="sub" style="margin:6px 0 12px">La carriera da solo si cancella e non si può recuperare. Quella online non cambia.</div><button class="btn" style="background:#c0392b" onclick="SOLO.cancella().then(()=>location.reload())">Sì, cancella</button><button class="btn g" onclick="closeSh()">No</button>`)}
 
 // ---------- accesso ----------
 function login(sent){$(`<div class="pg" style="display:flex;flex-direction:column;justify-content:center;min-height:90vh"><div style="text-align:center;margin-bottom:26px"><img src="/gioco/logo.svg" alt="League Manager: La Scalata" style="width:150px;height:150px;display:block;margin:0 auto;border-radius:24%;box-shadow:0 10px 30px #0009"><div class="sub" style="margin-top:8px">Parti dal basso e scala fino alla vetta.</div></div>
@@ -316,7 +361,7 @@ document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeSh()};
 // ---------- gioco ----------
 const TALENTI=false; // Talenti spenti per ora (27/12): true per riaccenderli
 const VIVAIO=false,CARTE=false; // vivaio e carte premio spenti (28/12): true per riaccenderli
-function topBar(){return `<div class="cb">${TALENTI?`<span class="cu" onclick="negozio()" style="cursor:pointer">${coin(20)} ${S.me.talenti} <b>+</b></span>`:''}${kpiBtn('fiato',CI.fit(20),S.kpi?S.kpi.fiato+'%':'—')}${kpiBtn('morale',CI.mor(20),S.kpi?String(S.kpi.morale.toFixed(1)).replace('.',','):'—')}${kpiBtn('inf',CI.inj(20),S.kpi?S.kpi.inf:'—')}${kpiBtn('soldi',CI.cash(20),S.club?eur(S.club.soldi):'—')}</div>`}
+function topBar(){return `<div class="cb">${chipModo()}${TALENTI?`<span class="cu" onclick="negozio()" style="cursor:pointer">${coin(20)} ${S.me.talenti} <b>+</b></span>`:''}${kpiBtn('fiato',CI.fit(20),S.kpi?S.kpi.fiato+'%':'—')}${kpiBtn('morale',CI.mor(20),S.kpi?String(S.kpi.morale.toFixed(1)).replace('.',','):'—')}${kpiBtn('inf',CI.inj(20),S.kpi?S.kpi.inf:'—')}${kpiBtn('soldi',CI.cash(20),S.club?eur(S.club.soldi):'—')}</div>`}
 // ---------- barra in alto: numeri veri della rosa, ogni riquadro apre la sua pagina ----------
 const kpiBtn=(k,i,v)=>`<span class="cu" onclick="apriKpi('${k}')" style="cursor:pointer">${i} ${v}</span>`;
 function kpiDa(L){if(!L.length)return;const m=k=>L.reduce((a,p)=>a+p[k],0)/L.length;S.kpi={fiato:Math.round(m('fiato')),morale:m('morale'),inf:L.filter(infort).length,club:S.club.id}}
@@ -341,10 +386,10 @@ const oggiIt=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})
 async function home(){S.tab='home';S.dopo=0;const presoOggi=S.me.premio_giorno===oggiIt();
  frame(`${bannerHome()}<div class="hd">${clubCrest(S.club,40)}<div><h1>${esc(S.club.nome)}</h1><div class="sub">${esc(S.me.nick)} · livello ${S.me.livello}</div></div></div>
  ${!TALENTI||presoOggi?'':`<div class="card" style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid #f5c518"><span><b>Premio di oggi</b><br><span class="sub" style="font-size:12px">1 Talento per ogni giorno che entri</span></span><button class="btn s" onclick="premio()">Prendi ${coin(14)}</button></div>`}
- <button class="btn g" onclick="carriera('mia')" id="hcar" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">👔 Carriera · fiducia, offerte, posta</button><button class="btn g" onclick="club()" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">🏟️ Il mio club · strutture, stadio, soldi, maglie</button><button class="btn g" onclick="social()" id="hsoc" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">💬 Social · chat, messaggi, amici</button>${S.me.admin?`<button class="btn" onclick="admin('pan')" style="background:#3a1d1d;color:#ffb4b4;margin:0 0 10px">🛡️ Pannello admin</button>`:''}${eTester()?'<button class="btn" onclick="avanti()" style="margin:0 0 10px;background:#f5c518;color:#1a1400">⏩ Avanti nel tempo (test)</button>':''}${(S.me.admin||S.g?.tester)?`<button class="btn" onclick="miaProva(this)" style="margin:0 0 10px;background:#f5c518;color:#1a1400;box-shadow:0 0 14px #f5c51855">🧪 Partita di prova adesso</button>`:''}
+ <button class="btn g" onclick="carriera('mia')" id="hcar" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">👔 Carriera · fiducia, offerte, posta</button><button class="btn g" onclick="club()" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">🏟️ Il mio club · strutture, stadio, soldi, maglie</button>${SOLOON?'<button class="btn" onclick="giocaSolo()" style="margin:0 0 10px">▶ Gioca la prossima partita</button>':''}<button class="btn g" onclick="social()" id="hsoc" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px">💬 Social · chat, messaggi, amici</button>${SOLOON?'<style>#hsoc,#hpush{display:none!important}</style>':''}${S.me.admin&&!SOLOON?`<button class="btn" onclick="admin('pan')" style="background:#3a1d1d;color:#ffb4b4;margin:0 0 10px">🛡️ Pannello admin</button>`:''}${eTester()?'<button class="btn" onclick="avanti()" style="margin:0 0 10px;background:#f5c518;color:#1a1400">⏩ Avanti nel tempo (test)</button>':''}${(S.me.admin||S.g?.tester)?`<button class="btn" onclick="miaProva(this)" style="margin:0 0 10px;background:#f5c518;color:#1a1400;box-shadow:0 0 14px #f5c51855">🧪 Partita di prova adesso</button>`:''}
  <div id="hpush"></div><div id="havv"></div><div class="card" id="hp"><div class="load" style="padding:10px">Carico la partita del giorno…</div></div>
  <div class="card" id="hg"><div class="load" style="padding:10px">Carico il girone…</div></div>
-  <button class="btn g" onclick="esci()" style="margin-top:20px">Esci</button>`);
+  ${SOLOON?'<button class="btn g" onclick="passaA(\'online\')" style="margin-top:20px">⇄ Passa a Gioca online</button><button class="btn g" onclick="ricominciaSolo()">Ricomincia la carriera</button>':S.me.admin?'<button class="btn g" onclick="passaA(\'solo\')" style="margin-top:20px">⇄ Passa a Carriera da solo</button><button class="btn g" onclick="esci()">Esci</button>':'<button class="btn g" onclick="esci()" style="margin-top:20px">Esci</button>'}`);
  avvisiHome();cardOggi();cardPush();dopoPartita();
  try{const g=await girone(S.club.girone_id);const e=document.getElementById('hg');if(e)e.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(g.titolo)}</b><span class="sub" style="font-size:12px;cursor:pointer" onclick="apriGirone(${S.club.girone_id})">tutto ›</span></div>${tabella(g.righe,g)}`}catch(e){toast(errMsg(e),1)}}
 /* notifiche sul telefono */
@@ -1401,7 +1446,7 @@ async function cardOggi(){const e=()=>document.getElementById('hp');try{const L=
  const c=S.cm[m.casa],t=S.cm[m.trasferta],mn=minutoDi(m.inizio),live=m.stato!=='finita'&&mn>=0&&mn<=90;
  e().innerHTML=`<div style="display:flex;justify-content:space-between"><b>${giornoRoma(m.inizio)===oggi?'La partita di oggi':'La prossima partita'}</b><span class="sub" style="font-size:12px;text-align:right">${esc(etichettaP(m))}</span></div>
  <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0"><div style="width:38%;text-align:center">${clubCrest(c,40)}<div style="font-size:13px;font-weight:600;margin-top:4px">${esc(c.nome)}</div><div style="margin-top:3px">${mtag(c.id)}</div></div><div style="text-align:center">${m.stato==='finita'?`<b style="font-size:26px">${m.gol_casa} - ${m.gol_trasferta}</b>${m.rig_casa!=null?`<div class="sub" style="font-size:11px">rigori ${m.rig_casa}-${m.rig_trasferta}</div>`:''}`:live?'<span class="lv">LIVE</span>':`<b style="font-size:20px">${fmtOra(m.inizio)}</b><div class="sub" style="font-size:11px">${fmtGiorno(m.inizio)}</div>`}</div><div style="width:38%;text-align:center">${clubCrest(t,40)}<div style="font-size:13px;font-weight:600;margin-top:4px">${esc(t.nome)}</div><div style="margin-top:3px">${mtag(t.id)}</div></div></div>
- <button class="btn" onclick="partita(${m.id})">${m.stato==='finita'?'Vedi com\'è andata':live?'Guarda la diretta':'Dettagli della partita'}</button><button class="btn g" onclick="prepartita()">Prepartita: formazione e tattica</button>`}catch(x){if(e())e().innerHTML='<div class="sub">'+esc(errMsg(x))+'</div>'}}
+ <button class="btn" onclick="${SOLOON&&m.stato!=='finita'&&!live?'giocaSolo()':`partita(${m.id})`}">${m.stato==='finita'?'Vedi com\'è andata':live?'Guarda la diretta':SOLOON?'▶ Gioca la partita':'Dettagli della partita'}</button><button class="btn g" onclick="prepartita()">Prepartita: formazione e tattica</button>`}catch(x){if(e())e().innerHTML='<div class="sub">'+esc(errMsg(x))+'</div>'}}
 async function gare(view){S.tab='cup';S.gv=view||S.gv||'cal';frame(`<div class="hd"><h1>Gare</h1></div><div class="load">Carico…</div>`);
  try{let body='';
  if(S.gv==='cop'){body=await coppeLista()}

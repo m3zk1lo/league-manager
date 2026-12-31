@@ -1,0 +1,15 @@
+create role anon; create role authenticated; create role service_role;
+create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
+create function auth.role() returns text language sql stable as $$ select 'authenticated'::text $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+create schema cron; create table cron.job(jobid serial primary key, jobname text unique, schedule text, command text);
+create function cron.schedule(n text,s text,c text) returns bigint language sql as $$ insert into cron.job(jobname,schedule,command) values(n,s,c) on conflict(jobname) do update set schedule=excluded.schedule, command=excluded.command returning jobid::bigint $$;
+create function cron.unschedule(n text) returns boolean language sql as $$ delete from cron.job where jobname=n; select true $$;
+create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,owner uuid);
+alter table storage.objects enable row level security;
+create function storage.foldername(n text) returns text[] language sql as $$ select string_to_array(n,'/') $$;
+create schema net; create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 1000) returns bigint language sql as $$ select 1::bigint $$;
+create schema extensions; create publication supabase_realtime;
+create function cron.unschedule(n bigint) returns boolean language sql as $$ delete from cron.job where jobid=n; select true $$;
