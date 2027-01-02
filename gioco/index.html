@@ -274,6 +274,8 @@ function tieniInvito(c){try{c?localStorage.setItem(INV.k,c):localStorage.removeI
 {const u=new URLSearchParams(location.search).get('invito');if(u)tieniInvito(pulisciCod(u))}
 async function nomeInvito(){const c=INV.cod||codInvito();if(!c)return null;const r=await sb.rpc('lm_invito_valido',{p_codice:c});if(r.error)throw r.error;return r.data||null}
 function conInvito(){return `<input type="text" id="ci" placeholder="Incolla qui il link o il codice" style="margin-top:14px"><button class="btn g" onclick="usaCodice()">Ho un invito</button>`}
+// il codice resta nell'indirizzo anche dopo l'accesso: Google o l'email possono riaprire il gioco in un altro browser
+const tornaQui=()=>location.origin+location.pathname+(codInvito()||INV.cod?'?invito='+(INV.cod||codInvito()):'');
 function usaCodice(){const c=pulisciCod(document.getElementById('ci').value);if(!c)return toast('Incolla il link o il codice',1);tieniInvito(c);S.user?boot():login()}
 async function login(sent){
  const pagina=corpo=>$(`<div class="pg" style="display:flex;flex-direction:column;justify-content:center;min-height:90vh"><div style="text-align:center;margin-bottom:26px"><img src="/gioco/logo.svg" alt="League Manager: La Scalata" style="width:150px;height:150px;display:block;margin:0 auto;border-radius:24%;box-shadow:0 10px 30px #0009"><div class="sub" style="margin-top:8px">Parti dal basso e scala fino alla vetta.</div></div>
@@ -287,10 +289,10 @@ ${corpo}</div>`);
  if(nome)return pagina(`<div style="text-align:center;margin-bottom:14px"><h1 style="margin:0 0 4px">Sei invitato!</h1><div class="sub">Luca ti ha invitato a La Scalata.${Date.now()<APERTURA?'<br><b style="color:#fff">Le iscrizioni aprono sabato 2 gennaio dalle 12:00.</b>':''}</div></div>${tasti()}`);
  pagina(`<div style="text-align:center"><h1 style="margin:0 0 6px">${codInvito()?'Invito non valido':'Sito privato'}</h1><div class="sub">${codInvito()?'Questo link non vale più. Chiedi quello nuovo a Luca.':'La Scalata è un gioco tra amici.<br>Si entra solo con un invito.'}</div></div>
  <button class="btn g" style="margin-top:26px" onclick="INV.gia=true;login()">Sono già iscritto · Entra</button>${conInvito()}`)}
-function senzaInvito(){$(`<div class="pg" style="text-align:center;padding-top:60px"><div style="font-size:44px">🔒</div><h1 style="margin:8px 0">Nessun invito</h1><div class="sub">Questo account non è iscritto. Per entrare serve il link di invito di Luca.</div>${conInvito()}<button class="btn" onclick="tieniInvito('');INV.gia=false;sb.auth.signOut()">Esci</button></div>`)}
-async function entraGoogle(){const b=document.getElementById('gg');if(b){b.disabled=true;b.style.opacity=.6}const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error){if(b){b.disabled=false;b.style.opacity=1}toast(errMsg(error),1)}}
+function senzaInvito(){$(`<div class="pg" style="text-align:center;padding-top:60px"><div style="font-size:44px">🔒</div><h1 style="margin:8px 0">Nessun invito</h1><div class="sub">Questo account non è iscritto. Per entrare copia tutto il link di invito di Luca, incollalo qui sotto e tocca «Ho un invito».</div>${conInvito()}<button class="btn g" onclick="tieniInvito('');INV.gia=false;sb.auth.signOut()">Esci</button></div>`)}
+async function entraGoogle(){const b=document.getElementById('gg');if(b){b.disabled=true;b.style.opacity=.6}const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:tornaQui()}});if(error){if(b){b.disabled=false;b.style.opacity=1}toast(errMsg(error),1)}}
 async function sendLink(){const em=document.getElementById('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Scrivi una email valida',1);const b=document.getElementById('go');b.disabled=true;b.textContent='Invio…';
- const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+ const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:tornaQui()}});
  if(error){b.disabled=false;b.textContent='Entra con un link via email';return toast(/rate|limit|security/i.test(error.message)?'Troppi tentativi: aspetta qualche minuto':errMsg(error),1)}login(em)}
 
 // iscrizioni: aprono sabato 2 gennaio 2027 alle 12 (il server le rifiuta prima, sql/89)
