@@ -120,7 +120,9 @@ function figEsu(k,id,T,st,num,mates){if(k==='abbraccio'){const M=mates||[[id+1,2
  return figura({id,c:T.c,c2:T.c2,st,num,pose:k})}
 let OVQ=[],OVon=false;
 let OVT=[];function ovNow(x){OVT.forEach(clearTimeout);OVT=[];OVQ=[x];OVon=false;ovNext()}
-function ov(x){if(window.__now){window.__now=false;ovNow(x);return}OVQ.push(x);if(OVQ.length>4)OVQ=OVQ.slice(-4);if(!OVon)ovNext()}
+let PROVA=null;
+function durata(e,X){PROVA=0;try{evento(e,X)}finally{var d=PROVA;PROVA=null}return d?d+350:0}
+function ov(x){if(PROVA!==null){PROVA=x.d||2600;return}if(window.__now){window.__now=false;ovNow(x);return}OVQ.push(x);if(OVQ.length>4)OVQ=OVQ.slice(-4);if(!OVon)ovNext()}
 function ovNext(){const x=OVQ.shift(),el=document.getElementById('dvov');if(!x){window.SC&&window.SC.stop();OVon=false;el.className='';el.innerHTML='';return}OVon=true;
  el.innerHTML=x.html;el.className='on '+(x.cls||'');if(x.after)x.after(el);OVT.push(setTimeout(()=>{el.className='off '+(x.cls||'');OVT.push(setTimeout(ovNext,350))},x.d||2600))}
 const PARATE={presa:['Presa sicura',0,['presa']],tuffo:['Tuffo e presa',0,['presa']],pugno:['Respinta di pugno',0,['respinta']],angolo:['Sulla punta delle dita',0,['angolo']],
@@ -191,10 +193,15 @@ function scena(e,X){const id=e.giocatore_id,d=e.dati||{},T=X.team(e.club_id),O=X
  if(e.tipo==='fuorigioco')return S('fuorigioco',5200);
  if(e.tipo==='cambio')return S('cambio',3800,{esce:X.nome(e.assist_id),numEsce:X.num(e.assist_id),numEntra:X.num(id)});
  return null}
-// con la finestra dei cambi aperta non si coprono i comandi
-const comandi=()=>{const o=document.getElementById('ov');return !!document.getElementById('pzw')||!!o&&o.style.display!=='none'};
+// con la finestra dei cambi (o un elenco) aperta nessuna animazione copre i comandi
+const comandi=()=>!!document.getElementById('pzw')||document.getElementById('ov')?.style.display==='flex';
+function ferma(){OVT.forEach(clearTimeout);OVT=[];OVQ=[];OVon=false;window.SC&&window.SC.stop();const el=document.getElementById('dvov');if(el){el.className='';el.innerHTML=''}}
+// ogni azione si anima una volta sola, anche se il server la riscrive dopo un cambio
+const VISTI=new Set();
 function evento(e,X){const id=e.giocatore_id,d=e.dati||{},mn=e.minuto+"'",T=X.team(e.club_id);if(!T)return;const nm=esc(X.nome(id));
- const sc=window.SC&&window.SC.pronta()&&!comandi()&&scena(e,X);
+ const chiave=[X.pid,e.minuto,e.tipo,id,e.tipo==='tattica'?e.testo:''].join('|');if(PROVA===null){if(VISTI.has(chiave))return;VISTI.add(chiave)}
+ if(comandi())return;
+ const sc=window.SC&&window.SC.pronta()&&scena(e,X);
  if(sc){ov({d:sc.d,cls:'scena',html:'<div class="ovbg" style="--c:#07101f"></div><div class="ovscena"></div>',after:el=>window.SC.play(sc.s,sc.o,el.querySelector('.ovscena'))});return}
  const box=(sopra,titolo,col,sotto)=>`<div class="ovbg" style="--c:#07101f"></div><div class="ovs">${sopra}<div class="ovt" style="color:${col}">${titolo}</div><div class="ovnm">${sotto}</div><div class="ovsub">${esc(T.n)} · ${mn}</div></div>`;
  const via=el=>el.querySelector('animateMotion')?.beginElement();
@@ -214,5 +221,5 @@ const st=document.createElement('style');st.textContent=".ovs{position:relative;
 document.head.appendChild(st);
 st.textContent+=".ov4{width:min(78vw,300px);background:#0b0b0b;border:6px solid #f5c518;border-radius:18px;padding:12px;text-align:center;box-shadow:0 20px 50px #000c}.ov4led{display:flex;gap:10px;margin:10px 0}.ov4led b{flex:1;background:#000;border-radius:10px;font:800 68px/1.15 ui-monospace,monospace}.ov4led .out{color:#ff3b30;text-shadow:0 0 16px #ff3b30}.ov4led .in{color:#30ff6a;text-shadow:0 0 16px #30ff6a}";
 function mount(){if(!document.getElementById('dvov')){const d=document.createElement('div');d.id='dvov';document.body.appendChild(d)}}
-window.DV={head,capSvg,look,face,prepara,evento(e,X){mount();evento(e,X)},ESU,PARATE};
+window.DV={head,capSvg,look,face,prepara,ferma,durata(e,X){mount();return durata(e,X)},evento(e,X){mount();evento(e,X)},ESU,PARATE};
 })();
