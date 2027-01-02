@@ -1057,12 +1057,14 @@ const pallino=n=>n?` <span style="background:#e0453a;color:#fff;border-radius:9p
 function riquadroOnline(){const si=CHAT.on.filter(m=>onl(SO.nick[m.id]));return `<div style="display:flex;justify-content:space-between;align-items:center"><b><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#39ff9a;box-shadow:0 0 6px #39ff9a"></span> Online adesso · ${si.length}</b><span class="sub" style="cursor:pointer" onclick="SO.conv=null;social('on')">tutti ›</span></div>${si.slice(0,4).map(rigaOnl).join('')||'<div class="sub" style="padding-top:8px">Nessun altro allenatore collegato.</div>'}`}
 function homeChat(){return `<div class="card" id="honl" style="border:1.5px solid #39ff9a">${riquadroOnline()}</div><button class="btn g" id="hsoc" onclick="apriChat()" style="margin:0 0 10px">💬 Messaggi e chat<span id="hnl">${pallino(CHAT.nl.length)}</span></button>`}
 // tasto 💬 sempre in vista e numeri aggiornati (senza rete)
-function chatAgg(){let f=document.getElementById('cfab');
- const si=!SOLOON&&S.club&&document.querySelector('.nav')&&!document.getElementById('sob')&&!liveT;
- if(!si){f?.remove();return}
- if(!f){f=document.createElement('div');f.id='cfab';f.title='Chat';f.onclick=()=>apriChat();f.style.cssText='position:fixed;right:14px;width:52px;height:52px;border-radius:50%;background:#39ff9a;display:grid;place-items:center;font-size:24px;box-shadow:0 0 18px #39ff9a88;cursor:pointer;z-index:8';document.body.appendChild(f)}
- f.style.bottom=document.getElementById('fbbtn')?'132px':'74px';
- const h='💬'+(CHAT.nl.length?`<span style="position:absolute;top:-4px;right:-4px">${pallino(CHAT.nl.length)}</span>`:'');if(f._h!==h){f.innerHTML=h;f._h=h}
+function chatAgg(){const nv=document.querySelector('#app .nav');let s=document.getElementById('tbar');
+ const fb=!SOLOON&&!!S.me,si=!SOLOON&&S.club&&!document.getElementById('sob')&&!liveT;
+ if(!nv||(!fb&&!si)){s?.remove()}
+ else{if(!s){s=document.createElement('div');s.id='tbar';s.style.cssText='position:sticky;z-index:5;display:flex;justify-content:flex-end;gap:8px;padding:6px 10px;background:#060d1a;border-top:1px solid #1d3359';nv.before(s)}
+  s.style.bottom=nv.offsetHeight+'px';
+  const bt=(t,bg,f)=>`<span onclick="${f}" style="background:${bg};color:#0f1d36;border-radius:14px;padding:5px 14px;font-weight:700;font-size:12px;cursor:pointer">${t}</span>`;
+  const h=(si?bt('💬 Chat'+(CHAT.nl.length?' '+pallino(CHAT.nl.length):''),'#39ff9a','apriChat()'):'')+(fb?bt('🛠️ Segnala','#f5c518','apriFeedback()'):'');
+  if(s._h!==h){s.innerHTML=h;s._h=h}}
  const n=document.getElementById('hnl'),p=pallino(CHAT.nl.length);if(n&&n._h!==p){n.innerHTML=p;n._h=p}}
 function chatPop(m){document.getElementById('cpop')?.remove();const d=document.createElement('div');d.id='cpop';d.onclick=()=>apriChat(m.da);
  d.style.cssText='position:fixed;left:12px;right:12px;top:48px;max-width:616px;margin:auto;background:#142849;border:1.5px solid #39ff9a;border-radius:14px;padding:11px 14px;cursor:pointer;z-index:40;box-shadow:0 8px 24px #000a';
@@ -1270,7 +1272,7 @@ function cancello(){const g=S.g||{},imp=g.imp||{};if(g.admin)return false;
 function bannerHome(){const g=S.g||{};let h='';
  (g.avvisi||[]).forEach(a=>{h+=`<div class="card" style="border:1.5px solid #13a86b;display:flex;gap:8px;align-items:flex-start"><span style="flex:1;font-size:14px">📢 ${esc(a.testo)}</span><span onclick="chiudiAvviso(${a.id},this)" style="cursor:pointer;color:#8aa0c2;font-size:18px;line-height:1">✕</span></div>`});return h}
 async function chiudiAvviso(id,el){el.closest('.card').remove();S.g.avvisi=S.g.avvisi.filter(a=>a.id!==id);await sb.rpc('lm_chiudi_avviso',{p_id:id})}
-function tastoFeedback(){if(document.getElementById('fbbtn')||!S.me)return;const b=document.createElement('div');b.id='fbbtn';b.textContent='🛠️';b.title='Segnala un problema';b.onclick=apriFeedback;b.style.cssText='position:fixed;right:14px;bottom:78px;width:46px;height:46px;border-radius:50%;background:#f5c518;color:#0f1d36;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 16px #0009;cursor:pointer;z-index:30';document.body.appendChild(b)}
+function tastoFeedback(){chatAgg()}
 const REGOLE=[
 ['⛰️ Il gioco',['La Scalata è un gioco di calcio manageriale tra amici: sei l\'allenatore di un club.','Si entra solo con il link di invito.','Una persona, un solo profilo.','Il server decide partite, mercato e soldi: il telefono li mostra.']],
 ['🎮 Online e offline',['A ogni ingresso scegli «Gioca online» o «Gioca offline».','<b>Online</b>: giochi con gli altri allenatori. I club senza allenatore li guida il computer.','<b>Offline</b>: carriera da solo contro il computer. Scegli il club che vuoi e giochi quando vuoi.','Le due carriere sono separate. Serve internet per aprire il gioco.']],
@@ -1948,6 +1950,6 @@ function daPanca(id){const P=PP,g=_rosa[id],slots=ruoliDi(P.modulo,P.mossi);
  const L=P.tit.map((x,i)=>({x,i,s:slots[i]})).filter(o=>(o.s==='POR')===(g.ruolo==='POR')).sort((a,b)=>(b.s===g.ruolo)-(a.s===g.ruolo)||(GR(b.s)===GR(g.ruolo))-(GR(a.s)===GR(g.ruolo)));
  sheet(testaSh(esc(g.cognome)+' entra al posto di…')+L.map(o=>{const p=_rosa[o.x],r=resaG(g,o.s);return `<div class="pc" onclick="scambia(${o.i},${id})"><div class="gen">${stN(p)}<small style="font-size:.6em">★</small></div><div style="flex:1"><b>${esc(p.cognome)}</b></div><span class="sub">${o.s}</span>${r<1?`<span style="color:${r<.9?'#ff6b6b':'#f5c518'};font-size:11px">${Math.round(r*100)}%</span>`:''}</div>`}).join(''))}
 async function sblocca(){const {data,error}=await sb.rpc('lm_sblocca_marcature');if(error)return toast(errMsg(error),1);S.me.talenti=data;S.me.marcature_sbloccate=true;toast('🔓 Marcature sbloccate per sempre');drawPrep()}
-async function esci(){document.getElementById('fbbtn')?.remove();document.getElementById('cfab')?.remove();document.getElementById('cpop')?.remove();CHAT.on=[];CHAT.nl=[];CHAT.visto=null;CHAT.ping=CHAT.lista=0;await sb.auth.signOut();S.user=S.me=S.club=null;login()}
+async function esci(){document.getElementById('tbar')?.remove();document.getElementById('cpop')?.remove();CHAT.on=[];CHAT.nl=[];CHAT.visto=null;CHAT.ping=CHAT.lista=0;await sb.auth.signOut();S.user=S.me=S.club=null;login()}
 boot();
 </script></body></html>
