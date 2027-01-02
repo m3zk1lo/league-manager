@@ -17,8 +17,8 @@ async function leggi(client){
 const acceso=()=>!!(A&&A.attivo);
 const senzaDiritto=()=>acceso()&&!A.online;
 const bloccata=()=>acceso()&&A.offline==='bloccata';
-const come=()=>sheet(`<b style="font-size:17px">Come pago?</b><div class="sub" style="margin:6px 0 12px;white-space:pre-wrap">${esc((A&&A.come_pago)||'Paga 10 € a Luca. Appena lo segna, si sblocca tutto: online e offline per un anno.')}</div><button class="btn" onclick="ricarica()">Ho pagato: controlla</button><button class="btn g" onclick="closeSh()">Chiudi</button>`);
-const tasto='<button class="btn" onclick="ABB.come()">Come pago?</button>';
+const come=()=>sheet(`<b style="font-size:17px">Come continuare il campionato</b><div class="sub" style="margin:6px 0 12px;white-space:pre-wrap">${esc(A&&A.come_pago?'Per continuare il campionato contatta:\n'+A.come_pago:'Per continuare il campionato contatta Luca.')}</div><button class="btn" onclick="ricarica()">Ho pagato: controlla</button><button class="btn g" onclick="closeSh()">Chiudi</button>`);
+const tasto='<button class="btn" onclick="ABB.come()">Come continuare il campionato</button>';
 const ban=(c,t,x)=>`<div class="card" style="border:1.5px solid ${c}"><b>${t}</b><div class="sub" style="font-size:13px;margin:4px 0 8px">${x}</div>`;
 function banner(){
  if(!acceso())return '';
@@ -83,7 +83,7 @@ function adPagina(){
  const tag=u=>{if(u.pagato_fino&&new Date(u.pagato_fino)>Date.now())return['#39ff9a','Pagato fino al '+data(u.pagato_fino)];
   if(u.coperto)return['#39ff9a','Gratis'];if(u.online)return['#ffd166',u.scaduto_dal?'Restano '+manca(+new Date(u.scaduto_dal)+3*864e5):'Restano 3 giorni'];return['#ff7b7b',u.club?'In scadenza':'Squadra al computer']};
  let h=`<div class="card"><b>${on?'Accesi':'Spenti'}</b><div class="sub" style="font-size:12.5px;margin:4px 0 8px">${on?(g.gratis_fino?'Gratis fino alla fine della Stagione '+g.gratis_fino:''):'È tutto gratis per tutti'}</div><button class="btn${on?' g':''}" onclick="ABB.adAccendi(${!on})">${on?'Spegni':'Accendi'}</button></div>`;
- h+=`<div class="card"><b>Testo di «Come pago?»</b><div class="sub" style="font-size:12px;margin:4px 0 8px">Scrivi qui il tuo numero e come vuoi essere contattato. Lo vedono solo gli iscritti.</div><textarea id="abbcome" data-keep="abbcome" rows="4" maxlength="500" placeholder="Vuoto = «Paga 10 € a Luca»" style="width:100%;box-sizing:border-box;background:#142849;border:1px solid #24406b;color:#fff;border-radius:10px;padding:10px;font:500 14px Inter,sans-serif">${esc((A&&A.come_pago)||'')}</textarea><button class="btn" onclick="ABB.adCome()">Salva il testo</button></div>`;
+ h+=`<div class="card"><b>Come continuare il campionato</b><div class="sub" style="font-size:12px;margin:4px 0 8px">Scrivi qui il tuo numero. I giocatori leggono «Per continuare il campionato contatta:» e sotto il numero. Lo vedono solo gli iscritti.</div><textarea id="abbcome" data-keep="abbcome" rows="4" maxlength="500" placeholder="Il tuo numero" style="width:100%;box-sizing:border-box;background:#142849;border:1px solid #24406b;color:#fff;border-radius:10px;padding:10px;font:500 14px Inter,sans-serif">${esc((A&&A.come_pago)||'')}</textarea><button class="btn" onclick="ABB.adCome()">Salva il numero</button></div>`;
  if(!on)return h;
  return h+'<div class="card">'+L.map((u,i)=>{const[c,t]=tag(u),p=u.pagato_fino&&new Date(u.pagato_fino)>Date.now();
   return `<div class="row" style="align-items:center"><span><b>${esc(u.nick)}</b><div class="sub" style="font-size:12px">${esc(u.club||'senza squadra')}</div><span style="font-size:12px;color:${c}">${t}</span></span><button class="btn s${p?' g':''}" onclick="ABB.adPaga(${i},${!p})">${p?'Annulla':'Ha pagato'}</button></div>`}).join('')+'</div>'}
